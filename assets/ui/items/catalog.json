@@ -209,6 +209,10 @@
     "valve": {
       "name": "Valvola blu",
       "path": "assets/ui/items/valve.svg"
+    },
+    "arc_ray": {
+      "name": "Raggio Volta",
+      "path": "assets/ui/items/arc_ray.svg"
     }
   },
   "aliases": {

@@ -1,0 +1,95 @@
+extends Node
+
+# The score runs on the audio clock, independent of render and simulation rates.
+const THEME = preload("res://arcade/music/ocra.ogg")
+const RATE := 22050
+var bank := {}
+var voices: Array[AudioStreamPlayer] = []
+var slot := 0
+var music := AudioStreamPlayer.new()
+var paused := false
+var muted := false:
+	set(value):
+		muted = value
+		if music.is_inside_tree():
+			music.stream_paused = paused or muted
+		if muted:
+			for player in voices:
+				player.stop()
+var last_chime := -1.0
+
+func _ready() -> void:
+	music.stream = THEME
+	music.volume_db = -13.5
+	add_child(music)
+	music.play()
+	music.stream_paused = muted
+	for i in 12:
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		voices.append(player)
+	patch("jump",310,780,0.19)
+	patch("dash",840,125,0.19,0.25)
+	patch("place",280,1090,0.16)
+	patch("splash",210,75,0.28,0.76)
+	patch("ladder",425,835,0.12,0.17)
+	patch("stained",485,145,0.34,0.35)
+	patch("clean",610,1310,0.4)
+	patch("zap",1460,241,0.19,0.42)
+	patch("land",89,40,0.13,0.15)
+	patch("impact",160,44,0.24,0.45)
+	patch("burst",158,26,0.55,0.65)
+	patch("bot",800,80,0.3,0.21)
+	patch("collect",1180,1380,0.115)
+	patch("friend",540,1340,0.48)
+	patch("hurt",355,60,0.39,0.06)
+	patch("win",440,1760,0.75)
+	patch("out",360,66,0.72)
+
+func pause_music(value: bool) -> void:
+	paused = value
+	music.stream_paused = paused or muted
+
+func _exit_tree() -> void:
+	music.stop()
+	for player in voices:
+		player.stop()
+
+func patch(key: String, start: float, finish: float, seconds: float, noise := 0.0) -> void:
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = RATE
+	var pcm := PackedByteArray()
+	var n := int(seconds*RATE)
+	pcm.resize(2*n)
+	var phase := 0.0
+	var hiss := 0.0
+	var rng := RandomNumberGenerator.new()
+	for i in n:
+		var u := float(i)/n
+		phase += TAU * lerpf(start,finish,sqrt(u)) / RATE
+		hiss = lerpf(hiss,rng.randf_range(-1,1),0.38)
+		var sample := lerpf(sin(phase) + 0.18*sin(phase*2.0), hiss*2.5, noise)
+		var envelope := minf(1.0,i/62.0)*pow(1.0-u,2.1)
+		pcm.encode_s16(i*2,clampi(int(sample*envelope*13700),-32767,32767))
+	sound.data = pcm
+	bank[key] = sound
+
+func play(key: String, pitch := 1.0, db := -8.0) -> void:
+	if muted or not bank.has(key):
+		return
+	var player := voices[slot]
+	slot = (slot+1)%voices.size()
+	player.stream = bank[key]
+	player.pitch_scale = pitch
+	player.volume_db = db
+	player.play()
+
+func cue(kind: String, t: float, combo: int) -> void:
+	if kind == "collect":
+		if t - last_chime < 0.056:
+			return
+		last_chime = t
+		play(kind,pow(2, (combo%8)/12.0),-16)
+	elif kind != "chips":
+		play(kind,1.0, -13.0 if kind == "zap" else -7.0)
