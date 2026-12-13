@@ -1,5 +1,37 @@
 # RocketMan
 
+## Ocra arcade · Tempesta elettrica
+
+This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
+
+Collect 50 crystals and befriend all three creatures by getting close to them. Follow the gold markers. Luccivola slightly increases your pickup range, Mossback powers up star bombs and Echofin extends jetpack flight. Keep a combo going to carve longer tunnels. Jump on robots, dash through them or use the lightning ray.
+
+The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for blue light inside cracked rocks. Loose diamonds fly out, bounce and hover just above the ground until you pass through them. Digging underneath a diamond makes it fall to the next ledge. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. The ladder under the ship is permanent.
+
+Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. A fully stained suit uses 65% more jetpack fuel. Follow the cyan indicator to a waterfall and stand in the spray to rinse the suit. The falls leave a wet patch and do not fill the tunnels.
+
+Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only star bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
+
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| Move, climb, swim, aim | WASD or arrows, mouse for independent aim | Left stick, right stick to aim |
+| Build, extend or remove a ladder | L | Y |
+| Lightning ray | Hold left click or F, aim down to dig below your boots | X |
+| Jump, then fly | Hold Space, land to refill | A |
+| Dash | Shift | RB |
+| Place a star bomb | Right click at the desired cell or B nearby | B |
+| Pop the placed bombs in order | Q, Enter or middle click | LB |
+| Pause, retry, switch to classic | Esc, arrows and Enter | Start, D-pad and A |
+| Toggle audio | M | Y while paused |
+
+Four star bombs can be carried or placed at once. They stay put until triggered. A spent charge regenerates every 3.7 seconds. The score record lasts until you leave the arcade scene.
+
+[Bussola di Ocra](arcade/music/ocra.ogg) is an original 30-second stereo loop at 128 BPM. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional. The game plays the included track directly.
+
+Tested with Godot 4.7.2 Compatibility on Windows. After importing the project, run `godot --headless --path . -s res://tests/integration/ocra_arcade_smoke.gd` and `godot --headless --path . -s res://tests/integration/ocra_zones_smoke.gd`. For screenshots omit `--headless` and append `-- --capture`. The GdUnit suite includes [a complete arcade route](tests/unit/test_ocra_arcade.gd) and [liquid flow tests](tests/unit/test_ocra_liquid.gd).
+
+## Classic campaign
+
 Godot 4 exploration game about landing on unknown planets and building a home beneath a three-storey rocket. The playable prototype is native 2D, with metric physics and a faceted rock renderer. PC target: 1280 x 720 and 1920 x 1080, 16:9.
 
 For Aurora: [a message from Paolo and how to experiment](docs/team/per-aurora.md). Repository agents read [AGENTS.md](AGENTS.md) first.

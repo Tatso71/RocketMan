@@ -1,0 +1,88 @@
+extends SceneTree
+
+const SCENE = preload("res://arcade/ocra.tscn")
+var game
+var failures := 0
+var capture := false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS " if ok else "FAIL ")+label)
+	if not ok:
+		failures += 1
+
+func snap(label: String) -> void:
+	if capture:
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		if label == "arrivo":
+			check(img.get_pixel(img.get_width()/2, img.get_height()/12).b > 0.4,"sky is visible behind the hero")
+		check(img.save_png("res://reports/arcade-qa/"+label+".png")==OK,label)
+
+func step(count: int, move := Vector2.ZERO, aim := Vector2.ZERO, fire := false, bomb := false, jet := false, pop := false) -> void:
+	for i in count:
+		game.s.tick(1.0/60,move,aim,jet and i==0,jet,fire,bomb and i==0,false,pop and i==0)
+		game.render_run(1.0/60)
+
+func run() -> void:
+	capture = "--capture" in OS.get_cmdline_user_args()
+	if capture:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://reports/arcade-qa"))
+	game = SCENE.instantiate()
+	game.input_disabled = true
+	root.add_child(game)
+	await process_frame
+	step(12)
+	await snap("arrivo")
+	step(3,Vector2.RIGHT,Vector2.RIGHT,true)
+	await snap("scavo")
+	check(game.s.dug>0 and not game.s.world.cells.has(Vector2i(3,-3)),"lightning opens the first wall")
+	step(47,Vector2.RIGHT,Vector2.RIGHT,true)
+	check(game.s.robots>0,"lightning clears a robot in the tunnel")
+	check(game.s.pos.x>3.5,"walk through the freshly dug corridor")
+	var before: int = game.s.dug
+	step(1,Vector2.ZERO,Vector2(0,-1),false,true)
+	var spot: Vector2 = game.s.placed[0]
+	step(60,Vector2.LEFT)
+	check(game.s.placed.size()==1 and game.s.placed[0]==spot and game.s.dug==before, "the star bomb stays where placed")
+	await snap("bomba")
+	step(6,Vector2.ZERO,Vector2.ZERO,false,false,false,true)
+	await snap("onda")
+	check(game.s.bombs==3 and game.s.dug>before+5,"one bomb excavates a wide area")
+	check(game.s.world.cells.has(Vector2i(2,game.Map.BOTTOM)),"the core is still solid")
+	step(90)
+	check(game.s.gems>0,"running through the scattered diamonds collects them")
+	step(140)
+	check(game.s.bombs==4,"bombs replenish")
+	check(game.removed.is_empty(),"defeated robots leave once")
+	game.pause_run(true)
+	await snap("pausa")
+	check(game.hud.paused,"pause opens")
+	game.restart()
+	game = root.get_node("OcraArcade")
+	game.input_disabled = true
+	check(game.s.bombs==4 and game.s.gems==0 and game.s.dug==0,"retry restores a fresh run")
+	step(28,Vector2.ZERO,Vector2(0,-1),true)
+	step(15)
+	check(game.s.pos.y < -4.5,"dig vertically and fall into a second gallery")
+	check(game.s.joined.has("luccivola"),"befriend Luccivola")
+	step(83,Vector2.ZERO,Vector2(0,1),true,false,true)
+	check(game.s.pos.y > -3.2 and game.s.fuel<1.0,"jetpack climbs out through the hole with lightning enabled")
+	await snap("risalita")
+	if capture:
+		game.restart()
+		game = root.get_node("OcraArcade")
+		game.input_disabled = true
+		step(1,Vector2.ZERO,Vector2.LEFT,false,true)
+		step(17,Vector2.RIGHT)
+		step(6,Vector2.RIGHT,Vector2.RIGHT,true,false,true)
+		await snap("tempesta")
+	game.queue_free()
+	await process_frame
+	var until := Time.get_ticks_msec()+300
+	while Time.get_ticks_msec()<until:
+		await process_frame
+	print("OCRA ARCADE: %d failures"%failures)
+	quit(1 if failures else 0)

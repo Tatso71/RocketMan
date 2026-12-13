@@ -1,0 +1,106 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
+
+uniform float clock;
+varying vec2 point;
+varying vec4 column;
+varying float u;
+
+void vertex() {
+	column = INSTANCE_CUSTOM;
+	u = VERTEX.x+.5;
+	point = (MODEL_MATRIX * vec4(VERTEX,1.)).xy;
+}
+
+// Intersections of moving wave fronts concentrate highlights into a
+// shifting net. Coordinates in metres keep the markings the same size.
+float caustics(vec2 pos, float time) {
+	vec2 p = pos * vec2(5.,8.);
+	p += .79*sin(p.yx*.88+time) + .41*sin(p*1.35-time*1.51);
+	vec2 wave = abs(sin(p+time*.36)+sin(p.yx*1.6-time*.68));
+	float ridge = min(wave.x,wave.y);
+	return 1.-smoothstep(.0,.24,ridge);
+}
+
+float bubbles(vec2 pos, float t, float acid) {
+	// Each band rises at its own speed. The bubbles pass through column
+	// boundaries and remain stationary relative to the world when digging.
+	float band = floor(pos.x*2.7);
+	float drift = fract(.179*band+.18);
+	vec2 q = vec2(pos.x*2.7, pos.y*1.82-t*(.62+drift+acid*.37));
+	vec2 id = floor(q);
+	vec3 seed = fract(vec3(id.xyx)*vec3(.1031,.103,.0973));
+	seed += dot(seed,seed.yzx+33.33);
+	seed = fract((seed.xxy+seed.yzz)*seed.zyx);
+	vec2 p = (fract(q)-.5-(seed.xy-.5)*vec2(.36,.52))/vec2(2.7,1.82);
+	p.x += .027*sin(t*2.41+seed.z*32.);
+	p /= .022+.046*seed.z*seed.z+acid*.011;
+	float r = length(p);
+	float flare = 1.-smoothstep(.04,.53,length(p-vec2(-.34,.4)));
+	float rim = smoothstep(.36,.7,r);
+	float presence = smoothstep(.16-.11*acid,.48-.19*acid,seed.z);
+	return presence*(1.-smoothstep(.69,1.,r))*(.12+.55*rim+.77*flare);
+}
+
+void fragment() {
+	float t = clock;
+	float x = point.x;
+	float kind = mod(column.x,4.);
+	float acid = step(.5,kind);
+	float pink = step(1.5,kind);
+	vec3 waterline = mix(vec3(.02,.84,.83),mix(vec3(.72,1.,.04),vec3(1.,.21,.69),pink),acid);
+	vec3 deep = mix(vec3(.015,.16,.41),mix(vec3(.014,.31,.16),vec3(.44,.015,.29),pink),acid);
+	vec3 bright = mix(vec3(.71,1.,.98),mix(vec3(1.,1.,.63),vec3(1.,.76,.94),pink),acid);
+	float crest = sin(x*4.3+t*2.5)*.043 + sin(x*9.1-t*3.1)*.025 + sin(x*17.+t*3.8)*.008;
+	float slope = column.z*(1.-smoothstep(0.,.48,u))+column.w*smoothstep(.52,1.,u);
+	float depth = column.y + slope + crest - point.y;
+	float d = clamp(depth/2.5,0.,1.);
+	float shine = 1.-smoothstep(.004,.045,abs(depth));
+	float foam = smoothstep(.08,.81,cos(x*9.+t*2.5) + .36*sin(x*18.-t*.62));
+	float caustic = caustics(vec2(x,point.y+crest*.85),t*.97);
+	float rays = sin(x*7.-point.y*1.7+t*.71)+sin(x*3.08-point.y*.8-t*.8);
+	float beam = smoothstep(-.77,1.93,rays);
+	float glints = smoothstep(.47,.95,sin(x*6.-t*1.58+sin(depth*43.+t*3.3)*2.1));
+	float film = exp(-max(depth,0.)*6.) * glints;
+	float ripple = smoothstep(.63,.97,sin(depth*63.+1.78*sin(x*3.86+t*2.7))) * film;
+	vec3 color = mix(waterline,deep,pow(d,.74));
+	color += (caustic*.14+beam*.19+glints*.025)*(1.-d*.65)*bright;
+	color += bright*(.34*film+.41*foam*shine+.62*ripple);
+	float mask = smoothstep(-.029,.008,depth);
+	float opacity;
+	if (MODEL_MATRIX[3].z > 0.) {
+		opacity = (.16 + .14*beam + .14*caustic + .16*d + .29*film)*mask;
+		color = mix(color,bright,shine);
+		opacity = max(opacity,shine*.94);
+		float fizz = bubbles(point,t,acid)*smoothstep(.01,.13,depth);
+		color = mix(color,bright,fizz);
+		opacity += (1.-opacity)*fizz;
+	} else {
+		opacity = mask*.8 + .17*exp(-abs(depth)*7.)*smoothstep(-.058,.01,depth);
+		color += waterline*.21*exp(-abs(depth)*6.);
+	}
+	if (column.x > 3.5) {
+		// In free fall the same parcel is stretched vertically. Phase is
+		// continuous across rows, so no extra waterlines appear mid-air.
+		float amount = 1.-(ceil(column.y)-column.y);
+		float center = u-.5+.019*sin(t*4.3+point.y*3.4);
+		float lane = floor(x*30.+.21*sin(t*4.7+point.y*3.));
+		float seed = fract(sin(lane*13.97)*432.73);
+		float rush = fract(seed+point.y*.87+t*(2.5+seed));
+		float thread = smoothstep(.34,.99,rush)*(.21+.55*seed);
+		float radius = min(.53,.058+.47*sqrt(max(amount,0.)));
+		float jet = 1.-smoothstep(radius-.075,radius+.022,abs(center)+.033*seed);
+		vec3 streak = mix(waterline, bright, thread);
+		if (column.x < 7.5) {
+			opacity = MODEL_MATRIX[3].z > 0. ? jet*(.1+.2*thread) : jet*.87;
+			color = streak;
+		} else {
+			float splash = exp(-12.*abs(depth))*jet;
+			float curtain = smoothstep(-.04,.04,-depth)*jet;
+			opacity = max(opacity,curtain*(MODEL_MATRIX[3].z > 0. ? .15 : .87));
+			color = mix(mix(color,streak,curtain), bright, splash);
+		}
+	}
+	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
+	ALPHA = min(opacity,1.);
+}

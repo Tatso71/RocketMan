@@ -76,6 +76,11 @@ for (const level of [2, 3]) {
   for (const id of ['hull', 'engine', 'cargo', 'battery', 'drill', 'landing_gear', 'habitat', 'drone']) aliases[`module_${id}_${level}`] = `module_${id}`;
 }
 add('valve', 'Valvola blu', p('m10 20 22-12 22 12v25L32 57 10 45z', '#329fe8') + p('m10 20 22 12 22-12L32 8z', '#8ad8ff') + p('M32 32v25l22-12V20z', '#1672bd') + circle(23, 34, 7, '#c6f1ff') + circle(23, 34, 3, '#24484f') + line('M16 34h14M23 27v14'));
+add('arc_ray', 'Raggio Volta',
+  circle(32,32,28,'#153e69') + circle(32,32,22,'#0969a1') +
+  p('M38 3 12 35h15l-6 26 32-37H36z', '#67fffb', 'stroke="#52d9ff" stroke-width="4"') +
+  p('M38 3 16 32h15l-10 29 28-34H33z', '#fff8c4', 'stroke="none"') +
+  line('M12 17 20 20M50 46l6 4'));
 const directory = 'assets/ui/items';
 const outputs = {};
 for (const [id, entry] of Object.entries(entries)) {
