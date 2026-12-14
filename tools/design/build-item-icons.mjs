@@ -105,6 +105,10 @@ for (const [id, name, main, light, shade] of [
     facet('M53 22 49 42 32 59 31 27Z', shade) + facet('M14 42 31 27 32 59Z', light));
 }
 
+add('sporello', 'Sporello', p('M17 33 12 54 20 53 24 40 27 55 34 56 36 42 45 54 52 51 46 32Z', '#d999f9') + circle(32,34,16,'#ffe9b6') + p('M5 30Q7 7 32 6Q55 7 59 30Q47 27 36 24Q22 23 5 30Z','#af47ed') + circle(20,18,3,'#fff2e1') + circle(40,15,4,'#fff2e1') + circle(26,34,2,'#262444') + circle(38,34,2,'#262444') + p('M29 40Q32 47 35 40Z','#ff7788'));
+add('glow_roots', 'Radici luminose', p('M8 5H20Q52 23 22 58H11Q42 26 8 5Z','#54bf70') + p('M37 5H52Q26 32 54 58H41Q14 34 37 5Z','#14aa9d') + circle(27,20,6,'#efff6c') + circle(36,43,5,'#efff6c'));
+add('spore_wall', 'Cortina di spore', circle(21,27,13,'#5b9760') + circle(35,40,16,'#b1da53') + circle(43,20,10,'#b1f861') + circle(47,37,5,'#f5ff99') + circle(15,49,6,'#defe67') + circle(32,13,4,'#fff575'));
+add('air_supply', 'Riserva di ossigeno', rect(24,6,16,10,'#86b5c8') + rect(17,15,30,41,'#53e4fa') + rect(17,28,30,15,'#33557d') + circle(32,35,5,'#e1ffff') + rect(21,19,6,6,'#e1ffff'));
 const directory = 'assets/ui/items';
 const outputs = {};
 for (const [id, entry] of Object.entries(entries)) {

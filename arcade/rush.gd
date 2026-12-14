@@ -11,6 +11,8 @@ const ECHO_HALF := Vector2(.4,.52)*PET_SCALE
 const TIP := 1.15*HERO_SCALE
 const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6")]
 const GOAL := 50
+const AIR_SECONDS := 12.
+const AIR_WARNING := .3
 const STUDY_COST := 5
 const COSTS := [5,10,15]
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta","workshop":"Officina nave"}
@@ -20,8 +22,8 @@ const MAGAZINE := 4
 const BUBBLE_RADIUS := 3.18
 const ARC_RANGE := 6.7
 const PULSE := 0.172
-const NAMES := {"luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
-const GIFTS := {"luccivola":"Raccolta più ampia","mossback":"Bombe maxi","echofin":"Jetpack turbo"}
+const NAMES := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
+const GIFTS := {"sporello":"Filtra gas e spore","luccivola":"Luce e richiamo gemme","mossback":"Bombe maxi","echofin":"Jetpack turbo"}
 const GEM_HALF := Vector2(.146,.175)
 const MAGNET_RADIUS := 1.55
 const MAGNET_STEP := .6
@@ -38,6 +40,11 @@ var aim := Vector2.RIGHT
 var grounded := true
 var climbing := false
 var swimming := false
+var oxygen := 1.
+var submerged := false
+var breath_wait := 0.
+var known_gates := {}
+var near_gate := -1
 var acid := 0
 var washing := false
 var stain := 0.0
@@ -93,32 +100,21 @@ func _init(planet := "Ocra") -> void:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
 	rng.seed = 1971
-	friend("luccivola",Vector2(-0.2,-6.68))
-	friend("mossback",Vector2(4.0,MOSS_HALF.y))
-	friend("echofin",Vector2(16.5,-21.65))
-	for nest: Vector2 in [Vector2(-4,-8.44),Vector2(9,-3.43),Vector2(12,0.56),Vector2(-14,0.56),Vector2(18,-9.44),Vector2(-15,-14.44),Vector2(-4,-14.44),Vector2(7,-15.44),Vector2(24,-16.44),Vector2(-3,-20.44),Vector2(11,-22.44),Vector2(17,-22.44),Vector2(-17,-27.44),Vector2(3,-28.44),Vector2(-38,-40.44),Vector2(0,-45.44),Vector2(27,-28.44)]:
-		var kind := ["red","green","violet"][world.cloud(nest)] as String
-		spawn_blob(kind,Vector2(nest.x,floorf(nest.y)+Blobs.HALF[kind].y))
-	for nest: Vector2 in [Vector2(6.7,-2.36),Vector2(8,-7.2),Vector2(-15.5,-6.34),Vector2(7,2.1),Vector2(19,-7),Vector2(10,-14.2),Vector2(-18.5,-13.3),Vector2(15,-19.2),Vector2(-11,-19),Vector2(21,-27),Vector2(-15,-32.4),Vector2(4,-36.4),Vector2(32,-40.0)]:
-		if world.cloud(nest)==1:
-			spawn_blob("green",nest)
-		else:
-			spawn_blob("violet",nest)
-	if planet=="Viridia":
-		spawn_blob("green",Vector2(-11.5,-3.61))
-		spawn_blob("green",Vector2(11.5,-7.61))
-	elif planet=="Nox":
-		spawn_blob("violet",Vector2(-4.9,-6.))
-		spawn_blob("violet",Vector2(4.2,-25.))
+	friend("luccivola",world.site.roost)
+	friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
+	friend("echofin",world.pools[1].get_center())
+	for nest in world.site.nests:
+		spawn_blob(nest.kind,nest.p)
 	for i in 4:
 		var p := Vector2(-5.58+i*0.75,-2.8+0.36*sin(i*1.1))
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"value":1})
-	for c: Vector2 in [Vector2(8.9,-1.96),Vector2(-4,-7.3),Vector2(-13,1.3),Vector2(11,1.5),Vector2(19,-8),Vector2(6.7,-14),Vector2(11,-21),Vector2(-6,-18),Vector2(-25.5,-24),Vector2(19.5,-40.6),Vector2(0,-45)]:
+	for c: Vector2 in world.site.diamonds:
 		for i in 5:
 			loot.append({"p":c+Vector2(i*0.78-1.6,sin(i*0.76)*0.46),"v":Vector2.ZERO,"age":0.0,"value":1})
 
 func friend(kind: String, p: Vector2) -> void:
-	friends.append({"kind":kind,"p":p,"home":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.})
+	friends.append({"kind":kind,"p":p,"home":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.,
+		"seen":false,"flee":0.})
 
 func at_ship() -> bool:
 	return absf(pos.x-Burrow.SHAFT)<1.35 and pos.y>=HALF.y-.02 and pos.y<1.6
@@ -176,7 +172,8 @@ func continue_exploring() -> void:
 		ended = false
 
 func signals() -> Array[Dictionary]:
-	var found := friends.filter(func(f): return not joined.has(f.kind))
+	var show_lake := known_gates.is_empty() or lake_open()
+	var found := friends.filter(func(f): return not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
 	found.sort_custom(func(a,b): return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
 	if levels.sonar<4 and found.size()>1:
 		found.resize(1)
@@ -280,6 +277,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_loot(dt)
 	update_friends(dt)
 	update_suit(dt)
+	_breathe(dt)
 	update_enemies(dt)
 	if hearts <= 0 or (not won and joined.size() == friends.size() and gems >= GOAL):
 		ended = true
@@ -287,11 +285,11 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		emit("win" if won else "out",pos)
 
 func update_immersion() -> void:
-	var submerged := world.wet(pos)
-	if submerged and not swimming:
+	var immersed := world.wet(pos)
+	if immersed and not swimming:
 		emit("splash",pos)
 		vel = vel.limit_length(4.0)
-	swimming = submerged
+	swimming = immersed
 	if swimming:
 		charge = 0.0
 		fork_time = 0.0
@@ -301,6 +299,25 @@ func update_immersion() -> void:
 		grounded = false
 		buffer = 0.0
 		coyote = 0.0
+
+# Sample the helmet once after movement, independently of swimming at waist depth.
+func _breathe(dt: float) -> void:
+	submerged = world.wet(pos+Vector2(0,.35))
+	if not submerged:
+		oxygen = minf(1.,oxygen+dt*.8)
+		breath_wait = 0.
+		return
+	var before := oxygen
+	oxygen = maxf(0.,oxygen-dt/AIR_SECONDS)
+	if is_zero_approx(oxygen):
+		oxygen = 0.
+	if before>AIR_WARNING and oxygen<=AIR_WARNING:
+		emit("low_air",pos)
+	if oxygen<=0.:
+		breath_wait -= dt
+		if breath_wait<=0. and invulnerable<=0.:
+			_hurt(vel)
+			breath_wait = 3.
 
 func suit_tint() -> Color:
 	if stain<=0.:
@@ -314,7 +331,7 @@ func suit_tint() -> Color:
 	return tint
 
 func update_suit(dt: float) -> void:
-	cloud_id = world.cloud(pos)
+	cloud_id = 0 if squad.has("sporello") else world.cloud(pos)
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
 	var contact := blobs.exposure(world,pos,HALF,dt)
@@ -472,8 +489,14 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 		var hits := world.required_hits(kind,tool,levels.ray)
 		if hits>0:
 			rock_hint = "Resistenza   %d/%d" % [hits-world.wear[c],hits]
+		elif kind in [Burrow.ROOTS,Burrow.SPORES]:
+			rock_hint = "Cortina di spore" if kind==Burrow.SPORES else "Radici vive"
 		elif kind==Burrow.CORE:
 			rock_hint = "Nucleo indistruttibile"
+			if world.site.lake.grow(1).has_point(c) and not lake_open():
+				# Hitting the roof or the bottom should also lead to an entrance.
+				known_gates[0 if point.x<world.site.lake.get_center().x else 1] = true
+				rock_hint = "Lago protetto  ·  Cerca il varco laterale"
 		elif kind==Burrow.BRECCIA:
 			rock_hint = "Breccia   ·   Usa una bomba"
 		elif kind==Burrow.COMPACT:
@@ -577,6 +600,8 @@ func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bo
 	var pull: float = piece.get("pull",0.)
 	# A little extra range once moving lets a running explorer pass the gem.
 	var reach := radius+(.9 if pull>0. else 0.)
+	if squad.has("luccivola") and piece.has("launch") and piece.age<.72:
+		reach += 2.4
 	if p.distance_squared_to(pos)<=reach*reach and world.clear_path(p,pos):
 		pull = minf(12.+upgrades*2.,maxf(2.,pull)+dt*(46.+upgrades*12.))
 		var next := p.move_toward(pos,pull*dt)
@@ -676,7 +701,69 @@ func _walk(actor: Dictionary, dx: float, half: Vector2, dt: float) -> void:
 func squad_offset(index: int) -> Vector2:
 	return Vector2(-facing*(2.48+index*.93),.45+.4*sin(time*3+index))
 
+func gate_hint() -> String:
+	if world.planet=="Viridia":
+		return "Spore dense  ·  Filtro 2 o " + ("Sporello" if studied.has("sporello") else "un amico che filtra") + "  ·  Torna alla nave"
+	if near_gate>=0:
+		var rock := (near_gate==0)==(world.planet=="Ocra")
+		if rock and levels.ray>=2:
+			return "Roccia compatta  ·  Tieni premuto per scavare"
+		if rock and squad.has("luccivola"):
+			return "Luccivola può aprire le radici dall’altro lato"
+		if not rock and levels.ray>=2:
+			return "Usa il raggio sulla roccia dall’altro lato"
+	return "Raggio 2 sulla roccia o luce sulle radici  ·  Torna alla nave"
+
+func can_open(material: int) -> bool:
+	match material:
+		Burrow.COMPACT: return levels.ray>=2
+		Burrow.ROOTS: return squad.has("luccivola")
+		Burrow.SPORES: return levels.filter>=2 or squad.has("sporello")
+	return false
+
+func lake_open() -> bool:
+	for gate in world.gates:
+		if not world.cells.has(gate) and not world.cells.has(gate+Vector2i.DOWN):
+			return true
+	return false
+
+func gate_target() -> Vector2:
+	var best := INF
+	var target := Vector2.ZERO
+	for i in world.gates.size():
+		var gate := world.gates[i]
+		var center := Vector2(gate)+Vector2(.5,1.)
+		var material: int = world.cells.get(gate,world.cells.get(gate+Vector2i.DOWN,0))
+		var distance := pos.distance_to(center)
+		if not can_open(material):
+			if not known_gates.has(i):
+				continue
+			distance += Burrow.RIGHT-Burrow.LEFT
+		if distance<best:
+			best = distance
+			target = center
+	return target
+
+func _visit_gates() -> void:
+	near_gate = -1
+	for i in world.gates.size():
+		var gate := world.gates[i]
+		var point := Vector2(gate)+Vector2(.5,1.)
+		if pos.distance_squared_to(point)>10.:
+			continue
+		var cell := gate if world.cells.has(gate) else gate+Vector2i.DOWN
+		var kind: int = world.cells.get(cell,0)
+		if not kind or not world.clear_path(pos,Vector2(cell)+Vector2(.5,.5),cell):
+			continue
+		known_gates[i] = true
+		if kind==Burrow.COMPACT or not can_open(kind):
+			near_gate = i
+			continue
+		changed.append_array(world.open_gate(gate))
+		emit("unseal",point,kind)
+
 func update_friends(dt: float) -> void:
+	_visit_gates()
 	var cargo := 0
 	for f: Dictionary in friends:
 		if joined.has(f.kind):
@@ -696,10 +783,26 @@ func update_friends(dt: float) -> void:
 				target = pos+Vector2(0.,(.95+.7*index)*(-1. if vel.y>0. else 1.))
 			f.p = f.p.lerp(target,1.-exp(-dt*(4.5 if squad.has(f.kind) else 9.)))
 			continue
+		var delta: Vector2 = f.p-pos
+		if not f.seen and delta.length()<6.5 and world.clear_path(pos,f.p):
+			f.seen = true
+			if f.kind=="luccivola" and delta.length()>1.4:
+				f.dir = 1. if delta.x>=0. else -1.
+				f.flee = 1.22
+				emit("chase",f.p)
 		var u: float = time*2.7+f.phase
 		var x: float = f.home.x+.44*sin(u*.61)
 		if f.kind=="luccivola":
-			f.p = Vector2(x,f.home.y+.26*sin(u))
+			if f.flee>0.:
+				var previous: Vector2 = f.p
+				var step := Vector2(f.dir*4.35*dt,0)
+				f.p = world.slide(f.p,step,Vector2(.38,.4))
+				f.flee = maxf(0.,f.flee-dt) if absf(f.p.x-previous.x)>.001 else 0.
+				f.home = f.p
+			else:
+				var hover := Vector2(x,f.home.y+.26*sin(u))
+				if not world.blocked(hover,Vector2(.32,.33)):
+					f.p = hover
 		elif f.kind=="echofin" and world.wet(f.p):
 			# Stay in the water that remains, even if it has drained into a lower room.
 			var target := Vector2(x,f.home.y+.26*sin(u))
@@ -708,10 +811,10 @@ func update_friends(dt: float) -> void:
 				f.p = next
 			f.v = Vector2.ZERO
 		else:
-			_walk(f,clampf(x-f.p.x,-dt,dt),MOSS_HALF if f.kind=="mossback" else ECHO_HALF,dt)
+			_walk(f,clampf(x-f.p.x,-dt,dt),ECHO_HALF if f.kind=="echofin" else MOSS_HALF,dt)
 			if absf(f.v.x)>.05:
 				f.dir = signf(f.v.x)
-		if pos.distance_to(f.p)<1.55 and world.clear_path(pos,f.p):
+		if f.seen and pos.distance_to(f.p)<1.35 and world.clear_path(pos,f.p):
 			joined[f.kind] = joined.size()
 			hearts = mini(hearts+1,3)
 			bombs = MAGAZINE-placed.size()

@@ -59,7 +59,7 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 	body.position.y = .023*hop - compression*.51
 	body.rotation.z = hop*.044 + hit*.14
 	match kind:
-		"echofin", "mossback":
+		"echofin", "mossback", "sporello":
 			if grounded:
 				speed = minf(1.,speed*3.)
 			var fall := clampf(-velocity.y/7.,0.,1.) if not grounded else 0.

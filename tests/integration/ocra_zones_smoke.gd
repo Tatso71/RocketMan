@@ -68,12 +68,15 @@ func run() -> void:
 	step(47)
 	check(game.hero.scale.is_equal_approx(Vector3.ONE*.75),"hero is three quarters size")
 	check(game.hero.legs[0].global_position.distance_to(start_leg)<.001,"boots stay planted")
+	focus(grid.site.den+Vector2(-2.,s.HALF.y))
+	step(2)
 	var moss = game.pets[1]
+	check(moss.visible,"Mossback appears inside the den")
 	var bounds := AABB(moss.global_position,Vector3.ZERO)
 	for piece in moss.find_children("*","MeshInstance3D",true,false):
 		if not piece.mesh is QuadMesh:
 			bounds = bounds.merge(piece.global_transform*piece.get_aabb())
-	check(bounds.size.x<1.08 and bounds.size.y<1. and absf(bounds.position.y)<.06,"Mossback fits on a tile with its feet on the surface")
+	check(bounds.size.x<1.08 and bounds.size.y<1. and absf(bounds.position.y-grid.site.den.y)<.06,"Mossback fits on a tile with its feet on the den floor")
 	focus(Vector2(grid.SHAFT,-4+s.HALF.y))
 	step(31,Vector2(0,1))
 	var boot: Vector3 = game.hero.boots[0].global_position

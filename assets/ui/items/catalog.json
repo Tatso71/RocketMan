@@ -245,6 +245,22 @@
     "blob_green": {
       "name": "Gemma verde di blob",
       "path": "assets/ui/items/blob_green.svg"
+    },
+    "sporello": {
+      "name": "Sporello",
+      "path": "assets/ui/items/sporello.svg"
+    },
+    "glow_roots": {
+      "name": "Radici luminose",
+      "path": "assets/ui/items/glow_roots.svg"
+    },
+    "spore_wall": {
+      "name": "Cortina di spore",
+      "path": "assets/ui/items/spore_wall.svg"
+    },
+    "air_supply": {
+      "name": "Riserva di ossigeno",
+      "path": "assets/ui/items/air_supply.svg"
     }
   },
   "aliases": {

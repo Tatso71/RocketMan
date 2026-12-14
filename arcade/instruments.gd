@@ -14,6 +14,7 @@ var ladder_icon: Texture2D
 var tool_icons := {}
 var gas_icon: Texture2D
 var drop_icon: Texture2D
+var air_icon: Texture2D
 var page := ""
 var notice := ""
 var sonar_icon: Texture2D
@@ -43,6 +44,7 @@ func _ready() -> void:
 	ladder_icon = Icons.texture("ladder")
 	gas_icon = Icons.texture("gas")
 	drop_icon = Icons.texture("water")
+	air_icon = Icons.texture("air_supply")
 	for tool in Rush.TOOLS:
 		tool_icons[tool] = Icons.texture(Rush.TOOL_ICONS[tool])
 
@@ -155,8 +157,12 @@ func _draw() -> void:
 			_wash_feedback()
 		elif s.stain>0:
 			_stain_meter()
-			if robbie_time>0.:
-				_robbie_warning()
+		if s.oxygen<1. or s.submerged:
+			_air_meter()
+		if s.submerged and s.oxygen<=Rush.AIR_WARNING:
+			_robbie_warning("Manca l’ossigeno!","Nuota verso la superficie","o cerca una sacca d’aria.")
+		elif robbie_time>0. and not s.washing:
+			_robbie_warning("Jetpack intasato!","Spinge meno e consuma di più.","Lava la tuta sotto una cascata.")
 		var p := Vector2(57,659)
 		panel(Rect2(18,620,78,78),39)
 		draw_texture_rect(drop_icon if s.swimming else ray_icon,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
@@ -176,7 +182,9 @@ func _draw() -> void:
 			title(a[1],Vector2(a[0],688),15,NAVY,0,false)
 		if s.boost_wait>0:
 			stroke_arc(Vector2(57,659),34,-PI/2,-PI/2+TAU*(1-s.boost_wait/0.95),36,MINT,3)
-		if s.at_ship() and not started:
+		if s.near_gate>=0:
+			hint(s.gate_hint(),YELLOW)
+		elif s.at_ship() and not started:
 			hint("↓  Scendi dalla scala     ← →  Esplora     View  Laboratorio" if pad else "↓  Scendi dalla scala     ← →  Esplora     E  Laboratorio",YELLOW)
 		elif s.at_ship():
 			hint("View    Laboratorio di bordo" if pad else "E    Laboratorio di bordo   ·   Studio e potenziamenti",YELLOW)
@@ -222,7 +230,19 @@ func _stain_meter() -> void:
 	box(bar,minf(5.,bar.size.x*.5),tint.lerp(Color.WHITE,.58*pulse))
 	title("%d%%"%ceili(s.stain*100),Vector2(204,118),15,tint,0,false)
 
-func _robbie_warning() -> void:
+func _air_meter() -> void:
+	var y := 167. if s.stain>0. else 118.
+	var tint := MINT if s.oxygen>Rush.AIR_WARNING else Color("ff775d").lerp(CREAM,.5+.5*sin(s.time*8.))
+	box(Rect2(20,y-19,216,38),18,tint)
+	box(Rect2(23,y-16,210,32),15,INK)
+	draw_texture_rect(air_icon,Rect2(26,y-15,30,30),false)
+	title("Aria",Vector2(76,y),15,CREAM,0,false)
+	box(Rect2(101,y-5,76,10),5,Color("2e4862"))
+	if s.oxygen>0.:
+		box(Rect2(101,y-5,76*s.oxygen,10),minf(5.,38.*s.oxygen),tint)
+	title("%d%%"%maxi(1 if s.oxygen>0. else 0,roundi(s.oxygen*100)),Vector2(204,y),15,tint,0,false)
+
+func _robbie_warning(heading: String, first: String, second: String) -> void:
 	var bot := screen(s.buddy)
 	var hero := screen(s.pos)
 	var side := clampf((bot.x-hero.x)/80.,-1.,1.)
@@ -230,7 +250,7 @@ func _robbie_warning() -> void:
 	var covers_hero := absf(p.x-hero.x)<148. and absf(p.y-hero.y)<96.
 	var radio := s.world.solid(s.buddy) or not Rect2(152,172,976,415).has_point(p) or covers_hero
 	if radio:
-		p = Vector2(158,215)
+		p = Vector2(158,269 if s.oxygen<1. and s.stain>0. else 215)
 	var bounds := Rect2(p-Vector2(138,44),Vector2(276,88))
 	var paper := Color("fff7de")
 	box(bounds.grow(3),21,INK)
@@ -242,9 +262,9 @@ func _robbie_warning() -> void:
 	var label := p-Vector2(76,44)
 	box(Rect2(label-Vector2(44,12),Vector2(88,24)),12,INK)
 	title("ROBBIE",label,14,MINT,0,false)
-	title("Jetpack intasato!",p-Vector2(0,20),18,INK,0,false)
-	title("Spinge meno e consuma di più.",p+Vector2(0,2),16,INK,0,false)
-	title("Lava la tuta sotto una cascata.",p+Vector2(0,24),16,Color("075466"),0,false)
+	title(heading,p-Vector2(0,20),18,INK,0,false)
+	title(first,p+Vector2(0,2),16,INK,0,false)
+	title(second,p+Vector2(0,24),16,Color("075466"),0,false)
 
 func _wash_feedback() -> void:
 	var p := screen(s.pos)
@@ -275,6 +295,9 @@ func hint(text: String, color := CREAM) -> void:
 	title(text,Vector2(640,669),17,color,0,false)
 
 func guidance() -> void:
+	var placed: Array[Vector2] = []
+	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
+		return
 	if s.stain>0. and not s.washing:
 		var close := INF
 		var point := Vector2.ZERO
@@ -286,15 +309,29 @@ func guidance() -> void:
 		if Rect2(75,100,1130,505).has_point(point):
 			title("Cascata",point-Vector2(0,40),16,MINT,4,false)
 		else:
-			_marker(point,close,"Cascata",MINT,[])
-		return
-	var placed: Array[Vector2] = []
+			_marker(point,close,"Cascata",MINT,placed)
+		if s.submerged:
+			return
 	var hatch := Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	if s.joined.size()>s.aboard.size() and not Rect2(40,74,1200,566).has_point(screen(hatch)):
 		_marker(screen(hatch),s.pos.distance_to(hatch),"Nave",Color("a7a5ff"),placed)
+	if not s.joined.has("echofin") and not s.known_gates.is_empty() and not s.lake_open():
+		var target := s.gate_target()
+		if not Rect2(48,100,1184,490).has_point(screen(target)):
+			_marker(screen(target),s.pos.distance_to(target),"Varco",MINT,placed)
+		elif s.near_gate<0:
+			title("Varco",screen(target)-Vector2(0,66),16,MINT,4,false)
 	for f in s.signals():
 		var at := screen(f.p)
 		var label: String = Rush.NAMES[f.kind] if s.levels.sonar>=3 else ""
+		if not f.seen:
+			# Report a search area, never a pinpoint through rock.
+			at = screen(f.p.snapped(Vector2.ONE*4.))
+			if Rect2(70,124,1140,463).has_point(at):
+				var phase := fposmod(s.time*.72,1.)
+				stroke_arc(at,22.+phase*58.,0.,TAU,42,Color(YELLOW,.76*(1.-phase)),2.)
+				title(label if label!="" else "Segnale",at-Vector2(0,52),14,YELLOW,3,false)
+				continue
 		if Rect2(40,74,1200,566).has_point(at):
 			if not label.is_empty():
 				title(label,at-Vector2(0,74),15,CREAM,4,false)
@@ -385,6 +422,8 @@ func _lab() -> void:
 			action = "—"
 			if s.studied.has(kind):
 				info = s.ability(kind)
+				if kind=="sporello":
+					draw_texture_rect(Icons.texture(kind),Rect2(299,y-15,30,30),false)
 				action = "Lascia a bordo" if s.squad.has(kind) else "Porta in missione"
 			elif s.aboard.has(kind):
 				info = "Abilità sconosciuta"
@@ -397,7 +436,8 @@ func _lab() -> void:
 			var next := mini(level,3)
 			info = {"sonar":Rush.SCANS[next],"magnet":"Raggio %.2f m"%(Rush.MAGNET_RADIUS+next*Rush.MAGNET_STEP),
 				"ray":["","Roccia compatta in 3 colpi","Roccia compatta in 2 colpi","Roccia compatta in 1 colpo"][next],
-				"filter":"Contaminazione −%d%%"%(15*next),"workshop":"Ricarica bombe %.2f s"%(3.7-.45*next)}[tool]
+				"filter":"Spore dense  ·  −15% gas e acido" if level==1 and s.world.planet=="Viridia" else "Contaminazione −%d%%"%(15*next),
+				"workshop":"Ricarica bombe %.2f s"%(3.7-.45*next)}[tool]
 			action = "Potenzia   ·   %d Lumen"%s.price(tool) if s.price(tool)>0 else "Livello massimo"
 		title(item,Vector2(393,y-1),17,ink)
 		title(info,Vector2(614,y-1),16,ink,0,false)
