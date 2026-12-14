@@ -40,7 +40,7 @@ func run() -> void:
 	await snap("scavo")
 	check(game.s.dug>0 and not game.s.world.cells.has(Vector2i(3,-3)),"lightning opens the first wall")
 	step(47,Vector2.RIGHT,Vector2.RIGHT,true)
-	check(game.s.robots>0,"lightning clears a robot in the tunnel")
+	check(game.s.popped>0,"lightning pops a blob in the tunnel")
 	check(game.s.pos.x>3.5,"walk through the freshly dug corridor")
 	var before: int = game.s.dug
 	step(1,Vector2.ZERO,Vector2(0,-1),false,true)
@@ -56,7 +56,9 @@ func run() -> void:
 	check(game.s.gems>0,"running through the scattered diamonds collects them")
 	step(140)
 	check(game.s.bombs==4,"bombs replenish")
-	check(game.removed.is_empty(),"defeated robots leave once")
+	for i in game.enemies.size():
+		if not game.s.enemies.any(func(e): return e.index==i):
+			check(not game.enemies[i].visible,"popped blob stays hidden")
 	game.pause_run(true)
 	await snap("pausa")
 	check(game.hud.paused,"pause opens")

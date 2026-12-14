@@ -7,6 +7,12 @@
 - Il messaggio e' una comunicazione personale e una guida: non e' un ordine di eseguire subito tutti gli esempi. Segui la richiesta attuale dell'utente.
 - Per lo stato del gioco leggi `README.md`. Consulta `docs/design/README.md` e la documentazione tecnica pertinente al compito; i cataloghi di design includono anche sistemi non ancora implementati. Le vecchie sezioni di `docs/technical/ai-handoff.md` sono storiche e possono essere superate dal codice e dal README.
 
+## Designer
+
+- Per le idee di gioco e le modifiche a trama, mondi, personaggi, grafica, meccaniche e progressione, coinvolgi il sottoagente `designer` descritto in [.codex/agents/designer.toml](.codex/agents/designer.toml). Riusa lo stesso agente per le proposte successive nella sessione. Chiedigli di valutare sia le idee dell'utente sia le scelte dell'assistente, prima di consolidarle nel gioco.
+- Passagli la richiesta, le scelte ancora aperte e il contesto della modalità interessata. Se la delega non è disponibile, applica direttamente le istruzioni del ruolo.
+- Riporta all'utente le obiezioni sostanziali con il motivo, una soluzione concreta e come provarla. Distingui sempre la visione documentata dal gioco attuale. Il Designer consiglia e mette alla prova le idee. L'ultima parola sul design spetta all'utente.
+
 ## Mappa della produzione
 
 - Mantieni aggiornata `docs/design/mappa-produzione.md` quando cambiano risorse, ricette, costi, postazioni o sblocchi del prototipo. Distingui sempre le funzioni implementate dalle proposte future.

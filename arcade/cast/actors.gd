@@ -8,7 +8,6 @@ const SLATE = "4f5263"
 const IVORY = "fff4da"
 const ALLOY = "cbd2e1"
 const SIGNAL = "4fffff"
-const BERRY = "ae56ae"
 const INK = "180d28"
 
 func make(kind: String) -> Node3D:
@@ -22,8 +21,6 @@ func make(kind: String) -> Node3D:
 			_storm_orb(a)
 		"robbie":
 			_robbie(a)
-		"crab", "flybot":
-			_bots(a)
 		"luccivola", "mossback", "echofin":
 			_fauna(a)
 		_:
@@ -235,51 +232,6 @@ func _robbie(a: Puppet) -> void:
 	part(b,SLATE,-.082,.302,0,.023,.174,.025)
 	part(b,SUN,-.082,.389,0,.085,.085,.085)
 
-func _bots(a: Puppet) -> void:
-	var b := a.body
-	var case := joint(b,0,.055,0)
-	case.rotation.y = .36
-	case.rotation.x = .19
-	part(case, RUBBER,0,-.146,0,.68,.283,.583,BLOCK)
-	part(case, BERRY,0,.012,0,.783,.498,.634,BLOCK)
-	part(case, "e296d7",0,.02,.297,.698,.405,.11,BLOCK)
-	part(case, "561331",0,.02,.318,.597,.312,.095,BLOCK)
-	part(case, INK,0,.022,.337,.564,.258,.064,BLOCK)
-	part(case, SLATE,-.152,.304,0,.12,.144,.131,BAND)
-	part(case, ALLOY,-.152,.377,0,.172,.074,.172,BAND)
-	part(case, "ff4d32",.132,.272,.039,.127,.097,.124,BAND,LED)
-	for i in [-1,1]:
-		for j in [-1,1]:
-			part(case, SLATE,.302*i,.02+.12*j,.354,.032,.032,.032)
-			part(case, SLATE,.39*i,0,.145*j,.129,.124,.118)
-			part(case, ALLOY,.42*i,0,.145*j,.092,.093,.092)
-		glow(case,"ff0824",.144*i,.012,.411,.536,.493,.619)
-		for j in 5:
-			part(case,"ff4e25",(.092+.039*absf(j-2))*i,.088-j*.037,.381,.047,.039,.023,BLOCK,LED)
-		if a.kind == "crab":
-			for j in [-1,1]:
-				var leg := joint(b,.235*i,-.113,.194*j)
-				a.legs.append(leg)
-				var mount := joint(leg)
-				mount.rotation.y = PI if i < 0 else 0.
-				var offset: float = .249+.088*i*j
-				part(mount,SLATE,.134,-.034,0,.384,.117,.127,PUFF)
-				part(mount,ALLOY,offset-.058,-.035,0,.154,.144,.153)
-				var blade := joint(mount,offset+.048,-.199,0)
-				blade.rotation.z = .518
-				part(blade,"d669d2",0,0,0,.209,.442,.165,PINCER)
-				part(blade,SLATE,-.011,.125,.061*i,.071,.069,.061,BAND).rotation.x = PI*.5
-		else:
-			var claw := joint(b,.337*i,0,0)
-			a.wings.append(claw)
-			part(claw,SLATE,.096*i,0,0,.315,.11,.112,PUFF)
-			part(claw,ALLOY,.22*i,0,0,.156,.162,.151)
-			for j in [-1,1]:
-				part(claw,ALLOY,.29*i,.07*j,0,.159,.119,.133,BLOCK).rotation.z = -.57*i*j
-			part(b,GOLD,.175*i,-.275,0,.157,.125,.179,PUFF)
-			part(b,"ff6a30",.175*i,-.344,0,.11,.144,.125,CUT,LED)
-			glow(b,"ff7416",.175*i,-.39,.093,.37,.473,.721)
-
 func _fauna(a: Puppet) -> void:
 	var b := a.body
 	if a.kind == "mossback":
@@ -346,29 +298,36 @@ func _eye(parent: Node3D, x: float,y: float,z: float, size: float) -> void:
 
 func _mossback(a: Puppet) -> void:
 	var b := a.body
-	part(b,"72644d",-.099,-.078,0,1.119,.84,.859,PUFF)
-	for i in [-1,1]:
-		for j in [-1,1]:
-			var leg := joint(b,.373*i-.098+.102*j,-.191,.242*j)
+	# A small six-footed seedling with a moss mantle and a pair of budding leaves.
+	part(b,"58c19e",-.128,-.065,0,.756,.52,.546,PUFF)
+	part(b,"fff2b0",-.086,-.158,.048,.613,.37,.506,OVAL)
+	for i in [-1,0,1]:
+		for side in [-1,1]:
+			var leg := joint(b,-.118+.232*i+.05*side,-.206,.148*side)
 			a.legs.append(leg)
-			part(leg,"65544a",.067*i,-.182,0,.306,.408,.295,PUFF).rotation.z = .247*i
-			part(leg,"998d7c",.041*i,-.088,0,.312,.309,.31,PUFF)
-			for toe in 3:
-				part(leg,"a9977d",i*.078+(toe-1)*.067,-.332,.115,.067,.088,.091,PUFF)
-	for i in 6:
-		var arch := joint(b,-.074,-.13,0)
-		arch.rotation.z = -.94+i*.526
-		part(arch,"659632",0,.464,.036,.504,.318,.681,PUFF)
-		part(arch,["726556","87776b","a59781"][i%3],0,.361,.342,.417,.381,.349,STONE).rotation.z = i*1.52
-		for j in 5:
-			part(arch,["72b011","8aca21","c4dd21"][j%3],.087*j-.157,.472+sin(i+j)*.052,.427,.17,.184,.185,STONE)
-		part(arch,"85ab11",.113,.307,.477,.168,.178,.139,STONE)
-	for i in 2:
-		var shroom := joint(b,-.326+i*.311,.375+.048*i,.053)
-		shroom.rotation.z = .302-.584*i
-		part(shroom,IVORY,0,.082,0,.045,.201,.067,BAND)
-		part(shroom,SUN,0,.171,0,.175,.131,.178,STONE)
-	a.head = joint(b,.426,-.095,.252)
-	part(a.head,"534132",0,0,0,.567,.561,.511)
-	part(a.head,"fcdb90",.039,0,.044,.535,.509,.532)
-	_eye(a.head,.137,.018,.273,.232)
+			part(leg,"67d5a5",0,-.071,0,.154,.218,.173,PUFF)
+			part(leg,"e6ffad",.017,-.142,.016,.18,.122,.18,PUFF)
+	for i in 4:
+		var bush := joint(b,-.426+.124*i,.07+.105*sin(i*.88),.035)
+		bush.rotation.z = .92-.26*i
+		part(bush,"25936f",0,0,0,.31,.327,.581,PUFF)
+		part(bush,"80d451",0,.057,.006,.267,.324,.567,PUFF)
+		part(bush,"d5f568",0,.127,.195,.179,.157,.187,OVAL)
+	a.head = joint(b,.152,.037,.14)
+	var h := a.head
+	part(h,"92e4ab",0,0,0,.691,.60,.59,OVAL)
+	part(h,"fff4b7",.039,-.054,.151,.621,.494,.424,OVAL)
+	var face := joint(h,.057,-.033,.344)
+	face.rotation.y = .22
+	for i in [-1,1]:
+		_eye(face,.143*i,.043,-.004,.137)
+		part(face,"ff8d8a",.198*i,-.039,.002,.088,.044,.036,OVAL,LED)
+		var sprout := joint(h,.155*i,.201,0.)
+		a.wings.append(sprout)
+		var leaf := joint(sprout)
+		leaf.rotation.z = -.62*i
+		part(leaf,"239479",0,.122,0,.141,.319,.117,OVAL)
+		part(leaf,"b2ef59",.022*i,.167,.037,.139,.256,.1,OVAL)
+		part(leaf,"f4ffa0",0,.278,.003,.085,.085,.081,OVAL,LED)
+	part(face,INK,0,-.063,.028,.155,.106,.066,SMILE)
+	part(face,"ff697a",0,-.094,.056,.091,.043,.023,OVAL,LED)

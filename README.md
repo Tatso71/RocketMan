@@ -1,14 +1,32 @@
 # RocketMan
 
-## Ocra arcade · Tempesta elettrica
+## RocketMan arcade · Tempesta elettrica
 
 This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
 
-Collect 50 crystals and befriend all three creatures by getting close to them. Follow the gold markers. Luccivola slightly increases your pickup range, Mossback powers up star bombs and Echofin extends jetpack flight. Keep a combo going to carve longer tunnels. Jump on robots, dash through them or use the lightning ray.
+Start on Ocra or choose **Esc → Cambia pianeta** for Viridia's glowing mushroom galleries or Nox's deep blue fissures. Each destination starts a fresh expedition with its own terrain. The two night sites currently use the same three companions as Ocra. Classic planetary progression is separate.
 
-The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for blue light inside cracked rocks. Loose diamonds fly out, bounce and hover just above the ground until you pass through them. Digging underneath a diamond makes it fall to the next ledge. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. The ladder under the ship is permanent.
+Collect 50 Lumen and meet all three creatures. Follow the gold Biosonar marker. A new friend travels in a bubble with its ability hidden. Return to the lander at the top of the permanent ladder and press **E** to board. When the hatch closes, passengers are deposited for free and the lab opens. Select a species in the lab to study it for 5 Lumen. Select **Porta in missione** to equip a studied companion or **Lascia a bordo** to leave it on the ship. Press **Esc** or select **Torna alla spedizione** to step outside. Hazards pause during both animations. Only equipped companions fly alongside you and apply their skills. The victory menu lets you keep exploring and study the last arrival.
 
-Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. A fully stained suit uses 65% more jetpack fuel. Follow the cyan indicator to a waterfall and stand in the spray to rinse the suit. The falls leave a wet patch and do not fill the tunnels.
+Crystals add to your Lumen wallet and mission total. Purchases only reduce the wallet. The lab offers three upgrades per tool at provisional prices of 5, 10 and 15 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
+
+Keep a combo going to carve longer tunnels. Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
+
+The top-right panel counts individual blue, gold, red, violet and green diamonds collected during the expedition. Each gold diamond gives 2 Lumen and every other colour gives 1. Spending Lumen leaves all five counts intact.
+
+The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for blue light inside cracked rocks. Loose diamonds fly out, bounce and hover just above the ground. The suit magnet pulls nearby diamonds toward you through open space. Its starting range is 1.55 m. Each additional level adds 0.6 m and a faster pull.
+
+Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. The ladder under the ship is permanent.
+
+| Arcade rock | How to dig |
+| --- | --- |
+| Earth and crystal deposits | Ray, dash or star bomb |
+| Stone | Two pulses with the starting ray, one with an upgraded ray or a bomb |
+| Amber fractures | Star bomb only |
+| Compact rock with three steel bands | Ray levels 2, 3 and 4 need three, two and one pulses respectively |
+| Dark hexagonal core | Indestructible. Dig around it |
+
+Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. A fully stained suit uses 65% more jetpack fuel. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
 
 Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only star bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
 
@@ -16,6 +34,7 @@ Opening a reservoir lets its contents spill, fall and level out through connecte
 | --- | --- | --- |
 | Move, climb, swim, aim | WASD or arrows, mouse for independent aim | Left stick, right stick to aim |
 | Build, extend or remove a ladder | L | Y |
+| Enter the lab at the lander door | E | View / Back |
 | Lightning ray | Hold left click or F, aim down to dig below your boots | X |
 | Jump, then fly | Hold Space, land to refill | A |
 | Dash | Shift | RB |
@@ -24,7 +43,7 @@ Opening a reservoir lets its contents spill, fall and level out through connecte
 | Pause, retry, switch to classic | Esc, arrows and Enter | Start, D-pad and A |
 | Toggle audio | M | Y while paused |
 
-Four star bombs can be carried or placed at once. They stay put until triggered. A spent charge regenerates every 3.7 seconds. The score record lasts until you leave the arcade scene.
+Four star bombs can be carried or placed at once. They stay put until triggered. The initial recharge time is 3.7 seconds. The score record lasts until you leave the arcade scene.
 
 [Bussola di Ocra](arcade/music/ocra.ogg) is an original 30-second stereo loop at 128 BPM. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional. The game plays the included track directly.
 

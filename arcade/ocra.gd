@@ -1,6 +1,7 @@
 extends Node3D
 ## Entry point of the independent arcade run. No campaign state or save access.
 const Rush = preload("res://arcade/rush.gd")
+const Blob = preload("res://arcade/cast/blob.gd")
 const Cast = preload("res://arcade/cast/actors.gd")
 const Terrain = preload("res://arcade/rock/terrain.gd")
 const Map = preload("res://arcade/burrow.gd")
@@ -11,7 +12,10 @@ const Instruments = preload("res://arcade/instruments.gd")
 const Earcons = preload("res://arcade/earcons.gd")
 const CLASSIC := "res://scenes/app/game_root.tscn"
 const STEP := 1.0/60
-var s := Rush.new()
+const PASSAGE_SECONDS := 1.36
+const LANDING := Vector2(Map.SHAFT,Rush.HALF.y)
+var destination := "Ocra"
+var s: Rush
 var camera := Camera3D.new()
 var center := Vector2(0,-2.25)
 var terrain := Terrain.new()
@@ -26,8 +30,7 @@ var arc_light := OmniLight3D.new()
 var springs := Waterworks.new()
 var ladders: MeshInstance3D
 var pets: Array[Node3D] = []
-var enemies: Array[Node3D] = []
-var removed: Array[Dictionary] = []
+var enemies: Array[Blob] = []
 var queued := {}
 var pad_id := -1
 var shake := 0.0
@@ -35,8 +38,12 @@ var frame_time := 0.0
 var old_aa: int
 var active := true
 var input_disabled := false
+var entering := false
+var passage_time := 0.
+var passenger_starts: Array[Vector2] = []
 
 func _ready() -> void:
+	s = Rush.new(destination)
 	old_aa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)
@@ -64,11 +71,11 @@ func _ready() -> void:
 	lamp.omni_range = 5.2
 	lamp.light_energy = 2.7
 	add_child(vista)
-	vista.setup()
+	vista.setup(destination)
 	add_child(terrain)
-	terrain.setup(s.world.cells)
+	terrain.setup(s.world.cells,destination)
 	add_child(springs)
-	springs.setup(s.world.falls,s.world.liquid.water,s.world.gas_zones,s.world.liquid.kinds)
+	springs.setup(s.world)
 	add_child(audio)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -80,7 +87,8 @@ func _ready() -> void:
 	for f in s.friends:
 		pets.append(actor(f.kind))
 	for e in s.enemies:
-		var node := actor(e.kind)
+		var node := Blob.new(e.kind)
+		add_child(node)
 		e.index = enemies.size()
 		enemies.append(node)
 	render_run(0)
@@ -118,10 +126,11 @@ func _exit_tree() -> void:
 		get_viewport().msaa_3d = old_aa as Viewport.MSAA
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_node_ready() and hud.started and not s.ended and not input_disabled:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_node_ready() and hud.started and not s.ended and not input_disabled and not hud.paused and not hud.in_transit:
 		pause_run(true)
 
 func pause_run(value: bool) -> void:
+	hud.page = ""
 	hud.paused = value
 	audio.pause_music(value)
 	hud.selected = 0
@@ -130,25 +139,192 @@ func pause_run(value: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.queue_redraw()
 
+func board() -> void:
+	if not hud.in_transit and not hud.paused and not s.ended and s.at_ship():
+		_start_passage(true)
+
+func _start_passage(inward: bool) -> void:
+	entering = inward
+	passage_time = 0.
+	passenger_starts.clear()
+	for f in s.friends:
+		passenger_starts.append(f.p)
+	pause_run(false)
+	hud.started = true
+	hud.in_transit = true
+	hud.toast_time = 0.
+	hud.trail.clear()
+	shake = 0.
+	frame_time = 0.
+	s.charge = 0.
+	s.fork_time = 0.
+	s.thrust = false
+	s.boost = 0.
+	s.buffer = 0.
+	s.climbing = false
+	s.vel = Vector2.ZERO
+	s.squash = 0.
+	s.aim = Vector2(s.facing,0)
+	hero.show()
+	render_run(0.)
+	audio.play("hatch")
+	advance_passage(0.)
+
+# A separate clock keeps the mission, including hazards and timed effects,
+# still until the player has control again. Both directions start closed.
+func advance_passage(dt: float) -> void:
+	if not hud.in_transit:
+		return
+	var last := passage_time/PASSAGE_SECONDS
+	passage_time = minf(passage_time+dt,PASSAGE_SECONDS)
+	var u := passage_time/PASSAGE_SECONDS
+	var open := smoothstep(.035,.29,u)-smoothstep(.72,.93,u)
+	var bump := maxf(0.,u-(.55 if entering else .32))
+	var spring := sin(bump*34.)*exp(-8.*bump)*(1.-smoothstep(.85,1.,u))
+	var click := maxf(0.,u-.93)
+	vista.cabin.passage(open,.043*spring*s.facing,.057*spring+.018*sin(PI*click/.07))
+	if last<.72 and u>=.72:
+		audio.play("hatch",.76,-12.)
+	if last<.93 and u>=.93:
+		audio.play("latch")
+	var t := s.time+passage_time
+	var closeup := smoothstep(0.,.48,u if entering else 1.-u)
+	var zoom := 1.+1.06*closeup
+	var focus := center.lerp(Vector2(Map.SHAFT,1.56),closeup)
+	camera.position = Vector3(focus.x,focus.y,28)
+	camera.size = 12.6/zoom
+	vista.follow(focus,t)
+	hud.scale = Vector2.ONE*zoom
+	hud.position = hud.CENTER*(1.-zoom)
+	hud.update_frame(dt,focus)
+	_cross_sill(t,u)
+	_passengers(t,u)
+	if u>=1.:
+		_finish_passage()
+
+func _cross_sill(t: float, u: float) -> void:
+	var phase := u if entering else 1.-u
+	var align := smoothstep(.03,.38,phase)
+	var depth := smoothstep(.30,.66,phase)
+	var turn := smoothstep(.06,.27,phase)
+	var walk := clampf((u-(.05 if entering else .30))/.62,0.,1.)
+	var hop := clampf((phase-.17)/.32,0.,1.)
+	var sole := (s.pos.y-Rush.HALF.y)*(1.-align)+.18*smoothstep(.22,.40,phase)+.23*sin(PI*hop)
+	var size := Rush.HERO_SCALE*(1.-.22*depth)
+	var x := lerpf(s.pos.x,Map.SHAFT,align)
+	hero.position = Vector3(x,sole+.87*size,(vista.cabin.SHIP.z-.67)*depth)
+	hero.scale = Vector3.ONE*size
+	var impact := maxf(0.,u-(.49 if entering else .83))
+	var landing := .59*sin(impact*39.)*exp(-19.*impact)
+	hero.hatch_pose(t,s.facing,entering,turn,walk,landing)
+	lamp.position = hero.position+Vector3(0,.44,1.3)
+
+func _passengers(t: float, u: float) -> void:
+	var doorway := Vector2(Map.SHAFT,1.71)
+	var parked := LANDING+Vector2(-1.65*s.facing,.46)
+	set_position_xy(buddy,s.buddy.lerp(parked,smoothstep(0.,.56,u)))
+	buddy.pose(t,Vector2.ZERO,s.facing,false,false,s.aim,0.,0.,0.)
+	hud.bubble_scale = 1.-smoothstep(.53,.71,u) if entering else 1.
+	for i in pets.size():
+		var f := s.friends[i]
+		var index := s.squad.find(f.kind)
+		var cargo := s.transporting(f.kind)
+		if not cargo and index<0:
+			continue
+		var stagger := .04*i
+		var travel := smoothstep(.18+stagger,.71,u) if entering else smoothstep(.31+stagger,.89+stagger,u)
+		var end := doorway if entering else LANDING+s.squad_offset(index)
+		f.p = (passenger_starts[i] if entering else doorway).lerp(end,travel)
+		f.p.y += (.44+.09*i)*sin(PI*travel)
+		var size := hud.bubble_scale if entering else smoothstep(.31+stagger,.51+stagger,u)
+		var pet := pets[i]
+		pet.visible = size>.05
+		if pet.visible:
+			set_position_xy(pet,f.p)
+			pet.scale = Vector3.ONE*size*(.37 if cargo else .57)
+			pet.pose(t+f.phase,Vector2.ZERO,s.facing,false,false,Vector2.ZERO,0.,0.,0.)
+
+func _finish_passage() -> void:
+	hud.in_transit = false
+	hud.scale = Vector2.ONE
+	hud.position = Vector2.ZERO
+	hud.bubble_scale = 1.
+	hero.scale = Vector3.ONE*Rush.HERO_SCALE
+	camera.size = 12.6
+	s.pos = LANDING
+	s.buddy = Vector2(buddy.position.x,buddy.position.y)
+	s.grounded = true
+	if entering:
+		s.dock()
+		hero.hide()
+		pause_run(true)
+		hud.page = "lab"
+		hud.notice = ""
+	elif not input_disabled and not get_window().has_focus():
+		pause_run(true)
+	render_run(0.)
+
 func select(index: int) -> void:
-	var action := index+1 if s.ended else index
-	if s.ended and index==1:
-		action = 3
+	if hud.in_transit:
+		return
+	if hud.page=="lab":
+		if index==0:
+			_start_passage(false)
+			return
+		elif index<=s.friends.size():
+			var kind: String = s.friends[index-1].kind
+			if not s.aboard.has(kind):
+				hud.notice = "Porta questa creatura a bordo per studiarla"
+			elif s.studied.has(kind):
+				s.toggle_companion(kind)
+				hud.notice = Rush.NAMES[kind]+(" in squadra" if s.squad.has(kind) else " resta a bordo")
+			elif s.study(kind):
+				hud.notice = Rush.NAMES[kind]+"   ·   "+s.ability(kind)+"   ·   Seleziona per aggiungere alla squadra"
+			else:
+				hud.notice = "Ti mancano %d Lumen per lo studio" % (Rush.STUDY_COST-s.lumen)
+		else:
+			var tool: String = Rush.TOOLS.keys()[index-1-s.friends.size()]
+			if s.upgrade(tool):
+				hud.notice = Rush.TOOLS[tool]+"   ·   Livello %d"%s.levels[tool]
+			else:
+				hud.notice = "Livello massimo" if s.price(tool)==0 else "Ti mancano %d Lumen"%(s.price(tool)-s.lumen)
+		consume()
+		hud.queue_redraw()
+		return
+	if hud.page=="planets":
+		if index==0:
+			hud.page = ""
+			hud.selected = 0
+			hud.queue_redraw()
+		else:
+			restart(Map.SITES.keys()[index-1])
+		return
+	var action: int = index
+	if s.ended:
+		action = [5,1,3,4][index] if s.won else [1,3,4][index]
 	match action:
 		0: pause_run(false)
 		1: restart()
 		2: toggle_audio()
 		3:
+			hud.page = "planets"
+			hud.selected = 0
+			hud.queue_redraw()
+		4:
 			active = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			get_tree().change_scene_to_file(CLASSIC)
+		5:
+			s.continue_exploring()
+			pause_run(false)
 
-func restart() -> void:
+func restart(planet := destination) -> void:
 	var hi := maxi(s.score,hud.hi_score)
 	var mute := audio.muted
 	var pad := hud.pad
 	active = false
 	var next = load("res://arcade/ocra.tscn").instantiate()
+	next.destination = planet
 	next.hud.hi_score = hi
 	next.hud.pad = pad
 	next.audio.muted = mute
@@ -170,7 +346,7 @@ func toggle_audio() -> void:
 	hud.queue_redraw()
 
 func _input(event: InputEvent) -> void:
-	if not active or input_disabled or not is_node_ready():
+	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
@@ -214,10 +390,12 @@ func _input(event: InputEvent) -> void:
 	if k == KEY_M or (menu and b == JOY_BUTTON_Y):
 		toggle_audio()
 	elif k in [KEY_ESCAPE,KEY_P] or b == JOY_BUTTON_START:
-		if not s.ended:
+		if not hud.page.is_empty():
+			select(0)
+		elif not s.ended:
 			pause_run(not hud.paused)
 	elif menu:
-		if k == KEY_R:
+		if k == KEY_R and hud.page.is_empty():
 			restart()
 		elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or b == JOY_BUTTON_A:
 			select(hud.selected)
@@ -226,6 +404,8 @@ func _input(event: InputEvent) -> void:
 		elif k in [KEY_DOWN,KEY_S] or b == JOY_BUTTON_DPAD_DOWN:
 			hud.selected = (hud.selected+1)%hud.labels().size()
 		hud.queue_redraw()
+	elif k == KEY_E or b == JOY_BUTTON_BACK:
+		board()
 	elif k == KEY_SPACE or b == JOY_BUTTON_A:
 		queued.jump = true
 	elif k == KEY_F or b == JOY_BUTTON_X:
@@ -271,6 +451,9 @@ func controls() -> void:
 func _process(dt: float) -> void:
 	if not active or hud.paused or s.ended or input_disabled:
 		return
+	if hud.in_transit:
+		advance_passage(minf(dt,.06))
+		return
 	frame_time += minf(dt,0.12)
 	while frame_time>=STEP and not s.ended:
 		frame_time -= STEP
@@ -280,6 +463,7 @@ func _process(dt: float) -> void:
 func consume() -> void:
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
+		springs.update_falls(s.world)
 		s.changed.clear()
 	for e in s.events:
 		hud.effect(e)
@@ -298,8 +482,8 @@ func consume() -> void:
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
 				hud.toast_time = 1.65
 			"friend":
-				hud.toast = "%s si unisce a te!    +    %s" % [Rush.NAMES[e.value],Rush.GIFTS[e.value]]
-				hud.toast_time = 2.6
+				hud.toast = "%s è in bolla. Scopri la sua abilità a bordo" % Rush.NAMES[e.value]
+				hud.toast_time = 3.2
 			"occupied","empty":
 				hud.toast = "Cella già occupata" if e.kind=="occupied" else "Bombe in ricarica"
 				if s.placed.size() == Rush.MAGAZINE:
@@ -307,12 +491,10 @@ func consume() -> void:
 				hud.toast_time = 1.0
 			"hurt","burst":
 				shake = 0.17
-			"impact","bot":
+			"impact","pop":
 				shake = maxf(shake,0.065)
-				if e.kind=="bot" and e.value>=0:
-					var node := enemies[e.value]
-					set_position_xy(node,e.p)
-					removed.append({"node":node,"v":Vector2(5*s.facing,8),"age":0.0})
+				if e.kind=="pop":
+					enemies[e.value.index].hide()
 			"win","out":
 				audio.pause_music(true)
 				hud.selected = 0
@@ -347,27 +529,19 @@ func render_run(dt: float) -> void:
 		var f := s.friends[i]
 		var pet := pets[i]
 		var joined := s.joined.has(f.kind)
-		pet.visible = onscreen(f.p) and (not joined or not s.world.solid(f.p))
+		var cargo := s.transporting(f.kind)
+		pet.visible = onscreen(f.p) and (not joined or cargo or s.squad.has(f.kind)) and not s.world.solid(f.p)
 		if pet.visible:
 			set_position_xy(pet,f.p)
-			pet.scale = Vector3.ONE*(0.66 if joined else 1.06)
-			pet.pose(s.time+f.phase,s.vel if joined else Vector2(2,0),s.facing if joined else 1.0,false,false,Vector2.ZERO,0,sin(s.time*7)*0.23,0)
+			pet.scale = Vector3.ONE*(.37 if cargo else (.57 if joined else Rush.PET_SCALE))
+			var walking: bool = not joined and f.kind!="luccivola" and not (f.kind=="echofin" and s.world.wet(f.p))
+			var motion: Vector2 = Vector2.ZERO if cargo else (f.v if walking else (s.vel if joined else Vector2(2,0)))
+			pet.pose(s.time+f.phase,motion,s.facing if joined else f.dir,walking and f.v.y==0.,false,Vector2.ZERO,0,sin(s.time*7)*0.23,0)
 	for e in s.enemies:
-		var bot := enemies[e.index]
-		bot.visible = onscreen(e.p)
-		if bot.visible:
-			set_position_xy(bot,e.p)
-			bot.pose(s.time+e.phase,Vector2(e.dir*3,0),e.dir,e.kind=="crab",false,Vector2.ZERO,0,sin(s.time*8+e.phase)*.24,0)
-	for r: Dictionary in removed.duplicate():
-		r.age += dt
-		var node: Node3D = r.node
-		r.v.y -= 24*dt
-		node.position += Vector3(r.v.x,r.v.y,1.0)*dt
-		node.rotation.z += 11*dt
-		node.scale = Vector3.ONE*maxf(.01,1-r.age*1.6)
-		node.visible = r.age < 0.61
-		if not node.visible:
-			removed.erase(r)
+		var blob := enemies[e.index]
+		blob.visible = onscreen(e.p)
+		if blob.visible:
+			blob.pose(s.time,e)
 	hud.toast_time = maxf(0,hud.toast_time-dt)
 	if hud.started:
 		hud.hint_time += dt

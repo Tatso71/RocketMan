@@ -67,6 +67,12 @@ func run() -> void:
 	step(47)
 	check(game.hero.scale.is_equal_approx(Vector3.ONE*.75),"hero is three quarters size")
 	check(game.hero.legs[0].global_position.distance_to(start_leg)<.001,"boots stay planted")
+	var moss = game.pets[1]
+	var bounds := AABB(moss.global_position,Vector3.ZERO)
+	for piece in moss.find_children("*","MeshInstance3D",true,false):
+		if not piece.mesh is QuadMesh:
+			bounds = bounds.merge(piece.global_transform*piece.get_aabb())
+	check(bounds.size.x<1.08 and bounds.size.y<1. and absf(bounds.position.y)<.06,"Mossback fits on a tile with its feet on the surface")
 	focus(Vector2(grid.SHAFT,-4+s.HALF.y))
 	step(31,Vector2(0,1))
 	var boot: Vector3 = game.hero.boots[0].global_position
@@ -104,9 +110,17 @@ func run() -> void:
 	await snap("raggio")
 	step(34)
 	check(s.washing and not s.swimming and s.stain>0,"fall rinses without swimming")
+	check(game.hud.specks.any(func(a): return a.has("rinse")),"washing sheds visible drops from the suit")
 	await snap("lavaggio")
-	step(42)
+	for i in 45:
+		if s.stain<=0:
+			break
+		step(1)
 	check(s.chemical==0 and s.stain==0,"suit fully rinsed")
+	check(game.hud.flashes.any(func(a): return a.color==game.hud.MINT and a.u<.1),"a fresh flash marks full recovery")
+	await snap("tuta-pulita")
+	step(42)
+	check(not game.hud.specks.any(func(a): return a.has("rinse")),"the rinse stops when the suit is clean")
 	press(KEY_L)
 	step(22,Vector2(0,1))
 	check(s.climbing and game.hero.climbing and is_instance_valid(game.ladders),"L adds usable rungs")
@@ -115,6 +129,15 @@ func run() -> void:
 	step(20)
 	await process_frame
 	check(not s.climbing and not is_instance_valid(game.ladders),"L removes the rungs")
+	s.shatter(Vector2(7.5,-9.5),.55)
+	step(1)
+	var waterfall = game.springs._zones[0]
+	check(waterfall.area.position.y==-10 and waterfall.area.end.y==-5,"waterfall extends to the new ledge from the same source")
+	check(waterfall.motes.get_shader_parameter("span")==Vector2(1.4,5.),"spray and waterfall extend together")
+	await snap("cascata-parziale")
+	s.shatter(Vector2(8.5,-9.5),.55)
+	step(1)
+	await snap("cascata-scavata")
 	focus(grid.gas_zones[1].get_center())
 	step(75)
 	check(s.chemical==2 and s.stain>.8,"pink gas reaches the suit")

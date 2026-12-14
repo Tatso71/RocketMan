@@ -14,6 +14,9 @@ var flashes: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var glow: GradientTexture2D
 var trail := PackedVector2Array()
+var rinse_wait := 0.
+var clean_time := 0.
+var bubble_scale := 1.
 
 # ANGLE uploads a separate mesh for each draw_colored_polygon. Small fans
 # and quads share the 2D batch instead, even during large chain reactions.
@@ -79,8 +82,11 @@ func sparkle(p: Vector2, r: float, color: Color) -> void:
 		shape.append(p+Vector2.from_angle(i*PI/4)*r*(0.24 if i%2 else 1.0))
 	fill_shape(shape,color)
 
-func jewel(p: Vector2, r: float, gold: bool, spin: float) -> void:
-	var tint := HONEY if gold else Color("50e2ff")
+func gem_tint(kind: String) -> Color:
+	return Rush.Blobs.COLORS.get(kind,HONEY if kind=="gold" else Color("50e2ff"))
+
+func jewel(p: Vector2, r: float, spin: float, kind := "blue") -> void:
+	var tint := gem_tint(kind)
 	halo(p,r*2.2,Color(tint,0.4))
 	var x := r * (0.63+0.29*absf(sin(spin)))
 	var a := p+Vector2(0,-r)
@@ -90,6 +96,16 @@ func jewel(p: Vector2, r: float, gold: bool, spin: float) -> void:
 	var e := p+Vector2(-x*.87,r*.4)
 	var f := p+Vector2(-x,-r*.34)
 	var mid := p+Vector2(x*sin(spin)*0.46,-r*.16)
+	if kind!="blue":
+		var deep := Color("e57b09") if kind=="gold" else tint.darkened(.32)+Color(0,0,.14,0)
+		fill_shape([a,b,c,d,e,f],tint)
+		fill_shape([a,b,mid,f],tint.lightened(.47))
+		fill_shape([a,mid,f],Color.WHITE)
+		fill_shape([b,c,d,mid],deep)
+		fill_shape([c,d,mid],tint.darkened(.14))
+		fill_shape([mid,d,e],tint.lightened(.46))
+		stroke([a,b,c,d,e,f,a],tint.lightened(.75),maxf(1.,r*.09))
+		return
 	fill_shape([a,b,c,d,e,f],Color("008ced"))
 	fill_shape([a,b,mid,f],tint)
 	fill_shape([a,mid,f],Color.WHITE)
@@ -120,15 +136,24 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"clean":
+			clean_time = 1.
+			flashes.append({"p":e.p,"r":1.12,"u":0.,"color":MINT,"speed":2.65})
+			spray(e.p,14,Color("d4fffc"),3.7,9,false)
 		"chips":
 			spray(e.p,4,Color("b4533b" if e.value==1 else "cf723f"),6.6,10,true)
-		"impact","burst","bot","hurt","friend","dash","win":
-			var c := [HONEY,Color("ff638d"),Color("ffbe44"),Color("ff6252"),MINT,MINT,HONEY][["impact","burst","bot","hurt","friend","dash","win"].find(e.kind)] as Color
+		"pop","rare":
+			var pop: bool = e.kind=="pop"
+			var c: Color = Rush.Blobs.COLORS[e.value.kind if pop else e.value]
+			flashes.append({"p":e.p,"r":1.12 if pop else .58,"u":0.,"color":c,"speed":3.6})
+			spray(e.p,15 if pop else 7,c,5.6 if pop else 2.8,9,false)
+		"acid_hit":
+			spray(e.p,10,Rush.Blobs.COLORS.green,3.8,7,false)
+		"impact","burst","hurt","friend","dash","win":
+			var c := [HONEY,Color("ff638d"),Color("ff6252"),MINT,MINT,HONEY][["impact","burst","hurt","friend","dash","win"].find(e.kind)] as Color
 			var rad: float = e.value if e.kind == "burst" else 1.32
 			flashes.append({"p":e.p,"r":rad,"u":0.0,"color":c,"speed":2.4 if e.kind=="burst" else 3.65})
 			spray(e.p,36 if e.kind=="burst" else 13,c,rad*5.2,10,false)
-			if e.kind=="bot":
-				spray(e.p,10,Color("a64fb4"),7,11,true)
 		"collect":
 			spray(e.p,3,MINT,1.9,6,false)
 		"land","jump":
@@ -136,6 +161,18 @@ func effect(e: Dictionary) -> void:
 
 func update_frame(dt: float, camera: Vector2) -> void:
 	center = camera
+	clean_time = 0. if s.stain>0. else maxf(0.,clean_time-dt)
+	if s.washing and s.stain>0. and dt>0.:
+		rinse_wait -= dt
+		if rinse_wait<=0. and specks.size()<299:
+			rinse_wait = .047
+			for side in [-1,1]:
+				var start := s.pos+Vector2(side*.24,rng.randf_range(-.12,.42))
+				var v := Vector2(side*rng.randf_range(1.1,2.4),rng.randf_range(.6,1.9))
+				specks.append({"p":start,"v":v,"life":.32,"total":.32,"c":Rush.GAS_TINT[s.chemical],
+						"size":rng.randf_range(2.6,4.6),"shard":false,"rinse":true})
+	else:
+		rinse_wait = 0.
 	for i in range(specks.size()-1,-1,-1):
 		var a: Dictionary = specks[i]
 		a.life -= dt
@@ -143,7 +180,7 @@ func update_frame(dt: float, camera: Vector2) -> void:
 			specks.remove_at(i)
 		else:
 			a.p += a.v*dt
-			a.v.y -= dt*(20 if a.shard else 4)
+			a.v.y -= dt*(20 if a.shard or a.has("rinse") else 4)
 	for i in range(flashes.size()-1,-1,-1):
 		var a: Dictionary = flashes[i]
 		a.u += dt*a.speed
@@ -201,12 +238,68 @@ func electric_arc() -> void:
 		var n := Vector2.from_angle(2.4*j+s.time*3)
 		segment(end+n*(8+u*19),end+n*(11+u*28),Color(MINT,1-u),2.6)
 
+func _bead(p: Vector2, size: float, tint: Color) -> void:
+	disc(p,size,tint.lightened(.54))
+	disc(p,size*.86,tint)
+	disc(p-Vector2(.23,.44)*size,size*.26,Color.WHITE)
+
+func _blob_details() -> void:
+	for h: Dictionary in s.blobs.hazards:
+		var p := screen(h.p)
+		var c: Color = Rush.Blobs.COLORS[h.kind]
+		if h.kind=="green":
+			var tail: Vector2 = h.v*FLIP
+			halo(p,24,Color(c,.6))
+			_bead(p-tail*3.,3.,c)
+			_bead(p-tail*1.8,5.,c)
+			_bead(p,9.,c)
+		else:
+			var u := clampf(h.life,0.,1.)
+			var r := Rush.Blobs.MIST_RADIUS*SCALE
+			for i in 3:
+				var a: float = i*TAU/3.+s.time*1.7+h.p.x
+				var offset := Vector2.from_angle(a)*r*.35
+				halo(p+offset,r,Color(c,.52*u))
+				disc(p+offset*1.5,2.*u,Color("ffbaff",u))
+	for e: Dictionary in s.enemies:
+		var p := screen(e.p)
+		if p.x< -80 or p.x>1360 or p.y< -80 or p.y>800:
+			continue
+		var t: float = s.time+e.phase
+		var half: Vector2 = Rush.Blobs.HALF[e.kind]
+		p.y += e.charge*half.y*SCALE*.32
+		# The same faceted cut stays visible after the jelly bursts.
+		var gem := p+Vector2(sin(t*3.)*1.5,cos(t*4.)*2.)
+		jewel(gem,11.8+1.6*e.charge,t*2.,e.kind)
+		var blink := pow(maxf(0.,cos(t*3.)),14.)
+		if blink>.02:
+			sparkle(gem+Vector2(-6,-5),6.*blink,Color.WHITE)
+
 func _draw() -> void:
 	if not s:
 		return
+	for cell: Vector2i in s.world.wear:
+		var cut := screen(Vector2(cell)+Vector2(.5,.5))
+		if not Rect2(-32,-32,1344,784).has_point(cut):
+			continue
+		for i in 2+int(s.world.wear[cell]):
+			var axis := Vector2.from_angle(cell.x+cell.y+i*2.35)
+			var kink := cut+axis*10.+axis.orthogonal()*4.
+			stroke([cut,kink,cut+axis*21.],Color("120f29"),3.8)
+			stroke([cut,kink,cut+axis*21.],Color("ffcc8d"),1.1)
 	for i in range(1,trail.size()):
 		segment(screen(trail[i-1]),screen(trail[i]),Color(MINT,.06*i),1.85*i)
 	for f: Dictionary in s.friends:
+		if bubble_scale>.05 and s.transporting(f.kind) and not s.world.solid(f.p):
+			var radius := 17.+.7*sin(s.time*4.+f.phase)
+			draw_set_transform(screen(f.p),0.,Vector2.ONE*bubble_scale)
+			halo(Vector2.ZERO,27,Color("65e9ff3a"))
+			disc(Vector2.ZERO,radius,Color("48cdf532"))
+			stroke_arc(Vector2.ZERO,radius,0.,TAU,32,Color("9ef8fff2"),1.4)
+			stroke_arc(Vector2.ZERO,radius-2.,.43,1.93,16,Color("cba2ffaa"),2.)
+			stroke_arc(Vector2.ZERO,radius-3.,3.7,4.35,12,Color.WHITE,2.4)
+			disc(Vector2(2,-13),1.6,Color.WHITE)
+			draw_set_transform(Vector2.ZERO,0.)
 		if s.joined.has(f.kind):
 			continue
 		var p := screen(f.p)
@@ -219,14 +312,22 @@ func _draw() -> void:
 		var tip := p-Vector2(0,y)
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("142937"),8)
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("ffe678"),4)
+	_blob_details()
 	for g: Dictionary in s.loot:
 		var p := screen(g.p)
 		if p.x< -20 or p.x>1300 or p.y< -20 or p.y>740:
 			continue
 		var a := s.time*3+float(g.p.x)
+		var kind := Rush.gem_kind(g)
+		var tint := gem_tint(kind)
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
-		if launch>0. and not g.v.is_zero_approx():
-			segment(p,p-Vector2(g.v.x,-g.v.y)*3.2,Color(.25,.79,1.,.72*launch),3)
+		if g.has("pull"):
+			var tail: Vector2 = g.v*FLIP*2.35
+			segment(p,p-tail,Color(tint,.52),3.6)
+			segment(p,p-tail*.75,Color(.8,1.,1.,.9),1.6)
+			sparkle(p-tail,3.8,Color(.84,1.,1.,.9))
+		elif launch>0. and not g.v.is_zero_approx():
+			segment(p,p-Vector2(g.v.x,-g.v.y)*3.2,Color(tint,.72*launch),3)
 			sparkle(p,18*launch,Color(.81,.98,1.,launch))
 		if g.has("floor_y"):
 			var shade := screen(Vector2(g.p.x,g.floor_y))
@@ -236,9 +337,9 @@ func _draw() -> void:
 			var glint := pow(maxf(0.,cos(s.time*3.1+g.phase)),12.)
 			if glint>.05:
 				sparkle(p+Vector2(-6,-6),6.*glint,Color(.82,1.,1.,glint))
-		elif not g.has("launch"):
+		elif not g.has("launch") and not g.has("pull"):
 			p.y += 3*sin(a)
-		jewel(p,(10 if g.value==1 else 12)+launch*4,g.value>1,a+launch*8)
+		jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
 	for b: Vector2 in s.placed:
 		var p := screen(b)
 		var pulse := .5+.5*sin(s.time*8.0+b.x)
@@ -261,7 +362,10 @@ func _draw() -> void:
 	for a: Dictionary in specks:
 		var r := maxf(.4,float(a.size)*minf(1,a.life*5))
 		var p := screen(a.p)
-		if a.shard:
+		if a.has("rinse"):
+			disc(p,r,a.c.lerp(MINT,1.-a.life/a.total))
+			disc(p+Vector2(-.3,-.3)*r,r*.34,Color.WHITE)
+		elif a.shard:
 			var v := Vector2.from_angle(a.life*12)*r
 			var w := v.orthogonal()*.73
 			fill_shape([p-v,p+w,p+v,p-w],a.c)

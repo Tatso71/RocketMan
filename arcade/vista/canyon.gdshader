@@ -4,6 +4,8 @@ render_mode unshaded, cull_disabled, fog_disabled;
 uniform float clock;
 uniform float haze;
 uniform bool wind;
+uniform bool night;
+uniform bool nox;
 varying vec3 p;
 
 void vertex() {
@@ -36,5 +38,9 @@ void fragment() {
 		rock = mix(rock,dust,haze);
 	}
 	rock *= mix(vec3(0.72,0.59,0.74),vec3(1.0),smoothstep(0.0,0.22,p.y+0.03));
+	if (night) {
+		vec3 mist = nox ? vec3(.22,.15,.46) : vec3(.06,.32,.49);
+		rock = vec3(.012,.019,.082) + mist*(haze*1.14+.24)*pow(rock.r,1.8);
+	}
 	ALBEDO = OUTPUT_IS_SRGB ? rock : pow(rock,vec3(2.2));
 }

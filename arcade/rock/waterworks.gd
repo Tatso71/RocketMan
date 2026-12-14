@@ -9,6 +9,9 @@ const Liquid = preload("res://arcade/rock/fluid_surface.gd")
 
 class Zone extends Node3D:
 	var area: Rect2
+	var sheet := QuadMesh.new()
+	var spray: MeshInstance3D
+	var offsets := Vector3.ZERO
 	var medium := ShaderMaterial.new()
 	var motes := ShaderMaterial.new()
 
@@ -17,14 +20,26 @@ var _particles: ArrayMesh
 var _liquid := Liquid.new()
 
 
-func setup(falls: Array[Rect2], water: Dictionary, gas_zones: Array[Rect2], kinds: Dictionary) -> void:
+func setup(world) -> void:
 	_particles = _spray_mesh()
 	add_child(_liquid)
-	_liquid.setup(water, kinds)
-	for area in falls:
+	_liquid.setup(world.liquid.water, world.liquid.kinds, world.cells)
+	for area in world.falls:
 		_build(area, Medium.FALL)
-	for i in gas_zones.size():
-		_build(gas_zones[i], Medium.GAS, i%2 == 1)
+	update_falls(world)
+	for i in world.gas_zones.size():
+		_build(world.gas_zones[i], Medium.GAS, i%2 == 1)
+
+
+func update_falls(world) -> void:
+	for i in world.falls.size():
+		var zone := _zones[i]
+		if zone.area!=world.falls[i]:
+			_fit(zone,world.falls[i],Medium.FALL)
+		if zone.offsets!=world.fall_offsets[i]:
+			zone.offsets = world.fall_offsets[i]
+			zone.medium.set_shader_parameter("floor_offsets",zone.offsets)
+			zone.motes.set_shader_parameter("floor_offsets",zone.offsets)
 
 
 func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:
@@ -42,29 +57,32 @@ func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:
 
 func _build(area: Rect2, kind: Medium, pink := false) -> void:
 	var zone := Zone.new()
-	zone.area = area
-	zone.position = Vector3(area.get_center().x, area.get_center().y, 0)
 	add_child(zone)
 	_zones.append(zone)
 
-	var sheet := QuadMesh.new()
-	var margin: Vector2 = [Vector2(1.95,.6),Vector2(.96,.96)][kind]
-	sheet.size = area.size + margin
 	zone.medium.shader = SURFACES[kind]
-	zone.medium.set_shader_parameter("span", area.size)
-	_zone_mesh(zone, sheet, zone.medium, -1.32)
-	_zone_mesh(zone, sheet, zone.medium, 1.15)
+	_zone_mesh(zone, zone.sheet, zone.medium, -1.32)
+	_zone_mesh(zone, zone.sheet, zone.medium, 1.15)
 
 	zone.motes.shader = MOTES
-	zone.motes.set_shader_parameter("span", area.size)
 	zone.motes.set_shader_parameter("kind", kind)
 	zone.motes.render_priority = 1
 	if kind == Medium.GAS:
 		zone.medium.set_shader_parameter("pink", pink)
 		zone.motes.set_shader_parameter("pink", pink)
-	var spray := _zone_mesh(zone, _particles, zone.motes, 1.3)
-	spray.custom_aabb = AABB(Vector3(-sheet.size.x*.5, -sheet.size.y*.5, -.6),
-			Vector3(sheet.size.x, sheet.size.y, 1.2))
+	zone.spray = _zone_mesh(zone, _particles, zone.motes, 1.3)
+	_fit(zone,area,kind)
+
+
+func _fit(zone: Zone, area: Rect2, kind: Medium) -> void:
+	zone.area = area
+	zone.position = Vector3(area.get_center().x,area.get_center().y,0)
+	var margin: Vector2 = [Vector2(1.95,.6),Vector2(.96,.96)][kind]
+	var size := area.size+margin
+	zone.sheet.size = size
+	zone.medium.set_shader_parameter("span",area.size)
+	zone.motes.set_shader_parameter("span",area.size)
+	zone.spray.custom_aabb = AABB(Vector3(-size.x*.5,-size.y*.5,-.6),Vector3(size.x,size.y,1.2))
 
 
 func _zone_mesh(zone: Zone, mesh: Mesh, material: ShaderMaterial, z: float) -> MeshInstance3D:
