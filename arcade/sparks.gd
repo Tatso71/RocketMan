@@ -15,6 +15,7 @@ var rng := RandomNumberGenerator.new()
 var glow: GradientTexture2D
 var trail := PackedVector2Array()
 var rinse_wait := 0.
+var smoke_wait := 0.
 var clean_time := 0.
 var bubble_scale := 1.
 
@@ -159,6 +160,32 @@ func effect(e: Dictionary) -> void:
 		"land","jump":
 			spray(e.p,5,Color("e18e62"),2.6,5,true)
 
+func exhaust(dt: float, jets: Array[Node3D]) -> void:
+	if not s.thrust or s.stain<=0. or s.washing:
+		smoke_wait = 0.
+		return
+	smoke_wait -= dt
+	if dt<=0. or smoke_wait>0. or specks.size()+jets.size()>300:
+		return
+	smoke_wait = lerpf(.23,.095,s.stain)
+	for jet in jets:
+		# Follow the animated nozzle, then let each puff drift in world space.
+		var tip := jet.to_global(Vector3(0,-.8,0))
+		var dir := -jet.global_basis.y.normalized()
+		var velocity := Vector2(dir.x+rng.randf_range(-.45,.45),dir.y)*2.
+		var life := rng.randf_range(.33,.47)
+		specks.append({"p":Vector2(tip.x,tip.y),"v":velocity,"life":life,"total":life,
+				"size":rng.randf_range(9.,13.)*(.65+.35*s.stain),"smoke":true})
+
+func _puff(p: Vector2, size: float, u: float) -> void:
+	var radius := size*(.4+u)
+	var opacity := .86*(1.-smoothstep(.18,1.,u))
+	var ash := Color("454158").lerp(Color("acacc1"),u)
+	halo(p,radius*1.6,Color(.1,.08,.2,opacity*.7))
+	disc(p,radius*.85,Color(ash,opacity))
+	disc(p+Vector2(.6,.11)*radius,radius*.55,Color(ash,opacity*.92))
+	disc(p-Vector2(.29,.27)*radius,radius*.61,Color(ash.lightened(.23),opacity))
+
 func update_frame(dt: float, camera: Vector2) -> void:
 	center = camera
 	clean_time = 0. if s.stain>0. else maxf(0.,clean_time-dt)
@@ -176,11 +203,14 @@ func update_frame(dt: float, camera: Vector2) -> void:
 	for i in range(specks.size()-1,-1,-1):
 		var a: Dictionary = specks[i]
 		a.life -= dt
-		if a.life <= 0:
+		if a.life <= 0 or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
 			specks.remove_at(i)
 		else:
 			a.p += a.v*dt
-			a.v.y -= dt*(20 if a.shard or a.has("rinse") else 4)
+			if a.has("smoke"):
+				a.v.y += dt*6.
+			else:
+				a.v.y -= dt*(20 if a.shard or a.has("rinse") else 4)
 	for i in range(flashes.size()-1,-1,-1):
 		var a: Dictionary = flashes[i]
 		a.u += dt*a.speed
@@ -201,7 +231,8 @@ func bolt(a: Vector2, b: Vector2, strength: float, seed_value: int, branches := 
 	if total < 3.0:
 		return
 	var count := clampi(ceili(total/13),3,38)
-	var normal := a.direction_to(b).orthogonal()
+	var along := a.direction_to(b)
+	var normal := along.orthogonal()
 	var path := PackedVector2Array([a])
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
@@ -209,10 +240,15 @@ func bolt(a: Vector2, b: Vector2, strength: float, seed_value: int, branches := 
 	var amplitude := minf(11,total*.09)*strength
 	for i in range(1,count):
 		var u := float(i)/count
-		var point := a.lerp(b,u)+normal*random.randf_range(-amplitude,amplitude)
+		var remaining := total*(1.-u)
+		var jitter := minf(amplitude,remaining*.36)
+		var point := a.lerp(b,u)+normal*random.randf_range(-jitter,jitter)
 		path.append(point)
-		if branches and i%5==2:
-			var tip := point+a.direction_to(b)*random.randf_range(14,39)+normal*random.randf_range(-40,40)
+		if branches and i%5==2 and remaining>18.:
+			var sprig := along*random.randf_range(14,39)+normal*random.randf_range(-40,40)
+			var origin := center+(point-CENTER)*FLIP/SCALE
+			var length := s.world.reach(origin,sprig.normalized()*FLIP,minf(sprig.length(),remaining*.8)/SCALE)
+			var tip := point+sprig.normalized()*length*SCALE
 			bolt(point,tip,.45,seed_value+i,false)
 	path.append(b)
 	stroke(path,Color("7134fc78"),glow_width*1.65)
@@ -221,7 +257,10 @@ func bolt(a: Vector2, b: Vector2, strength: float, seed_value: int, branches := 
 	stroke(path,Color.WHITE,maxf(.92,strength*2.7))
 
 func electric_arc() -> void:
-	var start := screen(s.pos+s.aim*Rush.TIP)
+	var muzzle := s.pos+s.aim*Rush.TIP
+	if (s.endpoint-muzzle).dot(s.aim)<0. or not s.world.clear_path(s.pos,muzzle):
+		muzzle = s.endpoint
+	var start := screen(muzzle)
 	var end := screen(s.endpoint)
 	var phase := floori(s.time*31.0)
 	var intensity := .77+.23*sin(s.time*56)
@@ -362,7 +401,9 @@ func _draw() -> void:
 	for a: Dictionary in specks:
 		var r := maxf(.4,float(a.size)*minf(1,a.life*5))
 		var p := screen(a.p)
-		if a.has("rinse"):
+		if a.has("smoke"):
+			_puff(p,a.size,1.-a.life/a.total)
+		elif a.has("rinse"):
 			disc(p,r,a.c.lerp(MINT,1.-a.life/a.total))
 			disc(p+Vector2(-.3,-.3)*r,r*.34,Color.WHITE)
 		elif a.shard:

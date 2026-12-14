@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
 uniform vec2 span;
+uniform float bend;
 uniform vec3 floor_offsets = vec3(0.);
 varying vec2 point;
 
@@ -22,11 +23,14 @@ void fragment() {
 	float y = point.y + span.y*.5-floor_offsets[int(clamp(column,0.,2.))];
 	if (y < -.12) { discard; }
 	// The stream bends over the rock lip. Strands accelerate downhill.
-	float x = (point.x + .21 * exp(-4.0*max(drop,0.)) + .035*sin(t*2.1-.6*drop)) / span.x;
+	float lip = exp(-4.0*max(drop,0.));
+	float x = (point.x + bend*lip + .035*sin(t*2.1-.6*drop)) / span.x;
+	// A narrow dark spring fans out over the wet stone before turning down.
+	float inlet = drop+.042-.35*x*x+.014*sin(22.*x+t*3.);
 	float lane = floor(x*37.);
 	float edge = abs(x) + .053*hash(lane) + .014*sin(drop*4.+t*7.);
 	float width = .50 - .046*exp(-2.*abs(y-.8)) + .048*exp(-y*4.);
-	float stream = (1.-smoothstep(width-.07,width+.04,edge)) * smoothstep(-.06,.02,drop);
+	float stream = (1.-smoothstep(width-.07,width+.04,edge+.103*lip)) * smoothstep(-.018,.027,inlet);
 	float v = sqrt(max(0.,drop)+.15);
 	float stripe = fract(hash(lane)-v*.92+t*(.92+.33*hash(lane+3.)));
 	float glint = smoothstep(.54,.91,stripe) * (.28+.72*hash(lane*2.1));
@@ -39,7 +43,9 @@ void fragment() {
 	float haze = exp(-3.5*x*x)*smoothstep(-.15,.28,drop);
 	vec3 cyan = mix(vec3(.015,.33,.72),vec3(.04,.90,.93),.76-abs(x)+.13*sin(12.*x+t*1.6));
 	cyan += (.65*glint+.23*thread)*vec3(.88,.96,1.);
-	cyan += .38 * exp(-22.*abs(drop));
+	float crest = inlet-.125+.02*sin(17.*x+t*4.);
+	cyan *= mix(vec3(.07,.31,.52),vec3(1.),smoothstep(0.,.17,inlet));
+	cyan += vec3(.45,.64,.65)*exp(-45.*abs(crest))*(.45+.55*thread);
 	float opacity;
 	if (MODEL_MATRIX[3].z > 0.) {
 		// Thin runoff over the floor and a translucent curtain over the suit.
@@ -51,5 +57,5 @@ void fragment() {
 		cyan += spray * vec3(.51,.71,.83);
 	}
 	ALBEDO = OUTPUT_IS_SRGB ? cyan : pow(cyan,vec3(2.2));
-	ALPHA = clamp(opacity,0.,1.) * smoothstep(-.117,-.057,y) * smoothstep(-.1,.0,drop);
+	ALPHA = clamp(opacity,0.,1.) * smoothstep(-.117,-.057,y) * smoothstep(-.11,-.06,drop);
 }

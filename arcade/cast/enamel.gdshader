@@ -17,12 +17,15 @@ void vertex() {
 void fragment() {
 	vec3 base = grouped ? COLOR.rgb : tint;
 	float sheen = grouped ? COLOR.a * 4. - 1. : gloss;
-	// Blotches follow the suit fabric through articulation and changes of direction.
+	// A solid tint reads at a distance. Patches of gloss stay on the
+	// moving suit panels, leaving rubber, lights and visor glass readable.
 	if (stain.a > .001 && sheen >= 0. && base.r > .49) {
-		vec3 p = local_point * 21.;
+		vec3 p = local_point * 13.;
 		float spread = sin(p.x+.7*cos(p.y)) + sin(p.y+p.z) + .4*cos(2.6*p.z-p.x);
-		float mask = smoothstep(.57,.84,spread+.7*stain.a);
-		base = mix(base,stain.rgb,mask*smoothstep(0.,.52,stain.a));
+		float mask = smoothstep(.32,.54,spread);
+		vec3 coat = mix(stain.rgb * vec3(.77,.85,.85),stain.rgb * 1.18,mask);
+		base = mix(base,coat,stain.a);
+		sheen += .45*mask*stain.a;
 	}
 	vec3 n = normalize(surface_normal);
 	float ndv = abs(n.z);

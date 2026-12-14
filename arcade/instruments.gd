@@ -6,6 +6,7 @@ const INK := Color("07172b")
 const CREAM := Color("fff3d4")
 const YELLOW := Color("ffd461")
 const COLLECTION := Rect2(945,17,316,93)
+const ROBBIE_SECONDS := 4.5
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
@@ -22,6 +23,7 @@ var pad := false
 var muted := false
 var toast := ""
 var toast_time := 0.0
+var robbie_time := 0.
 var hi_score := 0
 var started := false
 var hint_time := 0.0
@@ -81,12 +83,14 @@ func heart(p: Vector2, filled: bool) -> void:
 		stroke_arc(p+Vector2(-7.3,-4.5),5.2,3.55,5.25,10,Color("ffedce"),2.8)
 
 func helmet(p: Vector2) -> void:
+	var tint := s.suit_tint()
+	var shell := Color("ffad0b").lerp(Color(tint,1.),tint.a)
 	disc(p,41,CREAM)
 	disc(p,38,INK)
-	disc(p,33,Color("b94c14"))
-	disc(p-Vector2(0,3),31,Color("ffad0b"))
-	stroke_arc(p-Vector2(0,1),30,3.28,5.35,22,Color("ffe579"),3.6)
-	box(Rect2(p+Vector2(-22,-17),Vector2(52,42)),18,Color("8e4214"))
+	disc(p,33,Color("b94c14").lerp(shell.darkened(.42),tint.a))
+	disc(p-Vector2(0,3),31,shell)
+	stroke_arc(p-Vector2(0,1),30,3.28,5.35,22,Color("ffe579").lerp(shell.lightened(.55),tint.a),3.6)
+	box(Rect2(p+Vector2(-22,-17),Vector2(52,42)),18,Color("8e4214").lerp(shell.darkened(.53),tint.a))
 	box(Rect2(p+Vector2(-20,-16),Vector2(49,38)),17,Color("052040"))
 	box(Rect2(p+Vector2(-16,-13),Vector2(41,25)),12,Color("065178"))
 	box(Rect2(p+Vector2(-15,-11),Vector2(36,6)),3,Color("25cdf3"))
@@ -128,13 +132,6 @@ func _draw() -> void:
 		stroke_arc(pointer,9,0,TAU,24,INK,4)
 		stroke_arc(pointer,9,0,TAU,24,CREAM,2)
 		disc(pointer,2,YELLOW)
-	if s.combo>1 and not s.ended:
-		var p := screen(s.pos)+Vector2(77*s.facing,-92)
-		p = p.clamp(Vector2(50,124),Vector2(1220,602))
-		title("x%d"%s.combo,p,32+int(10*s.combo_time/2.25),YELLOW,7)
-		var bar := 54*s.combo_time/2.25
-		segment(p+Vector2(-27,29),p+Vector2(27,29),INK,6)
-		segment(p+Vector2(-27,29),p+Vector2(bar-27,29),MINT,3)
 	panel(Rect2(24,18,214,65),30)
 	helmet(Vector2(54,50))
 	for i in 3:
@@ -157,13 +154,9 @@ func _draw() -> void:
 		if (s.washing and s.stain>0.) or clean_time>0.:
 			_wash_feedback()
 		elif s.stain>0:
-			var tint: Color = Rush.GAS_TINT[s.chemical]
-			panel(Rect2(20,99,201,37),17)
-			draw_texture_rect(gas_icon,Rect2(25,102,31,31),false)
-			title("Tuta",Vector2(77,116),15,CREAM,0,false)
-			box(Rect2(101,113,61,9),4,Color("2e4862"))
-			box(Rect2(101,113,maxf(2,61*s.stain),9),1,tint)
-			title("%d%%"%ceili(s.stain*100),Vector2(189,116),14,tint,0,false)
+			_stain_meter()
+			if robbie_time>0.:
+				_robbie_warning()
 		var p := Vector2(57,659)
 		panel(Rect2(18,620,78,78),39)
 		draw_texture_rect(drop_icon if s.swimming else ray_icon,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
@@ -183,7 +176,9 @@ func _draw() -> void:
 			title(a[1],Vector2(a[0],688),15,NAVY,0,false)
 		if s.boost_wait>0:
 			stroke_arc(Vector2(57,659),34,-PI/2,-PI/2+TAU*(1-s.boost_wait/0.95),36,MINT,3)
-		if s.at_ship():
+		if s.at_ship() and not started:
+			hint("↓  Scendi dalla scala     ← →  Esplora     View  Laboratorio" if pad else "↓  Scendi dalla scala     ← →  Esplora     E  Laboratorio",YELLOW)
+		elif s.at_ship():
 			hint("View    Laboratorio di bordo" if pad else "E    Laboratorio di bordo   ·   Studio e potenziamenti",YELLOW)
 		elif s.acid>0 and s.placed.is_empty():
 			if s.swimming:
@@ -206,11 +201,50 @@ func _draw() -> void:
 			hint("Trova 3 amici e raccogli %d Lumen su %s"%[Rush.GOAL,s.world.planet],YELLOW)
 		elif s.has_ladder():
 			hint("Sali o scendi dalla scala con ↑ e ↓")
-		elif s.stain>0:
-			hint("Il jetpack consuma di più. Cerca la cascata",MINT)
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
 	else:
 		menu()
+
+func _stain_meter() -> void:
+	var tint: Color = Rush.GAS_TINT[s.chemical]
+	# Pulse the frame and fill without changing the level or hiding the number.
+	var pulse := .5+.5*cos(s.time*TAU*1.2)
+	var frame := Rect2(20,99,216,39)
+	box(frame.grow(2.+3.*pulse),22,Color(tint,.08+.35*pulse))
+	box(frame,19,tint.lerp(Color.WHITE,pulse*.55))
+	box(frame.grow(-3),16,INK)
+	draw_texture_rect(gas_icon,Rect2(25,103,31,31),false)
+	title("Tuta",Vector2(76,118),15,CREAM,0,false)
+	var bar := Rect2(101,113,76,11)
+	box(bar.grow(2),7,INK.lerp(tint,.12+.68*pulse))
+	box(bar,5,Color("2e4862"))
+	bar.size.x = maxf(2.,bar.size.x*s.stain)
+	box(bar,minf(5.,bar.size.x*.5),tint.lerp(Color.WHITE,.58*pulse))
+	title("%d%%"%ceili(s.stain*100),Vector2(204,118),15,tint,0,false)
+
+func _robbie_warning() -> void:
+	var bot := screen(s.buddy)
+	var hero := screen(s.pos)
+	var side := clampf((bot.x-hero.x)/80.,-1.,1.)
+	var p := bot+Vector2(68.*side,-95.)
+	var covers_hero := absf(p.x-hero.x)<148. and absf(p.y-hero.y)<96.
+	var radio := s.world.solid(s.buddy) or not Rect2(152,172,976,415).has_point(p) or covers_hero
+	if radio:
+		p = Vector2(158,215)
+	var bounds := Rect2(p-Vector2(138,44),Vector2(276,88))
+	var paper := Color("fff7de")
+	box(bounds.grow(3),21,INK)
+	if not radio:
+		var tail := Vector2(bot.x,bounds.end.y)
+		fill_shape([tail+Vector2(-16,0),tail+Vector2(16,0),tail+Vector2(0,27)],INK)
+		fill_shape([tail+Vector2(-13,-3),tail+Vector2(13,-3),tail+Vector2(0,21)],paper)
+	box(bounds,18,paper)
+	var label := p-Vector2(76,44)
+	box(Rect2(label-Vector2(44,12),Vector2(88,24)),12,INK)
+	title("ROBBIE",label,14,MINT,0,false)
+	title("Jetpack intasato!",p-Vector2(0,20),18,INK,0,false)
+	title("Spinge meno e consuma di più.",p+Vector2(0,2),16,INK,0,false)
+	title("Lava la tuta sotto una cascata.",p+Vector2(0,24),16,Color("075466"),0,false)
 
 func _wash_feedback() -> void:
 	var p := screen(s.pos)
@@ -382,7 +416,7 @@ func menu() -> void:
 	if page=="planets":
 		caption = "Scegli il pianeta"
 	title(caption,Vector2(640,194),39,YELLOW,4)
-	title("%s punti    •    %d blocchi    •    Combo x%d" % [s.score,s.dug,s.best],Vector2(640,242),18,CREAM,0,false)
+	title("%d punti    •    %d blocchi" % [s.score,s.dug],Vector2(640,242),18,CREAM,0,false)
 	if page=="planets":
 		title("Scegli dove iniziare una nuova spedizione.",Vector2(640,279),19,MINT,0,false)
 		title("Ripartirai senza cristalli, studi o potenziamenti.",Vector2(640,313),16,CREAM,0,false)

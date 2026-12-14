@@ -9,6 +9,11 @@ uniform bool night;
 uniform bool nox;
 varying vec3 p;
 
+// Material IDs from Burrow. UV.y varies the finish between neighbouring faces.
+const int CORE = 5;
+const int COMPACT = 6;
+const int BRECCIA = 7;
+
 void vertex() {
 	p = VERTEX;
 }
@@ -25,6 +30,33 @@ float grain(vec2 v) {
 	f = f*f*(3.0-2.0*f);
 	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
 	           mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+
+// Angular fragments embedded in a darker matrix. The two nearest
+// distances define the fracture between adjoining pieces.
+vec3 breccia(vec2 point, vec3 matrix) {
+	vec2 grid = floor(point);
+	vec2 f = fract(point);
+	vec2 dist = vec2(8.);
+	float tint = 0.;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 cell = vec2(float(x),float(y));
+			vec2 key = grid + cell;
+			vec2 offset = cell + .14 + .72*vec2(hash(key),hash(key+19.7)) - f;
+			float d = dot(offset,offset);
+			if (d < dist.x) {
+				dist = vec2(d,dist.x);
+				tint = hash(key+5.23);
+			} else {
+				dist.y = min(dist.y,d);
+			}
+		}
+	}
+	float gap = dist.y-dist.x;
+	vec3 pebble = mix(vec3(.58,.195,.125),vec3(.99,.74,.43),tint*tint);
+	if (night) { pebble *= vec3(.82,.78,.87); }
+	return mix(matrix,pebble,smoothstep(.04,.16,gap)*(.67+.33*tint));
 }
 
 void fragment() {
@@ -52,6 +84,24 @@ void fragment() {
 		float grit = grain(q*26.);
 		float dust = grain(q*58.);
 		float band = grain(vec2(q.x*1.6,(q.y+q.x*.24+coarse*.03)*8.));
+		int rock = int(round(UV.x));
+		if (rock == COMPACT) {
+			// Tilted seams run through the whole formation, including its bevels.
+			float bed = q.y-.21*q.x+.091*grain(q*1.8)+.021*coarse;
+			float strata = fract(bed*4.2+.16*sin(bed*9.1)+.09*sin(q.x*1.54+bed*3.));
+			color *= .72+.40*grain(vec2(q.x*.62,bed*14.));
+			color *= .59+.41*smoothstep(.01,.20,strata);
+			color += vec3(.26,.32,.34)*smoothstep(.76,.97,strata);
+		} else if (rock == BRECCIA) {
+			color = breccia(q*vec2(3.35,4.2)+coarse*.19,color);
+		} else if (rock == CORE) {
+			// A glassy fracture reflects broad cold streaks across black facets.
+			float reflection = fract(q.x*.89-q.y*.61+n.x*.26+UV.y);
+			float sheen = 1.-smoothstep(.01,.24,abs(reflection-.61));
+			float rim = pow(1.-abs(n.z),2.);
+			color += vec3(.24,.35,.55)*(sheen*.66+rim*1.45);
+			color += vec3(.38,.51,.73)*(1.-smoothstep(.0,.034,abs(reflection-.72)));
+		}
 		color *= 0.72+coarse*.12+grit*.17+dust*.17+band*.10;
 		float glow = max(0.0,sun-0.64);
 		color *= 0.67 + sun * 0.5;

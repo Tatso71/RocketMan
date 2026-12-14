@@ -17,6 +17,7 @@ var _texture: ImageTexture
 var _rng := RandomNumberGenerator.new()
 var _vertices := PackedVector3Array()
 var _colors := PackedColorArray()
+var _rock_data := PackedVector2Array()
 var _planet := "Ocra"
 var _spores := ShaderMaterial.new()
 var _glows: Array[Vector3] = []
@@ -117,10 +118,13 @@ func _bake() -> ArrayMesh:
 	channels.resize(Mesh.ARRAY_MAX)
 	channels[Mesh.ARRAY_VERTEX] = _vertices
 	channels[Mesh.ARRAY_COLOR] = _colors
+	_rock_data.resize(_vertices.size())
+	channels[Mesh.ARRAY_TEX_UV] = _rock_data
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, channels)
 	_vertices = PackedVector3Array()
 	_colors = PackedColorArray()
+	_rock_data = PackedVector2Array()
 	return mesh
 
 
@@ -208,11 +212,11 @@ func _block(pos: Vector2i, kind: int) -> void:
 		elif kind==Map.STONE:
 			body = Color("262151" if nox else "162c51")
 	if kind==Map.CORE:
-		body = Color("191b32")
+		body = Color("111329")
 	elif kind==Map.COMPACT:
-		body = Color("626681" if _planet=="Ocra" else "424975")
+		body = Color("8297ae" if _planet=="Ocra" else "5c779b")
 	elif kind==Map.BRECCIA:
-		body = Color("843a2a" if _planet=="Ocra" else "633048")
+		body = Color("75302b" if _planet=="Ocra" else "512439")
 	var top := not wall and not _cells.has(pos + Vector2i.DOWN)
 	var length := _rng.randf_range(0.27,0.45)
 	var rim := PackedVector3Array()
@@ -236,11 +240,13 @@ func _block(pos: Vector2i, kind: int) -> void:
 		_tri(a,b,center,body*.36)
 		if a != pts[i*2]:
 			_tri(pts[i*2],a,center,body*.38)
+	var special := kind in [Map.BRECCIA,Map.COMPACT,Map.CORE]
+	var first_face := _vertices.size()
 	var peak := center + Vector3(_rng.randf_range(-.18,.18),_rng.randf_range(-.14,.14),length+.08)
 	for i in 8:
 		var j := (i+1)%8
 		var tint := body
-		if i == 4 and top:
+		if i == 4 and top and not special:
 			tint = Color("eb853f").lerp(Color("8481df"),depth)
 			if _planet!="Ocra":
 				tint = Color("8062c7" if _planet=="Nox" else "339dbe")
@@ -251,6 +257,13 @@ func _block(pos: Vector2i, kind: int) -> void:
 			_colors[-2] = body * (1.0 + (face[j].y-center.y)*.45)
 	if wall:
 		return
+	if special:
+		# Each triangle keeps its material up to the chipped edge of its own cell.
+		# World position keeps the grain continuous across neighbouring blocks.
+		_rock_data.resize(_vertices.size())
+		var tag := Vector2(kind,hash(pos)%997/997.)
+		for vertex in range(first_face,_vertices.size()):
+			_rock_data[vertex] = tag
 	# Thin glints and tapered hairline fractures follow individual planes.
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
 	if _planet!="Ocra":
@@ -262,10 +275,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var branch := crack.lerp(peak,_rng.randf_range(.26,.66)) + Vector3.BACK*.005
 	_tri(crack,crack.lerp(face[edge],.069)+Vector3.BACK*.006,branch,body*.38)
 	_tri(branch,branch.lerp(peak,.13),peak.lerp(face[edge],.28)+Vector3.BACK*.004,body*.42)
-	if kind == 3 or kind == 4:
+	if kind == Map.CYAN or kind == Map.GOLD:
 		_vein(peak,face,kind==Map.GOLD,body)
-	elif kind in [Map.BRECCIA,Map.COMPACT,Map.CORE]:
-		_strata_mark(kind,center)
 	if top:
 		for i in _rng.randi_range(1,4):
 			var r := _rng.randf_range(.032,.122)
@@ -277,37 +288,6 @@ func _block(pos: Vector2i, kind: int) -> void:
 	for i in 4:
 		if not _cells.has(pos + EDGES[i]) and (i == 0 or pos.y < -1):
 			_cave_lip(pos,i,depth)
-
-
-func _strata_mark(kind: int, center: Vector3) -> void:
-	var hub := Vector3(center.x,center.y,.79)
-	if kind==Map.COMPACT:
-		# Three overlapping steel-blue layers.
-		for i in 3:
-			var p := hub+Vector3(0.,(i-1)*.135,.002*i)
-			var a := p+Vector3(-.29,.08,0)
-			var b := p+Vector3(.28,.11,0)
-			_tri(a,b,p+Vector3(0,-.085,0),Color("202642"))
-			_tri(a,b,p+Vector3(0,-.022,.003),Color("a7c7f5"))
-	elif kind==Map.BRECCIA:
-		# Amber seams form a broken star with a dark hollow in the middle.
-		for i in 5:
-			var axis := Vector2.from_angle(i*TAU/5.+.18)
-			var v := Vector3(axis.x,axis.y,0)
-			var side := Vector3(-axis.y,axis.x,0)
-			var end := hub+v*_rng.randf_range(.27,.40)
-			_tri(hub-side*.118,hub+side*.118,end,Color("3a1723"))
-			var start := hub+v*.09+Vector3.BACK*.005
-			_tri(start-side*.052,start+side*.049,end,Color(1.,.63,.085,.1))
-	else:
-		# Dark, continuous hexagonal plates on anchor rock.
-		for i in 6:
-			var a := Vector2.from_angle(i*TAU/6.)
-			var b := Vector2.from_angle((i+1)*TAU/6.)
-			var va := Vector3(a.x,a.y,0.)
-			var vb := Vector3(b.x,b.y,0.)
-			_quad(hub+va*.35,hub+vb*.35,hub+vb*.28,hub+va*.28,Color("898da2" if i<3 else "48485e"))
-			_tri(hub+va*.28,hub+vb*.28,hub+Vector3.BACK*.05,Color("18182e"))
 
 
 func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
