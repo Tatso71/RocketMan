@@ -1,5 +1,7 @@
 {
 	"arcade": {
+		"air_seconds": 12.0,
+		"air_warning": 0.3,
 		"blob_drops": {
 			"green": "assets/ui/items/blob_green.svg",
 			"red": "assets/ui/items/blob_red.svg",
@@ -8,6 +10,20 @@
 		"currency": "lumen",
 		"goal": 50,
 		"icon": "assets/ui/items/lumen.svg",
+		"lake_access": {
+			"Nox": {
+				"companion": "luccivola",
+				"ray": 2
+			},
+			"Ocra": {
+				"companion": "luccivola",
+				"ray": 2
+			},
+			"Viridia": {
+				"companion": "sporello",
+				"filter": 2
+			}
+		},
 		"station": "Laboratorio di bordo",
 		"study_cost": 5,
 		"tools": {

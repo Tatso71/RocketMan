@@ -137,6 +137,9 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"unseal":
+			spray(e.p,23,Color("beff56"),3.2,8.,false)
+			flashes.append({"p":e.p,"r":1.23,"u":0.,"color":MINT,"speed":2.4})
 		"clean":
 			clean_time = 1.
 			flashes.append({"p":e.p,"r":1.12,"u":0.,"color":MINT,"speed":2.65})
@@ -339,10 +342,14 @@ func _draw() -> void:
 			stroke_arc(Vector2.ZERO,radius-3.,3.7,4.35,12,Color.WHITE,2.4)
 			disc(Vector2(2,-13),1.6,Color.WHITE)
 			draw_set_transform(Vector2.ZERO,0.)
-		if s.joined.has(f.kind):
+		if s.joined.has(f.kind) or not f.seen:
 			continue
 		var p := screen(f.p)
 		if f.kind=="luccivola":
+			if f.flee>0.:
+				for i in 10:
+					var trail_pos := p+Vector2(-f.dir*(17.+i*7.),7.*sin(s.time*19.-i*.6))
+					sparkle(trail_pos,6.-i*.42,Color(HONEY,1.-i*.085))
 			halo(p,86+sin(s.time*3)*6,Color("caff633f"))
 			for j in 8:
 				var phase: float = j*1.44+s.time

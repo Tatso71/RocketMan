@@ -8,12 +8,15 @@ const GOLD := 4
 const CORE := 5
 const COMPACT := 6
 const BRECCIA := 7
+const ROOTS := 8
+const SPORES := 9
+const Site = preload("res://arcade/sites.gd")
 enum Tool { RAY, DASH, BOMB }
 const LEFT := -48
 const RIGHT := 48
 const BOTTOM := -48
 const SHAFT := -6.5
-const SITES := {"Ocra":"Collina calma","Viridia":"Foresta di micelio","Nox":"Cratere d’ombra"}
+const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
 const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
 var planet: String
 const RUNG := 1.0/3
@@ -23,31 +26,13 @@ var cells := {}
 var wear := {}
 var resisted := {}
 var ladders := {}
-# Room coordinates use metres with the origin at the bottom left.
-# Only the initial shape of each reservoir is fixed.
-var falls: Array[Rect2] = [
-	Rect2(7.25,-9,1.4,4), Rect2(-20.1,-15,1.4,3), Rect2(9.2,-16,1.4,3),
-	Rect2(-6.2,-21,1.4,4), Rect2(24.6,-29,1.4,3), Rect2(-19.1,-34,1.4,3),
-	Rect2(3.2,-38,1.4,3), Rect2(34.1,-42,1.4,4), Rect2(-37.1,-41,1.4,3)
-]
-# A 1.4 m curtain crosses two or three columns. Heights above its lowest
-# impact point are shared by the wash volume and both waterfall shaders.
+var site: Site
+var falls: Array[Rect2]
 var fall_offsets: Array[Vector3] = []
-var pools: Array[Rect2] = [
-	Rect2(-13,-10,5,2.4), Rect2(14,-23,6,2.65), Rect2(27,-17,5,2.5),
-	Rect2(-29,-25,6,2.5), Rect2(-5,-33,6,2.5), Rect2(17,-42,5,2.5),
-	Rect2(-7,-15,5,2.12), Rect2(22,-17,4,2.25)
-]
-var pool_kinds: Array[int] = [0,0,1,2,0,1,1,2]
-var gas_zones: Array[Rect2] = [
-	Rect2(5.18,-3.98,3.35,2.58), Rect2(-5.65,-8.98,3.18,2.3),
-	Rect2(-17.7,-7.95,3.18,2.5), Rect2(16.1,-9.98,3.8,2.75),
-	Rect2(5.25,-15.99,3.0,2.34), Rect2(-13.7,-21,3.6,2.48),
-	Rect2(9.23,-22.95,3.4,2.46), Rect2(-21.7,-27.9,3.6,2.75),
-	Rect2(18.34,-28.96,3.5,2.6), Rect2(-15.9,-34,3.8,2.54),
-	Rect2(-40.5,-41,3.13,2.6), Rect2(5.25,-38,3.44,2.35),
-	Rect2(30.3,-42,3.15,3.05), Rect2(-2.2,-46,3.68,2.4)
-]
+var pools: Array[Rect2]
+var pool_kinds: Array[int]
+var gas_zones: Array[Rect2]
+var gates: Array[Vector2i] = []
 
 func _init(seed_value := 71, destination := "Ocra") -> void:
 	planet = destination
@@ -68,41 +53,55 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 			if x == LEFT or x == RIGHT - 1 or y == BOTTOM:
 				block = CORE
 			cells[Vector2i(x, y)] = block
-	# Cave floors + left and right limits (right, ceiling exclusive).
-	_open([
-		Rect2i(-8,-4,11,3), Rect2i(-7,-1,1,1), Rect2i(5,-4,6,3),
-		Rect2i(-6,-9,8,3), Rect2i(5,-9,5,4), Rect2i(-13,-10,5,4),
-		Rect2i(-18,-8,4,3), Rect2i(16,-10,6,4), Rect2i(19,-6,2,1),
-		Rect2i(-22,-15,5,3), Rect2i(-16,-15,3,2), Rect2i(-7,-15,5,3),
-		Rect2i(5,-16,7,3), Rect2i(22,-17,4,3), Rect2i(27,-17,5,4),
-		Rect2i(-29,-25,6,4), Rect2i(-14,-21,6,3), Rect2i(-8,-21,7,4),
-		Rect2i(9,-23,4,3), Rect2i(14,-23,6,5), Rect2i(-22,-28,6,3),
-		Rect2i(2,-29,4,2), Rect2i(18,-29,5,3), Rect2i(24,-29,4,3),
-		Rect2i(-32,-7,4,3), Rect2i(29,-9,4,3), Rect2i(-39,-17,5,3),
-		Rect2i(37,-16,4,3), Rect2i(-20,-34,8,3),
-		Rect2i(-5,-33,6,4), Rect2i(2,-38,7,3), Rect2i(-41,-41,6,3),
-		Rect2i(17,-42,5,4), Rect2i(30,-42,6,4), Rect2i(-3,-46,6,3)
-	])
+	site = Site.new(planet)
+	falls = site.falls
+	pools = site.pools
+	pool_kinds = site.pool_kinds
+	gas_zones = site.gas_zones
+	_open(site.rooms)
 	for cell: Vector2i in [Vector2i(3,-3),Vector2i(4,-4),Vector2i(-1,-5),Vector2i(0,-6),Vector2i(-10,-5),Vector2i(-8,-10),Vector2i(9,-10),Vector2i(4,-7)]:
 		if cells.has(cell):
 			cells[cell] = CYAN
-	cells[Vector2i(3,-4)] = GOLD
-	if planet=="Viridia":
-		# Mushroom galleries connected by short vertical chimneys.
-		_open([Rect2i(-15,-4,8,2),Rect2i(-15,-6,2,4),Rect2i(1,-9,5,3),
-			Rect2i(10,-8,6,2),Rect2i(3,-15,3,7),Rect2i(-16,-15,10,2),
-			Rect2i(-14,-21,2,6),Rect2i(12,-24,2,8)])
-		gas_zones.append(Rect2(-13,-3.98,3,1.94))
-		gas_zones.append(Rect2(10.3,-7.98,3.2,1.94))
-	elif planet=="Nox":
-		# Narrow fissures leading to wider chambers deep in the crater.
-		_open([Rect2i(-6,-8,2,4),Rect2i(9,-7,2,4),Rect2i(-6,-13,2,5),
-			Rect2i(12,-16,3,9),Rect2i(-11,-22,3,10),Rect2i(-18,-31,10,3),
-			Rect2i(3,-29,3,10),Rect2i(18,-36,3,12),Rect2i(-12,-38,15,3)])
+	if cells.has(Vector2i(3,-4)):
+		cells[Vector2i(3,-4)] = GOLD
 	_strata(seed_value)
+	_enclose_lake()
 	liquid = Liquid.new(cells,pools,pool_kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
+
+# A continuous shell stops digging around the two entrances. Both open
+# above the waterline so a player can use the ray and climb back out.
+func _enclose_lake() -> void:
+	var lake := site.lake
+	var shell := lake.grow(1)
+	for x in range(shell.position.x,shell.end.x):
+		for y in range(shell.position.y,shell.end.y):
+			var cell := Vector2i(x,y)
+			if not lake.has_point(cell):
+				cells[cell] = CORE
+			elif cells.has(cell):
+				cells[cell] = DIRT
+	for side in 2:
+		var gate := Vector2i(shell.position.x if side==0 else lake.end.x,lake.end.y-2)
+		gates.append(gate)
+		var material := COMPACT if side==0 else ROOTS
+		if planet=="Viridia":
+			material = SPORES
+		elif planet=="Nox":
+			material = ROOTS if side==0 else COMPACT
+		cells[gate] = material
+		cells[gate+Vector2i.DOWN] = material
+
+func open_gate(gate: Vector2i) -> Array[Vector2i]:
+	var opened: Array[Vector2i] = []
+	if gates.has(gate) and cells.get(gate) in [ROOTS,SPORES]:
+		for cell: Vector2i in [gate,gate+Vector2i.DOWN]:
+			cells.erase(cell)
+			opened.append(cell)
+		_update_falls()
+		liquid.wake()
+	return opened
 
 func _open(rooms: Array[Rect2i]) -> void:
 	for r in rooms:
@@ -110,8 +109,7 @@ func _open(rooms: Array[Rect2i]) -> void:
 			for y in range(r.position.y,r.end.y):
 				cells.erase(Vector2i(x,y))
 
-# Short seams outside the introductory route. Leave all reservoirs, ladders,
-# crystal deposits and the permanent perimeter intact.
+# Break up the diggable rock without covering existing open tunnels.
 func _strata(seed_value: int) -> void:
 	var strata := RandomNumberGenerator.new()
 	strata.seed = seed_value+917
@@ -125,11 +123,6 @@ func _strata(seed_value: int) -> void:
 				material = CORE
 			for i in strata.randi_range(2,4):
 				var c := start+Vector2i(i,0)
-				if c.x>=-3 and c.x<=20 and c.y>=-24:
-					continue
-				# Keep the introductory diving basin drainable with a star bomb.
-				if pools[1].grow(5.).has_point(Vector2(c)):
-					continue
 				if cells.get(c) in [DIRT,STONE]:
 					cells[c] = material
 	# Two optional side passages demonstrate each tool near the landing site.
@@ -171,7 +164,7 @@ func cloud(p: Vector2) -> int:
 		var area := gas_zones[i]
 		var radial := (p-area.get_center())*2.0/area.size
 		if radial.length_squared() <= 1.0:
-			return i%2+1
+			return site.gas_kinds[i]
 	return 0
 
 func fixed_ladder(c: Vector2i) -> bool:
@@ -266,7 +259,7 @@ func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
 	return reach(a,a.direction_to(b),distance,target)>=distance
 
 func required_hits(kind: int, tool: Tool, level: int) -> int:
-	if kind==CORE:
+	if kind in [CORE,ROOTS,SPORES]:
 		return 0
 	if kind==BRECCIA:
 		return 1 if tool==Tool.BOMB else 0

@@ -240,7 +240,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 		_tri(a,b,center,body*.36)
 		if a != pts[i*2]:
 			_tri(pts[i*2],a,center,body*.38)
-	var special := kind in [Map.BRECCIA,Map.COMPACT,Map.CORE]
+	var special := kind in [Map.BRECCIA,Map.COMPACT,Map.CORE,Map.ROOTS,Map.SPORES]
 	var first_face := _vertices.size()
 	var peak := center + Vector3(_rng.randf_range(-.18,.18),_rng.randf_range(-.14,.14),length+.08)
 	for i in 8:

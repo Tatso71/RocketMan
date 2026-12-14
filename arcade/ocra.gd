@@ -488,6 +488,12 @@ func consume() -> void:
 			"friend":
 				hud.toast = "%s è in bolla. Scopri la sua abilità a bordo" % Rush.NAMES[e.value]
 				hud.toast_time = 3.2
+			"chase":
+				hud.toast = "Sta scappando! Segui la scia luminosa"
+				hud.toast_time = 1.8
+			"unseal":
+				hud.toast = "Le spore si diradano!" if e.value==Map.SPORES else "Le radici si aprono alla luce!"
+				hud.toast_time = 2.
 			"occupied","empty":
 				hud.toast = "Cella già occupata" if e.kind=="occupied" else "Bombe in ricarica"
 				if s.placed.size() == Rush.MAGAZINE:
@@ -536,7 +542,7 @@ func render_run(dt: float) -> void:
 		var pet := pets[i]
 		var joined := s.joined.has(f.kind)
 		var cargo := s.transporting(f.kind)
-		pet.visible = onscreen(f.p) and (not joined or cargo or s.squad.has(f.kind)) and not s.world.solid(f.p)
+		pet.visible = onscreen(f.p) and (cargo or s.squad.has(f.kind) or (not joined and f.seen)) and not s.world.solid(f.p)
 		if pet.visible:
 			set_position_xy(pet,f.p)
 			pet.scale = Vector3.ONE*(.37 if cargo else (.57 if joined else Rush.PET_SCALE))

@@ -1,43 +1,36 @@
-# Ocra arcade · Poteri dei compagni
-
-**Già giocabile in arcade.** Una creatura appena incontrata ti accompagna in una bolla. Al portello della nave premi E per depositarla gratuitamente. Puoi tornare più tardi se ti mancano i Lumen. Lo studio rivela il potere e il menu permette di scegliere chi portare in missione. Solo i compagni selezionati volano al seguito e conferiscono i loro bonus. Oggi puoi portare tutti e tre. Gli animali non producono cristalli. I blob sono anomalie energetiche che racchiudono una gemma.
-
-**Proposta da provare in futuro.** Le affinità, il limite di due compagni e i poteri combinati descritti qui restano idee per la modalità arcade.
+# Spedizioni arcade · Animali e poteri
 
 [Tavola delle 36 creature](../../assets/design/concepts/creatures-36-alien.png) · [Nomi e habitat](creatures.md)
 
-## Due compagni in viaggio
+## Già giocabile
 
-Ogni creatura incontrata rimane tua amica. Scegline al massimo due da portare con te. Ciascuna ti presta un potere. Alcune coppie sbloccano anche una mossa che nasce dal modo in cui giochi, senza un nuovo tasto.
+Ogni spedizione nasconde tre animali. Il Biosonar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
 
-Il terzo amico ti aspetta sulla nave e conta comunque per l'obiettivo della partita. Puoi cambiare squadra alla nave. Quando incontri una nuova creatura puoi invitarla subito o rimandare la scelta.
+Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 Lumen e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
 
-## Prima prova su Ocra
-
-| Compagno | Potere attuale | Segnale da provare |
+| Compagno | Dove vive | Effetto in squadra |
 | --- | --- | --- |
-| Luccivola | Il magnete attira le gemme da più lontano | Le antenne lampeggiano quando agganci una gemma |
-| Mossback | Le bombe stellari scavano una zona più ampia | Le foglie si aprono prima dello scoppio |
-| Echofin | Il jetpack consuma meno carburante | Le pinne si illuminano durante il volo |
+| Luccivola | Tutti e tre i siti | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
+| Mossback | Ocra e Nox | Aumenta il raggio di scavo delle bombe. |
+| Sporello | Viridia | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
+| Echofin | Tutti e tre i laghi | Prolunga l’autonomia del jetpack. |
 
-| Coppia | Mossa proposta |
-| --- | --- |
-| Luccivola + Mossback | **Pioggia di stelle**. Dopo uno scoppio, il magnete richiama per un istante i diamanti appena liberati. La roccia integra continua a bloccarli. |
-| Luccivola + Echofin | **Scia luminosa**. Raccogliere una gemma in volo restituisce un breve impulso al jetpack, una sola volta prima di atterrare. |
-| Mossback + Echofin | **Bolla di risalita**. Uno scoppio sott'acqua lascia una corrente di bolle che ti riporta in superficie se ci nuoti dentro. |
+Si possono portare tutti e tre gli amici del sito. I poteri agiscono ognuno sul proprio sistema. Con Mossback e Luccivola uno scoppio apre più roccia e il magnete richiama le gemme appena uscite. Lo stesso richiamo funziona con il raggio. Questa regola evita di progettare una mossa per ognuna delle 630 coppie possibili del catalogo. I cristalli vengono dalla roccia, dalle gallerie e dai blob. Le specie pacifiche danno solo abilità.
 
-## Quando due creature non vanno d'accordo
+## Il ritorno alla nave
 
-Terrei compatibili i tre amici iniziali per far scoprire le combinazioni. Introdurrei la prima rivalità quando il giocatore ha già altre possibilità di scelta.
+Il lago è racchiuso da un guscio di nucleo indistruttibile. Quando scopri un varco, la guida ti aiuta a ritrovarlo. Puoi prepararti alla nave anche prima di visitarlo. Il primo potenziamento dello strumento e lo studio del compagno costano entrambi 5 Lumen. Un varco aperto rimane percorribile per tutta la spedizione.
 
-Per esempio, Brinotto ama il gelo e si scioglie di caldo accanto a Lavillo. Se scegli Lavillo mentre Brinotto è in squadra, i due si allontanano nella schermata di selezione e compare un avviso.
+| Sito | Percorso con strumento | Percorso con compagno |
+| --- | --- | --- |
+| Ocra · Terrazze di ambra | Raggio 2 a sinistra | Luccivola alle radici a destra |
+| Viridia · Foresta di micelio | Filtro 2 a entrambi i lati | Sporello a entrambi i lati |
+| Nox · Abissi d’ombra | Raggio 2 a destra | Luccivola alle radici a sinistra |
 
-> Brinotto ha troppo caldo vicino a Lavillo. Vuoi far riposare Brinotto sulla nave?
+Il settore allagato di Nox conserva funghi luminosi e pozzi al buio. Pelagia resta il pianeta oceanico del catalogo. Il casco ha 12 secondi di aria in acqua e acido, su tutti i siti. Al 30% Robbie avverte il giocatore. A zero si perde un cuore e poi un altro ogni tre secondi. Bastano 1,25 secondi con il casco all’aria per una ricarica completa. Le cascate lavano la tuta senza consumare ossigeno.
 
-Mostra entrambe le creature e il potere che cambierà prima dello scambio. La rivalità vale in entrambe le direzioni. Lascia sempre la possibilità di tenere la squadra attuale. Nessun amico perso e nessuna penalità nascosta.
+## Proposte per prove future
 
-## Da decidere dopo la prova
-
-- Se il ritorno alla nave interrompe troppo la corsa, provare gli scambi durante la pausa.
-- Tenere distinti il livello del magnete della tuta e il bonus di Luccivola. Decidere in seguito quali risorse spendere, i costi e il limite dei potenziamenti.
-- Verificare che ogni galleria e ogni obiettivo restino raggiungibili con una sola creatura attiva.
+- Misurare quanto tempo richiede il rientro e quante volte il giocatore perde il percorso. Valutare scorciatoie permanenti all’interno della singola spedizione.
+- Provare due posti in squadra solo quando la scelta offre alternative utili. Verificare che ogni lago rimanga accessibile con un solo compagno.
+- Valutare poche incompatibilità esplicite legate all’habitat. Per esempio Brinotto soffre il calore di Lavillo. Prima di ogni scambio mostrare entrambi i poteri e lasciare la scelta al giocatore.

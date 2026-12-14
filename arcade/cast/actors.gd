@@ -21,6 +21,8 @@ func make(kind: String) -> Node3D:
 			_storm_orb(a)
 		"robbie":
 			_robbie(a)
+		"sporello":
+			_sporello(a)
 		"luccivola", "mossback", "echofin":
 			_fauna(a)
 		_:
@@ -295,6 +297,35 @@ func _eye(parent: Node3D, x: float,y: float,z: float, size: float) -> void:
 	part(p,INK,0,0,0,1.,1.24,.75,OVAL,.35)
 	part(p,"ffffff",-.15,.23,.326,.298,.324,.16,OVAL,LED)
 	part(p,"4888dc",.187,-.211,.299,.165,.161,.102,OVAL,LED)
+
+func _sporello(a: Puppet) -> void:
+	# A many-legged mushroom with a scalloped violet cap and warm gills.
+	a.head = joint(a.body,0,.06,.02)
+	var h := a.head
+	part(h,"ffdfa8",0,0,0,.61,.55,.55,PUFF)
+	var face := joint(h,.075,-.025,.266)
+	face.rotation.y = .3
+	for side in [-1,1]:
+		_eye(face,.113*side,.018,0,.097)
+		part(face,"ff809e",.17*side,-.053,0,.073,.035,.02,OVAL,LED)
+		for i in 3:
+			var leg := joint(a.body,(i-1)*.233,-.098,.124*side)
+			a.legs.append(leg)
+			part(leg,"b256b6",.033*(i-1),-.085,0,.105,.27,.11,PUFF)
+			part(leg,"ffcfb0",.068*(i-1),-.228,0,.143,.17,.14,PUFF)
+	part(face,INK,0,-.071,.034,.128,.088,.055,SMILE)
+	part(face,"ff5277",0,-.096,.051,.081,.039,.022,OVAL,LED)
+	part(h,"8937d6",0,.258,0,1.04,.5,.92,OVAL)
+	for i in 10:
+		var petal := joint(h)
+		petal.rotation.y = i*TAU/10.
+		var lobe := joint(petal,0,.234,.358)
+		lobe.rotation.x = .55
+		part(lobe,"d157f6",0,0,0,.31,.234,.482,PUFF)
+		part(lobe,"ff994d",0,-.061,.012,.305,.154,.476,PUFF)
+		part(lobe,"fff591",0,-.087,.207,.092,.063,.078,OVAL,LED)
+		part(lobe,"ffdefb",0,.124,.042,.087,.043,.115,OVAL,LED)
+	glow(h,"ffb550",0,.08,-.2,1.43,1.06,.36)
 
 func _mossback(a: Puppet) -> void:
 	var b := a.body

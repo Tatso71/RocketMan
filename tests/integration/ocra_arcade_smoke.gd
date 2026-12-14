@@ -50,15 +50,16 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	await disembark()
-	var initial_wait: float = game.s.enemies[0].wait
+	var patrol: Dictionary = game.s.enemies.filter(func(e): return e.p.distance_to(game.s.pos)<12.).front()
+	var initial_wait: float = patrol.wait
 	for i in 12:
 		game.controls()
 		game.render_run(game.STEP)
-	check(game.s.enemies[0].wait==initial_wait and game.hud.hint_time==0.,"safe while reading the first prompt")
+	check(patrol.wait==initial_wait and game.hud.hint_time==0.,"safe while reading the first prompt")
 	await snap("arrivo")
 	game.queued.jump = true
 	game.controls()
-	check(game.hud.started and game.s.vel.y>0. and game.s.enemies[0].wait<initial_wait,"first input starts play immediately")
+	check(game.hud.started and game.s.vel.y>0. and patrol.wait<initial_wait,"first input starts play immediately")
 	step(60)
 	descend()
 	step(3,Vector2.RIGHT,Vector2.RIGHT,true)
@@ -96,7 +97,7 @@ func run() -> void:
 	step(28,Vector2.ZERO,Vector2(0,-1),true)
 	step(15)
 	check(game.s.pos.y < -4.5,"dig vertically and fall into a second gallery")
-	check(game.s.joined.has("luccivola"),"befriend Luccivola")
+	check(game.s.joined.is_empty() and not game.pets[0].visible,"the landing shaft does not reveal the hidden roost")
 	step(83,Vector2.ZERO,Vector2(0,1),true,false,true)
 	check(game.s.pos.y > -3.2 and game.s.fuel<1.0,"jetpack climbs out through the hole with lightning enabled")
 	await snap("risalita")

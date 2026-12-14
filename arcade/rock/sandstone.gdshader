@@ -13,6 +13,8 @@ varying vec3 p;
 const int CORE = 5;
 const int COMPACT = 6;
 const int BRECCIA = 7;
+const int ROOTS = 8;
+const int SPORES = 9;
 
 void vertex() {
 	p = VERTEX;
@@ -85,7 +87,21 @@ void fragment() {
 		float dust = grain(q*58.);
 		float band = grain(vec2(q.x*1.6,(q.y+q.x*.24+coarse*.03)*8.));
 		int rock = int(round(UV.x));
-		if (rock == COMPACT) {
+		if (rock == ROOTS || rock == SPORES) {
+			// Winding, luminous tendrils or dense pulsing fungal tissue.
+			float wave = sin(q.y*4.6+sin(q.y*1.7)+.18*sin(TIME*2.));
+			float vine = abs(sin(9.*q.x+1.6*wave+.2*coarse));
+			float edge = 1.-smoothstep(.2,.8,vine);
+			float pulse = .5+.5*sin(q.y*5.-3.*TIME+wave);
+			vec3 fibre = mix(vec3(.02,.15,.19),vec3(.11,.76,.53),edge);
+			fibre += vec3(.72,1.,.31)*(1.-smoothstep(.08,.26,vine))*(.33+.67*pulse);
+			if (rock == SPORES) {
+				float pod = grain(q*5.+vec2(.5*wave,TIME*.6));
+				fibre = mix(vec3(.05,.23,.19),vec3(.63,1.,.12),smoothstep(.13,.74,pod));
+				fibre += vec3(.46,.93,.12)*smoothstep(.54,.65,pod)*pulse;
+			}
+			color = fibre;
+		} else if (rock == COMPACT) {
 			// Tilted seams run through the whole formation, including its bevels.
 			float bed = q.y-.21*q.x+.091*grain(q*1.8)+.021*coarse;
 			float strata = fract(bed*4.2+.16*sin(bed*9.1)+.09*sin(q.x*1.54+bed*3.));

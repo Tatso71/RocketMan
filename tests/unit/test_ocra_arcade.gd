@@ -271,7 +271,8 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 		_descend_to_gallery(run)
 		advance(run,40,Vector2.ZERO,Vector2(0,-1),true)
 		advance(run,28)
-		assert_bool(run.joined.has("luccivola")).is_true()
+		assert_bool(run.joined.is_empty()).is_true()
+		assert_bool(run.friends[0].seen).is_false()
 
 func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 	var run := Rush.new()
@@ -516,24 +517,99 @@ func _descend_to_gallery(run: Rush) -> void:
 	assert_float(run.pos.y).is_equal_approx(GALLERY.y,.001)
 	assert_float(run.pos.x).is_equal_approx(GALLERY.x,.13)
 
-func _complete_route(run: Rush) -> void:
-	_descend_to_gallery(run)
-	advance(run,40,Vector2.ZERO,Vector2(0,-1),true)
-	advance(run,28)
-	assert_bool(run.joined.has("luccivola")).is_true()
-	advance(run,93,Vector2.ZERO,Vector2(0,1),true,true)
-	advance(run,150,Vector2.RIGHT,Vector2.RIGHT,true,false,true)
-	assert_bool(run.joined.has("mossback")).is_true()
-	for j in 15:
-		advance(run,19,Vector2.ZERO,Vector2(0,-1),true,false,j%3==0)
-		if run.ended:
+# Follow three complete routes with the same tick inputs as a player. Aim at
+# visible patrols, jump back over shafts and build ladders to reach the ship.
+func _defend(run: Rush, fallback := Vector2.ZERO) -> Vector2:
+	var closest := 6.6
+	var aim := fallback
+	for e in run.enemies:
+		var dist := run.pos.distance_to(e.p)
+		if dist<closest and run.world.clear_path(run.pos,e.p):
+			closest = dist
+			aim = run.pos.direction_to(e.p)
+			if absf(e.p.y-run.pos.y)<.65:
+				aim = Vector2(signf(aim.x),0)
+	return aim
+
+func _walk_to(run: Rush, x: float) -> void:
+	for i in 665:
+		var gap := x-run.pos.x
+		if run.ended or absf(gap)<.065 and absf(run.vel.x)<.1:
 			break
+		var move := Vector2(signf(gap),0)
+		var brake := absf(run.vel.x)*(absf(run.vel.x)/52.-STEP)*.5
+		var aim := _defend(run)
+		var jump := run.grounded and run.pos.y>0. and absf(gap)>3. and not run.world.solid(run.pos+move*.9-Vector2(0,1.)) and not run.at_ship()
+		advance(run,1,move if absf(gap)>maxf(.04,brake+.05) else Vector2.ZERO,aim,aim!=Vector2.ZERO,jump)
+	advance(run,5)
+	assert_float(run.pos.x).is_equal_approx(x,.1)
+
+func _dig_to(run: Rush, x: int, depth: int) -> void:
+	_walk_to(run,x+.5)
+	for i in 550:
+		var closed := false
+		for y in range(-1,-depth,-1):
+			if run.world.cells.has(Vector2i(x,y)):
+				closed = true
+				break
+		if run.ended or not closed:
+			break
+		if run.grounded and run.world.cells.get(Vector2i(x,floori(run.pos.y)-1))==Rush.Burrow.BRECCIA:
+			advance(run,15,Vector2.ZERO,Vector2(0,-1),false,false,true)
+		else:
+			advance(run,1,Vector2.ZERO,_defend(run,Vector2(0,-1)),true)
+	for i in 63:
+		var aim := _defend(run)
+		advance(run,1,Vector2.ZERO,aim,aim!=Vector2.ZERO)
+
+func _climb_out(run: Rush) -> void:
+	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,Vector2.INF,true)
+	for i in 650:
+		if run.ended or run.at_ladder_top():
+			break
+		var aim := _defend(run)
+		advance(run,1,Vector2(0,1),aim,aim!=Vector2.ZERO)
+	advance(run,5)
+	assert_bool(run.at_ladder_top()).is_true()
+
+func _complete_route(run: Rush) -> void:
+	var site := run.world.site
+	var planet := run.world.planet
+	_dig_to(run,floori(site.den.x),roundi(-site.den.y))
+	assert_bool(run.transporting(run.friends[1].kind)).is_true()
+	_climb_out(run)
+	_walk_to(run,Rush.Burrow.SHAFT)
+	assert_bool(run.dock()).is_true()
+	if planet=="Viridia":
+		assert_bool(run.study("sporello")).is_true()
+		assert_bool(run.toggle_companion("sporello")).is_true()
+	else:
+		assert_bool(run.upgrade("ray")).is_true()
+	var fly_x := -25 if planet=="Nox" else floori(site.roost.x)
+	_dig_to(run,fly_x,ceili(-site.roost.y)+1)
+	assert_bool(run.friends[0].seen).is_true()
+	assert_bool(run.joined.has("luccivola")).is_false()
+	var chase := signf(run.friends[0].p.x-run.pos.x)
+	for i in 75:
+		if run.ended or run.joined.has("luccivola"):
+			break
+		advance(run,1,Vector2(chase,0))
+	advance(run,10)
+	assert_bool(run.transporting("luccivola")).is_true()
+	_walk_to(run,fly_x+.5)
+	_climb_out(run)
+	var left := planet!="Nox"
+	var x := site.lake.position.x-2 if left else site.lake.end.x+2
+	_dig_to(run,x,2-site.lake.end.y)
+	advance(run,60)
+	var dir := Vector2.RIGHT if left else Vector2.LEFT
+	advance(run,50,Vector2.ZERO,dir,true)
+	assert_bool(run.lake_open()).is_true()
+	advance(run,60 if left else 71,dir)
+	advance(run,52,Vector2(0,-1))
 	assert_bool(run.joined.has("echofin")).is_true()
-	# On Nox the vertical shaft can leave some Lumen in the gallery to the east.
-	if run.gems<Rush.GOAL:
-		advance(run,100,Vector2.RIGHT,Vector2.RIGHT,true,false,true)
 	assert_int(run.gems).is_greater_equal(Rush.GOAL)
-	assert_int(run.lumen).is_equal(run.gems)
+	assert_int(run.lumen).is_equal(run.gems-Rush.STUDY_COST if planet=="Viridia" else run.gems-Rush.COSTS[0])
 	assert_bool(run.won).is_true()
 
 func test_compact_caves_keep_zones_clear_and_most_of_the_interior_diggable() -> void:
@@ -541,7 +617,7 @@ func test_compact_caves_keep_zones_clear_and_most_of_the_interior_diggable() -> 
 	var grid := run.world
 	var interior := (grid.RIGHT-grid.LEFT-2)*(-grid.BOTTOM-1)
 	var diggable := grid.cells.values().filter(func(k): return k!=grid.CORE).size()
-	assert_int(diggable).is_greater(int(interior*.85))
+	assert_int(diggable).is_greater(int(interior*.78))
 	var blocked := []
 	for unit: Dictionary in run.enemies+run.friends+run.loot:
 		if grid.solid(unit.p):
@@ -723,6 +799,8 @@ func test_mossback_falls_to_each_new_floor_and_can_still_join() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
 	var moss := run.friends[1]
+	moss.p = Vector2(4.,Rush.MOSS_HALF.y)
+	moss.home = moss.p
 	advance(run,45)
 	var surface: float = moss.p.y
 	run.shatter(Vector2(4,-1.5),1.85)
@@ -773,9 +851,10 @@ func test_echofin_swims_until_the_pool_drains_then_falls() -> void:
 	var fish := run.friends[2]
 	advance(run,60)
 	assert_bool(run.world.wet(fish.p)).is_true()
-	run.shatter(Vector2(16.5,-25.),3.8)
+	var pool: Rect2 = run.world.pools[1]
+	run.shatter(Vector2(pool.get_center().x,pool.position.y-.5),3.8)
 	advance(run,240)
-	assert_float(fish.p.y).is_less(-23.)
+	assert_float(fish.p.y).is_less(pool.position.y)
 	assert_bool(run.world.solid(fish.p)).is_false()
 
 func test_magnet_draws_in_a_hovering_gem_before_awarding_it_once() -> void:

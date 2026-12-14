@@ -42,6 +42,12 @@ func build() -> void:
 		"currency":"lumen", "icon":Icons.path("lumen").trim_prefix("res://"),
 		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
 		"station":"Laboratorio di bordo", "tools":{}, "blob_drops":{},
+		"air_seconds":Rush.AIR_SECONDS, "air_warning":Rush.AIR_WARNING,
+		"lake_access":{
+			"Ocra":{"ray":2,"companion":"luccivola"},
+			"Viridia":{"filter":2,"companion":"sporello"},
+			"Nox":{"ray":2,"companion":"luccivola"},
+		},
 	}
 	for tool in Rush.TOOLS:
 		data.arcade.tools[tool] = {"name":Rush.TOOLS[tool],"icon":Icons.path(Rush.TOOL_ICONS[tool]).trim_prefix("res://")}
@@ -222,9 +228,12 @@ func markdown() -> String:
 	var section: Array[String] = [
 		"## Spedizioni arcade", "",
 		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
+		"Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.", "",
 		"Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
 		"I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.", "",
 		"Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa %d Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus." % arcade.study_cost, "",
+		"Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.", "",
+		"Il casco ha %d secondi di aria in acqua e acido. Robbie avvisa al %d%%. A zero perdi un cuore e poi un altro ogni tre secondi. Porta il casco sopra il pelo del liquido per ricaricare la riserva. Sotto le cascate puoi respirare." % [arcade.air_seconds, roundi(arcade.air_warning*100)], "",
 		"Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato alla volta. Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta a strati grigio-azzurri in tre, due e un impulso rispettivamente. La breccia ramata con frammenti chiari richiede una bomba. I nuclei neri e lucidi sono indistruttibili.", "",
 		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.", "",
 		"Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.", ""

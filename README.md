@@ -4,7 +4,9 @@
 
 This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
 
-Start on Ocra or choose **Esc → Cambia pianeta** for Viridia's glowing mushroom galleries or Nox's deep blue fissures. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. The two night sites currently use the same three companions as Ocra. Classic planetary progression is separate.
+Start on Ocra or choose **Esc → Cambia pianeta** for the spore forest of Viridia or the flooded depths of Nox. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. Each planet has a different layout, with three hidden animals and a sealed lake. The gold Biosonar pulse marks a search area. Get close with a clear line of sight to spot an animal. Follow Luccivola's trail when it flees.
+
+The lake has two entrances. On Ocra and Nox, upgrade the ray to level 2 and drill through the layered rock, or bring Luccivola to the roots on the other side. On Viridia, either entrance responds to Sporello or the level 2 suit filter. The cyan marker helps you return to a gate after finding it. Open passages stay open during the expedition. Sporello also filters natural gas clouds. Acid and attacks from blobs remain dangerous.
 
 Collect 50 Lumen and meet all three creatures. Follow the gold Biosonar marker. A new friend travels in a bubble with its ability hidden. Return to the lander at the top of the permanent ladder and press **E** to board. When the hatch closes, passengers are deposited for free and the lab opens. Select a species in the lab to study it for 5 Lumen. Select **Porta in missione** to equip a studied companion or **Lascia a bordo** to leave it on the ship. Press **Esc** or select **Torna alla spedizione** to step outside. Hazards pause during both animations. Only equipped companions fly alongside you and apply their skills. The victory menu lets you keep exploring and study the last arrival.
 
@@ -31,6 +33,8 @@ Each lightning pulse stops at the first exposed rock face. Rock shields crystals
 Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. The suit and helmet change colour, the contamination meter pulses and Robbie explains how to clean up. A clogged jetpack sputters and smokes during flight. At full contamination it uses 65% more fuel and loses 20% of its climb speed and upward acceleration. Jumping and braking during a fall are unaffected. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption and thrust. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
 
 Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only star bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
+
+The helmet holds 12 seconds of air in water or acid. Robbie warns you at 30%. At zero you lose a heart, then another every three seconds. Get your helmet above the liquid to refill in 1.25 seconds. Waterfalls and gas clouds leave the air supply intact.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |

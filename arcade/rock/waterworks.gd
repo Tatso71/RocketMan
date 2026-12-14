@@ -38,7 +38,7 @@ func setup(world) -> void:
 		zone.spring = _spring(zone,world.planet)
 	update_falls(world)
 	for i in world.gas_zones.size():
-		_build(world.gas_zones[i], Medium.GAS, i%2 == 1)
+		_build(world.gas_zones[i], Medium.GAS, world.site.gas_kinds[i]==2)
 
 
 func update_falls(world) -> void:
