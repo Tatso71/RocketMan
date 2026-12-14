@@ -4,13 +4,13 @@
 
 This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
 
-Start on Ocra or choose **Esc → Cambia pianeta** for Viridia's glowing mushroom galleries or Nox's deep blue fissures. Each destination starts a fresh expedition with its own terrain. The two night sites currently use the same three companions as Ocra. Classic planetary progression is separate.
+Start on Ocra or choose **Esc → Cambia pianeta** for Viridia's glowing mushroom galleries or Nox's deep blue fissures. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. The two night sites currently use the same three companions as Ocra. Classic planetary progression is separate.
 
 Collect 50 Lumen and meet all three creatures. Follow the gold Biosonar marker. A new friend travels in a bubble with its ability hidden. Return to the lander at the top of the permanent ladder and press **E** to board. When the hatch closes, passengers are deposited for free and the lab opens. Select a species in the lab to study it for 5 Lumen. Select **Porta in missione** to equip a studied companion or **Lascia a bordo** to leave it on the ship. Press **Esc** or select **Torna alla spedizione** to step outside. Hazards pause during both animations. Only equipped companions fly alongside you and apply their skills. The victory menu lets you keep exploring and study the last arrival.
 
 Crystals add to your Lumen wallet and mission total. Purchases only reduce the wallet. The lab offers three upgrades per tool at provisional prices of 5, 10 and 15 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
 
-Keep a combo going to carve longer tunnels. Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
+Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
 
 The top-right panel counts individual blue, gold, red, violet and green diamonds collected during the expedition. Each gold diamond gives 2 Lumen and every other colour gives 1. Spending Lumen leaves all five counts intact.
 
@@ -18,15 +18,17 @@ The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for b
 
 Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. The ladder under the ship is permanent.
 
+Each lightning pulse stops at the first exposed rock face. Rock shields crystals and blobs from that pulse, even if it breaks. Hold fire to dig one layer per pulse.
+
 | Arcade rock | How to dig |
 | --- | --- |
 | Earth and crystal deposits | Ray, dash or star bomb |
 | Stone | Two pulses with the starting ray, one with an upgraded ray or a bomb |
-| Amber fractures | Star bomb only |
-| Compact rock with three steel bands | Ray levels 2, 3 and 4 need three, two and one pulses respectively |
-| Dark hexagonal core | Indestructible. Dig around it |
+| Copper-coloured breccia with angular fragments | Star bomb only |
+| Layered blue-grey compact rock | Ray levels 2, 3 and 4 need three, two and one pulses respectively |
+| Glossy black core | Indestructible. Dig around it |
 
-Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. A fully stained suit uses 65% more jetpack fuel. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
+Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. The suit and helmet change colour, the contamination meter pulses and Robbie explains how to clean up. A clogged jetpack sputters and smokes during flight. At full contamination it uses 65% more fuel and loses 20% of its climb speed and upward acceleration. Jumping and braking during a fall are unaffected. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption and thrust. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
 
 Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only star bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
 

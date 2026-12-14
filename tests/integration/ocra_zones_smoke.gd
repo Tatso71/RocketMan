@@ -50,6 +50,7 @@ func run() -> void:
 	game.input_disabled = true
 	root.add_child(game)
 	await process_frame
+	game.advance_passage(game.PASSAGE_SECONDS)
 	var s = game.s
 	var grid = s.world
 	var theme = game.audio.music.stream
@@ -101,8 +102,18 @@ func run() -> void:
 	for node in game.enemies:
 		node.hide()
 	s.enemies.clear()
+	for i in grid.falls.size():
+		var spring = game.springs._zones[i].get_node_or_null("Spring")
+		check(spring!=null and is_equal_approx(spring.global_position.y,grid.falls[i].end.y)
+				and spring.global_position.z < -1.32,"wall opening behind waterfall %d"%i)
+	var source = game.springs._zones[0].get_node_or_null("Spring")
+	var origin: Vector3 = source.global_position if source else Vector3.ZERO
 	focus(Vector2(7.7,-4+s.HALF.y))
-	step(75)
+	step(9)
+	check(s.stain<.12 and game.hero._stain.w>.7 and game.hero._stain.y>game.hero._stain.x,"even light exposure colours the suit green")
+	check(game.hud.robbie_time>0.,"Robbie explains the fuel penalty")
+	await snap("primo-contatto")
+	step(66)
 	check(s.chemical==1 and s.stain>.8,"green gas reaches the suit")
 	await snap("gas-verde")
 	step(5,Vector2.ZERO,Vector2(0,-1),true)
@@ -110,6 +121,7 @@ func run() -> void:
 	await snap("raggio")
 	step(34)
 	check(s.washing and not s.swimming and s.stain>0,"fall rinses without swimming")
+	check(game.hud.robbie_time==0.,"Robbie stops as soon as the rinse begins")
 	check(game.hud.specks.any(func(a): return a.has("rinse")),"washing sheds visible drops from the suit")
 	await snap("lavaggio")
 	for i in 45:
@@ -117,6 +129,7 @@ func run() -> void:
 			break
 		step(1)
 	check(s.chemical==0 and s.stain==0,"suit fully rinsed")
+	check(game.hero._stain.w==0.,"suit recovers its normal colour")
 	check(game.hud.flashes.any(func(a): return a.color==game.hud.MINT and a.u<.1),"a fresh flash marks full recovery")
 	await snap("tuta-pulita")
 	step(42)
@@ -138,9 +151,17 @@ func run() -> void:
 	s.shatter(Vector2(8.5,-9.5),.55)
 	step(1)
 	await snap("cascata-scavata")
+	s.shatter(Vector2(8.,-4.5),1.75)
+	step(35)
+	check(not grid.solid(Vector2(8.5,-4.5)) and source!=null and source.is_visible_in_tree()
+			and source.global_position.is_equal_approx(origin),"spring stays on the back wall after digging above and below")
+	check(not grid.shower(Vector2(8.,-4.9)) and grid.shower(Vector2(8.,-9.5)),"wash extends only downstream")
+	await snap("sorgente-scoperta")
 	focus(grid.gas_zones[1].get_center())
 	step(75)
 	check(s.chemical==2 and s.stain>.8,"pink gas reaches the suit")
+	check(game.hero._stain.x>game.hero._stain.y and game.hero._stain.w>.9,"pink contamination recolours the suit")
+	check(game.hud.robbie_time>0.,"Robbie can warn again after a full rinse")
 	await snap("gas-fucsia")
 	focus(grid.pools[0].get_center()+Vector2(-.8,0))
 	step(15,Vector2.RIGHT,Vector2.RIGHT,true)
@@ -164,9 +185,21 @@ func run() -> void:
 	await snap("livello")
 	for i in [2,3]:
 		focus(grid.pools[i].get_center())
+		var remaining: float = game.hud.robbie_time
 		step(51)
 		check(s.acid==grid.pool_kinds[i] and s.swimming and s.stain>0,"acid pool %d"%i)
+		check(is_equal_approx(game.hud.robbie_time,maxf(0.,remaining-51*STEP)),"changing chemical does not repeat the reminder")
+		check(not game.hud.specks.any(func(a): return a.has("smoke")),"no exhaust while swimming")
 		await snap("acido-verde" if s.acid==1 else "acido-fucsia")
+	focus(Vector2(1.,s.HALF.y))
+	step(1)
+	for i in 26:
+		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,i==0,true,false,false,false)
+		game.render_run(STEP)
+	check(s.thrust and game.hud.specks.any(func(a): return a.has("smoke")),"dirty jet nozzles puff smoke during flight")
+	await snap("jetpack-intasato")
+	step(36)
+	check(not game.hud.specks.any(func(a): return a.has("smoke")),"exhaust dissipates after thrust stops")
 	focus(Vector2(2.40,-46+s.HALF.y))
 	step(100)
 	check(s.grounded and not grid.blocked(s.pos,s.HALF),"lower galleries reachable")

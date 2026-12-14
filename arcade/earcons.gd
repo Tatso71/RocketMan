@@ -90,11 +90,11 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.volume_db = db
 	player.play()
 
-func cue(kind: String, t: float, combo: int) -> void:
+func cue(kind: String, t: float) -> void:
 	if kind == "collect":
 		if t - last_chime < 0.056:
 			return
 		last_chime = t
-		play(kind,pow(2, (combo%8)/12.0),-16)
+		play(kind,1.,-16)
 	elif kind != "chips":
 		play(kind,1.0, -13.0 if kind == "zap" else -7.0)

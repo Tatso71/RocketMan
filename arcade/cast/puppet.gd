@@ -35,10 +35,11 @@ var _kick := 0.
 var _swim_time := -1.
 var wings: Array[Node3D] = []
 var jets: Array[Node3D] = []
+var clog := 0.
 var bubbles: Array[Node3D] = []
 var swimming := false
 var climbing := false
-var _suit: ShaderMaterial
+var _suit: Array[ShaderMaterial] = []
 var _stain := Vector4.ZERO
 var _flash: StandardMaterial3D
 var _flashing := false
@@ -118,7 +119,8 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		bubble.visible = swimming
 	for i in jets.size():
 		jets[i].visible = thrust and not swimming
-		jets[i].scale.y = 1.+.14*sin(37.*t+2.*i)
+		var sputter := .46+.19*sin(24.*t+2.*i)+.09*sin(49.*t)
+		jets[i].scale.y = (1.+.14*sin(37.*t+2.*i))*(1.-clog*sputter)
 		jets[i].rotation.z = -.37*clampf(velocity.x*.26*side,-1.,1.) + .087*(i-.5)
 	if swimming:
 		_swim(t,velocity)
@@ -352,17 +354,26 @@ func _aim(t: float, direction: Vector2, charge: float) -> void:
 		rings[i].scale = Vector3.ONE*(1.+charge*(.19+.129*sin(t*23.-phase)))
 
 func bind_suit(shared: ShaderMaterial) -> void:
-	_suit = shared.duplicate() as ShaderMaterial
+	# The visor frame and unbatched limbs have their own enamel materials.
+	# Keep them local to this astronaut so Robbie retains his own colours.
+	var paints := {}
 	for root in [body, shoulder]:
 		for piece in root.find_children("*","MeshInstance3D",true,false):
-			if piece.material_override == shared:
-				piece.material_override = _suit
+			var paint := piece.material_override as ShaderMaterial
+			if not paint or paint.shader!=shared.shader:
+				continue
+			if not paints.has(paint):
+				paints[paint] = paint.duplicate()
+				_suit.append(paints[paint])
+			piece.material_override = paints[paint]
 
-func set_stain(color: Color, strength: float) -> void:
-	var value := Vector4(color.r,color.g,color.b,clampf(strength,0.,1.))
-	if _suit and _stain != value:
-		_stain = value
-		_suit.set_shader_parameter("stain",value)
+func set_stain(color: Color) -> void:
+	var value := Vector4(color.r,color.g,color.b,color.a)
+	if _stain == value:
+		return
+	_stain = value
+	for paint in _suit:
+		paint.set_shader_parameter("stain",value)
 
 func _flash_hit(hit: float) -> void:
 	var on := hit > .43

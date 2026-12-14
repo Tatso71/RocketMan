@@ -26,6 +26,21 @@ func step(count: int, move := Vector2.ZERO, aim := Vector2.ZERO, fire := false, 
 		game.s.tick(1.0/60,move,aim,jet and i==0,jet,fire,bomb and i==0,false,pop and i==0)
 		game.render_run(1.0/60)
 
+func disembark() -> void:
+	check(game.hud.in_transit and not game.entering and game.hero.position.z<game.vista.cabin.SHIP.z,"start inside the lander")
+	game.advance_passage(.49)
+	check(game.vista.cabin.hatch.position.y>1.7 and game.hud.page.is_empty(),"hatch opens without a menu")
+	await snap("partenza")
+	game.advance_passage(game.PASSAGE_SECONDS)
+	check(game.s.time==0. and game.s.at_ladder_top() and game.hero.visible and not game.hud.paused,"step out safely at the ladder")
+	check(not game.hud.started and game.hud.hint_time==0.,"tutorial waits for player input")
+
+func descend() -> void:
+	step(96,Vector2(0,-1))
+	step(52,Vector2.RIGHT)
+	step(10)
+	check(game.s.grounded and game.s.pos.y < -3. and absf(game.s.pos.x+.65)<.13,"descend into the first gallery")
+
 func run() -> void:
 	capture = "--capture" in OS.get_cmdline_user_args()
 	if capture:
@@ -34,8 +49,18 @@ func run() -> void:
 	game.input_disabled = true
 	root.add_child(game)
 	await process_frame
-	step(12)
+	await disembark()
+	var initial_wait: float = game.s.enemies[0].wait
+	for i in 12:
+		game.controls()
+		game.render_run(game.STEP)
+	check(game.s.enemies[0].wait==initial_wait and game.hud.hint_time==0.,"safe while reading the first prompt")
 	await snap("arrivo")
+	game.queued.jump = true
+	game.controls()
+	check(game.hud.started and game.s.vel.y>0. and game.s.enemies[0].wait<initial_wait,"first input starts play immediately")
+	step(60)
+	descend()
 	step(3,Vector2.RIGHT,Vector2.RIGHT,true)
 	await snap("scavo")
 	check(game.s.dug>0 and not game.s.world.cells.has(Vector2i(3,-3)),"lightning opens the first wall")
@@ -65,7 +90,9 @@ func run() -> void:
 	game.restart()
 	game = root.get_node("OcraArcade")
 	game.input_disabled = true
+	await disembark()
 	check(game.s.bombs==4 and game.s.gems==0 and game.s.dug==0,"retry restores a fresh run")
+	descend()
 	step(28,Vector2.ZERO,Vector2(0,-1),true)
 	step(15)
 	check(game.s.pos.y < -4.5,"dig vertically and fall into a second gallery")
@@ -77,6 +104,8 @@ func run() -> void:
 		game.restart()
 		game = root.get_node("OcraArcade")
 		game.input_disabled = true
+		await disembark()
+		descend()
 		step(1,Vector2.ZERO,Vector2.LEFT,false,true)
 		step(17,Vector2.RIGHT)
 		step(6,Vector2.RIGHT,Vector2.RIGHT,true,false,true)

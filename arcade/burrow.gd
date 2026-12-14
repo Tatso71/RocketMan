@@ -235,16 +235,35 @@ func slide(p: Vector2, delta: Vector2, half: Vector2) -> Vector2:
 		step *= 0.5
 	return p + t * delta
 
-func reach(p: Vector2, dir: Vector2, distance: float) -> float:
+func reach(p: Vector2, dir: Vector2, distance: float, target: Variant = null) -> float:
+	# Visit each crossed cell at its entry face. A fixed stride can skip a
+	# corner entirely, or put the end of the beam inside the next block.
+	var cell := Vector2i(p.floor())
+	var step := Vector2i(dir.sign())
+	var dx := absf(1./dir.x) if step.x else INF
+	var dy := absf(1./dir.y) if step.y else INF
+	var x := absf((cell.x+int(step.x>0)-p.x)/dir.x) if step.x else INF
+	var y := absf((cell.y+int(step.y>0)-p.y)/dir.y) if step.y else INF
 	var d := 0.0
 	while d < distance:
-		if solid(p + dir * d):
-			return d
-		d += 0.075
+		if cells.has(cell):
+			# When checking exposure, the target rock itself is allowed.
+			return distance if cell==target else d
+		d = minf(x,y)
+		if x==y and cells.has(cell+Vector2i(step.x,0)) and cells.has(cell+Vector2i(0,step.y)):
+			# Two touching solid corners leave no opening for a diagonal.
+			return minf(distance,d)
+		if x==d:
+			cell.x += step.x
+			x += dx
+		if y==d:
+			cell.y += step.y
+			y += dy
 	return distance
 
-func clear_path(a: Vector2, b: Vector2) -> bool:
-	return reach(a, a.direction_to(b), a.distance_to(b)) >= a.distance_to(b)
+func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
+	var distance := a.distance_to(b)
+	return reach(a,a.direction_to(b),distance,target)>=distance
 
 func required_hits(kind: int, tool: Tool, level: int) -> int:
 	if kind==CORE:
@@ -270,8 +289,10 @@ func _shielded(at: Vector2, cell: Vector2i, breaking: Dictionary) -> bool:
 			return true
 	return false
 
-func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOMB, level := 1) -> Dictionary:
+func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOMB, level := 1, source := Vector2.INF) -> Dictionary:
 	resisted.clear()
+	if tool==Tool.RAY and (forward==Vector2.ZERO or not source.is_finite()):
+		return {}
 	var targets := {}
 	var breaking := {}
 	var corner := Vector2i(at.floor())
@@ -289,8 +310,17 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOM
 			else:
 				# Sweep a broad corridor, leaving a flat traversable floor.
 				var side := absf(offset.cross(forward))
-				if offset.dot(forward) < -0.75 or offset.dot(forward) > radius or side > 1.04:
+				var along := offset.dot(forward)
+				if along < -0.75 or along > radius or side > 1.04:
 					continue
+				if tool==Tool.RAY:
+					# Keep the corridor wide, but only touch cells intersecting
+					# the impact plane and exposed before this pulse broke anything.
+					var half_span := .5*(absf(forward.x)+absf(forward.y))
+					if along<=-half_span+.0001 or along>half_span+.0001:
+						continue
+					if not clear_path(source,Vector2(c)+Vector2(.5,.5),c):
+						continue
 			var hits := required_hits(kind,tool,level)
 			targets[c] = hits
 			if hits>0 and wear.get(c,0)+1>=hits:
@@ -298,7 +328,7 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOM
 	# Evaluate occlusion against one snapshot, independent of iteration order.
 	var removed := {}
 	for c: Vector2i in targets:
-		if _shielded(at,c,breaking):
+		if tool!=Tool.RAY and _shielded(at,c,breaking):
 			continue
 		if breaking.has(c):
 			removed[c] = cells[c]

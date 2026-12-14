@@ -221,10 +221,12 @@ func markdown() -> String:
 		costs.append(str(cost))
 	var section: Array[String] = [
 		"## Spedizioni arcade", "",
+		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
 		"Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
 		"I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.", "",
 		"Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa %d Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus." % arcade.study_cost, "",
-		"Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta in tre, due e un impulso rispettivamente. La breccia con fratture ambra richiede una bomba. I nuclei esagonali sono indistruttibili.", "",
+		"Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato alla volta. Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta a strati grigio-azzurri in tre, due e un impulso rispettivamente. La breccia ramata con frammenti chiari richiede una bomba. I nuclei neri e lucidi sono indistruttibili.", "",
+		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.", "",
 		"Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.", ""
 	]
 	for tool: Dictionary in arcade.tools.values():

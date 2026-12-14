@@ -3,6 +3,14 @@ extends GdUnitTestSuite
 const Rush = preload("res://arcade/rush.gd")
 const STEP := 1.0/60.0
 
+const GALLERY := Vector2(-.65,-4.+Rush.HALF.y)
+
+func in_gallery() -> Rush:
+	var run := Rush.new()
+	run.pos = GALLERY
+	run.buddy = GALLERY+Vector2(-2.2,.44)
+	return run
+
 func advance(run, frames: int, move := Vector2.ZERO, aim := Vector2.ZERO, ray := false, fly := false, place := false) -> void:
 	for i in frames:
 		run.tick(STEP,move,aim,fly and i==0,fly,ray,place and i==0,false,place and i==14)
@@ -10,7 +18,7 @@ func advance(run, frames: int, move := Vector2.ZERO, aim := Vector2.ZERO, ray :=
 			break
 
 func test_lightning_respects_walls_and_forks_to_nearby_blobs() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.spawn_blob("violet",Vector2(6,-3))
 	run.spawn_blob("violet",Vector2(7,-2))
@@ -19,7 +27,117 @@ func test_lightning_respects_walls_and_forks_to_nearby_blobs() -> void:
 	assert_int(run.dug).is_greater(0)
 	advance(run,38,Vector2.RIGHT,Vector2.RIGHT,true)
 	assert_int(run.popped).is_equal(2)
-	assert_int(run.combo).is_greater(1)
+	assert_int(run.score).is_equal(run.dug*5+2*75+run.gems*10)
+
+func test_repeated_pulses_keep_the_same_depth_and_points() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.loot.clear()
+	for x in range(1,8):
+		for y in [-4,-3]:
+			run.world.cells[Vector2i(x,y)] = run.world.DIRT
+	for x in range(1,7):
+		run.pulse_wait = 0.
+		run.lightning()
+		assert_int(run.dug).is_equal(x*2)
+		assert_int(run.score).is_equal(x*10)
+		assert_bool(run.world.cells.has(Vector2i(x+1,-4))).is_true()
+
+func test_impulse_stays_on_first_face_until_next_pulse() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.loot.clear()
+	var grid := run.world
+	for y in [-4,-3]:
+		grid.cells[Vector2i(1,y)] = grid.DIRT
+		grid.cells[Vector2i(2,y)] = grid.CYAN
+	advance(run,7,Vector2.ZERO,Vector2.RIGHT,true)
+	assert_float(run.endpoint.x).is_equal_approx(1.,.0001)
+	assert_int(run.dug).is_equal(2)
+	assert_array(run.loot).is_empty()
+	advance(run,6,Vector2.ZERO,Vector2.RIGHT,true)
+	assert_float(run.endpoint.x).is_equal_approx(2.,.0001)
+	assert_int(run.dug).is_equal(4)
+	assert_int(run.loot.size()).is_equal(6)
+
+func test_glancing_hit_and_close_wall_stop_the_ray() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.pos = Vector2(.5,-3.70)
+	run.aim = Vector2(.49,.70).normalized()
+	run.world.cells[Vector2i(0,-3)] = run.world.STONE
+	run.world.cells[Vector2i(1,-3)] = run.world.CYAN
+	run.lightning()
+	assert_vector(run.endpoint).is_equal_approx(Vector2(.99,-3.),Vector2.ONE*.001)
+	assert_bool(run.world.cells.has(Vector2i(1,-3))).is_true()
+	run.pos = Vector2(.7,-3.35)
+	run.aim = Vector2.RIGHT
+	run.world.cells.erase(Vector2i(0,-3))
+	run.world.cells[Vector2i(1,-4)] = run.world.CORE
+	run.pulse_wait = 0.
+	run.lightning()
+	assert_float(run.endpoint.x).is_equal_approx(1.,.0001)
+	assert_int(run.dug).is_zero()
+
+func test_ray_cannot_pass_between_touching_corners() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.loot.clear()
+	run.pos = Vector2(-.5,-3.5)
+	run.aim = Vector2.ONE.normalized()
+	var grid := run.world
+	grid.cells[Vector2i(1,-3)] = grid.CORE
+	grid.cells[Vector2i(0,-2)] = grid.CORE
+	grid.cells[Vector2i(1,-2)] = grid.CYAN
+	run.lightning()
+	assert_vector(run.endpoint).is_equal_approx(Vector2(1.,-2.),Vector2.ONE*.001)
+	assert_int(run.dug).is_zero()
+	assert_array(run.loot).is_empty()
+	grid.cells.erase(Vector2i(1,-2))
+	run.spawn_blob("violet",Vector2(1.5,-1.5))
+	run.pulse_wait = 0.
+	run.lightning()
+	assert_int(run.popped).is_zero()
+	assert_vector(run.endpoint).is_equal_approx(Vector2(1.,-2.),Vector2.ONE*.001)
+
+func test_lightning_cannot_chain_around_a_wall_to_a_hidden_blob() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.world.cells[Vector2i(1,-4)] = run.world.CORE
+	run.spawn_blob("violet",Vector2(.8,-2.61))
+	run.spawn_blob("violet",Vector2(2.5,-3.05))
+	run.lightning()
+	assert_int(run.popped).is_equal(1)
+	assert_float(run.fork_time).is_zero()
+
+func test_a_pulse_cannot_wear_down_the_next_layer_in_any_direction() -> void:
+	for step in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+		var run := in_gallery()
+		run.enemies.clear()
+		run.world.cells.clear()
+		run.pos = Vector2(-.5,-3.5)
+		run.aim = Vector2(step)
+		var near_cell := Vector2i(run.pos.floor())+Vector2i(step)*2
+		var far_cell := near_cell+Vector2i(step)
+		run.world.cells[near_cell] = run.world.DIRT
+		run.world.cells[far_cell] = run.world.STONE
+		run.lightning()
+		assert_vector(run.endpoint).is_equal_approx(run.pos+run.aim*1.5,Vector2.ONE*.001)
+		assert_bool(run.world.cells.has(near_cell)).is_false()
+		assert_bool(run.world.cells.has(far_cell)).is_true()
+		assert_bool(run.world.wear.has(far_cell)).is_false()
+
+func test_moving_during_a_pulse_clips_the_arc_without_a_second_hit() -> void:
+	var run := in_gallery()
+	run.enemies.clear()
+	run.world.cells.clear()
+	run.pos = Vector2(-.5,-2.25)
+	run.world.cells[Vector2i(0,-4)] = run.world.STONE
+	run.vel.y = -15.
+	advance(run,5,Vector2.ZERO,Vector2.RIGHT,true)
+	assert_float(run.endpoint.x).is_equal_approx(0.,.001)
+	assert_bool(run.world.wear.is_empty()).is_true()
+	assert_int(run.dug).is_zero()
 
 func test_only_blobs_drop_one_rare_gem_of_their_own_colour() -> void:
 	var run := Rush.new()
@@ -38,7 +156,7 @@ func test_only_blobs_drop_one_rare_gem_of_their_own_colour() -> void:
 	assert_bool(colours.has_all(["red","green","violet"])).is_true()
 
 func test_rare_gems_use_the_magnet_and_are_credited_only_on_pickup() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.loot.clear()
 	var enemy := run.enemies[0]
 	enemy.p = Vector2(1.5,-3.4)
@@ -77,7 +195,7 @@ func test_colour_totals_count_each_pickup_once_and_ignore_spending() -> void:
 	assert_dict(run.gem_counts).is_equal(collected)
 
 func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	var ship := Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	run.enemies.clear()
 	run.loot.clear()
@@ -147,9 +265,10 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 		assert_str(run.world.planet).is_equal(name)
 		assert_bool(run.world.cells==ocra.world.cells).is_false()
 		assert_bool(run.world.blocked(run.pos,Rush.HALF)).is_false()
-		assert_bool(run.world.solid(run.pos-Vector2(0,1.))).is_true()
+		assert_bool(run.at_ship() and run.at_ladder_top()).is_true()
 		for unit: Dictionary in run.enemies+run.friends+run.loot:
 			assert_bool(run.world.solid(unit.p)).is_false()
+		_descend_to_gallery(run)
 		advance(run,40,Vector2.ZERO,Vector2(0,-1),true)
 		advance(run,28)
 		assert_bool(run.joined.has("luccivola")).is_true()
@@ -185,7 +304,7 @@ func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 		assert_int(run.joined.size()).is_equal(3)
 
 func test_filter_and_workshop_change_exposure_and_recharge_after_purchase() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.lumen = 10
 	assert_bool(run.upgrade("filter")).is_false()
@@ -201,7 +320,7 @@ func test_filter_and_workshop_change_exposure_and_recharge_after_purchase() -> v
 	assert_int(run.bombs).is_equal(Rush.MAGAZINE)
 
 func test_red_blob_warns_then_leaps() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.spawn_blob("red",Vector2(1.7,-3.47))
 	advance(run,19)
@@ -212,7 +331,7 @@ func test_red_blob_warns_then_leaps() -> void:
 	assert_float(run.enemies[0].v.x).is_less(0.)
 
 func test_materials_require_the_correct_tool_and_soft_rock_keeps_damage() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	var grid := run.world
 	var cell := Vector2i(1,-4)
 	var center := Vector2(cell)+Vector2(.5,.5)
@@ -233,24 +352,23 @@ func test_materials_require_the_correct_tool_and_soft_rock_keeps_damage() -> voi
 	run.lumen = 5
 	run.pos = Vector2(grid.SHAFT,Rush.HALF.y)
 	assert_bool(run.upgrade("ray")).is_true()
-	run.pos = Rush.START
+	run.pos = GALLERY
 	for kind in [grid.COMPACT,grid.BRECCIA,grid.CORE]:
 		grid.cells[cell] = kind
 		for i in 4:
 			run.shatter(center,.6,Vector2.RIGHT,grid.Tool.RAY)
 		assert_bool(grid.cells.has(cell)).is_equal(kind!=grid.COMPACT)
 
-func test_combo_does_not_mine_crystals_through_a_resistant_face() -> void:
-	var run := Rush.new()
+func test_ray_does_not_mine_crystals_through_a_resistant_face() -> void:
+	var run := in_gallery()
 	run.loot.clear()
 	run.enemies.clear()
-	run.combo = 6
 	for y in [-4,-3]:
 		run.world.cells[Vector2i(1,y)] = run.world.BRECCIA
 		run.world.cells[Vector2i(2,y)] = run.world.CYAN
-	run.lightning()
+	run.shatter(Vector2(1.,-3.5),2.1,Vector2.RIGHT,run.world.Tool.RAY)
 	assert_int(run.dug).is_zero()
-	assert_int(run.combo).is_equal(6)
+	assert_int(run.score).is_zero()
 	assert_array(run.loot).is_empty()
 	assert_bool(run.world.cells.has(Vector2i(2,-4))).is_true()
 	run.place_bomb(Vector2(.5,-3.5))
@@ -261,7 +379,7 @@ func test_combo_does_not_mine_crystals_through_a_resistant_face() -> void:
 
 func test_green_bead_and_violet_trail_stain_the_suit() -> void:
 	for kind in ["green","violet"]:
-		var run := Rush.new()
+		var run := in_gallery()
 		run.enemies.clear()
 		run.spawn_blob(kind,Vector2(1.9,-3.48))
 		advance(run,44)
@@ -280,16 +398,14 @@ func _acid_shot(run: Rush, point: Vector2, velocity := Vector2(-5.6,0.)) -> void
 	run.blobs.hazards.append({"kind":"green","p":point,"v":velocity,"life":1.45})
 
 func test_acid_shots_hit_the_whole_suit_and_share_contact_immunity() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.stain = 1.
 	run.chemical = 1
-	run.combo = 4
 	_acid_shot(run,run.pos+Vector2(.23,.59))
 	_acid_shot(run,run.pos+Vector2(.22,-.58))
 	advance(run,1)
 	assert_int(run.hearts).is_equal(2)
-	assert_int(run.combo).is_zero()
 	assert_float(run.vel.x).is_less(0.)
 	assert_float(run.vel.y).is_greater(0.)
 	assert_array(run.blobs.hazards).is_empty()
@@ -320,7 +436,7 @@ func test_rock_and_falling_water_stop_acid_shots() -> void:
 	assert_float(run.stain).is_zero()
 
 func test_four_star_bombs_are_stationary_until_triggered_in_order() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	# Isolate timed recharge from the refill granted for meeting Luccivola.
 	run.friends[0].home = Vector2(-14,-7)
 	for i in 4:
@@ -342,7 +458,7 @@ func test_four_star_bombs_are_stationary_until_triggered_in_order() -> void:
 	assert_int(run.bombs).is_equal(1)
 
 func test_blocked_pointer_snaps_to_near_wall_and_duplicate_is_free() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.place_bomb(Vector2(5,-3))
 	assert_vector(run.placed[0]).is_equal(Vector2(2.5,-3.5))
 	run.place_bomb(Vector2(5,-3))
@@ -352,7 +468,7 @@ func test_blocked_pointer_snaps_to_near_wall_and_duplicate_is_free() -> void:
 	assert_int(run.world.cells[Vector2i(9,Rush.Burrow.BOTTOM)]).is_equal(Rush.Burrow.CORE)
 
 func test_friend_bonus_counts_bombs_already_in_the_world() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.place_bomb(Vector2(1.5,-3.5))
 	run.bombs = 1
 	run.friends[0].home = run.pos
@@ -390,7 +506,18 @@ func test_complete_route_uses_only_player_controls() -> void:
 	for destination in Rush.Burrow.SITES:
 		_complete_route(Rush.new(destination))
 
+func _descend_to_gallery(run: Rush) -> void:
+	assert_bool(run.at_ladder_top() and run.at_ship()).is_true()
+	advance(run,96,Vector2(0,-1))
+	# Jump the fissure beside the ladder on Nox.
+	advance(run,1,Vector2.RIGHT,Vector2.ZERO,false,true)
+	advance(run,52,Vector2.RIGHT)
+	advance(run,10)
+	assert_float(run.pos.y).is_equal_approx(GALLERY.y,.001)
+	assert_float(run.pos.x).is_equal_approx(GALLERY.x,.13)
+
 func _complete_route(run: Rush) -> void:
+	_descend_to_gallery(run)
 	advance(run,40,Vector2.ZERO,Vector2(0,-1),true)
 	advance(run,28)
 	assert_bool(run.joined.has("luccivola")).is_true()
@@ -402,6 +529,9 @@ func _complete_route(run: Rush) -> void:
 		if run.ended:
 			break
 	assert_bool(run.joined.has("echofin")).is_true()
+	# On Nox the vertical shaft can leave some Lumen in the gallery to the east.
+	if run.gems<Rush.GOAL:
+		advance(run,100,Vector2.RIGHT,Vector2.RIGHT,true,false,true)
 	assert_int(run.gems).is_greater_equal(Rush.GOAL)
 	assert_int(run.lumen).is_equal(run.gems)
 	assert_bool(run.won).is_true()
@@ -463,6 +593,38 @@ func test_a_dirty_suit_drains_fuel_faster_but_never_health() -> void:
 	assert_float(dirty.fuel).is_less(clean.fuel)
 	assert_int(dirty.hearts).is_equal(clean.hearts)
 
+func test_a_clogged_jetpack_loses_lift_but_keeps_jump_and_braking() -> void:
+	var run := Rush.new()
+	run.enemies.clear()
+	run.pos = Vector2(1.,2.)
+	for level in [0.,.5,1.]:
+		run.stain = level
+		run.grounded = true
+		run.coyote = .1
+		run.motion(STEP,Vector2.ZERO,true,true)
+		assert_float(run.vel.y).is_equal_approx(10.3,.001)
+		run.grounded = false
+		run.vel.y = -17.
+		run.motion(STEP,Vector2.ZERO,false,true)
+		assert_float(run.vel.y).is_equal_approx(-16.5,.001)
+		run.vel.y = 0.
+		run.motion(STEP,Vector2.ZERO,false,true)
+		assert_float(run.vel.y).is_equal_approx(.5*(1.-.2*level),.001)
+		for i in 23:
+			run.motion(STEP,Vector2.ZERO,false,true)
+		assert_float(run.vel.y).is_equal_approx(8.5*(1.-.2*level),.001)
+		run.fuel = 1.
+	run.chemical = 2
+	run.pos = Vector2(.5,-8.+Rush.HALF.y)
+	for y in range(-9,0):
+		run.world.cells.erase(Vector2i(0,y))
+	run.world.cells[Vector2i(0,-9)] = run.world.STONE
+	run.vel = Vector2.ZERO
+	advance(run,1)
+	advance(run,78,Vector2.ZERO,Vector2.ZERO,false,true)
+	assert_float(run.pos.y).is_greater(Rush.HALF.y)
+	assert_bool(run.thrust).is_true()
+
 func test_swimming_cancels_the_ray_and_dash_but_allows_star_bombs() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
@@ -519,14 +681,14 @@ func test_treading_water_does_not_repeat_the_entry_or_hide_the_swim_pose() -> vo
 	assert_bool(run.swimming).is_true()
 
 func test_build_pause_and_remove_a_ladder_in_a_dug_shaft() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.shatter(Vector2(-.5,-.5),.6)
 	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,Vector2.INF,true)
 	assert_int(run.world.ladders.size()).is_equal(4)
 	advance(run,28,Vector2(0,1))
 	assert_bool(run.climbing).is_true()
-	assert_float(run.pos.y).is_greater(Rush.START.y+1)
+	assert_float(run.pos.y).is_greater(GALLERY.y+1)
 	var held := run.pos
 	advance(run,36)
 	assert_vector(run.pos).is_equal(held)
@@ -617,7 +779,7 @@ func test_echofin_swims_until_the_pool_drains_then_falls() -> void:
 	assert_bool(run.world.solid(fish.p)).is_false()
 
 func test_magnet_draws_in_a_hovering_gem_before_awarding_it_once() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.loot.clear()
 	run.drop(Vector2(1.5,-3.3),1,true)
@@ -653,7 +815,7 @@ func test_magnet_upgrade_reaches_a_farther_trail_and_respects_rock() -> void:
 	assert_int(run.gems).is_equal(2)
 
 func test_diamonds_fly_apart_and_hover_until_the_player_approaches() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.loot.clear()
 	advance(run,10,Vector2.ZERO,Vector2.RIGHT,true)
@@ -686,7 +848,7 @@ func test_diamonds_fly_apart_and_hover_until_the_player_approaches() -> void:
 	assert_array(run.loot).is_empty()
 
 func test_removing_the_floor_drops_a_hovering_bonus_to_the_next_ledge() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.loot.clear()
 	run.drop(Vector2(1.5,-3.3),1)
@@ -700,7 +862,7 @@ func test_removing_the_floor_drops_a_hovering_bonus_to_the_next_ledge() -> void:
 	assert_int(run.gems).is_zero()
 
 func test_robbie_and_luccivola_cannot_take_a_bonus_for_the_player() -> void:
-	var run := Rush.new()
+	var run := in_gallery()
 	run.enemies.clear()
 	run.loot.clear()
 	run.joined.luccivola = 0

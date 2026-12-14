@@ -13,11 +13,10 @@ const Earcons = preload("res://arcade/earcons.gd")
 const CLASSIC := "res://scenes/app/game_root.tscn"
 const STEP := 1.0/60
 const PASSAGE_SECONDS := 1.36
-const LANDING := Vector2(Map.SHAFT,Rush.HALF.y)
 var destination := "Ocra"
 var s: Rush
 var camera := Camera3D.new()
-var center := Vector2(0,-2.25)
+var center := Rush.START+Vector2(.65,1.10)
 var terrain := Terrain.new()
 var vista := Vista.new()
 var cast := Cast.new()
@@ -91,7 +90,7 @@ func _ready() -> void:
 		add_child(node)
 		e.index = enemies.size()
 		enemies.append(node)
-	render_run(0)
+	_start_passage(false)
 
 func draw_ladders() -> void:
 	if is_instance_valid(ladders):
@@ -150,7 +149,8 @@ func _start_passage(inward: bool) -> void:
 	for f in s.friends:
 		passenger_starts.append(f.p)
 	pause_run(false)
-	hud.started = true
+	if inward:
+		hud.started = true
 	hud.in_transit = true
 	hud.toast_time = 0.
 	hud.trail.clear()
@@ -221,7 +221,7 @@ func _cross_sill(t: float, u: float) -> void:
 
 func _passengers(t: float, u: float) -> void:
 	var doorway := Vector2(Map.SHAFT,1.71)
-	var parked := LANDING+Vector2(-1.65*s.facing,.46)
+	var parked := Rush.START+Vector2(-1.65*s.facing,.46)
 	set_position_xy(buddy,s.buddy.lerp(parked,smoothstep(0.,.56,u)))
 	buddy.pose(t,Vector2.ZERO,s.facing,false,false,s.aim,0.,0.,0.)
 	hud.bubble_scale = 1.-smoothstep(.53,.71,u) if entering else 1.
@@ -233,7 +233,7 @@ func _passengers(t: float, u: float) -> void:
 			continue
 		var stagger := .04*i
 		var travel := smoothstep(.18+stagger,.71,u) if entering else smoothstep(.31+stagger,.89+stagger,u)
-		var end := doorway if entering else LANDING+s.squad_offset(index)
+		var end := doorway if entering else Rush.START+s.squad_offset(index)
 		f.p = (passenger_starts[i] if entering else doorway).lerp(end,travel)
 		f.p.y += (.44+.09*i)*sin(PI*travel)
 		var size := hud.bubble_scale if entering else smoothstep(.31+stagger,.51+stagger,u)
@@ -251,7 +251,7 @@ func _finish_passage() -> void:
 	hud.bubble_scale = 1.
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
 	camera.size = 12.6
-	s.pos = LANDING
+	s.pos = Rush.START
 	s.buddy = Vector2(buddy.position.x,buddy.position.y)
 	s.grounded = true
 	if entering:
@@ -443,8 +443,12 @@ func controls() -> void:
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
 	elif aim==Vector2.ZERO and (fire or bomb or dash):
 		aim = movement
-	if not movement.is_zero_approx() or fire or bomb or dash or jump or queued.has("ladder"):
+	if not movement.is_zero_approx() or fire or jump or not queued.is_empty():
 		hud.started = true
+	if not hud.started:
+		# Keep idle poses moving, but don't let a patrol hit a new arrival.
+		s.time += STEP
+		return
 	s.tick(STEP,movement,aim,queued.has("jump"),jump,fire,bomb,dash,queued.has("pop"),queued.get("cursor",Vector2.INF),queued.has("ladder"))
 	queued.clear()
 
@@ -467,7 +471,7 @@ func consume() -> void:
 		s.changed.clear()
 	for e in s.events:
 		hud.effect(e)
-		audio.cue(e.kind,s.time,s.combo)
+		audio.cue(e.kind,s.time)
 		match e.kind:
 			"ladder":
 				draw_ladders()
@@ -476,8 +480,8 @@ func consume() -> void:
 					hud.toast = "Costruisci la scala in un passaggio scavato"
 				hud.toast_time = 1.65
 			"stained":
-				hud.toast = "Tuta contaminata!  Lavala sotto una cascata"
-				hud.toast_time = 2.2
+				if e.value:
+					hud.robbie_time = hud.ROBBIE_SECONDS
 			"clean":
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
 				hud.toast_time = 1.65
@@ -515,8 +519,10 @@ func render_run(dt: float) -> void:
 	hero.climbing = s.climbing and not s.at_ladder_top()
 	hero.position.z = -.45 if hero.climbing else 0.
 	hero.swimming = s.swimming
-	hero.set_stain(Rush.GAS_TINT[s.chemical],s.stain)
+	hero.clog = s.stain
+	hero.set_stain(s.suit_tint())
 	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	hud.exhaust(dt,hero.jets)
 	arc_light.visible = s.charge>0.0
 	arc_light.position = Vector3(s.endpoint.x,s.endpoint.y,1.3)
 	arc_light.light_energy = s.charge*(5.2+sin(s.time*84))
@@ -543,6 +549,7 @@ func render_run(dt: float) -> void:
 		if blob.visible:
 			blob.pose(s.time,e)
 	hud.toast_time = maxf(0,hud.toast_time-dt)
+	hud.robbie_time = 0. if hud.in_transit or s.washing or s.stain<=0. else maxf(0.,hud.robbie_time-dt)
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)

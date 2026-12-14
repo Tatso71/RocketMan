@@ -27,12 +27,12 @@ const MAGNET_RADIUS := 1.55
 const MAGNET_STEP := .6
 const HOVER := .105
 const BOB := .047
-const START := Vector2(-0.65,-4.0+HALF.y)
+const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
 var rng := RandomNumberGenerator.new()
 var pos := START
 var vel := Vector2.ZERO
-var buddy := START + Vector2(-2.2,0.44)
+var buddy := START + Vector2(-1.65,.46)
 var facing := 1.0
 var aim := Vector2.RIGHT
 var grounded := true
@@ -62,12 +62,10 @@ var rock_hint := ""
 var rock_hint_time := 0.
 var rock_hint_at := Vector2.ZERO
 var score := 0
-var combo := 0
-var best := 0
-var combo_time := 0.0
 var charge := 0.0
 var pulse_wait := 0.0
 var endpoint := Vector2.ZERO
+var pulse_aim := Vector2.RIGHT
 var fork := Vector2.ZERO
 var fork_time := 0.0
 var coyote := 0.1
@@ -205,9 +203,6 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if swimming:
 		fire = false
 		dash = false
-	combo_time = maxf(0,combo_time-dt)
-	if combo_time <= 0:
-		combo = 0
 	invulnerable = maxf(0,invulnerable-dt)
 	squash = move_toward(squash, 0,dt*5.6)
 	bomb_wait = maxf(0,bomb_wait-dt)
@@ -259,6 +254,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		vel.x = 0
 	pos = world.slide(pos,Vector2(0,vel.y*dt),HALF)
 	update_immersion()
+	if charge>0.:
+		_clip_arc()
 	var landed := not swimming and (world.blocked(pos-Vector2(0,0.015),HALF) or at_ladder_top()) and vel.y <= 0
 	if landed:
 		if not grounded and vel.y < -4:
@@ -305,6 +302,17 @@ func update_immersion() -> void:
 		buffer = 0.0
 		coyote = 0.0
 
+func suit_tint() -> Color:
+	if stain<=0.:
+		return Color.TRANSPARENT
+	# A brief brush with gas should already read at gameplay size. Fade
+	# back to gold during the last part of the rinse.
+	var tint: Color = GAS_TINT[chemical]
+	tint.a = lerpf(.8,1.,stain)
+	if washing:
+		tint.a *= smoothstep(0.,.4,stain)
+	return tint
+
 func update_suit(dt: float) -> void:
 	cloud_id = world.cloud(pos)
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
@@ -326,7 +334,7 @@ func update_suit(dt: float) -> void:
 			_hurt(Vector2(contact.v.x*.86,4.6))
 		var exposure := 1 if struck else (acid if acid>0 else cloud_id)
 		if chemical != exposure:
-			emit("stained",pos)
+			emit("stained",pos,stain==0.)
 		chemical = exposure
 		var dose := .48 if struck else dt*(1.25 if acid>0 else .68)
 		stain = minf(1.0,stain+dose*(1.-.15*(levels.filter-1)))
@@ -376,12 +384,32 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	elif hold_jump and not grounded and fuel > 0:
 		thrust = true
 		fuel = maxf(0,fuel - dt * (1.0+0.65*stain) / (3.15 if squad.has("echofin") else 2.25))
-		vel.y = move_toward(vel.y,8.5,dt*30)
+		# Clogging slows the climb but keeps full braking during a fall.
+		var lift := 1.-.2*stain
+		var acceleration := 30. if vel.y<0. else 30.*lift
+		vel.y = move_toward(vel.y,8.5*lift,dt*acceleration)
 	else:
 		vel.y = maxf(-17,vel.y-27*dt)
 
+# The astronaut can move behind a ledge during a pulse. Only shorten the
+# arc between hits, even if the previous hit just opened a passage.
+func _clip_arc() -> void:
+	var delta := endpoint-pos
+	if aim.dot(pulse_aim)<.98 or delta.dot(aim)<=0.:
+		charge = 0.
+		fork_time = 0.
+		return
+	var distance := delta.length()
+	var clear := world.reach(pos,delta/distance,distance)
+	if clear<distance-.0001:
+		endpoint = pos+delta*(clear/distance)
+		fork_time = 0.
+
 # Three samples catch the lip of a shaft as well as a point directly ahead.
 func lightning() -> void:
+	if pulse_wait>0:
+		return
+	pulse_aim = aim
 	var dist := world.reach(pos,aim,ARC_RANGE)
 	var extent := (HALF.x if absf(aim.y)>.8 else HALF.y)-0.02
 	if absf(aim.y)<.12 or absf(aim.y)>.98:
@@ -396,34 +424,32 @@ func lightning() -> void:
 			dist = maxf(along,0)
 			victim = e
 	endpoint = pos+aim*dist if victim.is_empty() else victim.p
-	if pulse_wait>0:
-		return
 	pulse_wait = PULSE
 	emit("zap",endpoint)
 	if not victim.is_empty():
 		destroy(victim)
 		for next: Dictionary in enemies:
-			if endpoint.distance_to(next.p)<3.15 and world.clear_path(endpoint,next.p):
+			if endpoint.distance_to(next.p)<3.15 and world.clear_path(endpoint,next.p) and world.clear_path(pos,next.p):
 				fork = next.p
 				fork_time = 0.105
 				destroy(next)
 				break
 	elif dist < ARC_RANGE:
 		var before := dug
-		shatter(endpoint,2.1 if combo>=5 else 1.26,aim,Burrow.Tool.RAY)
+		shatter(endpoint,1.26,aim,Burrow.Tool.RAY)
 		if before < dug:
 			emit("impact",endpoint)
 			squash = 0.26
 
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
-	var blocks := world.carve(p,radius,dir,tool,levels.ray)
+	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
 	if blocks.has(Vector2i(rock_hint_at.floor())):
 		rock_hint_time = 0.
 	if not world.resisted.is_empty():
 		_rock_feedback(p,tool)
 	if blocks.is_empty():
 		return
-	chain(blocks.size()*5)
+	score += blocks.size()*5
 	dug += blocks.size()
 	for cell: Vector2i in blocks:
 		changed.append(cell)
@@ -456,12 +482,6 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 			rock_hint = "Pietra   ·   Usa il raggio"
 	rock_hint_time = .8
 
-func chain(points: int) -> void:
-	combo = mini(combo+1,99)
-	best = maxi(best,combo)
-	combo_time = 2.25
-	score += points*combo
-
 func drop(p: Vector2, amount: int, golden := false) -> void:
 	# Scatter from the break, independently of the hero's position.
 	for i in amount:
@@ -475,7 +495,7 @@ func destroy(e: Dictionary) -> void:
 		return
 	enemies.erase(e)
 	popped += 1
-	chain(75)
+	score += 75
 	drop(e.p,1)
 	loot.back().rare = e.kind
 	emit("pop",e.p,e)
@@ -545,7 +565,7 @@ func update_loot(dt: float) -> void:
 		gem_counts[gem_kind(piece)] += 1
 		gems += piece.value
 		lumen += piece.value
-		score += 10*piece.value*maxi(1,combo)
+		score += 10*piece.value
 		if piece.has("rare"):
 			emit("rare",piece.p,piece.rare)
 		else:
@@ -696,7 +716,7 @@ func update_friends(dt: float) -> void:
 			hearts = mini(hearts+1,3)
 			bombs = MAGAZINE-placed.size()
 			recharge = 0
-			chain(250)
+			score += 250
 			emit("friend",f.p,f.kind)
 
 func update_enemies(dt: float) -> void:
@@ -721,5 +741,4 @@ func _hurt(kick: Vector2) -> void:
 	hearts -= 1
 	invulnerable = 1.8
 	vel = kick
-	combo = 0
 	emit("hurt",pos)

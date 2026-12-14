@@ -6,11 +6,14 @@ enum Medium { FALL, GAS }
 const SURFACES := [preload("res://arcade/rock/cascade.gdshader"), preload("res://arcade/rock/vapor.gdshader")]
 const MOTES := preload("res://arcade/rock/motes.gdshader")
 const Liquid = preload("res://arcade/rock/fluid_surface.gd")
+const Facets = preload("res://arcade/vista/facets.gd")
+const BEND := .21
 
 class Zone extends Node3D:
 	var area: Rect2
 	var sheet := QuadMesh.new()
 	var spray: MeshInstance3D
+	var spring: MeshInstance3D
 	var offsets := Vector3.ZERO
 	var medium := ShaderMaterial.new()
 	var motes := ShaderMaterial.new()
@@ -18,14 +21,21 @@ class Zone extends Node3D:
 var _zones: Array[Zone] = []
 var _particles: ArrayMesh
 var _liquid := Liquid.new()
+var _stone := StandardMaterial3D.new()
 
 
 func setup(world) -> void:
 	_particles = _spray_mesh()
+	_stone.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_stone.vertex_color_use_as_albedo = true
+	_stone.vertex_color_is_srgb = true
+	_stone.cull_mode = BaseMaterial3D.CULL_DISABLED
 	add_child(_liquid)
 	_liquid.setup(world.liquid.water, world.liquid.kinds, world.cells)
 	for area in world.falls:
-		_build(area, Medium.FALL)
+		var zone := _build(area, Medium.FALL)
+		zone.medium.set_shader_parameter("bend",BEND)
+		zone.spring = _spring(zone,world.planet)
 	update_falls(world)
 	for i in world.gas_zones.size():
 		_build(world.gas_zones[i], Medium.GAS, i%2 == 1)
@@ -55,7 +65,7 @@ func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:
 			zone.motes.set_shader_parameter("clock", t)
 
 
-func _build(area: Rect2, kind: Medium, pink := false) -> void:
+func _build(area: Rect2, kind: Medium, pink := false) -> Zone:
 	var zone := Zone.new()
 	add_child(zone)
 	_zones.append(zone)
@@ -72,17 +82,68 @@ func _build(area: Rect2, kind: Medium, pink := false) -> void:
 		zone.motes.set_shader_parameter("pink", pink)
 	zone.spray = _zone_mesh(zone, _particles, zone.motes, 1.3)
 	_fit(zone,area,kind)
+	return zone
 
 
 func _fit(zone: Zone, area: Rect2, kind: Medium) -> void:
 	zone.area = area
 	zone.position = Vector3(area.get_center().x,area.get_center().y,0)
+	if zone.spring:
+		# The centre descends when the floor breaks. The opening stays at the roof.
+		zone.spring.position.y = area.size.y*.5
 	var margin: Vector2 = [Vector2(1.95,.6),Vector2(.96,.96)][kind]
 	var size := area.size+margin
 	zone.sheet.size = size
 	zone.medium.set_shader_parameter("span",area.size)
 	zone.motes.set_shader_parameter("span",area.size)
 	zone.spray.custom_aabb = AABB(Vector3(-size.x*.5,-size.y*.5,-.6),Vector3(size.x,size.y,1.2))
+
+
+func _spring(zone: Zone, planet: String) -> MeshInstance3D:
+	# Cross sections of the split in the rear wall (x, upper edge, lower edge).
+	var cuts := PackedVector3Array([
+		Vector3(-1.56,-.30,-.30),Vector3(-1.20,.02,-.05),Vector3(-.92,.10,-.04),
+		Vector3(-.71,.13,-.20),Vector3(-.47,.26,-.16),Vector3(-.09,.18,-.26),
+		Vector3(.26,.30,-.21),Vector3(.66,.16,-.18),Vector3(.84,.13,-.05),
+		Vector3(1.06,.27,.15),Vector3(1.38,.26,.20),Vector3(1.66,.47,.47)])
+	var face := Color("392941") if planet=="Ocra" else Color("171940" if planet=="Nox" else "142843")
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(zone.area.get_center())
+	var g := Facets.new()
+	g.shade = 0.
+	var prev := PackedVector3Array()
+	for i in cuts.size():
+		var cut := cuts[i]
+		var tilt := random.randf_range(-.045,.045)
+		var width := clampf(1.5-absf(cut.x),0.,1.)
+		var crown := Vector3(cut.x,cut.y+tilt,.02)
+		var base := Vector3(cut.x,cut.z+tilt,.02)
+		var ridge := crown+Vector3(.07,random.randf_range(.07,.19),.16)*width
+		var sill := base+Vector3(-.06,random.randf_range(-.19,-.08),.21)*width
+		var row := PackedVector3Array([ridge,crown,base,sill])
+		if i>0:
+			var wet := 1.-smoothstep(.48,1.19,absf((cut.x+prev[2].x)*.5))
+			g.tri(prev[0],ridge,crown,face*random.randf_range(.56,.93))
+			g.tri(prev[0],crown,prev[1],face.lerp(Color("1d536a"),wet*.38))
+			g.face(prev[1],crown,base,prev[2],Color("050518"))
+			var glint := base.lerp(sill,.22)
+			g.tri(prev[2],base,glint,face.lerp(Color("93ebef"),wet))
+			g.tri(prev[2],glint,sill,face.lerp(Color("428ca1"),wet*.87))
+			g.tri(prev[2],sill,prev[3],face.lerp(Color("255473"),wet*.64))
+		# Two hairline offshoots tie the opening into the larger rock planes.
+		if i==2 or i==9:
+			var start := crown if i==2 else base
+			var dir := -1. if i==2 else 1.
+			var elbow := start+Vector3(.20*dir,-.22*dir,.19)
+			var edge := elbow+Vector3(.026,0.,0.)
+			var ink := Color("0d0b21")
+			g.face(start,start+Vector3(.10,0.,0.),edge,elbow,ink)
+			g.tri(elbow,edge,elbow+Vector3(-.04,-.31*dir,0.),ink)
+		prev = row
+	var opening := g.finish(zone,"Spring",_stone)
+	opening.position = Vector3(-BEND,zone.area.size.y*.5,-3.39)
+	opening.scale.x = zone.area.size.x/1.4
+	return opening
 
 
 func _zone_mesh(zone: Zone, mesh: Mesh, material: ShaderMaterial, z: float) -> MeshInstance3D:
