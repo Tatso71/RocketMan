@@ -12,6 +12,7 @@ const Gear = preload("res://scripts/prototype/expedition_gear.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const WaterCircuit = preload("res://scripts/systems/water_circuit.gd")
 const Network = preload("res://scripts/systems/utility_network.gd")
+const Rush = preload("res://arcade/rush.gd")
 const JSON_PATH := "res://design/generated/production-map.json"
 const DOC_PATH := "res://docs/design/mappa-produzione.md"
 const GROUPS := {"refining": "Semilavorati", "production": "Componenti e consumabili", "assembly": "Montaggio delle strutture", "infrastructure": "Scale tubi e cavi", "utilities": "Acqua gas ed energia", "agriculture": "Coltivazione", "upgrade": "Potenziamenti", "repair": "Riparazioni", "service": "Servizi provvisori della nave"}
@@ -35,6 +36,17 @@ func recipe(id: String, title: String, group: String, station: String, inputs: D
 	data.recipes.append({"id": id, "name": title, "group": group, "station": station, "status": "implemented", "icon": Icons.path(icon_id).trim_prefix("res://"), "inputs": inputs.duplicate(), "outputs": outputs.duplicate(), "seconds": seconds, "energy": energy.duplicate(), "notes": notes})
 
 func build() -> void:
+	# The arcade wallet is local to one expedition. Never expose its purchases
+	# as production orders in the classic campaign.
+	data.arcade = {
+		"currency":"lumen", "icon":Icons.path("lumen").trim_prefix("res://"),
+		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
+		"station":"Laboratorio di bordo", "tools":{}, "blob_drops":{},
+	}
+	for tool in Rush.TOOLS:
+		data.arcade.tools[tool] = {"name":Rush.TOOLS[tool],"icon":Icons.path(Rush.TOOL_ICONS[tool]).trim_prefix("res://")}
+	for kind in Rush.Blobs.COLORS:
+		data.arcade.blob_drops[kind] = Icons.path("blob_"+kind).trim_prefix("res://")
 	data.runtime_flags = {"natural_gas_pockets": Site.HazardLayout.gas_pockets_enabled, "gas_industry_supply": "natural_gas" if Site.HazardLayout.gas_pockets_enabled else "paused_without_natural_gas", "greenhouse_supply": "ship_or_lab_cable_unlimited_else_local_lab_or_converter"}
 	data.greenhouse_cabling = {"ship_ports": Network.SHIP_ENERGY_PORTS.map(func(cell: Vector2i): return [cell.x, cell.y]), "distance_limit": false, "cost_per_cell": Industry.load_data().conduit_cost.energy.duplicate(), "lab_port": "bottom_left", "storage": "shared_ship_battery", "placement": "mouse_cardinal_drag", "aboveground": true}
 	data.solar_generation = {
@@ -203,6 +215,22 @@ func markdown() -> String:
 	for entry: Dictionary in data.planned:
 		lines.append("- **%s:** %s" % [entry.name, entry.note])
 	lines.append_array(["", "## Come tenere aggiornata la mappa", "", "```powershell", "godot --headless --path . -s res://tools/design/build-production-map.gd", "godot --headless --path . -s res://tools/design/build-production-map.gd -- --check", "```", "", "Il comando genera questo documento e il JSON della mappa. `--check` fallisce se uno dei due e' assente o non aggiornato. Le fonti sono `prototype_components.json`, `prototype_industry.json`, i cataloghi dei moduli e i metodi di costo di strutture, nave, condotti e riparazioni. Le proposte e le note editoriali si aggiornano nel generatore.", "", "**Computer di bordo, prossimo passo:** ricerca per nome; viste 'come si produce' e 'a cosa serve'; catena degli ingredienti; stazioni richieste; materiali posseduti/mancanti. Il documento di sviluppo mostra tutto, ma la futura vista del giocatore dovra' distinguere ricette note, sbloccate e ancora da scoprire.", ""])
+	var arcade := data.arcade as Dictionary
+	var costs := PackedStringArray()
+	for cost in arcade.upgrade_prices:
+		costs.append(str(cost))
+	var section: Array[String] = [
+		"## Spedizioni arcade", "",
+		"Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
+		"I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.", "",
+		"Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa %d Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus." % arcade.study_cost, "",
+		"Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta in tre, due e un impulso rispettivamente. La breccia con fratture ambra richiede una bomba. I nuclei esagonali sono indistruttibili.", "",
+		"Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.", ""
+	]
+	for tool: Dictionary in arcade.tools.values():
+		section.append("- <img src=\"../../%s\" width=\"24\" height=\"24\" alt=\"\"> **%s** · %s" % [tool.icon,tool.name," → ".join(costs)])
+	section.append_array(["", "## Campagna classica", ""])
+	lines = lines.slice(0,6)+section+lines.slice(6)
 	return "\n".join(lines)
 
 func run() -> void:

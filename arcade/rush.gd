@@ -4,9 +4,18 @@ const Burrow = preload("res://arcade/burrow.gd")
 const HERO_SCALE := 0.75
 const CLIMB_SPEED := 2.55
 const HALF := Vector2(0.375,0.87)*HERO_SCALE
+const Blobs = preload("res://arcade/blobs.gd")
+const PET_SCALE := .8
+const MOSS_HALF := Vector2(.4,.41)*PET_SCALE
+const ECHO_HALF := Vector2(.4,.52)*PET_SCALE
 const TIP := 1.15*HERO_SCALE
 const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6")]
 const GOAL := 50
+const STUDY_COST := 5
+const COSTS := [5,10,15]
+const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta","workshop":"Officina nave"}
+const TOOL_ICONS := {"sonar":"biosonar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter","workshop":"ship_workshop"}
+const SCANS := ["Direzione","Distanza","Nome della specie","Tutte le creature"]
 const MAGAZINE := 4
 const BUBBLE_RADIUS := 3.18
 const ARC_RANGE := 6.7
@@ -14,10 +23,12 @@ const PULSE := 0.172
 const NAMES := {"luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const GIFTS := {"luccivola":"Raccolta più ampia","mossback":"Bombe maxi","echofin":"Jetpack turbo"}
 const GEM_HALF := Vector2(.146,.175)
+const MAGNET_RADIUS := 1.55
+const MAGNET_STEP := .6
 const HOVER := .105
 const BOB := .047
 const START := Vector2(-0.65,-4.0+HALF.y)
-var world := Burrow.new()
+var world: Burrow
 var rng := RandomNumberGenerator.new()
 var pos := START
 var vel := Vector2.ZERO
@@ -42,6 +53,14 @@ var bombs := MAGAZINE
 var recharge := 0.0
 var bomb_wait := 0.0
 var gems := 0
+var lumen := 0
+var studied := {}
+var aboard := {}
+var squad: Array[String] = []
+var levels := {"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1}
+var rock_hint := ""
+var rock_hint_time := 0.
+var rock_hint_at := Vector2.ZERO
 var score := 0
 var combo := 0
 var best := 0
@@ -67,17 +86,32 @@ var loot: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 var changed: Array[Vector2i] = []
 var dug := 0
-var robots := 0
+var blobs := Blobs.new()
+var popped := 0
+var gem_counts := {"blue":0,"gold":0}
 
-func _init() -> void:
+func _init(planet := "Ocra") -> void:
+	for kind in Blobs.COLORS:
+		gem_counts[kind] = 0
+	world = Burrow.new(Burrow.SEEDS[planet],planet)
 	rng.seed = 1971
 	friend("luccivola",Vector2(-0.2,-6.68))
-	friend("mossback",Vector2(4.0,0.57))
+	friend("mossback",Vector2(4.0,MOSS_HALF.y))
 	friend("echofin",Vector2(16.5,-21.65))
 	for nest: Vector2 in [Vector2(-4,-8.44),Vector2(9,-3.43),Vector2(12,0.56),Vector2(-14,0.56),Vector2(18,-9.44),Vector2(-15,-14.44),Vector2(-4,-14.44),Vector2(7,-15.44),Vector2(24,-16.44),Vector2(-3,-20.44),Vector2(11,-22.44),Vector2(17,-22.44),Vector2(-17,-27.44),Vector2(3,-28.44),Vector2(-38,-40.44),Vector2(0,-45.44),Vector2(27,-28.44)]:
-		bot("crab",nest)
+		var kind := ["red","green","violet"][world.cloud(nest)] as String
+		spawn_blob(kind,Vector2(nest.x,floorf(nest.y)+Blobs.HALF[kind].y))
 	for nest: Vector2 in [Vector2(6.7,-2.36),Vector2(8,-7.2),Vector2(-15.5,-6.34),Vector2(7,2.1),Vector2(19,-7),Vector2(10,-14.2),Vector2(-18.5,-13.3),Vector2(15,-19.2),Vector2(-11,-19),Vector2(21,-27),Vector2(-15,-32.4),Vector2(4,-36.4),Vector2(32,-40.0)]:
-		bot("flybot",nest)
+		if world.cloud(nest)==1:
+			spawn_blob("green",nest)
+		else:
+			spawn_blob("violet",nest)
+	if planet=="Viridia":
+		spawn_blob("green",Vector2(-11.5,-3.61))
+		spawn_blob("green",Vector2(11.5,-7.61))
+	elif planet=="Nox":
+		spawn_blob("violet",Vector2(-4.9,-6.))
+		spawn_blob("violet",Vector2(4.2,-25.))
 	for i in 4:
 		var p := Vector2(-5.58+i*0.75,-2.8+0.36*sin(i*1.1))
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"value":1})
@@ -86,10 +120,72 @@ func _init() -> void:
 			loot.append({"p":c+Vector2(i*0.78-1.6,sin(i*0.76)*0.46),"v":Vector2.ZERO,"age":0.0,"value":1})
 
 func friend(kind: String, p: Vector2) -> void:
-	friends.append({"kind":kind,"p":p,"home":p,"phase":rng.randf()*TAU})
+	friends.append({"kind":kind,"p":p,"home":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.})
 
-func bot(kind: String, p: Vector2) -> void:
-	enemies.append({"kind":kind,"p":p,"home":p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),"awake":false})
+func at_ship() -> bool:
+	return absf(pos.x-Burrow.SHAFT)<1.35 and pos.y>=HALF.y-.02 and pos.y<1.6
+
+func ability(kind: String) -> String:
+	return GIFTS[kind] if studied.has(kind) else ""
+
+func dock() -> bool:
+	if not at_ship() or ended:
+		return false
+	for kind in joined:
+		aboard[kind] = true
+	return true
+
+func transporting(kind: String) -> bool:
+	return joined.has(kind) and not aboard.has(kind)
+
+func toggle_companion(kind: String) -> bool:
+	if ended or not at_ship() or not studied.has(kind):
+		return false
+	if squad.has(kind):
+		squad.erase(kind)
+	else:
+		squad.append(kind)
+	return true
+
+func study(kind: String) -> bool:
+	if not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or lumen<STUDY_COST:
+		return false
+	lumen -= STUDY_COST
+	studied[kind] = true
+	emit("studied",pos,kind)
+	return true
+
+func price(tool: String) -> int:
+	var level: int = levels[tool]
+	return COSTS[level-1] if level<=COSTS.size() else 0
+
+func upgrade(tool: String) -> bool:
+	if not at_ship() or ended or not levels.has(tool):
+		return false
+	var cost := price(tool)
+	if cost==0 or lumen<cost:
+		return false
+	lumen -= cost
+	levels[tool] += 1
+	emit("upgrade",pos,tool)
+	return true
+
+func refill_seconds() -> float:
+	return 3.7-.45*(levels.workshop-1)
+
+func continue_exploring() -> void:
+	if won:
+		ended = false
+
+func signals() -> Array[Dictionary]:
+	var found := friends.filter(func(f): return not joined.has(f.kind))
+	found.sort_custom(func(a,b): return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
+	if levels.sonar<4 and found.size()>1:
+		found.resize(1)
+	return found
+
+func spawn_blob(kind: String, p: Vector2) -> void:
+	enemies.append({"kind":kind,"p":p,"home":p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),"wait":.2,"charge":0.})
 
 func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
 	events.append({"kind":kind,"p":p,"value":value})
@@ -98,6 +194,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if ended:
 		return
 	time += dt
+	rock_hint_time = maxf(0.,rock_hint_time-dt)
 	world.liquid.step(dt)
 	update_immersion()
 	if build and not swimming:
@@ -117,7 +214,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	boost_wait = maxf(0,boost_wait-dt)
 	if bombs + placed.size() < MAGAZINE:
 		recharge += dt
-		if recharge >= 3.7:
+		if recharge >= refill_seconds():
 			bombs += 1
 			recharge = 0.0
 	pulse_wait = maxf(0,pulse_wait-dt)
@@ -148,7 +245,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		chain_wait = 0
 	if boost > 0:
 		boost = maxf(0,boost-dt)
-		shatter(pos+boost_dir*0.5,1.1,boost_dir)
+		shatter(pos+boost_dir*0.5,1.1,boost_dir,Burrow.Tool.DASH)
 		smash(pos+boost_dir*0.8,1.33)
 		vel = boost_dir * 19
 		if boost == 0:
@@ -162,7 +259,6 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		vel.x = 0
 	pos = world.slide(pos,Vector2(0,vel.y*dt),HALF)
 	update_immersion()
-	update_suit(dt)
 	var landed := not swimming and (world.blocked(pos-Vector2(0,0.015),HALF) or at_ladder_top()) and vel.y <= 0
 	if landed:
 		if not grounded and vel.y < -4:
@@ -186,8 +282,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_bombs(dt)
 	update_loot(dt)
 	update_friends(dt)
+	update_suit(dt)
 	update_enemies(dt)
-	if hearts <= 0 or (joined.size() == friends.size() and gems >= GOAL):
+	if hearts <= 0 or (not won and joined.size() == friends.size() and gems >= GOAL):
 		ended = true
 		won = hearts > 0
 		emit("win" if won else "out",pos)
@@ -212,17 +309,27 @@ func update_suit(dt: float) -> void:
 	cloud_id = world.cloud(pos)
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
-	if washing and stain > 0.0:
+	var contact := blobs.exposure(world,pos,HALF,dt)
+	var struck: bool = contact.get("kind")=="green"
+	if contact.get("kind")=="violet":
+		cloud_id = 2
+	if washing:
+		if stain<=0.:
+			return
 		stain = maxf(0.0,stain-dt*1.35)
 		if stain == 0.0:
 			chemical = 0
 			emit("clean",pos)
-	elif acid>0 or cloud_id>0:
-		var exposure := acid if acid>0 else cloud_id
+	elif struck or acid>0 or cloud_id>0:
+		if struck:
+			emit("acid_hit",contact.p)
+			_hurt(Vector2(contact.v.x*.86,4.6))
+		var exposure := 1 if struck else (acid if acid>0 else cloud_id)
 		if chemical != exposure:
 			emit("stained",pos)
 		chemical = exposure
-		stain = minf(1.0,stain+dt*(1.25 if acid>0 else .68))
+		var dose := .48 if struck else dt*(1.25 if acid>0 else .68)
+		stain = minf(1.0,stain+dose*(1.-.15*(levels.filter-1)))
 
 func has_ladder() -> bool:
 	var cell := Vector2i(pos.floor())
@@ -268,7 +375,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 		vel.y = 0.0
 	elif hold_jump and not grounded and fuel > 0:
 		thrust = true
-		fuel = maxf(0,fuel - dt * (1.0+0.65*stain) / (3.15 if joined.has("echofin") else 2.25))
+		fuel = maxf(0,fuel - dt * (1.0+0.65*stain) / (3.15 if squad.has("echofin") else 2.25))
 		vel.y = move_toward(vel.y,8.5,dt*30)
 	else:
 		vel.y = maxf(-17,vel.y-27*dt)
@@ -303,13 +410,17 @@ func lightning() -> void:
 				break
 	elif dist < ARC_RANGE:
 		var before := dug
-		shatter(endpoint,2.1 if combo>=5 else 1.26,aim)
+		shatter(endpoint,2.1 if combo>=5 else 1.26,aim,Burrow.Tool.RAY)
 		if before < dug:
 			emit("impact",endpoint)
 			squash = 0.26
 
-func shatter(p: Vector2, radius: float, dir := Vector2.ZERO) -> void:
-	var blocks := world.carve(p,radius,dir)
+func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
+	var blocks := world.carve(p,radius,dir,tool,levels.ray)
+	if blocks.has(Vector2i(rock_hint_at.floor())):
+		rock_hint_time = 0.
+	if not world.resisted.is_empty():
+		_rock_feedback(p,tool)
 	if blocks.is_empty():
 		return
 	chain(blocks.size()*5)
@@ -321,6 +432,29 @@ func shatter(p: Vector2, radius: float, dir := Vector2.ZERO) -> void:
 		emit("chips",center,kind)
 		if kind == Burrow.CYAN or kind == Burrow.GOLD:
 			drop(center, 3 if kind == Burrow.CYAN else 5, kind==Burrow.GOLD)
+
+func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
+	var closest := INF
+	for c: Vector2i in world.resisted:
+		var point := Vector2(c)+Vector2(.5,.5)
+		var distance := point.distance_squared_to(p)
+		if distance>=closest:
+			continue
+		closest = distance
+		rock_hint_at = point
+		var kind: int = world.resisted[c]
+		var hits := world.required_hits(kind,tool,levels.ray)
+		if hits>0:
+			rock_hint = "Resistenza   %d/%d" % [hits-world.wear[c],hits]
+		elif kind==Burrow.CORE:
+			rock_hint = "Nucleo indistruttibile"
+		elif kind==Burrow.BRECCIA:
+			rock_hint = "Breccia   ·   Usa una bomba"
+		elif kind==Burrow.COMPACT:
+			rock_hint = "Roccia compatta   ·   Raggio LV 2"
+		else:
+			rock_hint = "Pietra   ·   Usa il raggio"
+	rock_hint_time = .8
 
 func chain(points: int) -> void:
 	combo = mini(combo+1,99)
@@ -337,15 +471,18 @@ func drop(p: Vector2, amount: int, golden := false) -> void:
 			"phase":p.x*1.37+3.*p.y+i*1.82})
 
 func destroy(e: Dictionary) -> void:
-	robots += 1
+	if not enemies.has(e):
+		return
 	enemies.erase(e)
+	popped += 1
 	chain(75)
-	drop(e.p,4)
-	emit("bot", e.p, e.get("index",-1))
+	drop(e.p,1)
+	loot.back().rare = e.kind
+	emit("pop",e.p,e)
 
 func smash(p: Vector2, radius: float) -> void:
 	for e: Dictionary in enemies.duplicate():
-		if p.distance_to(e.p) < radius:
+		if p.distance_to(e.p) < radius and world.clear_path(p,e.p):
 			destroy(e)
 
 # The field holds at most four star bubbles. They stick to their cells
@@ -379,30 +516,60 @@ func update_bombs(dt: float) -> void:
 		chain_wait -= dt
 		return
 	var p: Vector2 = placed.pop_front()
-	var radius := BUBBLE_RADIUS + (0.8 if joined.has("mossback") else 0.0)
-	shatter(p,radius)
+	var radius := BUBBLE_RADIUS + (0.8 if squad.has("mossback") else 0.0)
+	shatter(p,radius,Vector2.ZERO,Burrow.Tool.BOMB)
 	smash(p,radius+0.5)
 	emit("burst",p,radius)
 	chain_wait = -1.0 if placed.is_empty() else 0.105
 
+static func gem_kind(piece: Dictionary) -> String:
+	return piece.get("rare","gold" if piece.value>1 else "blue")
+
 func update_loot(dt: float) -> void:
+	var upgrades := maxi(0,levels.magnet-1)
+	var radius := MAGNET_RADIUS+MAGNET_STEP*upgrades+(.18 if squad.has("luccivola") else 0.)
 	var reach := HALF+GEM_HALF
-	if joined.has("luccivola"):
-		reach += Vector2(.18,.12)
 	for i in range(loot.size()-1,-1,-1):
 		var piece := loot[i]
 		piece.age += dt
-		if piece.has("launch"):
+		var launched := piece.has("launch")
+		if launched and piece.age<.15:
 			_fall_or_hover(piece,dt)
-			if piece.age<.12:
-				continue
+			continue
+		if not _pull_gem(piece,dt,radius,upgrades) and launched:
+			_fall_or_hover(piece,dt)
 		var delta: Vector2 = (piece.p-pos).abs()
 		if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,piece.p):
 			continue
+		# One physical diamond per pickup, even when it awards two Lumen.
+		gem_counts[gem_kind(piece)] += 1
 		gems += piece.value
+		lumen += piece.value
 		score += 10*piece.value*maxi(1,combo)
-		emit("collect",piece.p)
+		if piece.has("rare"):
+			emit("rare",piece.p,piece.rare)
+		else:
+			emit("collect",piece.p)
 		loot.remove_at(i)
+
+func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bool:
+	var p: Vector2 = piece.p
+	var pull: float = piece.get("pull",0.)
+	# A little extra range once moving lets a running explorer pass the gem.
+	var reach := radius+(.9 if pull>0. else 0.)
+	if p.distance_squared_to(pos)<=reach*reach and world.clear_path(p,pos):
+		pull = minf(12.+upgrades*2.,maxf(2.,pull)+dt*(46.+upgrades*12.))
+		var next := p.move_toward(pos,pull*dt)
+		if not world.blocked(next,GEM_HALF*(1.2 if piece.value>1 else 1.)):
+			piece.erase("floor_y")
+			piece.pull = pull
+			piece.v = p.direction_to(pos)*pull
+			piece.p = next
+			return true
+	if pull>0.:
+		piece.erase("pull")
+		piece.v = Vector2.ZERO
+	return false
 
 func _fall_or_hover(piece: Dictionary, dt: float) -> void:
 	var p: Vector2 = piece.p
@@ -470,16 +637,60 @@ func _open_spot(p: Vector2, half: Vector2, floor_y: float) -> float:
 				break
 	return best
 
+func _walk(actor: Dictionary, dx: float, half: Vector2, dt: float) -> void:
+	var p: Vector2 = actor.p
+	# Check the actual footprint before a step can carry the walker over a new hole.
+	if dx!=0. and _supported(p.x,p.y-half.y,half.x):
+		p = world.slide(p,Vector2(dx,0),half)
+	var vy := maxf(-12.,actor.v.y-24.*dt)
+	var down := Vector2(0,vy*dt)
+	if world.blocked(p+down,half):
+		# Surfaces are whole grid rows. Snap exactly to avoid a residual hover.
+		p.y = floorf(p.y)+half.y
+		vy = 0.
+	else:
+		p += down
+	actor.v = Vector2((p.x-actor.p.x)/dt,vy)
+	actor.p = p
+
+func squad_offset(index: int) -> Vector2:
+	return Vector2(-facing*(2.48+index*.93),.45+.4*sin(time*3+index))
+
 func update_friends(dt: float) -> void:
+	var cargo := 0
 	for f: Dictionary in friends:
 		if joined.has(f.kind):
-			var index: int = joined[f.kind]
-			var offset := Vector2(-facing*(2.5+index*0.84),0.45+0.4*sin(time*3+index))
-			f.p = f.p.lerp(pos+offset,1-exp(-dt*4.5))
+			var index := squad.find(f.kind)
+			var offset: Vector2
+			if index>=0:
+				offset = squad_offset(index)
+			elif transporting(f.kind):
+				index = cargo
+				cargo += 1
+				offset = Vector2(-facing*(.83+.65*index),.92+.1*sin(time*4.+index))
+			else:
+				f.p = Vector2(Burrow.SHAFT,HALF.y)
+				continue
+			var target := pos+offset
+			if world.solid(target):
+				target = pos+Vector2(0.,(.95+.7*index)*(-1. if vel.y>0. else 1.))
+			f.p = f.p.lerp(target,1.-exp(-dt*(4.5 if squad.has(f.kind) else 9.)))
 			continue
 		var u: float = time*2.7+f.phase
-		var offset_y := 0.26*sin(u) if f.kind != "mossback" else maxf(0.0,sin(u*1.8))*0.18
-		f.p = f.home+Vector2(0.44*sin(u*0.61),offset_y)
+		var x: float = f.home.x+.44*sin(u*.61)
+		if f.kind=="luccivola":
+			f.p = Vector2(x,f.home.y+.26*sin(u))
+		elif f.kind=="echofin" and world.wet(f.p):
+			# Stay in the water that remains, even if it has drained into a lower room.
+			var target := Vector2(x,f.home.y+.26*sin(u))
+			var next: Vector2 = f.p.move_toward(target,dt*1.25)
+			if world.wet(next) and not world.blocked(next,ECHO_HALF):
+				f.p = next
+			f.v = Vector2.ZERO
+		else:
+			_walk(f,clampf(x-f.p.x,-dt,dt),MOSS_HALF if f.kind=="mossback" else ECHO_HALF,dt)
+			if absf(f.v.x)>.05:
+				f.dir = signf(f.v.x)
 		if pos.distance_to(f.p)<1.55 and world.clear_path(pos,f.p):
 			joined[f.kind] = joined.size()
 			hearts = mini(hearts+1,3)
@@ -490,47 +701,25 @@ func update_friends(dt: float) -> void:
 
 func update_enemies(dt: float) -> void:
 	for e: Dictionary in enemies.duplicate():
-		var p: Vector2 = e.p
-		if pos.distance_to(p)>15:
-			continue
-		var diff := pos-p
-		var chase := diff.length()<6.7 and world.clear_path(p,pos)
-		e.awake = chase
-		var v: Vector2 = e.v
-		if e.kind=="crab":
-			var foot := Vector2(0.4,0.53)
-			if chase and absf(diff.x)>0.06:
-				e.dir = signf(diff.x)
-			var step := Vector2(e.dir*dt*(2.35 if chase else 1.22),0)
-			var edge := not world.solid(p+Vector2(e.dir*0.54,-0.65))
-			if world.blocked(p+step,foot) or (edge and not chase):
-				e.dir *= -1
-			else:
-				p += step
-			v.y = maxf(-12,v.y-24*dt)
-			p = world.slide(p,Vector2(0,v.y*dt),foot)
-			if world.blocked(p-Vector2(0,0.02),foot):
-				v.y = 0
-		else:
-			var u: float = time*2.1+e.phase
-			var goal: Vector2 = pos if chase else e.home+Vector2(0.9*sin(u*0.8),0.36*cos(u))
-			v = v.move_toward((goal-p).limit_length(1)* (2.9 if chase else 1.8),dt*8)
-			p = world.slide(p,Vector2(v.x*dt,0),Vector2(0.39,0.38))
-			p = world.slide(p,Vector2(0,v.y*dt),Vector2(0.39,0.38))
-			if absf(v.x)>0.01:
-				e.dir = signf(v.x)
-		e.v = v
-		e.p = p
-		diff = pos-p
-		if absf(diff.x)<HALF.x+0.46 and absf(diff.y)<HALF.y+0.34 and world.clear_path(p,pos):
+		blobs.step(e,world,pos,time,dt)
+		var diff: Vector2 = pos-e.p
+		var reach: Vector2 = HALF+Blobs.HALF[e.kind]
+		if absf(diff.x)<reach.x and absf(diff.y)<reach.y and world.clear_path(e.p,pos):
 			if not swimming and (boost>0 or (diff.y>0.58 and vel.y < -2)):
 				destroy(e)
 				vel.y = 10.8
 				squash = -0.7
-			elif invulnerable <= 0:
-				climbing = false
-				hearts -= 1
-				invulnerable = 1.8
-				vel = Vector2(8 if diff.x>=0 else -8,7)
-				combo = 0
-				emit("hurt",pos)
+			else:
+				_hurt(Vector2(8 if diff.x>=0 else -8,7))
+
+func _hurt(kick: Vector2) -> void:
+	if invulnerable>0.:
+		return
+	climbing = false
+	grounded = false
+	boost = 0.
+	hearts -= 1
+	invulnerable = 1.8
+	vel = kick
+	combo = 0
+	emit("hurt",pos)

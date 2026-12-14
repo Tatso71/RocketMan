@@ -6,14 +6,22 @@ const STONE := 2
 const CYAN := 3
 const GOLD := 4
 const CORE := 5
+const COMPACT := 6
+const BRECCIA := 7
+enum Tool { RAY, DASH, BOMB }
 const LEFT := -48
 const RIGHT := 48
 const BOTTOM := -48
 const SHAFT := -6.5
+const SITES := {"Ocra":"Collina calma","Viridia":"Foresta di micelio","Nox":"Cratere d’ombra"}
+const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
+var planet: String
 const RUNG := 1.0/3
 const Liquid = preload("res://arcade/liquid.gd")
 var liquid: Liquid
 var cells := {}
+var wear := {}
+var resisted := {}
 var ladders := {}
 # Room coordinates use metres with the origin at the bottom left.
 # Only the initial shape of each reservoir is fixed.
@@ -22,6 +30,9 @@ var falls: Array[Rect2] = [
 	Rect2(-6.2,-21,1.4,4), Rect2(24.6,-29,1.4,3), Rect2(-19.1,-34,1.4,3),
 	Rect2(3.2,-38,1.4,3), Rect2(34.1,-42,1.4,4), Rect2(-37.1,-41,1.4,3)
 ]
+# A 1.4 m curtain crosses two or three columns. Heights above its lowest
+# impact point are shared by the wash volume and both waterfall shaders.
+var fall_offsets: Array[Vector3] = []
 var pools: Array[Rect2] = [
 	Rect2(-13,-10,5,2.4), Rect2(14,-23,6,2.65), Rect2(27,-17,5,2.5),
 	Rect2(-29,-25,6,2.5), Rect2(-5,-33,6,2.5), Rect2(17,-42,5,2.5),
@@ -38,7 +49,8 @@ var gas_zones: Array[Rect2] = [
 	Rect2(30.3,-42,3.15,3.05), Rect2(-2.2,-46,3.68,2.4)
 ]
 
-func _init(seed_value := 71) -> void:
+func _init(seed_value := 71, destination := "Ocra") -> void:
+	planet = destination
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for x in range(LEFT, RIGHT):
@@ -57,7 +69,7 @@ func _init(seed_value := 71) -> void:
 				block = CORE
 			cells[Vector2i(x, y)] = block
 	# Cave floors + left and right limits (right, ceiling exclusive).
-	for r: Rect2i in [
+	_open([
 		Rect2i(-8,-4,11,3), Rect2i(-7,-1,1,1), Rect2i(5,-4,6,3),
 		Rect2i(-6,-9,8,3), Rect2i(5,-9,5,4), Rect2i(-13,-10,5,4),
 		Rect2i(-18,-8,4,3), Rect2i(16,-10,6,4), Rect2i(19,-6,2,1),
@@ -70,22 +82,87 @@ func _init(seed_value := 71) -> void:
 		Rect2i(37,-16,4,3), Rect2i(-20,-34,8,3),
 		Rect2i(-5,-33,6,4), Rect2i(2,-38,7,3), Rect2i(-41,-41,6,3),
 		Rect2i(17,-42,5,4), Rect2i(30,-42,6,4), Rect2i(-3,-46,6,3)
-	]:
-		for x in range(r.position.x, r.end.x):
-			for y in range(r.position.y, r.end.y):
-				cells.erase(Vector2i(x, y))
+	])
 	for cell: Vector2i in [Vector2i(3,-3),Vector2i(4,-4),Vector2i(-1,-5),Vector2i(0,-6),Vector2i(-10,-5),Vector2i(-8,-10),Vector2i(9,-10),Vector2i(4,-7)]:
 		if cells.has(cell):
 			cells[cell] = CYAN
 	cells[Vector2i(3,-4)] = GOLD
+	if planet=="Viridia":
+		# Mushroom galleries connected by short vertical chimneys.
+		_open([Rect2i(-15,-4,8,2),Rect2i(-15,-6,2,4),Rect2i(1,-9,5,3),
+			Rect2i(10,-8,6,2),Rect2i(3,-15,3,7),Rect2i(-16,-15,10,2),
+			Rect2i(-14,-21,2,6),Rect2i(12,-24,2,8)])
+		gas_zones.append(Rect2(-13,-3.98,3,1.94))
+		gas_zones.append(Rect2(10.3,-7.98,3.2,1.94))
+	elif planet=="Nox":
+		# Narrow fissures leading to wider chambers deep in the crater.
+		_open([Rect2i(-6,-8,2,4),Rect2i(9,-7,2,4),Rect2i(-6,-13,2,5),
+			Rect2i(12,-16,3,9),Rect2i(-11,-22,3,10),Rect2i(-18,-31,10,3),
+			Rect2i(3,-29,3,10),Rect2i(18,-36,3,12),Rect2i(-12,-38,15,3)])
+	_strata(seed_value)
 	liquid = Liquid.new(cells,pools,pool_kinds)
+	fall_offsets.resize(falls.size())
+	_update_falls()
+
+func _open(rooms: Array[Rect2i]) -> void:
+	for r in rooms:
+		for x in range(r.position.x,r.end.x):
+			for y in range(r.position.y,r.end.y):
+				cells.erase(Vector2i(x,y))
+
+# Short seams outside the introductory route. Leave all reservoirs, ladders,
+# crystal deposits and the permanent perimeter intact.
+func _strata(seed_value: int) -> void:
+	var strata := RandomNumberGenerator.new()
+	strata.seed = seed_value+917
+	for y in range(-9,BOTTOM+2,-5):
+		for x in range(LEFT+3,RIGHT-5,8):
+			var start := Vector2i(x+strata.randi_range(0,3),y-strata.randi_range(0,2))
+			var material := BRECCIA
+			if y<=-14 and strata.randf()<.58:
+				material = COMPACT
+			if y<=-19 and strata.randf()<.24:
+				material = CORE
+			for i in strata.randi_range(2,4):
+				var c := start+Vector2i(i,0)
+				if c.x>=-3 and c.x<=20 and c.y>=-24:
+					continue
+				# Keep the introductory diving basin drainable with a star bomb.
+				if pools[1].grow(5.).has_point(Vector2(c)):
+					continue
+				if cells.get(c) in [DIRT,STONE]:
+					cells[c] = material
+	# Two optional side passages demonstrate each tool near the landing site.
+	for c: Vector2i in [Vector2i(-9,-4),Vector2i(-9,-3),Vector2i(11,-3),Vector2i(11,-4)]:
+		if cells.get(c) in [DIRT,STONE]:
+			cells[c] = BRECCIA if c.x<0 else COMPACT
+
+func _update_falls() -> void:
+	for i in falls.size():
+		var area := falls[i]
+		var top := floori(area.end.y)
+		var left := floori(area.position.x)
+		var width := ceili(area.end.x)-left
+		var stops := Vector3.ZERO
+		var lowest := top
+		for j in width:
+			var y := top
+			while y>BOTTOM+1 and not cells.has(Vector2i(left+j,y-1)):
+				y -= 1
+			stops[j] = y
+			lowest = mini(lowest,y)
+		if width==2:
+			stops.z = stops.y
+		fall_offsets[i] = stops-Vector3.ONE*lowest
+		falls[i] = Rect2(area.position.x,lowest,area.size.x,top-lowest)
 
 func wet(p: Vector2) -> bool:
 	return liquid.sample(p)>=0
 
 func shower(p: Vector2) -> bool:
-	for fall in falls:
-		if fall.has_point(p):
+	for i in falls.size():
+		var fall := falls[i]
+		if fall.has_point(p) and p.y>=fall.position.y+fall_offsets[i][floori(p.x)-floori(fall.position.x)]:
 			return true
 	return false
 
@@ -169,15 +246,41 @@ func reach(p: Vector2, dir: Vector2, distance: float) -> float:
 func clear_path(a: Vector2, b: Vector2) -> bool:
 	return reach(a, a.direction_to(b), a.distance_to(b)) >= a.distance_to(b)
 
-func carve(at: Vector2, radius: float, forward := Vector2.ZERO) -> Dictionary:
-	var removed := {}
+func required_hits(kind: int, tool: Tool, level: int) -> int:
+	if kind==CORE:
+		return 0
+	if kind==BRECCIA:
+		return 1 if tool==Tool.BOMB else 0
+	if kind==COMPACT:
+		return maxi(1,5-level) if tool==Tool.RAY and level>=2 else 0
+	if kind==STONE:
+		if tool==Tool.DASH:
+			return 0
+		return 2 if tool==Tool.RAY and level==1 else 1
+	return 1
+
+func _shielded(at: Vector2, cell: Vector2i, breaking: Dictionary) -> bool:
+	var delta := Vector2(cell)+Vector2(.5,.5)-at
+	var steps := ceili(delta.length()*10.)
+	for i in steps:
+		var sample := Vector2i((at+delta*(float(i)/steps)).floor())
+		if sample==cell:
+			break
+		if cells.has(sample) and not breaking.has(sample):
+			return true
+	return false
+
+func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOMB, level := 1) -> Dictionary:
+	resisted.clear()
+	var targets := {}
+	var breaking := {}
 	var corner := Vector2i(at.floor())
 	var n := ceili(radius + 1.0)
 	for x in range(corner.x-n, corner.x+n+1):
 		for y in range(corner.y-n, corner.y+n+1):
 			var c := Vector2i(x,y)
 			var kind: int = cells.get(c,0)
-			if not kind or kind == CORE:
+			if not kind:
 				continue
 			var offset := Vector2(c) + Vector2(0.5,0.5) - at
 			if forward == Vector2.ZERO:
@@ -188,8 +291,25 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO) -> Dictionary:
 				var side := absf(offset.cross(forward))
 				if offset.dot(forward) < -0.75 or offset.dot(forward) > radius or side > 1.04:
 					continue
-			removed[c] = kind
-			cells.erase(c)
+			var hits := required_hits(kind,tool,level)
+			targets[c] = hits
+			if hits>0 and wear.get(c,0)+1>=hits:
+				breaking[c] = true
+	# Evaluate occlusion against one snapshot, independent of iteration order.
+	var removed := {}
+	for c: Vector2i in targets:
+		if _shielded(at,c,breaking):
+			continue
+		if breaking.has(c):
+			removed[c] = cells[c]
+		else:
+			if targets[c]>0:
+				wear[c] = wear.get(c,0)+1
+			resisted[c] = cells[c]
+	for c in removed:
+		cells.erase(c)
+		wear.erase(c)
 	if not removed.is_empty():
+		_update_falls()
 		liquid.wake()
 	return removed

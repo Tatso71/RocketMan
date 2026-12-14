@@ -4,6 +4,26 @@ Questa e' la mappa del prototipo giocabile: cosa raccogliere, cosa trasformare e
 
 Documento generato dai cataloghi e dalle funzioni di costo del gioco. Non modificare a mano le tabelle: aggiornare le fonti e rigenerare. [Dati strutturati per la futura guida delle ricette](../../design/generated/production-map.json).
 
+## Spedizioni arcade
+
+Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i 50 Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
+
+I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.
+
+Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
+
+Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta in tre, due e un impulso rispettivamente. La breccia con fratture ambra richiede una bomba. I nuclei esagonali sono indistruttibili.
+
+Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.
+
+- <img src="../../assets/ui/items/biosonar.svg" width="24" height="24" alt=""> **Biosonar** · 5 → 10 → 15
+- <img src="../../assets/ui/items/arcade_magnet.svg" width="24" height="24" alt=""> **Magnete** · 5 → 10 → 15
+- <img src="../../assets/ui/items/arc_ray.svg" width="24" height="24" alt=""> **Raggio** · 5 → 10 → 15
+- <img src="../../assets/ui/items/suit_filter.svg" width="24" height="24" alt=""> **Filtro tuta** · 5 → 10 → 15
+- <img src="../../assets/ui/items/ship_workshop.svg" width="24" height="24" alt=""> **Officina nave** · 5 → 10 → 15
+
+## Campagna classica
+
 ## La catena principale
 
 ```text

@@ -1,0 +1,48 @@
+shader_type spatial;
+render_mode unshaded, cull_back, fog_disabled;
+
+uniform vec3 tint;
+uniform float clock;
+uniform float charge;
+uniform int shape;
+varying vec3 sphere;
+
+void vertex() {
+	sphere = VERTEX * 2.;
+	float x = sphere.x;
+	float y = sphere.y;
+	float t = clock * 4.;
+	// A tapered crown on the floater, two soft lobes on the low green blob.
+	float taper = shape == 1 ? .28 : .13;
+	float ripple = sin(4.*x + t) * cos(2.*y - t*.41);
+	VERTEX.x *= 1. - taper*y + .05*sin(5.*y+t);
+	VERTEX.y += .041*ripple + (shape == 2 ? .066*sin(5.*x + .55*sin(t)) : .0);
+	if (shape == 1) {
+		VERTEX.x += .13*y*y + .07*y;
+	} else {
+		VERTEX.y = max(VERTEX.y,-.46);
+	}
+}
+
+void fragment() {
+	vec3 n = normalize(sphere);
+	float rim = 1. - max(0., n.z);
+	vec3 sky = vec3(.16,.19,.32);
+	vec3 core = mix(vec3(.048,.038,.16), tint, .09);
+	vec3 jelly = mix(core, sky, .5*smoothstep(.22,.96,n.y));
+	jelly += tint*(.15+.12*charge)*exp(-4.*dot(n.xy,n.xy));
+	float base = smoothstep(.18,1.,-n.y + .26*rim);
+	float edge = smoothstep(.34,.95,rim);
+	jelly = mix(jelly, tint, max(base,edge*.9));
+	jelly += tint*rim*(.36+charge*.9);
+	jelly += vec3(1.,.86,.64)*(.52*pow(rim,5.) + .19*base*base);
+	// Broad softbox reflection and two hard glints in the upper left.
+	vec2 p = mat2(vec2(.84,-.54),vec2(.54,.84))*n.xy;
+	float spot = length((p-vec2(-.04,.81))*vec2(4.7,12.));
+	float dot_light = length(p-vec2(-.36,.74));
+	jelly += vec3(.87,.86,1.)*(.39*exp(-spot*spot*.14)+.84*(1.-smoothstep(.72,1.1,spot)));
+	jelly += vec3(1.,.93,.77)*(1.-smoothstep(.04,.081,dot_light));
+	jelly += vec3(.46,.29,.45)*exp(-58.*dot(n.xy-vec2(.65,.5),n.xy-vec2(.65,.5)));
+	jelly += tint*pow(charge,3.)*.45;
+	ALBEDO = OUTPUT_IS_SRGB ? jelly : pow(jelly,vec3(2.2));
+}

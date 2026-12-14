@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const Liquid = preload("res://arcade/liquid.gd")
 const Burrow = preload("res://arcade/burrow.gd")
+const Surface = preload("res://arcade/rock/fluid_surface.gd")
 const STEP := 1.0/60
 
 func _rock(openings: Array[Rect2i]) -> Dictionary:
@@ -80,6 +81,25 @@ func test_floor_breach_drains_every_drop_into_lower_room() -> void:
 		assert_float(flow.water[Vector2i(x,-13)]).is_equal_approx(.92,.0001)
 		assert_int(flow.sample(Vector2(x+.5,-12.1))).is_equal(1)
 
+func test_a_falling_column_has_one_continuous_jet_and_no_floating_waterlines() -> void:
+	var cells := _rock([Rect2i(0,-12,1,11)])
+	var flow := Liquid.new(cells,[Rect2(0,-4,1,2.4)],[2])
+	var surface := Surface.new()
+	add_child(surface)
+	_advance(flow,5)
+	surface.setup(flow.water,flow.kinds,cells)
+	var strips := surface._columns.visible_instance_count
+	var height := surface._data[5]
+	var base := surface._data[7]-.5*height
+	_advance(flow,120)
+	surface.sync(2.,flow.revision)
+	var settled := surface._data[13]
+	surface.free()
+	assert_int(strips).is_equal(1)
+	assert_float(height).is_greater(4.)
+	assert_float(base).is_equal_approx(-12.,.001)
+	assert_float(settled).is_equal_approx(-9.6,.001)
+
 func test_submerged_pipe_raises_the_other_surface_and_stops_at_equal_height() -> void:
 	var cells := _rock([Rect2i(-3,-8,1,6),Rect2i(1,-8,1,6),Rect2i(-3,-8,5,1)])
 	var flow := Liquid.new(cells,[Rect2(-3,-8,1,5.9)],[0])
@@ -114,6 +134,23 @@ func test_mixing_requires_face_contact_and_pink_persists_after_separation() -> v
 	assert_int(flow.sample(Vector2(-3.5,-10.9))).is_equal(2)
 	assert_int(flow.sample(Vector2(3.5,-10.9))).is_equal(2)
 	assert_bool(flow.kinds.values().all(func(k): return k == 2)).is_true()
+
+func test_stray_drops_in_a_vertical_drain_cannot_split_its_rendered_stream() -> void:
+	var cells := _rock([Rect2i(0,-12,1,11)])
+	var flow := Liquid.new(cells,[Rect2(0,-12,1,1.3),Rect2(0,-8,1,.001),Rect2(0,-4,1,.6)],[1,1,1])
+	var surface := Surface.new()
+	add_child(surface)
+	surface.setup(flow.water,flow.kinds,cells)
+	var gap := 0.
+	var strips := surface._columns.visible_instance_count
+	for i in strips:
+		var offset := i*surface.STRIDE
+		if surface._data[offset+12]>=4.:
+			var base := surface._data[offset+7]-.5*surface._data[offset+5]
+			gap = maxf(gap,base-(-10.7))
+	surface.free()
+	assert_int(strips).is_equal(2)
+	assert_float(gap).is_less(.01)
 
 func test_diagonal_pockets_do_not_mix_or_leak_through_a_corner() -> void:
 	var cells := _rock([Rect2i(-1,-8,1,1),Rect2i(0,-7,1,1)])

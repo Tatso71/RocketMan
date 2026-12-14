@@ -1,4 +1,43 @@
 {
+	"arcade": {
+		"blob_drops": {
+			"green": "assets/ui/items/blob_green.svg",
+			"red": "assets/ui/items/blob_red.svg",
+			"violet": "assets/ui/items/blob_violet.svg"
+		},
+		"currency": "lumen",
+		"goal": 50,
+		"icon": "assets/ui/items/lumen.svg",
+		"station": "Laboratorio di bordo",
+		"study_cost": 5,
+		"tools": {
+			"filter": {
+				"icon": "assets/ui/items/suit_filter.svg",
+				"name": "Filtro tuta"
+			},
+			"magnet": {
+				"icon": "assets/ui/items/arcade_magnet.svg",
+				"name": "Magnete"
+			},
+			"ray": {
+				"icon": "assets/ui/items/arc_ray.svg",
+				"name": "Raggio"
+			},
+			"sonar": {
+				"icon": "assets/ui/items/biosonar.svg",
+				"name": "Biosonar"
+			},
+			"workshop": {
+				"icon": "assets/ui/items/ship_workshop.svg",
+				"name": "Officina nave"
+			}
+		},
+		"upgrade_prices": [
+			5,
+			10,
+			15
+		]
+	},
 	"automatic_logistics": {
 		"batch_rounding": "missing_quantity_up_to_existing_recipe_batches",
 		"blocked_head": "pause_queue_show_concrete_reason",
@@ -628,9 +667,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/laboratory.svg",
 			"id": "repair_laboratory",
@@ -669,9 +706,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/solar_panel.svg",
 			"id": "repair_solar_panel",
@@ -709,9 +744,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/lamp.svg",
 			"id": "repair_lamp",
@@ -749,9 +782,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/pump.svg",
 			"id": "repair_pump",
@@ -790,9 +821,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/fan.svg",
 			"id": "repair_fan",
@@ -831,9 +860,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/furnace.svg",
 			"id": "repair_furnace",
@@ -872,9 +899,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/gas_converter.svg",
 			"id": "repair_gas_converter",
@@ -913,9 +938,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/greenhouse.svg",
 			"id": "repair_greenhouse",
@@ -954,9 +977,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/water_tank.svg",
 			"id": "repair_water_tank",
@@ -974,15 +995,11 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "infrastructure",
 			"icon": "assets/ui/items/ladder.svg",
 			"id": "place_ladder",
-			"inputs": {
-
-			},
+			"inputs": {},
 			"name": "Posa scala",
 			"notes": "Posa e rimozione immediate e gratuite; restano i vincoli geometrici.",
 			"outputs": {
@@ -993,15 +1010,11 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "infrastructure",
 			"icon": "assets/ui/items/water_conduit.svg",
 			"id": "place_water_conduit",
-			"inputs": {
-
-			},
+			"inputs": {},
 			"name": "Tubo acqua",
 			"notes": "Acqua: posa e rimozione gratuite, sullo sfondo senza collisioni; angoli e giunzioni automatici. Un'estremita' libera non versa acqua.",
 			"outputs": {
@@ -1012,9 +1025,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "infrastructure",
 			"icon": "assets/ui/items/gas_conduit.svg",
 			"id": "place_gas_conduit",
@@ -1031,9 +1042,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "infrastructure",
 			"icon": "assets/ui/items/energy_conduit.svg",
 			"id": "place_energy_conduit",
@@ -1050,15 +1059,11 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "infrastructure",
 			"icon": "assets/ui/items/valve.svg",
 			"id": "place_valve",
-			"inputs": {
-
-			},
+			"inputs": {},
 			"name": "Monta valvola blu",
 			"notes": "Gratuita dall'inizio, con acqua in una cella ortogonalmente adiacente. Roccia e acqua restano intatte; quattro facce collegabili, senza tool, perforazione o orientamento.",
 			"outputs": {
@@ -1069,9 +1074,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "utilities",
 			"icon": "assets/ui/items/gas_converter.svg",
 			"id": "convert_gas",
@@ -1088,15 +1091,11 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "utilities",
 			"icon": "assets/ui/items/module_battery.svg",
 			"id": "generate_solar_energy",
-			"inputs": {
-
-			},
+			"inputs": {},
 			"name": "Genera energia solare",
 			"notes": "Produzione continua di ogni pannello attivo, abilitato e integro: 6 kWh/min (0.1 kWh/s), senza ciclo notte. I pannelli si sommano e caricano la batteria condivisa fino alla sua capienza; l'eccesso non si accumula. Cavo automatico gratuito verso la nave, senza limite di distanza; nessun componente cavo o consumo operativo aggiuntivo.",
 			"outputs": {
@@ -1126,9 +1125,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "utilities",
 			"icon": "assets/ui/items/water.svg",
 			"id": "gravity_water",
@@ -1156,9 +1153,7 @@
 			},
 			"name": "Rimuovi gas pericoloso",
 			"notes": "Rimuove il gas dall'ambiente: non produce carburante o energia.",
-			"outputs": {
-
-			},
+			"outputs": {},
 			"seconds": 2.85714285714286,
 			"station": "Ventilatore gas",
 			"status": "implemented"
@@ -1248,9 +1243,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_hull.svg",
 			"id": "upgrade_module_hull_2",
@@ -1268,9 +1261,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_hull.svg",
 			"id": "upgrade_module_hull_3",
@@ -1288,9 +1279,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_engine.svg",
 			"id": "upgrade_module_engine_2",
@@ -1308,9 +1297,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_engine.svg",
 			"id": "upgrade_module_engine_3",
@@ -1328,9 +1315,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_cargo.svg",
 			"id": "upgrade_module_cargo_2",
@@ -1348,9 +1333,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_cargo.svg",
 			"id": "upgrade_module_cargo_3",
@@ -1368,9 +1351,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_battery.svg",
 			"id": "upgrade_module_battery_2",
@@ -1388,9 +1369,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_battery.svg",
 			"id": "upgrade_module_battery_3",
@@ -1408,9 +1387,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_drill.svg",
 			"id": "upgrade_module_drill_2",
@@ -1428,9 +1405,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_drill.svg",
 			"id": "upgrade_module_drill_3",
@@ -1448,9 +1423,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_landing_gear.svg",
 			"id": "upgrade_module_landing_gear_2",
@@ -1468,9 +1441,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_landing_gear.svg",
 			"id": "upgrade_module_landing_gear_3",
@@ -1488,9 +1459,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_habitat.svg",
 			"id": "upgrade_module_habitat_2",
@@ -1508,9 +1477,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_habitat.svg",
 			"id": "upgrade_module_habitat_3",
@@ -1528,9 +1495,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_drone.svg",
 			"id": "upgrade_module_drone_2",
@@ -1548,9 +1513,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/module_drone.svg",
 			"id": "upgrade_module_drone_3",
@@ -1568,9 +1531,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/laboratory.svg",
 			"id": "upgrade_laboratory_level_2",
@@ -1588,9 +1549,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "upgrade",
 			"icon": "assets/ui/items/laboratory.svg",
 			"id": "upgrade_laboratory_level_3",
@@ -1608,9 +1567,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/module_hull.svg",
 			"id": "repair_hull",
@@ -1628,9 +1585,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "service",
 			"icon": "assets/ui/items/ship_fuel.svg",
 			"id": "refuel_ship",
@@ -1647,15 +1602,11 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "service",
 			"icon": "assets/ui/items/module_battery.svg",
 			"id": "recharge_ship",
-			"inputs": {
-
-			},
+			"inputs": {},
 			"name": "Ricarica batteria nave",
 			"notes": "Ricarica di emergenza gratuita da +15 kWh, limitata dalla capienza della batteria. Resta disponibile accanto ai pannelli solari costruibili; non e' la loro produzione continua.",
 			"outputs": {
@@ -1666,9 +1617,7 @@
 			"status": "implemented"
 		},
 		{
-			"energy": {
-
-			},
+			"energy": {},
 			"group": "repair",
 			"icon": "assets/ui/items/laboratory.svg",
 			"id": "repair_ship_workshop",

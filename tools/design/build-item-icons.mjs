@@ -81,6 +81,30 @@ add('arc_ray', 'Raggio Volta',
   p('M38 3 12 35h15l-6 26 32-37H36z', '#67fffb', 'stroke="#52d9ff" stroke-width="4"') +
   p('M38 3 16 32h15l-10 29 28-34H33z', '#fff8c4', 'stroke="none"') +
   line('M12 17 20 20M50 46l6 4'));
+add('arcade_magnet', 'Magnete', p('M9 10h15v28a8 8 0 0 0 16 0V10h15v28a23 23 0 0 1-46 0Z', '#ff4c61') +
+  rect(9, 6, 15, 15, '#f4fcff') + rect(40, 6, 15, 15, '#65f3ff') +
+  p('M15 29v9a17 17 0 0 0 12 16', 'none', 'stroke="#ffae71" stroke-width="4"'));
+add('suit_filter', 'Filtro tuta', circle(32, 32, 26, '#ffb338') + circle(32, 32, 20, '#0f4962') +
+  p('M18 25h28M16 33h32M22 41h20', 'none', 'stroke="#48ffdf" stroke-width="4"'));
+add('ship_workshop', 'Officina della nave', housing + bolt);
+add('biosonar', 'Biosonar', circle(32, 32, 28, '#ffc859') + circle(32, 32, 23, '#12425a') +
+  p('M32 32V10a22 22 0 0 1 19 11Z', '#2ab9bc', 'stroke="none"') +
+  p('M32 32 51 21M19 18a19 19 0 0 0 16 32', 'none', 'stroke="#79fff2" stroke-width="3"') +
+  circle(32, 32, 5, '#fffad4') + circle(42, 17, 4, '#fffad4') + circle(21, 39, 5, '#ffd759'));
+
+for (const [id, name, main, light, shade] of [
+  ['lumen', 'Cristallo Lumen', '#09d4ff', '#9afaff', '#0950bc'],
+  ['blob_red', 'Gemma rossa di blob', '#ff3052', '#ff9693', '#b00847'],
+  ['blob_violet', 'Gemma viola di blob', '#c057ff', '#e7acff', '#751dd4'],
+  ['blob_green', 'Gemma verde di blob', '#9cef26', '#daff7d', '#2ca63e'],
+]) {
+  const facet = (path, color) => p(path, color, 'stroke="none"');
+  add(id, name,
+    p('M32 4 54 22 50 42 32 60 14 42 10 22Z', main, 'stroke="#fff9ee" stroke-width="3"') +
+    facet('M32 5 53 22 31 27 11 22Z', light) + facet('M32 5 31 27 11 22Z', '#fff') +
+    facet('M53 22 49 42 32 59 31 27Z', shade) + facet('M14 42 31 27 32 59Z', light));
+}
+
 const directory = 'assets/ui/items';
 const outputs = {};
 for (const [id, entry] of Object.entries(entries)) {

@@ -10,21 +10,28 @@ var _atmosphere := ShaderMaterial.new()
 var _wind := ShaderMaterial.new()
 var _layers: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
-var _cabin := Cabin.new()
+var cabin := Cabin.new()
 
 
-func setup() -> void:
+var _planet := "Ocra"
+
+func setup(planet := "Ocra") -> void:
+	_planet = planet
 	_rng.seed = 7331482
 	var window := QuadMesh.new()
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
+	if planet!="Ocra":
+		_atmosphere.shader = preload("res://arcade/vista/night.gdshader")
+		_atmosphere.set_shader_parameter("nox",planet=="Nox")
 	_sky.mesh = window
 	_sky.material_override = _atmosphere
 	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_sky)
 	_canyon()
-	_scrub()
-	_cabin.build(self)
+	if planet=="Ocra":
+		_scrub()
+	cabin.build(self)
 	follow(Vector2.ZERO,0)
 
 
@@ -32,17 +39,20 @@ func follow(camera_center: Vector2, t: float) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
 	_atmosphere.set_shader_parameter("clock",t)
-	_wind.set_shader_parameter("clock",t)
+	if _planet=="Ocra":
+		_wind.set_shader_parameter("clock",t)
 	_layers[0].position.x = x*0.87
 	_layers[1].position.x = x*0.73
 	_layers[2].position.x = x*0.49
-	_cabin.animate(t)
+	cabin.animate(t)
 
 
 func _formation(g: Facets,label: String,haze: float) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	material.shader = CANYON
 	material.set_shader_parameter("haze",haze)
+	material.set_shader_parameter("night",_planet!="Ocra")
+	material.set_shader_parameter("nox",_planet=="Nox")
 	return g.finish(self,label,material)
 
 

@@ -52,7 +52,7 @@ void fragment() {
 	vec3 deep = mix(vec3(.015,.16,.41),mix(vec3(.014,.31,.16),vec3(.44,.015,.29),pink),acid);
 	vec3 bright = mix(vec3(.71,1.,.98),mix(vec3(1.,1.,.63),vec3(1.,.76,.94),pink),acid);
 	float crest = sin(x*4.3+t*2.5)*.043 + sin(x*9.1-t*3.1)*.025 + sin(x*17.+t*3.8)*.008;
-	float slope = column.z*(1.-smoothstep(0.,.48,u))+column.w*smoothstep(.52,1.,u);
+	float slope = column.x < 3.5 ? column.z*(1.-smoothstep(0.,.48,u))+column.w*smoothstep(.52,1.,u) : 0.;
 	float depth = column.y + slope + crest - point.y;
 	float d = clamp(depth/2.5,0.,1.);
 	float shine = 1.-smoothstep(.004,.045,abs(depth));
@@ -80,26 +80,29 @@ void fragment() {
 		color += waterline*.21*exp(-abs(depth)*6.);
 	}
 	if (column.x > 3.5) {
-		// In free fall the same parcel is stretched vertically. Phase is
-		// continuous across rows, so no extra waterlines appear mid-air.
-		float amount = 1.-(ceil(column.y)-column.y);
-		float center = u-.5+.019*sin(t*4.3+point.y*3.4);
-		float lane = floor(x*30.+.21*sin(t*4.7+point.y*3.));
+		// A strip has just two soft ends, regardless of how many cells it spans.
+		float along = max(0.,column.y-point.y);
+		float above = max(0.,point.y-column.z);
+		float center = u-.5+.026*sin(t*4.3+point.y*3.4);
+		float lane = floor(x*30.+.25*sin(t*4.7+point.y*3.));
 		float seed = fract(sin(lane*13.97)*432.73);
 		float rush = fract(seed+point.y*.87+t*(2.5+seed));
 		float thread = smoothstep(.34,.99,rush)*(.21+.55*seed);
-		float radius = min(.53,.058+.47*sqrt(max(amount,0.)));
-		float jet = 1.-smoothstep(radius-.075,radius+.022,abs(center)+.033*seed);
-		vec3 streak = mix(waterline, bright, thread);
-		if (column.x < 7.5) {
-			opacity = MODEL_MATRIX[3].z > 0. ? jet*(.1+.2*thread) : jet*.87;
-			color = streak;
-		} else {
-			float splash = exp(-12.*abs(depth))*jet;
-			float curtain = smoothstep(-.04,.04,-depth)*jet;
-			opacity = max(opacity,curtain*(MODEL_MATRIX[3].z > 0. ? .15 : .87));
-			color = mix(mix(color,streak,curtain), bright, splash);
-		}
+		float taper = smoothstep(.0,.32+.24*seed,along+crest*1.6);
+		float spray = exp(-9.*above);
+		float radius = (.046+.46*sqrt(column.w))*(.48+.52*taper)+.12*spray;
+		// 8/16 join the sheet and 32/64 attach its mouth to a pool lip.
+		float side = smoothstep(-.14,.14,center);
+		float join_side = mix(mod(floor(column.x/8.),2.),mod(floor(column.x/16.),2.),side);
+		float mouth = mix(mod(floor(column.x/32.),2.),floor(column.x/64.),side);
+		join_side = max(join_side,mouth*(1.-smoothstep(.42,1.45,along)));
+		float edge = abs(center)*(1.-join_side);
+		float jet = 1.-smoothstep(radius-.078,radius+.018,edge+.028*seed);
+		float fade = max(taper,mouth*smoothstep(-.01,.07,along+crest))*smoothstep(.0,.08,column.w);
+		float current = .5+.5*sin(x*5.2+sin(x*3.+t*4.)+.4*sin(point.y*3.+t*9.));
+		opacity = jet*fade*(MODEL_MATRIX[3].z > 0. ? .10+.24*thread : .56+.34*current);
+		vec3 falling = mix(waterline,deep,.16+.15*current);
+		color = mix(falling,bright,clamp(.07+.72*thread+.12*caustic+.7*spray,0.,1.));
 	}
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
 	ALPHA = min(opacity,1.);

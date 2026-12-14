@@ -17,12 +17,22 @@ var _texture: ImageTexture
 var _rng := RandomNumberGenerator.new()
 var _vertices := PackedVector3Array()
 var _colors := PackedColorArray()
+var _planet := "Ocra"
+var _spores := ShaderMaterial.new()
+var _glows: Array[Vector3] = []
+var _billboard := QuadMesh.new()
 
 
-func setup(cells: Dictionary) -> void:
+func setup(cells: Dictionary, planet := "Ocra") -> void:
+	_planet = planet
+	if planet!="Ocra":
+		_spores.shader = preload("res://arcade/rock/spores.gdshader")
+		_spores.set_shader_parameter("nox",planet=="Nox")
 	_cells = cells
 	_material.shader = preload("res://arcade/rock/sandstone.gdshader")
 	_material.set_shader_parameter("map_origin", Vector2(MASK_ORIGIN))
+	_material.set_shader_parameter("night",planet!="Ocra")
+	_material.set_shader_parameter("nox",planet=="Nox")
 	_mask.fill(Color(0.,0.,0.,0.))
 	for pos: Vector2i in _cells:
 		_stamp(pos)
@@ -61,6 +71,10 @@ func _stamp(pos: Vector2i) -> void:
 
 
 func _garden(pos: Vector2i) -> bool:
+	if _planet!="Ocra":
+		if pos.y==-1 and absf(pos.x+.5-Map.SHAFT)<2.5:
+			return false
+		return posmod(pos.x+pos.y,3 if _planet=="Viridia" else 4)==0
 	return pos.y < -1 and hash(pos) % 7 == 0
 
 
@@ -73,6 +87,20 @@ func _rebuild(origin: Vector2i) -> void:
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
 	_chunks[origin].mesh = _bake()
+	if _planet!="Ocra":
+		# Glow belongs to its chunk so digging the floor removes it with the cap.
+		var chunk := _chunks[origin]
+		for old in chunk.get_children():
+			old.queue_free()
+		for cap in _glows:
+			var glow := MeshInstance3D.new()
+			glow.mesh = _billboard
+			glow.material_override = _spores
+			glow.position = cap
+			glow.scale = Vector3.ONE*(3.25 if cap.y>0. else 2.15)
+			glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			chunk.add_child(glow)
+		_glows.clear()
 
 
 func _instance() -> MeshInstance3D:
@@ -167,13 +195,24 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var body := ochre.lerp(basalt,depth)
 	if kind == 2:
 		body = Color("803233").lerp(Color("3f3567"),depth)
-	elif kind == 5:
-		body = Color("282139")
 	elif wall:
 		body = Color("442537").lerp(Color("282141"),depth)
 		body = body.lerp(Color("353167"), _rng.randf_range(0,0.52))
 	elif pos.y == -1:
 		body = body.lerp(Color("f36c30"),0.25)
+	if _planet!="Ocra":
+		var nox := _planet=="Nox"
+		body = Color("17204a").lerp(Color("473977" if nox else "285787"),_rng.randf())
+		if wall:
+			body = Color("080f2b").lerp(Color("181649" if nox else "0e3150"),_rng.randf())
+		elif kind==Map.STONE:
+			body = Color("262151" if nox else "162c51")
+	if kind==Map.CORE:
+		body = Color("191b32")
+	elif kind==Map.COMPACT:
+		body = Color("626681" if _planet=="Ocra" else "424975")
+	elif kind==Map.BRECCIA:
+		body = Color("843a2a" if _planet=="Ocra" else "633048")
 	var top := not wall and not _cells.has(pos + Vector2i.DOWN)
 	var length := _rng.randf_range(0.27,0.45)
 	var rim := PackedVector3Array()
@@ -203,6 +242,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 		var tint := body
 		if i == 4 and top:
 			tint = Color("eb853f").lerp(Color("8481df"),depth)
+			if _planet!="Ocra":
+				tint = Color("8062c7" if _planet=="Nox" else "339dbe")
 		_quad(rim[i],rim[j],face[j],face[i],tint)
 		_tri(face[i],face[j],peak,body*_rng.randf_range(0.96,1.04))
 		if not wall:
@@ -212,6 +253,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 		return
 	# Thin glints and tapered hairline fractures follow individual planes.
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
+	if _planet!="Ocra":
+		highlight = Color("bcacff" if _planet=="Nox" else "92f4ff")
 	var lip := face[4].lerp(face[5],_rng.randf_range(.27,.94))
 	_tri(face[4],lip,lip.lerp(peak,.052)+Vector3.BACK*.004,highlight if top else body.lightened(.18))
 	var edge := _rng.randi_range(0,3)*2
@@ -221,6 +264,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	_tri(branch,branch.lerp(peak,.13),peak.lerp(face[edge],.28)+Vector3.BACK*.004,body*.42)
 	if kind == 3 or kind == 4:
 		_vein(peak,face,kind==Map.GOLD,body)
+	elif kind in [Map.BRECCIA,Map.COMPACT,Map.CORE]:
+		_strata_mark(kind,center)
 	if top:
 		for i in _rng.randi_range(1,4):
 			var r := _rng.randf_range(.032,.122)
@@ -234,12 +279,45 @@ func _block(pos: Vector2i, kind: int) -> void:
 			_cave_lip(pos,i,depth)
 
 
+func _strata_mark(kind: int, center: Vector3) -> void:
+	var hub := Vector3(center.x,center.y,.79)
+	if kind==Map.COMPACT:
+		# Three overlapping steel-blue layers.
+		for i in 3:
+			var p := hub+Vector3(0.,(i-1)*.135,.002*i)
+			var a := p+Vector3(-.29,.08,0)
+			var b := p+Vector3(.28,.11,0)
+			_tri(a,b,p+Vector3(0,-.085,0),Color("202642"))
+			_tri(a,b,p+Vector3(0,-.022,.003),Color("a7c7f5"))
+	elif kind==Map.BRECCIA:
+		# Amber seams form a broken star with a dark hollow in the middle.
+		for i in 5:
+			var axis := Vector2.from_angle(i*TAU/5.+.18)
+			var v := Vector3(axis.x,axis.y,0)
+			var side := Vector3(-axis.y,axis.x,0)
+			var end := hub+v*_rng.randf_range(.27,.40)
+			_tri(hub-side*.118,hub+side*.118,end,Color("3a1723"))
+			var start := hub+v*.09+Vector3.BACK*.005
+			_tri(start-side*.052,start+side*.049,end,Color(1.,.63,.085,.1))
+	else:
+		# Dark, continuous hexagonal plates on anchor rock.
+		for i in 6:
+			var a := Vector2.from_angle(i*TAU/6.)
+			var b := Vector2.from_angle((i+1)*TAU/6.)
+			var va := Vector3(a.x,a.y,0.)
+			var vb := Vector3(b.x,b.y,0.)
+			_quad(hub+va*.35,hub+vb*.35,hub+vb*.28,hub+va*.28,Color("898da2" if i<3 else "48485e"))
+			_tri(hub+va*.28,hub+vb*.28,hub+Vector3.BACK*.05,Color("18182e"))
+
+
 func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 	# Silhouetted spurs in the middle distance behind the playable layer.
 	var axis := Vector3(EDGES[edge].x, EDGES[edge].y, 0.)
 	var tangent := Vector3(axis.y,-axis.x,0.)
 	var p := Vector3(pos.x+.5,pos.y+.5,-2.77) + axis*.45
 	var color := Color("573053").lerp(Color("273362"),depth)
+	if _planet!="Ocra":
+		color = Color("201747" if _planet=="Nox" else "102148")
 	for j in 2:
 		var h := _rng.randf_range(.14,.55)
 		var w := _rng.randf_range(.31,.67)
@@ -264,6 +342,9 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
+	if _planet!="Ocra":
+		_glow_caps(base)
+		return
 	for j in 3:
 		var foot := base + Vector3((j-1)*.23,-.07,0.)
 		var h := _rng.randf_range(.24,.51) + (.36 if j==1 else 0.)
@@ -280,6 +361,46 @@ func _mushrooms(base: Vector3) -> void:
 			_tri(peak,last,point,cap)
 			_tri(neck,last,point,Color(.88,.52,1.,.1))
 			last = point
+
+
+func _glow_caps(base: Vector3) -> void:
+	var nox := _planet=="Nox"
+	var tint := Color("bd65ff" if nox else "28ffde")
+	var tall := base.y>-.1
+	var size := _rng.randf_range(.62,1.14) if tall else _rng.randf_range(.68,1.04)
+	base.x += _rng.randf_range(-.19,.19)
+	for j in 3:
+		var foot := base+Vector3((j-1)*.34,-.065,j*.115)
+		var h := _rng.randf_range(.32,.54)+(.42 if j==1 else 0.)
+		if tall:
+			h *= 1.85
+		h *= size
+		var r := h*(.42 if nox else .52)
+		var neck := foot+Vector3(h*_rng.randf_range(-.29,.29),h,.18)
+		if j==1:
+			_glows.append(Vector3(neck.x,neck.y+r*.12,-.79))
+		var stem := Vector3.RIGHT*.054*h
+		_quad(foot-stem,foot+stem,neck+stem*.7,neck-stem*.7,Color(.42,.82,1.,.4))
+		var cap := neck+Vector3.BACK*(r+.05)
+		var top := cap+Vector3.UP*r*(.88 if nox else .65)
+		var last := cap-Vector3.RIGHT*r
+		var shoulder := last.lerp(top,.32)+Vector3(-.11,.12,0)*r
+		for i in range(1,13):
+			var a := PI*i/12.
+			var point := cap+Vector3(-cos(a),-.17*sin(a),.18*sin(a))*r
+			var next := point.lerp(top,.32)+Vector3(-.11*cos(a),.12,.06)*r
+			var pigment := tint.lerp(Color("4658ee"),.34+.3*cos(a))
+			pigment.a = .4
+			_tri(shoulder,next,top,pigment)
+			_quad(last,point,next,shoulder,pigment.lightened(.16))
+			_tri(neck,last,point,Color(.81,1.,1.,.4))
+			if i%3==0:
+				var dot := shoulder.lerp(top,.32)+Vector3.BACK*.06
+				var dx := Vector3.RIGHT*.093*r
+				var dy := Vector3.UP*.068*r
+				_quad(dot-dx,dot-dy,dot+dx,dot+dy,Color(1.,1.,.95,.4))
+			last = point
+			shoulder = next
 
 
 func _chip(p: Vector3, r: float, color: Color) -> void:

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform vec3 center;
+uniform float lift = 0.0;
 varying vec3 p;
 
 void vertex() {
@@ -19,6 +20,9 @@ void fragment() {
 	float lamp = pool(vec2(x,y)-vec2(.90,2.16));
 	float panel = pool(p.xy-vec2(.867,1.38));
 	vec3 n = normalize(cross(dFdx(p),dFdy(p)));
+	if (lift > 0.0 && y + lift >= 1.96) {
+		discard;
+	}
 	if (x < 1.24 && y > 0.17 && y < 2.45 && p.z < 1.06) {
 		float openness = smoothstep(0.0,0.32,min(y-0.17,2.45-y));
 		float rear = 1.0-smoothstep(-0.49,0.88,p.z);

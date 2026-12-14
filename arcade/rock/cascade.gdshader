@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
 uniform vec2 span;
+uniform vec3 floor_offsets = vec3(0.);
 varying vec2 point;
 
 float hash(float n) {
@@ -15,8 +16,11 @@ void vertex() {
 
 void fragment() {
 	float t = clock + MODEL_MATRIX[3].x * 0.9;
-	float y = point.y + span.y*.5;
-	float drop = span.y-y;
+	float drop = span.y*.5-point.y;
+	float center = MODEL_MATRIX[3].x;
+	float column = floor(center+point.x)-floor(center-span.x*.5);
+	float y = point.y + span.y*.5-floor_offsets[int(clamp(column,0.,2.))];
+	if (y < -.12) { discard; }
 	// The stream bends over the rock lip. Strands accelerate downhill.
 	float x = (point.x + .21 * exp(-4.0*max(drop,0.)) + .035*sin(t*2.1-.6*drop)) / span.x;
 	float lane = floor(x*37.);

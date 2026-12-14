@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
 uniform vec2 span;
+uniform vec3 floor_offsets = vec3(0.);
 uniform int kind;
 uniform bool pink;
 varying float strength;
@@ -18,8 +19,11 @@ void vertex() {
 		float side = seed.r < .5 ? -1. : 1.;
 		float height = .19+.51*seed.b;
 		float launch = side*(.27+.54*seed.a);
-		float x = (seed.r-.5)*span.x*.82 + launch*life;
-		float y = .025 + height*4.*life*(1.-life);
+		float origin = (seed.r-.5)*span.x*.82;
+		float center = MODEL_MATRIX[3].x;
+		float column = floor(center+origin)-floor(center-span.x*.5);
+		float x = origin + launch*life;
+		float y = floor_offsets[int(clamp(column,0.,2.))] + .025 + height*4.*life*(1.-life);
 		vec2 up = normalize(vec2(launch,height*4.*(1.-2.*life)));
 		vec2 drop = corner*(.018+.042*seed.g);
 		VERTEX.xy = vec2(x,y-.5*span.y) + up*drop.y*1.42 + vec2(-up.y,up.x)*drop.x*.74;

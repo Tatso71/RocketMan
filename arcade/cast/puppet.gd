@@ -58,13 +58,17 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 	body.position.y = .023*hop - compression*.51
 	body.rotation.z = hop*.044 + hit*.14
 	match kind:
-		"crab", "echofin", "mossback":
-			if kind == "crab":
-				speed = maxf(.74,speed)
+		"echofin", "mossback":
+			if grounded:
+				speed = minf(1.,speed*3.)
+			var fall := clampf(-velocity.y/7.,0.,1.) if not grounded else 0.
+			speed *= 1.-fall
 			body.position.y = (absf(sin(t*11.))*.052*speed) - compression*.51
-			body.rotation.z *= .52
+			body.rotation.z = body.rotation.z*.52-.10*fall
 			for i in legs.size():
-				legs[i].rotation.z = speed * (.27 if i==1 or i==2 else -.27) * cos(t*11.)
+				var phase := i%2!=int(i/2)%2
+				var spread := signf(legs[i].position.x)
+				legs[i].rotation.z = speed * (.27 if phase else -.27) * cos(t*11.) + fall*.35*spread
 			if head:
 				head.rotation.z = .08*sin(t*4.)
 			for fin in wings:
@@ -78,10 +82,6 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 			head.scale.y = maxf(.09,minf(1.,(1.-cos(t*1.93+1.))*180.))
 			wings[0].rotation.z = sin(t*21.)*.28
 			wings[1].rotation.z = -sin(t*21.)*.28
-		"flybot":
-			body.rotation.z = .123*hop + speed*-.247 + hit*.27
-			wings[0].rotation.z = -.65 + sin(t*8.)*.46
-			wings[1].rotation.z = .41 + cos(t*8.)*.52
 
 func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		thrust: bool, aim: Vector2, charge: float, compression: float) -> void:
@@ -290,6 +290,45 @@ func _climb(vertical: float, side: float, charge: float) -> void:
 		boots[i].position = foot
 		boots[i].rotation.x = -.52*step.y
 		_link(thighs[i],Vector3(.158*s,-.29,0.),foot+Vector3(0.,.17,.038))
+
+# Cross the sill with the tool stowed. Use the independent boots and gloves
+# from the ladder rig for a rear view on the way in and a front view coming out.
+func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float, squash: float) -> void:
+	_stride.reset()
+	pose(t,Vector2.ZERO,side,true,false,Vector2.RIGHT,0.,squash,0.)
+	arm.scale = Vector3.ONE*maxf(.01,1.-smoothstep(0.,.43,turn))
+	if turn<=0.:
+		return
+	arm.visible = turn<.43
+	hand.visible = false
+	grips.visible = true
+	var stride := sin(walk*TAU*2.)
+	var bounce := .055*stride*stride
+	body.position.y += bounce
+	body.rotation.z = .055*stride
+	head.position.x = .05*(1.-turn)
+	head.rotation = Vector3(.06*stride,lerpf(.52,PI if entering else 0.,turn),-.08*stride)
+	var angle := turn*PI*.5*(1. if entering else -1.)
+	pack.rotation.y = angle
+	pack.position = Vector3(-.439*cos(angle),-.09,.30*sin(angle))
+	pack.scale = Vector3.ONE*(1.-.24*turn)
+	for i in 2:
+		legs[i].hide()
+		climb_limbs[i].visible = i==0 or not arm.visible
+		var sign_side := float(2*i-1)
+		var swing := sign_side*stride
+		var lift := maxf(0.,swing)
+		var foot := Vector3(.178*sign_side,-.87+.20*lift-bounce,-.133*swing)
+		boots[i].position = foot
+		boots[i].rotation.x = -.35*lift
+		_link(thighs[i],Vector3(.158*sign_side,-.29,0.),foot+Vector3(0.,.17,0.))
+		var joint := Vector3(.30*sign_side,-.067,.011)
+		var grip := Vector3(.41*sign_side,-.43+.08*absf(swing),.21*swing+.07)
+		var elbow := (joint+grip)*.5+Vector3(sign_side*.08,-.06,-.10)
+		_link(sleeves[i],joint,elbow)
+		_link(forearms[i],elbow,grip)
+		gloves[i].position = grip
+		gloves[i].rotation.z = .16*swing
 
 func _aim(t: float, direction: Vector2, charge: float) -> void:
 	if direction.is_zero_approx():

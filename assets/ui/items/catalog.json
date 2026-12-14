@@ -213,6 +213,38 @@
     "arc_ray": {
       "name": "Raggio Volta",
       "path": "assets/ui/items/arc_ray.svg"
+    },
+    "arcade_magnet": {
+      "name": "Magnete",
+      "path": "assets/ui/items/arcade_magnet.svg"
+    },
+    "suit_filter": {
+      "name": "Filtro tuta",
+      "path": "assets/ui/items/suit_filter.svg"
+    },
+    "ship_workshop": {
+      "name": "Officina della nave",
+      "path": "assets/ui/items/ship_workshop.svg"
+    },
+    "biosonar": {
+      "name": "Biosonar",
+      "path": "assets/ui/items/biosonar.svg"
+    },
+    "lumen": {
+      "name": "Cristallo Lumen",
+      "path": "assets/ui/items/lumen.svg"
+    },
+    "blob_red": {
+      "name": "Gemma rossa di blob",
+      "path": "assets/ui/items/blob_red.svg"
+    },
+    "blob_violet": {
+      "name": "Gemma viola di blob",
+      "path": "assets/ui/items/blob_violet.svg"
+    },
+    "blob_green": {
+      "name": "Gemma verde di blob",
+      "path": "assets/ui/items/blob_green.svg"
     }
   },
   "aliases": {
