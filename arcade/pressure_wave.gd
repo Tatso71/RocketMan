@@ -3,7 +3,6 @@ extends RefCounted
 const Burrow = preload("res://arcade/burrow.gd")
 const BURST := 8.6
 const BOUNCE := 2.45
-const SUCTION := -4.8
 
 var world: Burrow
 var origin: Vector2
@@ -23,9 +22,6 @@ func impulse(p: Vector2) -> Vector2:
 		return Vector2.ZERO
 	var axis := delta.normalized()
 	var falloff := sqrt(1.-distance*distance/(radius*radius))
-	if force<0.:
-		# A short inward tug, weaker at the inlet so nearby pickups stay close.
-		return Vector2(-axis.x,maxf(.32,.54-axis.y*.48))*minf(-force,5.*distance)*falloff
 	var lift := .92 if force==BOUNCE else .68
 	return Vector2(axis.x,lift+.50*axis.y)*force*falloff
 

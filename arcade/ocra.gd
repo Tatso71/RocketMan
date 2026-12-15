@@ -132,6 +132,8 @@ func _notification(what: int) -> void:
 
 func pause_run(value: bool) -> void:
 	s.winding = 0.
+	s.intake.stop()
+	audio.intake(false,0.)
 	wait_fire_release = true
 	hud.page = ""
 	hud.paused = value
@@ -407,6 +409,9 @@ func _input(event: InputEvent) -> void:
 						else:
 							select(i)
 					return
+		elif event is InputEventMouseMotion and s.mode==Rush.SUCTION and not hud.building:
+			hud.pointing = true
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		elif event is InputEventMouseButton and event.pressed:
 			hud.pointing = true
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -514,7 +519,7 @@ func controls() -> void:
 		fire = false
 	else:
 		wait_fire_release = false
-	if not cube.is_finite() and (click or (hud.pointing and (fire or dash))):
+	if not cube.is_finite() and (click or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
 	elif aim==Vector2.ZERO and (fire or dash):
 		aim = movement
@@ -557,20 +562,16 @@ func consume() -> void:
 		match e.kind:
 			"mode":
 				hud.toast = Rush.MODES[e.value]
-				if e.value!=Rush.RAY:
+				if e.value==Rush.SUCTION:
+					hud.toast += "   ·   Tieni premuto %s e segui la nube"%("X" if hud.pad else "F o clic")
+				elif e.value!=Rush.RAY:
 					hud.toast += "   ·   Tieni premuto %s e rilascia"%("X" if hud.pad else "F o clic")
 				hud.toast_time = 2.
-			"sample","vacuum":
-				var gas := "verde" if e.value.color==1 else "viola"
-				if e.kind=="vacuum":
-					hud.toast = "Gas %s   ·   %d%% raccolto   ·   Prendi la bolla"%[gas,e.value.amount]
-				elif e.value.fill==Rush.FULL_VIAL:
-					hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%gas
-				else:
-					hud.toast = "Gas %s   +%d%%   ·   Bolla al %d%%   ·   Manca il %d%%"%[gas,e.value.amount,e.value.fill,Rush.FULL_VIAL-e.value.fill]
+			"sample":
+				hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%("verde" if e.value==1 else "viola")
 				hud.toast_time = 2.4
-			"full","miss","gas_release","no_ammo":
-				hud.toast = {"full":"Carico pieno   ·   Torna alla nave","miss":"Nessuna nube del colore scelto",
+			"full","gas_release","no_ammo":
+				hud.toast = {"full":"Carico pieno   ·   Torna alla nave",
 					"no_ammo":"Gas esaurito   ·   B cambia strumento","gas_release":"Prova gas   ·   Solo effetto visivo"}[e.kind]
 				hud.toast_time = 2.
 			"ladder":
@@ -630,13 +631,19 @@ func render_run(dt: float) -> void:
 	hero.clog = s.stain
 	hero.set_stain(s.suit_tint())
 	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
-	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
+	hero.funnel.visible = tool==Rush.SUCTION
+	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
 	for ring in hero.rings:
 		ring.visible = tool==Rush.RAY
 	hero.tip.visible = tool==Rush.RAY
 	for i in hero.launchers.size():
-		hero.launchers[i].visible = i==[ -1,0,1,2,1,2 ][tool]
+		hero.launchers[i].visible = tool==(Rush.NORMAL if i==0 else Rush.GAS+i-1)
+	hero.intake_open = move_toward(hero.intake_open,1. if s.intake.held and not s.intake.sealed else 0.,dt*6.5)
+	var span: float = .68+.38*hero.intake_open
+	hero.turbine.scale = Vector3(1.,span,span)
+	hero.turbine.rotation.x += dt*(1.+hero.intake_open*14.)
+	audio.intake(s.intake.collecting and not s.ended and not hud.paused,s.intake.pressure)
 	hud.exhaust(dt,hero.jets)
 	arc_light.visible = s.charge>0.0
 	arc_light.position = Vector3(s.endpoint.x,s.endpoint.y,1.3)

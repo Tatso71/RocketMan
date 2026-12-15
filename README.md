@@ -12,7 +12,7 @@ Bring all three creatures and a cumulative 50 Lumen aboard. Follow the gold Bios
 
 Crystals add to your Lumen wallet and mission total. Lab purchases draw on other colours first, leaving as many blue diamonds as possible for construction. The lab offers three upgrades per tool for 5, 10 and 15 Lumen. Cargo capacity grows separately from one to ten slots, at provisional prices from 5 to 13 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
 
-Each new companion or captured gas bubble takes one slot. Equipped companions, prepared gas bombs and diamonds travel separately. A full pack leaves gas bubbles and animals available for a later trip. The HUD shows the number and value of diamonds at risk. Returning through the hatch banks them. On death choose **Riparti dalla nave** to resume on the same planet. Undelivered bubbles and unbanked diamonds are lost, animals return to their habitats, and the excavated world, banked stock, research and upgrades stay intact.
+Each new companion or captured gas bubble takes one slot. Equipped companions, prepared gas bombs and diamonds travel separately. A full pack leaves excess gas in the cloud and uncollected animals in the cave. The HUD shows the number and value of diamonds at risk. Returning through the hatch banks them. On death choose **Riparti dalla nave** to resume on the same planet. Undelivered bubbles and unbanked diamonds are lost, animals return to their habitats, and the excavated world, banked stock, research and upgrades stay intact.
 
 Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
 
@@ -51,16 +51,19 @@ The helmet holds 12 seconds of air in water or acid. Robbie warns you at 30%. At
 | Place a crystal cube | Hold Shift and left-click or press F | Hold LT, aim with the right stick and press X |
 | Dash | Ctrl | RB |
 | Cycle tools | B or right click | B |
+| Collect green or violet gas | Hold left click or F and track the moving cloud | Hold X, aim with the right stick |
 | Charge a throw and release, tap to drop | Hold left click or F | Hold X |
 | Detonate normal bombs, including in flight | Q, Enter or middle click | LB |
 | Pause, retry, switch to classic | Esc, arrows and Enter | Start, D-pad and A |
 | Toggle audio | M | Y while paused |
 
-Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a tool and left/right to shift it. Empty gas colours are skipped. The dotted path includes bounces. Normal bombs and both gas collectors share four charges, initially refilling every 3.7 seconds. Their radii upgrade separately. On landing, collectors extract only matching natural gas within their radius. The remaining gas flows back together into a smaller cloud.
+Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a tool and left/right to shift it. Empty gas colours are skipped. The dotted path includes bounces. Normal bombs have four charges, initially refilling every 3.7 seconds.
 
-Normal bombs jostle nearby objects on impact. A detonation scatters diamonds and loose bubbles, stirs clouds and pushes wildlife and surviving blobs. The wave reaches one metre beyond the damage zone. Rock shields targets at the instant of detonation. Collectors briefly pull nearby objects and creatures inward on landing.
+Use **B** to switch to **Aspiratore**. It draws natural gas directly into a carried sphere without spending charges. Its initial 2 m, 40° cone widens and reaches farther with upgrades. Stay back to skim the edge or move closer for a faster fill. A rising hiss, amber gauge and coloured stream warn of gas reaching the suit. Release or back off to break contact. Short taps keep some pressure. Sporello protects you and the filter slows contamination. The current can also draw in nearby gems and flying violet blobs.
 
-The glass level and percentage show how much gas you captured. Same-colour pickups top up a partial sphere even when all slots are occupied. Excess stays in the cave. The lab combines deposits across trips and charges **100% of one colour and 2 Lumen** per gas bomb, keeping any remainder. Prepared gas bombs currently release a cosmetic cloud. Their targets and the nine proposed environmental hazards are in the [design notes](docs/design/ocra-gas-e-pericoli.md).
+Normal bombs jostle nearby objects on impact. A detonation scatters diamonds and loose bubbles, stirs clouds and pushes wildlife and surviving blobs. The wave reaches one metre beyond the damage zone. Rock shields targets at the instant of detonation.
+
+The glass level and percentage show how much gas you captured. You can top up a partial sphere of the same colour even with all slots occupied. At 100%, release and press again to start another sphere if there is space. Excess stays in the cloud. The lab combines deposits across trips and charges **100% of one colour and 2 Lumen** per gas bomb, keeping any remainder. Prepared gas bombs currently release a cosmetic cloud. Their targets and the nine proposed environmental hazards are in the [design notes](docs/design/ocra-gas-e-pericoli.md).
 
 The score record lasts until you leave the arcade scene.
 

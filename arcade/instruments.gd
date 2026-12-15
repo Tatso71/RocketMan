@@ -166,6 +166,8 @@ func _draw() -> void:
 	super()
 	if in_transit:
 		return
+	if s.mode==Rush.SUCTION and not (building or s.swimming or paused or s.ended):
+		_draw_intake()
 	var issue := ""
 	if building and not paused and not s.ended:
 		issue = _blueprint()
@@ -210,11 +212,22 @@ func _draw() -> void:
 		draw_texture_rect(tool,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
 		panel(Rect2(94,631,158,62),24)
 		title(Rush.MODES[s.mode],Vector2(172,648),16,MINT,0,false)
-		var count: int = s.gas_ammo[s.mode-Rush.GAS+1] if s.mode>=Rush.GAS else s.bombs
-		orb(Vector2(126,671),11,.2)
-		title("×%d"%count,Vector2(162,670),19)
-		if s.mode<Rush.GAS and s.bombs+s.active_bombs()<s.MAGAZINE:
-			stroke_arc(Vector2(126,671),15,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,3)
+		if s.mode==Rush.SUCTION:
+			var pressure := s.intake.pressure
+			var protected := s.squad.has("sporello")
+			var warning := pressure>=Rush.Intake.WARNING and not protected
+			var needle := Color("ff6440") if pressure>=.85 else YELLOW
+			var text := "Filtro attivo" if protected else ("Rischio!" if warning else "Risucchio")
+			title(text,Vector2(169,666),13,needle if warning else CREAM,0,false)
+			box(Rect2(123,676,90,6),3,INK)
+			if pressure>.04:
+				box(Rect2(123,676,90*pressure,6),3,needle if warning else MINT)
+		else:
+			var count: int = s.gas_ammo[s.mode-Rush.GAS+1] if s.mode>=Rush.GAS else s.bombs
+			orb(Vector2(126,671),11,.2)
+			title("×%d"%count,Vector2(162,670),19)
+			if s.mode<Rush.GAS and s.bombs+s.active_bombs()<s.MAGAZINE:
+				stroke_arc(Vector2(126,671),15,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,3)
 		var keys := [[223,"B"],[77,"X" if pad else "F"]]
 		if not s.swimming:
 			panel(Rect2(259,637,54,54),26)
@@ -229,10 +242,20 @@ func _draw() -> void:
 			var action := "X  Posa cubo" if pad else "Clic o F  Posa cubo"
 			var status := action if issue.is_empty() else issue
 			hint("%s    ·    %d blu per cubo    ·    %d disponibili"%[status,Rush.CUBE_COST,s.blue_available],MINT if issue.is_empty() else Color("ffaaa0"))
+		elif s.intake.held:
+			if s.intake.sealed:
+				hint("Bolla piena!   ·   Rilascia per terminare",MINT)
+			elif s.intake.blocked:
+				hint("Carico pieno   ·   Torna alla nave",YELLOW)
+			elif not s.intake.collecting:
+				hint("Segui la nube   ·   Portata %.2f m"%s.vacuum_reach(),MINT)
+			elif s.intake.pressure>=Rush.Intake.WARNING and not s.squad.has("sporello"):
+				hint("Il gas risale!   ·   Rilascia o allontanati",YELLOW)
+			else:
+				var gas := "verde" if s.intake.color==1 else "viola"
+				hint("Gas %s   ·   Bolla al %d%%"%[gas,s.intake.fill],Rush.GAS_TINT[s.intake.color].lightened(.4))
 		elif s.winding>0.:
-			if s.mode in [Rush.SUCTION,Rush.SUCTION+1] and not s.can_carry_gas(s.mode-Rush.SUCTION+1):
-				hint("Carico pieno   ·   La bolla resterà sul posto",YELLOW)
-			elif s.mode>=Rush.GAS:
+			if s.mode>=Rush.GAS:
 				hint("Prova gas   ·   Solo effetto visivo",YELLOW)
 			else:
 				hint("Rilascia X per lanciare" if pad else "Rilascia per lanciare",YELLOW)
@@ -302,7 +325,7 @@ func _robbie_warning(heading: String, first: String, second: String) -> void:
 	var side := clampf((bot.x-hero.x)/80.,-1.,1.)
 	var p := bot+Vector2(68.*side,-95.)
 	var covers_hero := absf(p.x-hero.x)<148. and absf(p.y-hero.y)<96.
-	var radio := s.world.solid(s.buddy) or not Rect2(152,172,976,415).has_point(p) or covers_hero
+	var radio := not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(152,172,976,415).has_point(p) or covers_hero
 	if radio:
 		p = Vector2(158,269 if s.oxygen<1. and s.stain>0. else 215)
 	var bounds := Rect2(p-Vector2(138,44),Vector2(276,88))
@@ -441,7 +464,7 @@ func button(index: int) -> Rect2:
 	if page=="lab":
 		return Lab.button(index)
 	if page=="order":
-		return Rect2(417,581,446,46) if index==0 else Rect2(365,183+(index-1)*64,550,54)
+		return Rect2(417,581,446,46) if index==0 else Rect2(365,183+(index-1)*75,550,54)
 	return Rect2(431,355+index*44,418,38)
 
 func _order_menu() -> void:

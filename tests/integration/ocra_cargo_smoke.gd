@@ -20,7 +20,8 @@ func snap(label: String) -> void:
 
 func step(count: int, fire := false) -> void:
 	for i in count:
-		game.s.tick(STEP,Vector2.ZERO,Vector2.RIGHT,false,false,fire,false,false)
+		var aim: Vector2 = game.s.pos.direction_to(game.s.world.gas_zones[0].get_center())
+		game.s.tick(STEP,Vector2.ZERO,aim,false,false,fire,false,false)
 		game.render_run(STEP)
 
 func press(key: Key) -> void:
@@ -54,29 +55,23 @@ func run() -> void:
 	step(16,true)
 	press(KEY_B)
 	check(s.mode==s.SUCTION and s.flights.is_empty() and s.bombs==4,"cycle cancels charge without paying")
-	step(15,true)
-	check(s.winding>.25 and game.hero.launchers[1].visible,"green throw charge")
-	await snap("lancio")
+	step(45,true)
+	check(s.winding==0. and game.hero.funnel.visible and game.hero.intake_open>.95,"funnel opens while the trigger is held")
+	check(s.intake.collecting and s.gas_cargo.size()==1,"gas flows straight to a carried vial")
+	check(s.intake.pressure>=s.Intake.WARNING and s.stain==0.,"warning before backwash")
+	await snap("aspiratore")
 	step(1)
-	check(s.bombs==3 and s.flights.size()==1,"release fires one capsule")
-	var ghost: Dictionary = s.flights[0].duplicate()
-	for i in 145:
-		if s.Throw.step(s.world,ghost,STEP):
-			break
-	step(105)
-	check(s.gas_drops.size()==1,"automatic suction on landing")
-	if not s.gas_drops.is_empty():
-		check(ghost.p.is_equal_approx(s.gas_drops[0].p),"predicted landing matches bubble")
-		var first: int = s.gas_drops[0].amount
+	check(s.bombs==4 and s.flights.is_empty() and not s.intake.collecting,"release stops without throwing")
+	if not s.gas_cargo.is_empty():
+		var first: int = s.gas_cargo[0].amount
+		step(105)
 		var middle: Vector2 = s.world.gas_zones[0].get_center()
 		check(first>0 and first<100 and s.world.cloud(middle)==1,"gas refills the center and leaves a partial vial")
 		var zone = game.springs._zones[s.world.falls.size()]
 		check(zone.gas_texture!=null and zone.gas_revision==s.world.pockets[0].revision
 			and zone.medium.get_shader_parameter("density_mask")==zone.gas_texture
 			and zone.motes.get_shader_parameter("density_mask")==zone.gas_texture,"vapour and motes track the reflow")
-		await snap("bolla-verde")
-		s.pos = ghost.p+Vector2(0,.41)
-		step(22)
+		await snap("aspiratore-pausa")
 		check(s.cargo_used()==1 and s.gas_cargo[0].color==1 and s.gas_cargo[0].amount==first,"partial sample picked up")
 		var before_count: int = s.risk_count()
 		var before_value: int = s.risk_lumen()
@@ -94,10 +89,13 @@ func run() -> void:
 		await snap("gas-parziale")
 		game.select(0)
 		game.advance_passage(game.PASSAGE_SECONDS)
-		s.pos = middle
-		step(1,true)
-		step(85)
-		check(s.cargo_used()==1 and s.world.cloud(middle)==0,"second collector takes the rest")
+		s.pos = Vector2(5.85,-4.+s.HALF.y)
+		step(72,true)
+		check(s.stain>0.,"staying close risks contamination")
+		await snap("aspiratore-rischio")
+		step(190,true)
+		step(12)
+		check(s.cargo_used()==1 and s.world.cloud(middle)==0,"closing the distance takes the rest")
 		s.pos = s.START
 		game.board()
 		game.advance_passage(game.PASSAGE_SECONDS)
@@ -115,7 +113,7 @@ func run() -> void:
 		press(KEY_ESCAPE)
 		game.advance_passage(game.PASSAGE_SECONDS)
 		press(KEY_B)
-		check(s.mode==s.SUCTION+1,"order survives disembarkation")
+		check(s.mode==s.GAS,"order survives disembarkation")
 		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":1})
 		s.gas_cargo.append({"color":2,"amount":65})
 		s.hearts = 0

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
+const Intake = preload("res://arcade/intake.gd")
 const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
@@ -21,22 +22,21 @@ const COSTS := [5,10,15]
 const CARGO_COSTS := [5,6,7,8,9,10,11,12,13]
 const GAS_COST := 2
 const FULL_VIAL := Burrow.GasPocket.FULL
-const RADII := [2.0,2.6,3.2,3.8]
 const BOMB_STEP := .38
 const PRESSURE_MARGIN := 1.5 # Half a metre of damage and one more metre of push.
 const LAUNCH_DELAY := .14
-const MODES := ["Raggio","Lanciabombe","Aspira verde","Aspira viola","Gas verde","Gas viola"]
-const MODE_ICONS := ["arc_ray","bomb","vacuum_green","vacuum_violet","gas_bomb_green","gas_bomb_violet"]
+const MODES := ["Raggio","Lanciabombe","Aspiratore","Gas verde","Gas viola"]
+const MODE_ICONS := ["arc_ray","bomb","gas_intake","gas_bomb_green","gas_bomb_violet"]
 const RAY := 0
 const NORMAL := 1
 const SUCTION := 2
-const GAS := 4
+const GAS := 3
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","jetpack":"Jetpack","ladder":"Scala",
-	"bomb":"Bombe","vacuum":"Aspiranti","cargo":"Carico"}
+	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
 const TOOL_ICONS := {"sonar":"biosonar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter",
 	"workshop":"ship_workshop","jetpack":"jetpack","ladder":"ladder",
-	"bomb":"bomb","vacuum":"vacuum_green","cargo":"bubble_pack"}
+	"bomb":"bomb","vacuum":"gas_intake","cargo":"bubble_pack"}
 const JETPACK_REFILL := [3.2,2.6,2.1,1.7]
 const ECHOFIN_RATE := 1.2
 const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire dry shaft.
@@ -96,13 +96,13 @@ var levels := {"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"jetpack":1,
 var gas_bank := [0,0,0]
 var gas_ammo := [0,0,0]
 var gas_cargo: Array[Dictionary] = []
-var gas_drops: Array[Dictionary] = []
+var intake := Intake.new()
 var cargo_hint := 0.
 var pending_gems := {}
 var pending_spent := 0
 var lost_bubbles := 0
 var lost_crystals := 0
-var order := [0,1,2,3,4,5]
+var order := [RAY,NORMAL,SUCTION,GAS,GAS+1]
 var mode := RAY
 var winding := 0.
 var flights: Array[Dictionary] = []
@@ -254,6 +254,7 @@ func respawn() -> void:
 	near_gate = -1
 	coyote = .1
 	winding = 0.
+	intake = Intake.new()
 	mode = RAY
 	ended = false
 
@@ -298,15 +299,18 @@ func tool_info(tool: String) -> String:
 		"jetpack": return "Ricarica in %.2f s"%jetpack_refill_seconds(next)
 		"ladder": return "Pozzo intero" if next==4 else "%d blocchi"%LADDER_LIMITS[next-1]
 		"bomb": return "Raggio %.2f m"%bomb_radius(next)
-		"vacuum": return "Raggio %.2f m"%RADII[next-1]
+		"vacuum": return "%.2f m · Cono %d°"%[Intake.REACH[next-1],Intake.ARC[next-1]]
 		"cargo": return "%d bolle"%next
 	return ""
 
 func bomb_radius(level := 0) -> float:
 	return BUBBLE_RADIUS + BOMB_STEP*((level if level else levels.bomb)-1) + (.8 if squad.has("mossback") else 0.)
 
-func vacuum_radius() -> float:
-	return RADII[levels.vacuum-1]
+func vacuum_reach() -> float:
+	return Intake.REACH[levels.vacuum-1]
+
+func vacuum_angle() -> float:
+	return deg_to_rad(Intake.ARC[levels.vacuum-1])
 
 func upgrade(tool: String) -> bool:
 	if not at_ship() or ended or not levels.has(tool):
@@ -360,7 +364,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			climbing = false
 		emit("ladder",pos,count)
 	if swimming:
-		fire = fire and mode!=RAY and not cube_target.is_finite()
+		fire = fire and mode!=RAY and mode!=SUCTION and not cube_target.is_finite()
 		dash = false
 	if cube_target.is_finite() or dash:
 		winding = 0.
@@ -397,6 +401,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			emit("dash",pos)
 		elif fire and cube_target.is_finite():
 			build_cube(Vector2i(cube_target.floor()))
+		elif fire and mode==SUCTION:
+			charge = 0.
 		elif fire and mode!=RAY:
 			winding = minf(1.,winding+dt/Throw.CHARGE_TIME)
 		elif fire:
@@ -446,9 +452,11 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			trail = pos*2.-trail
 	buddy = buddy.lerp(trail,1-exp(-dt*5.8))
 	update_bombs(dt)
+	var drawing := mode==SUCTION and fire and not swimming and boost<=0. and not dash and not cube_target.is_finite()
+	intake.step(self,dt,drawing)
 	update_loot(dt)
 	update_friends(dt)
-	_pickup_gas(dt)
+	cargo_hint -= dt
 	update_suit(dt)
 	_breathe(dt)
 	update_enemies(dt)
@@ -511,6 +519,8 @@ func suit_tint() -> Color:
 
 func update_suit(dt: float) -> void:
 	cloud_id = 0 if squad.has("sporello") else world.cloud(pos)
+	if not cloud_id and not squad.has("sporello"):
+		cloud_id = intake.exposure()
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
 	var contact := blobs.exposure(world,pos,HALF,dt)
@@ -642,9 +652,6 @@ func cube_issue(cell: Vector2i) -> String:
 	for p in placed:
 		if _overlaps_cell(cell,p,Vector2(.18,.18)):
 			return "Bomba piazzata"
-	for drop in gas_drops:
-		if _overlaps_cell(cell,drop.p,Throw.HALF):
-			return "Bolla di gas"
 	for ball in flights:
 		if _overlaps_cell(cell,ball.p,Throw.HALF):
 			return "Bomba in volo"
@@ -784,13 +791,14 @@ func smash(p: Vector2, radius: float) -> void:
 			destroy(e)
 
 func cycle_mode() -> void:
+	intake.stop()
 	winding = 0.
 	charge = 0.
 	var index := order.find(mode)
 	for i in order.size():
 		index = (index+1)%order.size()
 		var candidate: int = order[index]
-		if candidate==RAY and swimming:
+		if swimming and candidate in [RAY,SUCTION]:
 			continue
 		if candidate>=GAS and not gas_ammo[candidate-GAS+1]:
 			continue
@@ -809,12 +817,12 @@ func move_mode(index: int, step: int) -> void:
 func active_bombs() -> int:
 	var total := placed.size()
 	for ball in flights:
-		if ball.mode<GAS:
+		if ball.mode==NORMAL:
 			total += 1
 	return total
 
 func launch_bomb(kind: int, power: float) -> void:
-	if bomb_wait>0. or chain_wait>=0. or kind<NORMAL or kind>=MODES.size():
+	if bomb_wait>0. or chain_wait>=0. or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
 		return
 	if kind>=GAS:
 		var color := kind-GAS+1
@@ -838,18 +846,6 @@ func _land_capsule(ball: Dictionary) -> void:
 		return
 	if ball.mode>=GAS:
 		emit("gas_release",p,ball.mode-GAS+1)
-		return
-	var color: int = ball.mode-SUCTION+1
-	_pressure(p,vacuum_radius(),Wave.SUCTION)
-	var amount := world.extract_gas(p,vacuum_radius(),color)
-	if amount==0:
-		emit("miss",p,color)
-		return
-	emit("vacuum",p,{"color":color,"amount":amount})
-	while amount>0:
-		var fill := mini(FULL_VIAL,amount)
-		gas_drops.append({"p":p,"color":color,"amount":fill,"filled_at":time})
-		amount -= fill
 
 func _pressure(p: Vector2, radius: float, force: float) -> void:
 	var wave := Wave.new(world,p,radius,force)
@@ -862,11 +858,6 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 			pocket.stir(wave.impulse(pocket.area.get_center()))
 	for g in loot:
 		wave.scatter(g)
-	for drop in gas_drops:
-		var kick := wave.impulse(drop.p)
-		if not kick.is_zero_approx():
-			drop.v = (kick*.64).limit_length(5.)
-			drop.bounces = 1
 	for e in enemies:
 		wave.displace(e,1.45 if force==Wave.BURST else 1.,e.kind!="violet")
 	for f in friends:
@@ -949,6 +940,10 @@ func update_loot(dt: float) -> void:
 			emit("collect",piece.p)
 		loot.remove_at(i)
 
+func _in_intake(p: Vector2) -> bool:
+	return intake.held and not intake.blocked and not intake.sealed and Intake.in_cone(
+		p-pos,aim,vacuum_reach(),tan(vacuum_angle()*.5)) and world.clear_path(pos,p)
+
 func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bool:
 	var p: Vector2 = piece.p
 	var pull: float = piece.get("pull",0.)
@@ -956,7 +951,7 @@ func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bo
 	var reach := radius+(.9 if pull>0. else 0.)
 	if squad.has("luccivola") and piece.has("launch") and piece.age<.72:
 		reach += 2.4
-	if p.distance_squared_to(pos)<=reach*reach and world.clear_path(p,pos):
+	if (p.distance_squared_to(pos)<=reach*reach and world.clear_path(p,pos)) or _in_intake(p):
 		pull = minf(12.+upgrades*2.,maxf(2.,pull)+dt*(46.+upgrades*12.))
 		var next := p.move_toward(pos,pull*dt)
 		if not world.blocked(next,GEM_HALF*(1.2 if piece.value>1 else 1.)):
@@ -1204,42 +1199,12 @@ func _full_hint() -> void:
 		emit("full",pos)
 		cargo_hint = 2.
 
-func _pickup_gas(dt: float) -> void:
-	cargo_hint -= dt
-	var blocked := false
-	var collected := false
-	for drop in gas_drops.duplicate():
-		if drop.has("v") and Throw.step(world,drop,dt):
-			drop.erase("v")
-			drop.erase("bounces")
-		if pos.distance_to(drop.p)>.95 or not world.clear_path(pos,drop.p):
-			continue
-		# Top up a matching vial before checking free slots. If the rest
-		# cannot be carried it stays at the landing point, still collectible.
-		while drop.amount>0:
-			var vial := partial_vial(drop.color)
-			if vial.is_empty():
-				if cargo_used()>=levels.cargo:
-					blocked = true
-					break
-				vial = {"color":drop.color,"amount":0}
-				gas_cargo.append(vial)
-			var taken := mini(drop.amount,FULL_VIAL-vial.amount)
-			drop.amount -= taken
-			vial.previous = vial.amount
-			vial.filled_at = time
-			vial.amount += taken
-			collected = true
-			emit("sample",drop.p,{"color":drop.color,"amount":taken,"fill":vial.amount})
-		if drop.amount==0:
-			gas_drops.erase(drop)
-	if collected:
-		cargo_hint = 2.
-	elif blocked:
-		_full_hint()
-
 func update_enemies(dt: float) -> void:
 	for e: Dictionary in enemies.duplicate():
+		# The light flying blob can ride the current towards the player.
+		if e.kind=="violet" and _in_intake(e.p):
+			var drift: Vector2 = e.p.direction_to(pos)*dt*1.35
+			e.p = world.slide(e.p,drift,Blobs.HALF.violet)
 		if e.has("push"):
 			Wave.drift(e,world,Blobs.HALF[e.kind],dt)
 		blobs.step(e,world,pos,time,dt)

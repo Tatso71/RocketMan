@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://df3484qimcrfr"
-path="res://.godot/imported/vacuum_violet.svg-cf0851fe7a75e16911c196a539e527da.ctex"
+uid="uid://cv417w37xmghh"
+path="res://.godot/imported/gas_intake.svg-c575bd91236f093217efc0f7c2758d83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/items/vacuum_violet.svg"
-dest_files=["res://.godot/imported/vacuum_violet.svg-cf0851fe7a75e16911c196a539e527da.ctex"]
+source_file="res://assets/ui/items/gas_intake.svg"
+dest_files=["res://.godot/imported/gas_intake.svg-c575bd91236f093217efc0f7c2758d83.ctex"]
 
 [params]
 

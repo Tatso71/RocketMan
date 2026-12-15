@@ -91,7 +91,7 @@ static func draw(h) -> void:
 		elif h.selected==13:
 			message = "Ogni animale da portare a bordo e ogni bolla di gas occupano un posto."
 		elif h.selected==12:
-			message = "Aumenti il raggio di raccolta di entrambe le aspiranti."
+			message = "L’aspiratore arriva più lontano e copre un cono più ampio."
 		elif h.selected in [1,2,3]:
 			message = "Studia un compagno per scoprire la sua abilità e portarlo in missione."
 		else:
