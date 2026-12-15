@@ -41,6 +41,133 @@ func descend() -> void:
 	step(10)
 	check(game.s.grounded and game.s.pos.y < -3. and absf(game.s.pos.x+.65)<.13,"descend into the first gallery")
 
+func check_fissure() -> void:
+	var s = game.s
+	var origin := Vector2(9.5,-1.65)
+	var resident: Dictionary = s.enemies.filter(func(e): return e.home.is_equal_approx(origin)).front()
+	var actor = game.enemies[resident.index]
+	var count: int = game.get_child_count()
+	s.pos = Vector2(5.5,-3.35)
+	game.center = s.pos
+	game.render_run(0.)
+	check(actor.visible,"original resident is in the camera view")
+	check(actor.jelly.get_shader_parameter("empty_core")==resident.gem.is_empty(),"resident swirl matches the contents")
+	for e in s.enemies.duplicate():
+		if e.home.distance_to(origin)<4.:
+			s.destroy(e)
+	game.render_run(0.)
+	check(not actor.visible,"defeated resident leaves its crack empty")
+	for i in 2:
+		for frame in 734:
+			s.tick(game.STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
+		game.render_run(0.)
+		check(actor.visible and actor.scale.x<.4,"a tiny blob fits through the mouth")
+		step(16)
+		check(actor.scale.x>1.,"the jelly expands beyond resting size")
+		var peak: float = actor.position.y
+		step(16)
+		check(actor.position.y>peak+.05,"the newborn jumps while harmless")
+		step(22)
+		check(actor.visible and actor.position.z<-.1,"a new blob forms behind the action")
+		check(s.enemies.any(func(e): return e.index==resident.index and e.has("birth")),"visible newborn is a real target during the bounce")
+		if i==0:
+			var target := Vector2(actor.position.x,actor.position.y)
+			s.aim = s.pos.direction_to(target)
+			s.lightning()
+			game.render_run(0.)
+			check(not actor.visible and s.endpoint.is_equal_approx(target),"a ray pops the bouncing body at its displayed position")
+			continue
+		step(25)
+		check(actor.visible and is_zero_approx(actor.position.z),"blob emerges into the playable layer")
+		check(game.get_child_count()==count,"the fissure reuses its actor")
+		for e in s.enemies.duplicate():
+			if e.index==resident.index:
+				check(actor.jelly.get_shader_parameter("empty_core")==e.gem.is_empty(),"reused actor reflects the new core")
+				s.destroy(e)
+		game.render_run(0.)
+
+func check_coral() -> void:
+	var s = game.s
+	var parent: Dictionary = s.enemies.filter(func(e): return e.kind=="coral" and e.home.x<0).front()
+	s.pos = Vector2(-9.8,-3.35)
+	game.center = parent.home
+	game.render_run(0.)
+	var original: float = game.enemies[parent.index].scale.x
+	s.destroy(parent)
+	game.render_run(0.)
+	var twins = s.enemies.filter(func(e): return e.family==parent.family)
+	check(twins.size()==2,"the two lobes separate into a pair")
+	for e in twins:
+		var child = game.enemies[e.index]
+		check(child.visible and child.scale.x<original*.85,"both fragments have their own smaller mesh")
+		check(child.jelly.get_shader_parameter("empty_core")==e.gem.is_empty(),"each fragment shows its own contents")
+	step(26)
+	for e in twins:
+		s.destroy(e)
+	game.render_run(0.)
+	for e in twins:
+		check(not game.enemies[e.index].visible,"no orphan mesh remains")
+
+func check_electric() -> void:
+	var s = game.s
+	var e: Dictionary = s.enemies.filter(func(blob): return blob.kind=="electric" and blob.home.x<0).front()
+	# A wandering violet blob can otherwise trigger contact immunity during the charge.
+	for other in s.enemies:
+		if other.index!=e.index:
+			game.enemies[other.index].hide()
+	s.enemies.clear()
+	s.enemies.append(e)
+	s.blobs.hazards.clear()
+	s.pos = e.home+Vector2(-2.6,s.HALF.y-.53)
+	s.vel = Vector2.ZERO
+	s.buddy = s.pos+Vector2(-.76,1.12)
+	s.invulnerable = 0.
+	game.hud.started = true
+	game.center = s.pos
+	e.wait = 0.
+	var before: float = s.hearts
+	step(34)
+	check(s.hearts==before and s.invulnerable==0.,"no damage before the beam fires")
+	check(e.charge>.7 and game.enemies[e.index].visible,"electric charge in the western Ocra chamber")
+	await snap("elettrico-mira")
+	step(10)
+	check(e.flash>0. and s.hearts==before-1,"electric discharge costs one heart")
+	await snap("elettrico-scarica")
+
+func capture_hearts() -> void:
+	# Check the actual HUD pixels at the centre of each quarter, after the flash.
+	var strip := Image.create_empty(4*142,48,false,Image.FORMAT_RGBA8)
+	strip.fill(Color("102541"))
+	game.s.time += .5
+	for lost in 4:
+		game.s.hearts = 3.-.25*lost
+		game.hud.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var frame := root.get_texture().get_image()
+		frame.convert(Image.FORMAT_RGBA8)
+		for i in 4:
+			var pixel := frame.get_pixel(201-12+i*8,41)
+			check((pixel.r>pixel.b)==(i<4-lost),"heart fill %d/4, column %d"%[4-lost,i])
+		strip.blit_rect(frame,Rect2i(96,26,126,36),Vector2i(8+142*lost,6))
+	strip.resize(strip.get_width()*2,strip.get_height()*2,Image.INTERPOLATE_LANCZOS)
+	check(strip.save_png("res://reports/arcade-qa/cuori.png")==OK,"heart HUD preview")
+
+func check_bonus() -> void:
+	var s = game.s
+	s.enemies.clear()
+	for actor in game.enemies:
+		actor.hide()
+	s.pos = s.heart_bonus.p+Vector2(-1.,.15)
+	game.center = s.heart_bonus.p+Vector2(0,1.1)
+	s.hearts = 1.75
+	s.vel = Vector2.ZERO
+	step(45)
+	check(not s.heart_bonus.is_empty(),"heart ignores the magnet")
+	await snap("cuore-bonus")
+	s.pos.x += 1.
+	step(1)
+	check(s.hearts==2.75 and s.heart_bonus.is_empty(),"heart restores one and preserves quarters")
+
 func run() -> void:
 	capture = "--capture" in OS.get_cmdline_user_args()
 	if capture:
@@ -113,6 +240,16 @@ func run() -> void:
 		step(17,Vector2.RIGHT)
 		step(6,Vector2.RIGHT,Vector2.RIGHT,true,false,true)
 		await snap("tempesta")
+	game.restart()
+	game = root.get_node("OcraArcade")
+	game.input_disabled = true
+	game.advance_passage(game.PASSAGE_SECONDS)
+	check_fissure()
+	check_coral()
+	await check_electric()
+	await check_bonus()
+	if capture:
+		await capture_hearts()
 	game.queue_free()
 	await process_frame
 	var until := Time.get_ticks_msec()+300

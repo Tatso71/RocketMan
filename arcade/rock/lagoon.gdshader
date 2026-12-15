@@ -3,7 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
 varying vec2 point;
-varying vec4 column;
+varying flat vec4 column;
 varying float u;
 
 void vertex() {
@@ -45,41 +45,54 @@ float bubbles(vec2 pos, float t, float acid) {
 void fragment() {
 	float t = clock;
 	float x = point.x;
-	float kind = mod(column.x,4.);
+	int flags = int(column.x);
+	bool stream = (flags & 4) != 0;
+	bool covered = !stream && (flags & 8) != 0;
+	float kind = float(flags & 3);
 	float acid = step(.5,kind);
 	float pink = step(1.5,kind);
 	vec3 waterline = mix(vec3(.02,.84,.83),mix(vec3(.72,1.,.04),vec3(1.,.21,.69),pink),acid);
 	vec3 deep = mix(vec3(.015,.16,.41),mix(vec3(.014,.31,.16),vec3(.44,.015,.29),pink),acid);
 	vec3 bright = mix(vec3(.71,1.,.98),mix(vec3(1.,1.,.63),vec3(1.,.76,.94),pink),acid);
 	float crest = sin(x*4.3+t*2.5)*.043 + sin(x*9.1-t*3.1)*.025 + sin(x*17.+t*3.8)*.008;
-	float slope = column.x < 3.5 ? column.z*(1.-smoothstep(0.,.48,u))+column.w*smoothstep(.52,1.,u) : 0.;
-	float depth = column.y + slope + crest - point.y;
-	float d = clamp(depth/2.5,0.,1.);
-	float shine = 1.-smoothstep(.004,.045,abs(depth));
+	// Only the narrow meniscus depends on the local height. A flooded
+	// ceiling has no air interface and must not draw a second waterline.
+	float slope = column.z*(1.-smoothstep(0.,.48,u))+column.w*smoothstep(.52,1.,u);
+	float depth = covered ? 1. : column.y + slope + crest - point.y;
+	float edge = (flags & 16) != 0 ? smoothstep(0.,.52,u) : 1.;
+	if ((flags & 32) != 0) {
+		edge *= 1.-smoothstep(.48,1.,u);
+	}
+	float surface = edge*(1.-smoothstep(.0,.52,depth));
+	float shine = edge*(1.-smoothstep(.004,.045,abs(depth)));
 	float foam = smoothstep(.08,.81,cos(x*9.+t*2.5) + .36*sin(x*18.-t*.62));
 	float caustic = caustics(vec2(x,point.y+crest*.85),t*.97);
 	float rays = sin(x*7.-point.y*1.7+t*.71)+sin(x*3.08-point.y*.8-t*.8);
 	float beam = smoothstep(-.77,1.93,rays);
 	float glints = smoothstep(.47,.95,sin(x*6.-t*1.58+sin(depth*43.+t*3.3)*2.1));
-	float film = exp(-max(depth,0.)*6.) * glints;
+	float film = surface*exp(-max(depth,0.)*6.) * glints;
 	float ripple = smoothstep(.63,.97,sin(depth*63.+1.78*sin(x*3.86+t*2.7))) * film;
-	vec3 color = mix(waterline,deep,pow(d,.74));
-	color += (caustic*.14+beam*.19+glints*.025)*(1.-d*.65)*bright;
+	// World-space light passes through every connected strip, even when
+	// the shaft and its side galleries have different water levels.
+	float swell = sin(x*1.38-point.y*.87+t*.53)*sin(point.y*1.31+t*.39);
+	vec3 body = mix(waterline,deep,.64+.055*swell-.08*acid);
+	vec3 color = mix(body,waterline,surface*exp(-max(depth,0.)*3.8));
+	color += (caustic*.089+beam*.13)*(1.+.5*surface)*bright;
 	color += bright*(.34*film+.41*foam*shine+.62*ripple);
 	float mask = smoothstep(-.029,.008,depth);
 	float opacity;
 	if (MODEL_MATRIX[3].z > 0.) {
-		opacity = (.16 + .14*beam + .14*caustic + .16*d + .29*film)*mask;
+		opacity = (.19 + .095*beam + .11*caustic + .29*film)*mask;
 		color = mix(color,bright,shine);
 		opacity = max(opacity,shine*.94);
 		float fizz = bubbles(point,t,acid)*smoothstep(.01,.13,depth);
 		color = mix(color,bright,fizz);
 		opacity += (1.-opacity)*fizz;
 	} else {
-		opacity = mask*.8 + .17*exp(-abs(depth)*7.)*smoothstep(-.058,.01,depth);
-		color += waterline*.21*exp(-abs(depth)*6.);
+		opacity = mask*.8 + .17*surface*exp(-abs(depth)*7.)*smoothstep(-.058,.01,depth);
+		color += waterline*.21*surface*exp(-abs(depth)*6.);
 	}
-	if (column.x > 3.5) {
+	if (stream) {
 		// A strip has just two soft ends, regardless of how many cells it spans.
 		float along = max(0.,column.y-point.y);
 		float above = max(0.,point.y-column.z);
@@ -96,8 +109,8 @@ void fragment() {
 		float join_side = mix(mod(floor(column.x/8.),2.),mod(floor(column.x/16.),2.),side);
 		float mouth = mix(mod(floor(column.x/32.),2.),floor(column.x/64.),side);
 		join_side = max(join_side,mouth*(1.-smoothstep(.42,1.45,along)));
-		float edge = abs(center)*(1.-join_side);
-		float jet = 1.-smoothstep(radius-.078,radius+.018,edge+.028*seed);
+		float distance_to_center = abs(center)*(1.-join_side);
+		float jet = 1.-smoothstep(radius-.078,radius+.018,distance_to_center+.028*seed);
 		float fade = max(taper,mouth*smoothstep(-.01,.07,along+crest))*smoothstep(.0,.08,column.w);
 		float current = .5+.5*sin(x*5.2+sin(x*3.+t*4.)+.4*sin(point.y*3.+t*9.));
 		opacity = jet*fade*(MODEL_MATRIX[3].z > 0. ? .10+.24*thread : .56+.34*current);

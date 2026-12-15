@@ -115,7 +115,7 @@ func run() -> void:
 	focus(Vector2(7.7,-4+s.HALF.y))
 	step(9)
 	check(s.stain<.12 and game.hero._stain.w>.7 and game.hero._stain.y>game.hero._stain.x,"even light exposure colours the suit green")
-	check(game.hud.robbie_time>0.,"Robbie explains the fuel penalty")
+	check(game.hud.advice.topic=="cloud","Robbie explains gas contact")
 	await snap("primo-contatto")
 	step(66)
 	check(s.chemical==1 and s.stain>.8,"green gas reaches the suit")
@@ -125,7 +125,7 @@ func run() -> void:
 	await snap("raggio")
 	step(34)
 	check(s.washing and not s.swimming and s.stain>0,"fall rinses without swimming")
-	check(game.hud.robbie_time==0.,"Robbie stops as soon as the rinse begins")
+	check(game.hud.advice.topic!="cloud","Robbie stops as soon as the rinse begins")
 	check(game.hud.specks.any(func(a): return a.has("rinse")),"washing sheds visible drops from the suit")
 	await snap("lavaggio")
 	for i in 45:
@@ -145,7 +145,7 @@ func run() -> void:
 	press(KEY_L)
 	step(20)
 	await process_frame
-	check(not s.climbing and not is_instance_valid(game.ladders),"L removes the rungs")
+	check(s.climbing and is_instance_valid(game.ladders) and grid.ladders.size()==2,"L extends the ladder while climbing")
 	s.shatter(Vector2(7.5,-9.5),.55)
 	step(1)
 	var waterfall = game.springs._zones[0]
@@ -165,7 +165,7 @@ func run() -> void:
 	step(75)
 	check(s.chemical==2 and s.stain>.8,"pink gas reaches the suit")
 	check(game.hero._stain.x>game.hero._stain.y and game.hero._stain.w>.9,"pink contamination recolours the suit")
-	check(game.hud.robbie_time>0.,"Robbie can warn again after a full rinse")
+	check(game.hud.advice.topic=="cloud","Robbie resumes an unfinished lesson on the next exposure")
 	await snap("gas-fucsia")
 	focus(grid.pools[0].get_center()+Vector2(-.8,0))
 	step(15,Vector2.RIGHT,Vector2.RIGHT,true)
@@ -174,7 +174,7 @@ func run() -> void:
 	await snap("nuoto")
 	press(KEY_B)
 	check(s.mode==s.NORMAL and s.bombs==s.MAGAZINE,"B switches without firing")
-	press(KEY_F)
+	step(1,Vector2.ZERO,Vector2.RIGHT,true)
 	step(32)
 	check(s.placed.size()==1,"underwater placement")
 	await snap("bomba-in-acqua")
@@ -193,12 +193,24 @@ func run() -> void:
 	await snap("livello")
 	for i in [2,3]:
 		focus(grid.pools[i].get_center())
-		var remaining: float = game.hud.robbie_time
 		step(51)
 		check(s.acid==grid.pool_kinds[i] and s.swimming and s.stain>0,"acid pool %d"%i)
-		check(is_equal_approx(game.hud.robbie_time,maxf(0.,remaining-51*STEP)),"changing chemical does not repeat the reminder")
+		check(game.hud.advice.topic=="acid","Robbie explains acid exposure even after gas")
 		check(not game.hud.specks.any(func(a): return a.has("smoke")),"no exhaust while swimming")
 		await snap("acido-verde" if s.acid==1 else "acido-fucsia")
+	var acid_pool: Rect2 = grid.pools[3]
+	focus(Vector2(acid_pool.get_center().x,acid_pool.end.y-.08))
+	s.fuel = 0.
+	s.stain = 1.
+	step(16)
+	check(s.swimming and not s.submerged and s.fuel>0. and not s.thrust,"floating in acid refills an empty jetpack")
+	check(game.hud.advice.topic=="refill","Robbie explains the restart at the waterline")
+	await snap("jetpack-ricarica-acido")
+	for i in 32:
+		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,i==0,true,false,false,false)
+		game.render_run(STEP)
+	check(not s.swimming and s.thrust and s.stain==1.,"held jump starts thrust above acid with a fully clogged suit")
+	s.fuel = 1.
 	focus(Vector2(1.,s.HALF.y))
 	step(1)
 	for i in 26:

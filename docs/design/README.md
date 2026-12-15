@@ -1,6 +1,8 @@
 # RocketMan Specifica di contenuti e sistemi
 
-Per le spedizioni arcade consulta [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Le idee per i pericoli ambientali e le reazioni al gas sono ancora da provare.
+Apri la [guida interattiva al game design Arcade](arcade.html) direttamente dal progetto. Raccoglie atlante, creature, blob, [simulatore delle gemme](arcade.html#gemme), potenziamenti, pericoli e proposte. Funziona offline. Per riallineare la pagina al gioco esegui `godot --headless --path . -s res://tools/design/build-arcade-guide.gd` e ripeti con `-- --check` per verificare i dati.
+
+Per le spedizioni arcade consulta [Tipi di blob e attacchi](ocra-blob.md), [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Le [ricette locali per la cintura](arcade.html#pozioni), i pericoli ambientali e le reazioni al gas sono proposte da provare. La simulazione dei costi nella guida lascia invariati i prezzi di gioco.
 
 Per sapere **cosa si costruisce con cosa nel prototipo attuale**, consulta la [mappa di produzione](mappa-produzione.md): ingredienti, risultati, postazioni, tempi, energia, sblocchi e indice inverso. E' generata dalle ricette runtime; le idee future sono separate. I [dati strutturati](../../design/generated/production-map.json) preparano la futura guida del computer di bordo, non ancora implementata.
 

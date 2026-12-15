@@ -43,12 +43,21 @@ func _ready() -> void:
 	patch("impact",160,44,0.24,0.45)
 	patch("burst",158,26,0.55,0.65)
 	patch("pop",250,940,.115,.07)
+	patch("stir",126,420,.63,.17)
+	patch("emerge",350,160,.21,.08)
+	patch("split",680,217,.16,.12)
+	patch("discharge",1240,86,.18,.42)
+	patch("inflate",152,575,.18,.04)
 	patch("rare",880,1760,.28)
 	patch("studied",560,1460,.36)
 	patch("upgrade",420,1140,.29)
 	patch("hatch",175,525,.38,.55)
 	patch("latch",230,68,.15,.32)
 	patch("collect",1180,1380,0.115)
+	patch("heal",659,1318,.32)
+	patch("cloak",945,235,.34,.15)
+	patch("calling",330,710,.42)
+	patch("arrive",590,1440,.32,.08)
 	patch("friend",540,1340,0.48)
 	patch("chase",730,1540,.23)
 	patch("low_air",610,287,.46)
@@ -64,12 +73,12 @@ func _ready() -> void:
 	patch("win",440,1760,0.75)
 	patch("out",360,66,0.72)
 
-func intake(active: bool, pressure: float) -> void:
+func intake(active: bool, fill: float) -> void:
 	if not active or paused or muted:
 		suction.stop()
 		return
-	suction.pitch_scale = .9+.86*pressure
-	suction.volume_db = -18.+7.*pressure
+	suction.pitch_scale = .9+.35*fill
+	suction.volume_db = -15.
 	if not suction.playing:
 		suction.play()
 

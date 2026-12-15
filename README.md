@@ -4,7 +4,11 @@
 
 This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
 
+Browse the [interactive arcade design guide](docs/design/arcade.html) for the atlas, companions, tools and blob tactics.
+
 Start on Ocra or choose **Esc → Cambia pianeta** for the spore forest of Viridia or the flooded depths of Nox. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. Each planet has a different layout, with three hidden animals and a sealed lake. The gold Biosonar pulse marks a search area. Get close with a clear line of sight to spot an animal. Follow Luccivola's trail when it flees.
+
+[Cave contours](arcade/caverns.gd) follow the digging grid. Look for stepped chambers on Ocra, paired vaults on Viridia and jagged shafts with submerged pockets on Nox. The layout stays the same on each visit to a planet. The landing shaft and the two lake entrances have protected clearance.
 
 The lake has two entrances. On Ocra and Nox, upgrade the ray to level 2 and drill through the layered rock, or bring Luccivola to the roots on the other side. On Viridia, either entrance responds to Sporello or the level 2 suit filter. The cyan marker helps you return to a gate after finding it. Open passages stay open during the expedition. Sporello also filters natural gas clouds. Acid and attacks from blobs remain dangerous.
 
@@ -12,58 +16,77 @@ Bring all three creatures and a cumulative 50 Lumen aboard. Follow the gold Bios
 
 Crystals add to your Lumen wallet and mission total. Lab purchases draw on other colours first, leaving as many blue diamonds as possible for construction. The lab offers three upgrades per tool for 5, 10 and 15 Lumen. Cargo capacity grows separately from one to ten slots, at provisional prices from 5 to 13 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
 
-Each new companion or captured gas bubble takes one slot. Equipped companions, prepared gas bombs and diamonds travel separately. A full pack leaves excess gas in the cloud and uncollected animals in the cave. The HUD shows the number and value of diamonds at risk. Returning through the hatch banks them. On death choose **Riparti dalla nave** to resume on the same planet. Undelivered bubbles and unbanked diamonds are lost, animals return to their habitats, and the excavated world, banked stock, research and upgrades stay intact.
+Each new companion or captured gas bubble takes one slot. Equipped companions, prepared gas bombs and diamonds travel separately. A full pack leaves excess gas in the cloud and uncollected animals in the cave. The HUD shows the number and value of diamonds at risk. Returning through the hatch banks them. Robbie explains the shared slots. The loss screen identifies the fatal hit. On death choose **Riparti dalla nave** to resume on the same planet. Undelivered bubbles and unbanked diamonds are lost, animals return to their habitats, and the excavated world, banked stock, research and upgrades stay intact.
 
-Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
+Jump on blobs, dash through them or use the lightning ray. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit and knocks you back. Rock and waterfalls stop the shot. Electric blobs charge for 0.7 seconds within 3.5 m. Jump after their aim locks for the final 0.3 seconds or take cover.
 
-The top-right panel counts individual blue, gold, red, violet and green diamonds collected during the expedition. Each gold diamond gives 2 Lumen and every other colour gives 1. Spending Lumen leaves all five counts intact.
+The three hearts drain in quarters. A Coral fragment takes ¼ heart on contact. An adult blob or an acid shot takes ½ heart. An electric discharge or running out of air costs a full heart. Each hit grants 1.8 seconds of protection. The lost portion flashes briefly and the last heart pulses. The loss screen explains how much health you had and what took the last fraction.
 
-Hold **Shift** to preview a crystal cube in the cell under the pointer. The dashed frame turns cyan on a valid target and red on a blocked one. Click or press **F** once per block to seal a hole or extend a walkway. Each cube costs one available blue diamond, worth one Lumen. The preview shows the remaining supply. Breaking a cube gives no refund, loot, points or digging credit. Build within ray range in empty, dry cells with a clear line of sight. The ship, ladders and lake entrances stay accessible.
+Each map has one floating heart. Touch it to recover up to one heart. It stays put at full health and ignores the magnet. Digging underneath it makes it fall. Once used, it stays gone until a new expedition, even after a respawn. Capturing animals leaves health unchanged.
+
+Open **Cintura** at the ship lab to craft supplies for the three slots below the weapons. Click a slot in the lab to store its item on board and retrieve it later for free. Unused supplies survive a respawn. In the field, click the icons, press **Z / X / C** or hold **RT** and press **X / Y / B**. **Mimetismo** (4 Lumen) breaks blob targeting for 8 seconds, ending early on fire or dash. Contact and existing projectiles still hurt. **Richiamo** (7 Lumen, one per belt) brings you and your cargo to the hatch after 2.5 seconds standing still on dry ground. Moving or taking damage cancels it without spending the item. **Ricarica totale** (8 Lumen) restores all missing hearts.
+
+**Coral** blobs split into two smaller, faster blobs when hit. A pinched waist means another split is possible. Expect up to two fragments on Ocra and four on Viridia and Nox. You have 0.4 seconds to react after each split. One rushes along the floor, the other jumps high after a delay. Try the dry room behind the breccia to the left of Ocra’s first ladder. See the [blob design table](docs/design/ocra-blob.md).
+
+All blobs emerge from small, dark triangular holes in the cave wall. Each hole supports one family. After its defeat the opening rests for 12 seconds. When you are in sight, 3–8 metres away, a tiny blob squeezes out, inflates and bounces twice. You can hit it as soon as its body appears. It is harmless for that 1.5-second entrance. Block the hole with a blue cube, flood it or dig out the footing of a ground blob to prevent a birth.
+
+Every blob has an independent **50% chance** of carrying a gem, including each new birth. Every species can carry any colour. A swirling core means the blob is empty. Coral rolls once per family. One fragment inherits the original gem at each split. Defeat the final carrier to release it. Each defeated family awards 75 points.
+
+Press **Esc** for gem values and your balance at risk. Blue, gold, violet, red and green diamonds give 1, 2, 3, 4 and 5 Lumen respectively. If a family carries a gem, the draw weights are 60, 30, 20, 15 and 12 out of 137. Each colour contributes equally to expected blob income. Pickups score 10 points per Lumen. Spending leaves the five physical counters intact.
+
+The [gem economy](arcade/gem_economy.gd) budgets 24 Lumen per mined colour per 100 eligible underground cells. Eight blue veins yield three diamonds each and three gold veins yield four each. Quotas round once per planet and include the starter veins. Each expedition has four loose starter diamonds and two per trail. The [economy simulator](docs/design/arcade.html#gemme) compares mining and combat using generated data.
+
+Hold **Shift** to preview a crystal cube in the cell under the pointer. The dashed frame turns cyan on a valid target and red on a blocked one. Click once per block to seal a hole or extend a walkway. Each cube costs one available blue diamond, worth one Lumen. The preview shows the remaining supply. Breaking a cube gives no refund, loot, points or digging credit. Build within ray range in empty, dry cells with a clear line of sight. The ship, ladders and lake entrances stay accessible.
 
 The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for blue light inside cracked rocks. Loose diamonds fly out, bounce and hover just above the ground. The suit magnet pulls nearby diamonds toward you through open space. Its starting range is 1.55 m. Each additional level adds 0.6 m and a faster pull.
 
-Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. Ladders grow from the bottom. The limit per connected dry shaft is 1, 4, 10, then the whole shaft. The fixed ship ladder is independent. Rest on the top rung or on the ground to recharge the jetpack in 3.2, 2.6, 2.1 or 1.7 seconds. Equipped Echofin increases flight time from 2.25 to 3.15 seconds and the refill rate by 20%.
+Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. Each press extends it from the bottom and preserves existing rungs. Each use adds up to 1, 4 or 10 blocks, then the whole shaft at maximum level. The fixed ship ladder is independent.
+
+The jetpack recharges whenever the thrusters are off, including midair, on ladders and while swimming in water or acid. A full refill takes 3.2, 2.6, 2.1 or 1.7 seconds. Equipped Echofin increases flight time from 2.25 to 3.15 seconds and the refill rate by 20%. If the tank runs dry, hold **Space** or **A** to restart automatically at one bar (20%). When swimming, you rise to the surface and wait there until the jetpack is ready. Release jump to float and refill completely before a long climb.
 
 Each lightning pulse stops at the first exposed rock face. Rock shields crystals and blobs from that pulse, even if it breaks. Hold fire to dig one layer per pulse.
 
 | Arcade rock | How to dig |
 | --- | --- |
-| Earth and crystal deposits | Ray, dash or star bomb |
+| Earth and crystal deposits | Ray, dash or normal bomb |
 | Stone | Two pulses with the starting ray, one with an upgraded ray or a bomb |
-| Copper-coloured breccia with angular fragments | Star bomb only |
+| Copper-coloured breccia with angular fragments | Normal bomb only |
 | Layered blue-grey compact rock | Ray levels 2, 3 and 4 need three, two and one pulses respectively |
 | Glossy black core | Indestructible. Dig around it |
 | Satin beige landing pad | Three permanent blocks on each side of the ship’s ladder. You can dig underneath them. |
 
-Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. The suit and helmet change colour, the contamination meter pulses and Robbie explains how to clean up. A clogged jetpack sputters and smokes during flight. At full contamination it uses 65% more fuel and loses 20% of its climb speed and upward acceleration. Jumping and braking during a fall are unaffected. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption and thrust. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
+Contact with green or pink gas stains the suit. Acid of either colour works faster, even in shallow water. The suit and helmet change colour and the contamination meter pulses. A clogged jetpack sputters and smokes during flight. At full contamination it uses 65% more fuel and loses 20% of its climb speed and upward acceleration. Jumping and braking during a fall are unaffected. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. The ship also washes the suit for free each time you board. Both restore normal fuel consumption and thrust while leaving hearts unchanged. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
 
-Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only star bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
+Robbie explains first encounters during each expedition. Low oxygen and contamination take priority over cargo tips. An interrupted tip resumes when there is time to read it, provided it still applies. Robbie remembers completed lessons after a respawn and repeats urgent low-air and full-cargo warnings as needed.
+
+Opening a reservoir lets its contents spill, fall and level out through connected passages. Acid spreads through liquid it touches. Pink takes precedence when the two acids mix. Once submerged, swim in any direction or hold jump to surface. Only bombs work underwater. The ray, jetpack, dash and ladder construction return when you emerge.
 
 The helmet holds 12 seconds of air in water or acid. Robbie warns you at 30%. At zero you lose a heart, then another every three seconds. Get your helmet above the liquid to refill in 1.25 seconds. Waterfalls and gas clouds leave the air supply intact.
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | Move, climb, swim, aim | WASD or arrows, mouse for independent aim | Left stick, right stick to aim |
-| Build, extend or remove a ladder | L | Y |
+| Build or extend a ladder | L | Y |
 | Enter the lab at the lander door | E | View / Back |
-| Lightning ray | Hold left click or F, aim down to dig below your boots | X |
+| Lightning ray | Hold left click, aim down to dig below your boots | X |
 | Jump, then fly | Hold Space, land to refill | A |
-| Place a crystal cube | Hold Shift and left-click or press F | Hold LT, aim with the right stick and press X |
+| Place a crystal cube | Hold Shift and left-click | Hold LT, aim with the right stick and press X |
 | Dash | Ctrl | RB |
+| Select a tool | Click a slot or press 1 ray, 2 normal bomb, 3 intake, 4 green bomb, 5 violet bomb | B |
 | Cycle tools | B or right click | B |
-| Collect green or violet gas | Hold left click or F and track the moving cloud | Hold X, aim with the right stick |
-| Charge a throw and release, tap to drop | Hold left click or F | Hold X |
+| Collect green or violet gas | Hold left click and track the moving cloud | Hold X, aim with the right stick |
+| Charge a throw and release, tap to drop | Hold left click | Hold X |
 | Detonate normal bombs, including in flight | Q, Enter or middle click | LB |
 | Pause, retry, switch to classic | Esc, arrows and Enter | Start, D-pad and A |
 | Toggle audio | M | Y while paused |
 
-Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a tool and left/right to shift it. Empty gas colours are skipped. The dotted path includes bounces. Normal bombs have four charges, initially refilling every 3.7 seconds.
+Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a tool and left/right to shift it. Empty gas colours are skipped. The dotted path includes bounces. Normal bombs have four charges, initially refilling every 3.7 seconds. The launcher stays metallic for the round bomb with a fuse. Its band glows green for green gas or fuchsia for violet gas.
 
-Use **B** to switch to **Aspiratore**. It draws natural gas directly into a carried sphere without spending charges. Its initial 2 m, 40° cone widens and reaches farther with upgrades. Stay back to skim the edge or move closer for a faster fill. A rising hiss, amber gauge and coloured stream warn of gas reaching the suit. Release or back off to break contact. Short taps keep some pressure. Sporello protects you and the filter slows contamination. The current can also draw in nearby gems and flying violet blobs.
+Use **B** to switch to **Aspiratore**. It draws natural gas directly into a carried sphere without spending charges. Its initial 2 m, 40° cone widens and reaches farther with upgrades. Stay back to skim the edge or move closer for a faster fill. You can hold the trigger safely as long as your body stays outside the cloud. The rising pitch and percentage track the fill level. Sporello protects you from natural gas and the filter slows contamination. The current can also draw in nearby gems and flying violet blobs.
 
 Normal bombs jostle nearby objects on impact. A detonation scatters diamonds and loose bubbles, stirs clouds and pushes wildlife and surviving blobs. The wave reaches one metre beyond the damage zone. Rock shields targets at the instant of detonation.
 
-The glass level and percentage show how much gas you captured. You can top up a partial sphere of the same colour even with all slots occupied. At 100%, release and press again to start another sphere if there is space. Excess stays in the cloud. The lab combines deposits across trips and charges **100% of one colour and 2 Lumen** per gas bomb, keeping any remainder. Prepared gas bombs currently release a cosmetic cloud. Their targets and the nine proposed environmental hazards are in the [design notes](docs/design/ocra-gas-e-pericoli.md).
+The glass level and percentage show how much gas you captured. You can top up a partial sphere of the same colour even with all slots occupied. At 100%, release and press again to start another sphere if there is space. Excess stays in the cloud. The lab combines deposits across trips and charges **100% of one colour and 2 Lumen** per gas bomb, keeping any remainder. Prepared gas bombs burst on landing. The four-second cloud stops at rock, cannot be collected and leaves the terrain intact. Their targets and the nine proposed environmental hazards are in the [design notes](docs/design/ocra-gas-e-pericoli.md).
 
 The score record lasts until you leave the arcade scene.
 

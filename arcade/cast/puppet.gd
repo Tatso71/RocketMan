@@ -47,6 +47,25 @@ var _suit: Array[ShaderMaterial] = []
 var _stain := Vector4.ZERO
 var _flash: StandardMaterial3D
 var _flashing := false
+var _uncloaked := {}
+var belt_lights: Array[MeshInstance3D] = []
+
+func set_cloak(active: bool) -> void:
+	var cloaked := not _uncloaked.is_empty()
+	if active==cloaked:
+		return
+	if active:
+		var cloak := ShaderMaterial.new()
+		cloak.shader = preload("res://arcade/cast/cloak.gdshader")
+		for part in find_children("*","MeshInstance3D",true,false):
+			if part.mesh is QuadMesh:
+				continue
+			_uncloaked[part] = part.material_override
+			part.material_override = cloak
+	else:
+		for part in _uncloaked:
+			part.material_override = _uncloaked[part]
+		_uncloaked.clear()
 
 func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bool,
 		aim: Vector2, charge: float, squash: float, hit: float) -> void:

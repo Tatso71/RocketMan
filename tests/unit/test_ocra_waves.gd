@@ -14,7 +14,7 @@ func _room() -> Rush:
 	return s
 
 func _gem(s: Rush, p: Vector2) -> Dictionary:
-	var g := {"p":p,"v":Vector2.ZERO,"age":1.,"value":1}
+	var g := {"p":p,"v":Vector2.ZERO,"age":1.,"kind":"blue"}
 	s.loot.append(g)
 	return g
 
@@ -29,7 +29,7 @@ func _advance(s: Rush, frames: int) -> void:
 
 func test_blast_kicks_settled_and_floating_diamonds() -> void:
 	var s := _room()
-	s.drop(Vector2(9.,.5),1,true)
+	s.drop(Vector2(9.,.5),1,"gold")
 	_advance(s,110)
 	var gold := s.loot[0]
 	var blue := _gem(s,Vector2(11.,.45))
@@ -47,7 +47,8 @@ func test_wave_spares_and_pushes_survivors_and_wildlife() -> void:
 	for kind in ["red","green","violet"]:
 		var s := _room()
 		s.spawn_blob(kind,Vector2(14.,Rush.Blobs.HALF[kind].y))
-		s.spawn_blob(kind,Vector2(12.,.65))
+		var carrier := s.spawn_blob(kind,Vector2(12.,.65))
+		carrier.gem = "gold"
 		var moss := s.friends[1]
 		moss.p = Vector2(8.,Rush.MOSS_HALF.y)
 		moss.home = moss.p
@@ -60,7 +61,7 @@ func test_wave_spares_and_pushes_survivors_and_wildlife() -> void:
 		assert_float(moss.p.x).is_less(7.85)
 		assert_float(moss.p.y).is_greater(Rush.MOSS_HALF.y+.06)
 		assert_int(s.loot.size()).is_equal(1)
-		assert_str(s.loot[0].rare).is_equal(kind)
+		assert_str(s.loot[0].kind).is_equal("gold")
 		_advance(s,60)
 		assert_float(moss.p.y).is_equal_approx(Rush.MOSS_HALF.y,.002)
 

@@ -64,6 +64,9 @@ func passage(entering: bool) -> void:
 		else:
 			game.advance_passage(1./60.)
 		opened = opened or cabin.hatch.position.y>1.75
+		if not is_equal_approx(game.camera.size,12.6) or not game.hud.scale.is_equal_approx(Vector2.ONE):
+			check(false,"boarding and exit keep the gameplay scale")
+			break
 		bounced = bounced or absf(cabin.lander.basis.y.x)>.01
 		crossed = crossed or (game.hero.visible and game.hero.position.z<cabin.SHIP.z and cabin.hatch.position.y>1.6)
 		if game.hud.in_transit and (game.s.aboard!=cargo or not game.hud.page.is_empty()):
@@ -133,28 +136,32 @@ func run() -> void:
 	# Collect all five colours through the same pickup path used in play.
 	for kind in ["red","violet","green","red"]:
 		var blob: Dictionary = s.enemies.filter(func(e): return e.kind==kind)[0]
+		blob.gem = kind
 		blob.p = s.pos
 		s.destroy(blob)
 	for i in 16:
-		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":2 if i<4 else 1})
+		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold" if i<4 else "blue"})
 	step(80)
 	var collected := {"blue":12,"gold":4,"red":2,"violet":1,"green":1}
-	check(s.gem_counts==collected and s.gems==24,"20 diamonds by colour are worth 24 Lumen")
+	check(s.gem_counts==collected and s.gems==36,"20 diamonds by colour are worth 36 Lumen")
 	await snap("diamanti")
+	game.pause_run(true)
+	await snap("valori-gemme")
+	game.pause_run(false)
 	await passage(true)
 	await snap("laboratorio")
 	game.select(1)
-	check(s.lumen==24-s.STUDY_COST and s.squad.is_empty(),"study reveals skill without equipping")
+	check(s.lumen==36-s.STUDY_COST and s.squad.is_empty(),"study reveals skill without equipping")
 	await snap("studio")
 	game.select(1)
-	check(s.squad.has("luccivola") and s.lumen==24-s.STUDY_COST,"free squad choice")
+	check(s.squad.has("luccivola") and s.lumen==36-s.STUDY_COST,"free squad choice")
 	game.select(4)
-	check(s.levels.sonar==2 and s.gems==24,"upgrade uses wallet only")
+	check(s.levels.sonar==2 and s.gems==36,"upgrade uses wallet only")
 	check(s.gem_counts==collected,"lab spending preserves every colour count")
 	await snap("squadra")
 	game.select(9)
 	game.select(10)
-	check(s.levels.jetpack==2 and s.levels.ladder==2 and s.lumen==4,"buy both movement upgrades from the lab")
+	check(s.levels.jetpack==2 and s.levels.ladder==2 and s.lumen==16,"buy both movement upgrades from the lab")
 	game.hud.selected = 10
 	game.hud.queue_redraw()
 	await snap("mobilita")

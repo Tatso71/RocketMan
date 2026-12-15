@@ -5,6 +5,12 @@ const STRIDE := 16 # Transform3D rows and four shader parameters
 const ABOVE := Vector2i(0,1)
 const BELOW := Vector2i(0,-1)
 const Burrow = preload("res://arcade/burrow.gd")
+# INSTANCE_CUSTOM.x in lagoon.gdshader. Bits above STREAM describe either
+# the stream's attachment points or the pool's contact with surrounding water.
+const STREAM := 4
+const COVERED := 8
+const FADE_LEFT := 16
+const FADE_RIGHT := 32
 
 var _water: Dictionary
 var _kinds: Dictionary
@@ -32,6 +38,11 @@ func setup(water: Dictionary, kinds: Dictionary, rock: Dictionary) -> void:
 		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(layer)
 	sync(0.,0)
+
+
+func terrain_changed() -> void:
+	# Digging a ceiling can expose a surface without moving any liquid.
+	_revision = -1
 
 
 func sync(t: float, revision: int) -> void:
@@ -70,12 +81,13 @@ func _rebuild() -> void:
 			while _water[cell]>=.78 and _water.has(cell+ABOVE):
 				cell += ABOVE
 			var fill: float = _water[cell]
-			var level := cell.y+fill
-			var left := _slope(cell+Vector2i.LEFT,fill)
-			var right := _slope(cell+Vector2i.RIGHT,fill)
-			_strip(count,cell.x,base,level+.135+maxf(0.,maxf(left,right)),Vector4(_kinds[bottom],level,left,right))
+			var params := _pool_surface(cell,fill,_kinds[bottom])
+			var ceiling := params.y+.135+maxf(0.,maxf(params.z,params.w))
+			if int(params.x)&COVERED:
+				ceiling = cell.y+1.
+			_strip(count,cell.x,base,ceiling,params)
 			count += 1
-			base = level-.06
+			base = params.y-.06
 			cell += ABOVE
 			if cell.y>mouth.y:
 				continue
@@ -90,7 +102,7 @@ func _rebuild() -> void:
 			continue
 		# Join streams across wide openings. Also flare the mouth where a
 		# neighbouring pool feeds a narrow drain from the side.
-		var flags: int = _kinds[mouth]+4
+		var flags: int = _kinds[mouth]+STREAM
 		for side in [Vector2i.LEFT,Vector2i.RIGHT]:
 			var edge: Vector2i = mouth+side
 			var bed := edge
@@ -125,12 +137,31 @@ func _strip(index: int, x: int, bottom: float, top: float, params: Vector4) -> v
 	_data[i+15] = params.w
 
 
-func _slope(adjacent: Vector2i, fill: float) -> float:
-	# Meet the neighbour halfway on gentle inclines, including when a
-	# difference of a few centimetres crosses an integer row boundary.
-	var height: float = _water.get(adjacent,0.)
-	if height >= 1.:
-		height += float(_water.get(adjacent+ABOVE,0.))
-	elif height == 0.:
-		height = float(_water.get(adjacent+BELOW,0.)) - 1.
-	return (height-fill)*.5 if absf(height-fill) < .78 else 0.
+func _covered(cell: Vector2i, fill: float) -> bool:
+	return fill>=Burrow.Liquid.NEAR_FULL and _rock.has(cell+ABOVE)
+
+
+func _pool_surface(cell: Vector2i, fill: float, kind: int) -> Vector4:
+	var level := cell.y+fill
+	if _covered(cell,fill):
+		return Vector4(kind|COVERED,level,0.,0.)
+	var slope := Vector2.ZERO
+	var flags := kind
+	for i in 2:
+		var adjacent := cell+(Vector2i.LEFT if i==0 else Vector2i.RIGHT)
+		var height: float = _water.get(adjacent,0.)
+		var covered := _covered(adjacent,height)
+		if height>=1.:
+			height += float(_water.get(adjacent+ABOVE,0.))
+		elif height==0.:
+			# The open surface can sit a few centimetres above a full tunnel.
+			var lower: float = _water.get(adjacent+BELOW,0.)
+			covered = _covered(adjacent+BELOW,lower) and fill<.52
+			height = lower-1.
+		# Fade a low wave into a submerged passage or a much taller column.
+		# Gentle inclines still meet halfway across the shared edge.
+		if covered or height-fill>=.78:
+			flags |= FADE_LEFT if i==0 else FADE_RIGHT
+		elif absf(height-fill)<.78:
+			slope[i] = (height-fill)*.5
+	return Vector4(flags,level,slope.x,slope.y)

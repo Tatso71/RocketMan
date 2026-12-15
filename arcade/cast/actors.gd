@@ -30,14 +30,31 @@ func make(kind: String) -> Node3D:
 	group_parts(a,kind)
 	if kind == "hero":
 		a.bind_suit(_finish)
+		# Movable inserts stay independent of the baked belt band.
+		for i in 3:
+			var insert := part(a.body,SIGNAL,.155*(i-1),-.36,.28,.113,.105,.055,BLOCK,LED)
+			insert.hide()
+			a.belt_lights.append(insert)
 	a.pose(0., Vector2.ZERO, 1., true, false, Vector2.RIGHT, 0., 0., 0.)
 	return a
+
+func sync_belt(a: Puppet, slots: Array[String], cloaked: bool) -> void:
+	const COLORS := {"cloak":"66ffbd","recall":"b497ff","heal":"ff5070"}
+	for i in a.belt_lights.size():
+		var insert := a.belt_lights[i]
+		insert.visible = not slots[i].is_empty()
+		if insert.visible and not cloaked:
+			var paint := _paint(COLORS[slots[i]],LED)
+			if insert.material_override!=paint:
+				insert.material_override = paint
 
 func _explorer(a: Puppet) -> void:
 	var b := a.body
 	part(b, GOLD, 0,-.18,0, .56,.58,.5, PUFF)
 	part(b, RUBBER, 0,-.36,0, .58,.13,.51, BAND)
-	part(b, ALLOY, .115,-.36,.25, .16,.115,.06, BLOCK)
+	for slot in [-1,0,1]:
+		part(b, ALLOY, .155*slot,-.36,.245, .145,.132,.066, BLOCK)
+		part(b, SLATE, .155*slot,-.36,.267, .11,.093,.027, BLOCK)
 	part(b, SLATE, 0,-.03,0, .67,.28,.59, BAND)
 	part(b, IVORY, 0,.03,0, .69,.17,.62, BAND)
 	a.head = joint(b,.05,.38,.07)
@@ -187,15 +204,17 @@ func _storm_orb(a: Puppet) -> void:
 	part(arm, GOLD, .474,0,.201, .183,.183,.081)
 	part(arm, "093455", .474,0,.242, .132,.132,.026)
 	part(arm, SIGNAL, .474,0,.256, .081,.081,.017,OVAL,LED)
-	for tint in ["ff527a","bef246","e78aff"]:
+	for tint: String in ["","92ff25","ff26bf"]:
 		var launcher := joint(arm,.92)
 		a.launchers.append(launcher)
 		part(launcher, RUBBER,0,0,0,.83,.56,.58,PUFF)
 		part(launcher, IVORY,-.13,0,0,.38,.63,.61,PUFF)
-		part(launcher, tint,.13,0,0,.21,.65,.63,PUFF,LED)
+		part(launcher, tint if tint else ALLOY,.13,0,0,.21,.65,.63,PUFF,LED if tint else .65)
 		part(launcher, SLATE,.34,0,0,.65,.23,.65,BAND).rotation.z = PI*.5
-		part(launcher, tint,-.12,.277,0,.35,.32,.38,OVAL,LED)
-		part(launcher, GOLD,-.13,0,.31,.23,.21,.06,PUFF)
+		part(launcher, tint if tint else SLATE,-.12,.277,0,.35,.32,.38,OVAL,LED if tint else .65)
+		part(launcher, SLATE,-.13,0,.31,.23,.21,.06,PUFF)
+		if tint:
+			glow(launcher,tint,.12,.02,.37,1.42,1.38,.8)
 		launcher.hide()
 	a.funnel = joint(arm,.79)
 	var nozzle := a.funnel

@@ -7,7 +7,6 @@ const ARC := [40.,44.,48.,52.]
 const EDGE_RATE := 30.
 const NEAR_RATE := 55.
 const PULSE := .10
-const WARNING := .52
 
 var held := false
 var collecting := false
@@ -16,7 +15,6 @@ var blocked := false
 var color := 0
 var fill := 0
 var target := Vector2.ZERO
-var pressure := 0.
 var _budget := 0.
 var _pulse := 0.
 
@@ -29,17 +27,11 @@ func stop() -> void:
 	_budget = 0.
 	_pulse = 0.
 
-func exposure() -> int:
-	return color if collecting and pressure>=1. else 0
-
 static func in_cone(offset: Vector2, axis: Vector2, reach: float, spread: float) -> bool:
 	var along := offset.dot(axis)
 	return along>0. and offset.length_squared()<=reach*reach and absf(offset.cross(axis))<=along*spread
 
 func step(s, dt: float, firing: bool) -> void:
-	# The vapour around the intake needs time to disperse even when the
-	# trigger is tapped rapidly or the explorer swaps tools.
-	pressure = maxf(0.,pressure-dt*.72)
 	if not firing:
 		stop()
 		return
@@ -91,10 +83,10 @@ func step(s, dt: float, firing: bool) -> void:
 	fill = vial.get("amount",0)
 	if not s.can_carry_gas(color):
 		blocked = true
+		s._full_hint()
 		return
 	collecting = true
 	var proximity := 1.-smoothstep(.85,reach,origin.distance_to(focus))
-	pressure = minf(1.,pressure+dt*(1.56+.56*proximity))
 	_budget += dt*lerpf(EDGE_RATE,NEAR_RATE,proximity)
 	_pulse += dt
 	if _pulse+.00001<PULSE:

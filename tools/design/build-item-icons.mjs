@@ -97,6 +97,7 @@ for (const [id, name, main, light, shade] of [
   ['blob_red', 'Gemma rossa di blob', '#ff3052', '#ff9693', '#b00847'],
   ['blob_violet', 'Gemma viola di blob', '#c057ff', '#e7acff', '#751dd4'],
   ['blob_green', 'Gemma verde di blob', '#9cef26', '#daff7d', '#2ca63e'],
+  ['blob_gold', 'Gemma dorata', '#ffbc21', '#fff8ae', '#e67822'],
 ]) {
   const facet = (path, color) => p(path, color, 'stroke="none"');
   add(id, name,
@@ -106,6 +107,49 @@ for (const [id, name, main, light, shade] of [
 }
 
 add('sporello', 'Sporello', p('M17 33 12 54 20 53 24 40 27 55 34 56 36 42 45 54 52 51 46 32Z', '#d999f9') + circle(32,34,16,'#ffe9b6') + p('M5 30Q7 7 32 6Q55 7 59 30Q47 27 36 24Q22 23 5 30Z','#af47ed') + circle(20,18,3,'#fff2e1') + circle(40,15,4,'#fff2e1') + circle(26,34,2,'#262444') + circle(38,34,2,'#262444') + p('M29 40Q32 47 35 40Z','#ff7788'));
+add('belt_cloak', 'Mimetismo',
+  p('M3 19Q32 26 61 19L57 38Q53 51 39 45L32 39 25 45Q11 51 7 38Z','#038e94','stroke="#98ffda" stroke-width="4"') +
+  p('M8 25Q32 31 56 25L54 35Q52 45 41 41L32 35 23 41Q12 45 10 35Z','#0b3352','stroke="none"') +
+  p('M15 30 27 33Q17 41 15 30M49 30 37 33Q47 41 49 30','#9bffcf','stroke="none"') +
+  p('M44 3 47 10 54 13 47 15 44 22 41 15 34 13 41 10Z','#fff7cc','stroke="none"') +
+  p('M13 53H30M23 58H41','none','stroke="#53effc" stroke-width="3"'));
+add('belt_recall', 'Richiamo',
+  '<ellipse cx="32" cy="50" rx="26" ry="8" fill="#6044b4" stroke="#88ceff" stroke-width="4"/>' +
+  p('M24 26 13 36 11 46 32 39 53 46 51 36 40 26Z','#ff9623') +
+  p('M22 39Q16 19 32 4Q48 19 42 39Z','#faf6ff','stroke="#b395ff" stroke-width="3"') +
+  p('M23 16 32 4 41 16Z','#ff8045','stroke="none"') +
+  circle(32,26,6,'#46defc') + p('M26 43H38L32 54Z','#fff88f','stroke="#ffac46" stroke-width="2"'));
+add('belt_heal', 'Ricarica totale',
+  p('M32 57Q2 36 5 20C8 5 25 5 32 16C39 5 56 5 59 20Q62 36 32 57Z','#ff4568','stroke="#fff2c5" stroke-width="4"') +
+  p('M27 21H37V29H45V38H37V46H27V38H19V29H27Z','#fff7d1','stroke="none"') +
+  p('M12 23Q12 15 20 15','none','stroke="#ffccc8" stroke-width="4"'));
+add('arcade_heart', 'Cuore bonus',
+  p('M32 58C24 51 3 35 3 21C3 6 22 1 32 15C42 1 61 6 61 21C61 35 40 51 32 58Z', '#c92151', 'stroke="#5c173c" stroke-width="5"') +
+  p('M32 56C25 49 4 34 4 21C4 7 22 2 32 17C42 2 60 7 60 21C60 34 39 49 32 56Z', '#ff4759', 'stroke="#fff2bf" stroke-width="3.5"') +
+  p('M12 32Q28 43 50 31L57 23Q54 34 32 53Z', '#db2947', 'stroke="none"') +
+  p('M12 22Q13 13 22 15', 'none', 'stroke="#fff5df" stroke-width="5.4"') +
+  p('M41 14Q50 11 53 19', 'none', 'stroke="#ffac94" stroke-width="3"'));
+add('arcade_bomb', 'Bomba normale',
+  p('M35 21Q37 6 49 12', 'none', 'stroke="#ffe3a2" stroke-width="5"') +
+  p('M27 21 31 12 44 17 40 27Z', '#655678', 'stroke="#fff1d2" stroke-width="3"') +
+  p('M50 2 53 8 61 7 56 13 61 19 53 17 49 24 48 16 41 13 47 10Z', '#ffbc26', 'stroke="#ff8231" stroke-width="2"') +
+  p('M49 8 51 11 55 12 51 14 49 17 48 14 45 12 49 11Z', '#fffad4', 'stroke="none"') +
+  '<circle cx="27" cy="39" r="21" fill="#121328" stroke="#fff1d2" stroke-width="3.6"/>' +
+  p('M8 39A19 19 0 0 1 43 29Q39 50 14 52Q8 47 8 39Z', '#354264', 'stroke="none"') +
+  p('M14 37Q16 28 25 26','none','stroke="#ecfaff" stroke-width="5"') +
+  p('M28 55Q38 54 42 45','none','stroke="#8592b5" stroke-width="2.6"'));
+add('blob_fissure', 'Tana dei blob',
+  p('M4 51 18 31 28 24 43 7 50 8 58 38 55 48 10 56Z', '#534456') +
+  p('M5 51 24 45 43 42 56 39 48 49 32 50 23 55Z', '#887184', 'stroke="none"') +
+  p('M6 52 23 33 32 29 46 8 49 29 54 42 38 42 33 45 19 46Z', '#080610', 'stroke="none"'));
+add('blob_coral', 'Blob Corallo',
+  p('M32 22C20 1 4 22 5 38Q7 60 32 45Q57 60 59 38C60 22 44 1 32 22Z', '#7b3240', 'stroke="#ff8238" stroke-width="4"') +
+  p('M32 22V45M13 25L19 20M43 20L48 24', 'none', 'stroke="#ffe098" stroke-width="3"'));
+add('blob_electric', 'Blob Elettrico',
+  p('M8 41Q6 16 24 9Q41 2 52 21Q65 44 50 53Q14 63 8 41Z', '#725019', 'stroke="#fff143"') +
+  p('M32 22 43 30 32 45 21 30Z', '#ffb519', 'stroke="#fff9ee" stroke-width="2"') +
+  p('M22 30 32 23 31 32Z', '#fff', 'stroke="none"') +
+  circle(21,19,4,'#ffffe4')+circle(48,38,2,'#fff747'));
 add('glow_roots', 'Radici luminose', p('M8 5H20Q52 23 22 58H11Q42 26 8 5Z','#54bf70') + p('M37 5H52Q26 32 54 58H41Q14 34 37 5Z','#14aa9d') + circle(27,20,6,'#efff6c') + circle(36,43,5,'#efff6c'));
 add('spore_wall', 'Cortina di spore', circle(21,27,13,'#5b9760') + circle(35,40,16,'#b1da53') + circle(43,20,10,'#b1f861') + circle(47,37,5,'#f5ff99') + circle(15,49,6,'#defe67') + circle(32,13,4,'#fff575'));
 add('air_supply', 'Riserva di ossigeno', rect(24,6,16,10,'#86b5c8') + rect(17,15,30,41,'#53e4fa') + rect(17,28,30,15,'#33557d') + circle(32,35,5,'#e1ffff') + rect(21,19,6,6,'#e1ffff'));

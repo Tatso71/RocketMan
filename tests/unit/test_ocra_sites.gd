@@ -4,6 +4,60 @@ const Rush = preload("res://arcade/rush.gd")
 const Map = Rush.Burrow
 const STEP := 1./60.
 
+func test_a_single_heart_per_planet_waits_for_contact_and_missing_health() -> void:
+	for planet in Map.SITES:
+		var s := Rush.new(planet)
+		s.loot.clear()
+		var bonus := s.heart_bonus
+		var start: Vector2 = bonus.p
+		assert_bool(s.world.blocked(start,s.HALF*Vector2(1.,.6))).is_false()
+		assert_bool(s.world.solid(start-Vector2(0,1))).is_true()
+		assert_bool(s.world.wet(start) or s.world.shower(start) or s.world.cloud(start)!=0).is_false()
+		s.pos = start
+		s.update_loot(STEP)
+		assert_bool(bonus.is_empty()).is_false()
+		s.hearts = 1.75
+		s.levels.magnet = 4
+		s.pos = start+Vector2(0,1.25)
+		for i in 90:
+			s.time += STEP
+			s.update_loot(STEP)
+		assert_float(s.hearts).is_equal(1.75)
+		assert_float(bonus.p.x).is_equal(start.x)
+		assert_bool(bonus.has("floor_y")).is_true()
+		s.pos = bonus.p
+		s.update_loot(STEP)
+		s.update_loot(STEP)
+		assert_float(s.hearts).is_equal(2.75)
+		assert_int(s.cargo_used()+s.gems+s.score+s.lumen).is_zero()
+		assert_int(s.events.filter(func(e): return e.kind=="heal").size()).is_equal(1)
+		s.pos = s.START
+		s.dock()
+		assert_bool(s.heart_bonus.is_empty()).is_true()
+		s.ended = true
+		s.respawn()
+		assert_bool(s.heart_bonus.is_empty()).is_true()
+
+func test_heart_drops_when_undermined_and_heals_only_the_missing_quarter() -> void:
+	var s := Rush.new()
+	s.loot.clear()
+	var bonus := s.heart_bonus
+	for i in 60:
+		s.time += STEP
+		s.update_loot(STEP)
+	var above: Vector2 = bonus.p
+	var floor_cell := Vector2i(above.floor())-Vector2i(0,1)
+	s.world.cells.erase(floor_cell)
+	for i in 90:
+		s.time += STEP
+		s.update_loot(STEP)
+	assert_float(bonus.p.y).is_less(above.y-.8)
+	s.pos = bonus.p
+	s.hearts = 2.75
+	s.update_loot(STEP)
+	assert_float(s.hearts).is_equal(3.)
+	assert_float(s.events.back().value).is_equal(.25)
+
 func test_landing_pad_protects_the_feet_and_keeps_the_ladder_open() -> void:
 	for planet in Map.SITES:
 		var s := Rush.new(planet)
@@ -79,6 +133,46 @@ func test_three_different_wild_sites() -> void:
 			grid.liquid.step(STEP)
 		assert_int(grid.liquid.revision).is_equal(rev)
 	assert_int(basins.size()).is_greater(35)
+
+func test_cave_contours_break_up_the_room_boxes_without_hollowing_out_the_planet() -> void:
+	for planet in Map.SITES:
+		var grid := Map.new(Map.SEEDS[planet],planet)
+		var rooms := 0
+		var irregular := 0
+		for r in grid.site.rooms:
+			if r.size.x<3 or r.size.y<3 or grid.site.lake.intersects(r):
+				continue
+			rooms += 1
+			var heights := {}
+			for x in range(r.position.x,r.end.x):
+				var y := r.get_center().y
+				while y<0 and not grid.cells.has(Vector2i(x,y)):
+					y += 1
+				heights[y] = true
+			if heights.size()>1:
+				irregular += 1
+		assert_float(float(irregular)/rooms).override_failure_message("%s · %d/%d profili irregolari"%[planet,irregular,rooms]).is_greater(.80)
+		assert_int(grid.cells.size()).is_greater(int(.59*(Map.RIGHT-Map.LEFT)*-Map.BOTTOM))
+		assert_bool(grid.cells==Map.new(Map.SEEDS[planet],planet).cells).is_true()
+
+func test_deep_pools_have_submerged_side_pockets_and_still_water() -> void:
+	var grid := Map.new(Map.SEEDS.Nox,"Nox")
+	for pool in grid.pools:
+		if pool.size.y<10.:
+			continue
+		var wet_pocket := false
+		for y in range(int(pool.position.y),floori(pool.end.y)):
+			for x in [int(pool.position.x)-1,int(pool.end.x)]:
+				var c := Vector2i(x,y)
+				if not grid.cells.has(c):
+					wet_pocket = true
+					assert_float(grid.liquid.water.get(c,0.)).is_equal_approx(1.,.001)
+					assert_int(grid.liquid.kinds.get(c,-1)).is_zero()
+		assert_bool(wet_pocket).is_true()
+	var before := grid.liquid.water.duplicate()
+	for i in 50:
+		grid.liquid.step(STEP)
+	assert_bool(grid.liquid.water==before).is_true()
 
 func test_chase_requires_sight_and_ends_even_if_the_player_stops() -> void:
 	var s := Rush.new()
@@ -185,15 +279,29 @@ func test_oxygen_follows_helmet_and_only_costs_hearts_when_empty() -> void:
 	assert_float(s.get("oxygen")).is_between(.85,.96)
 	for i in 60*11-1:
 		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
-	assert_int(s.hearts).is_equal(3)
+	assert_float(s.hearts).is_equal(3.)
 	assert_int(s.events.filter(func(e): return e.kind=="low_air").size()).is_equal(1)
 	s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
-	assert_int(s.hearts).is_equal(2)
+	assert_float(s.hearts).is_equal(2.)
 	for i in 181:
 		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
-	assert_int(s.hearts).is_equal(1)
+	assert_float(s.hearts).is_equal(1.)
 	s.pos = s.world.falls[0].get_center()
 	for i in 90:
 		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
 	assert_float(s.get("oxygen")).is_equal(1.)
-	assert_int(s.hearts).is_equal(1)
+	assert_float(s.hearts).is_equal(1.)
+
+func test_last_heart_identifies_oxygen_even_when_stained_and_touching_a_blob() -> void:
+	var s := Rush.new("Nox")
+	s.enemies.clear()
+	s.pos = s.world.pools[0].get_center()
+	s.stain = 1.
+	s.chemical = 1
+	s.spawn_blob("violet",s.pos)
+	s.hearts = 1
+	s.oxygen = 0.
+	s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
+	assert_str(s.get("death_cause")).is_equal("Hai esaurito l’ossigeno sott’acqua")
+	s.respawn()
+	assert_str(s.get("death_cause")).is_empty()

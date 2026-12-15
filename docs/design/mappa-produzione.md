@@ -10,42 +10,76 @@ All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano l
 
 Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.
 
-Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i 50 Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
+Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il laboratorio spende solo il saldo disponibile. I conteggi per colore e i progressi verso i 50 Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
 
-Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa clic sinistro o F per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
+Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in Lumen. Le probabilità in tabella includono anche le nascite senza premio.
+
+| Gemma | Rarità | Lumen | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Blu | Comune | 1 | 60 | 21,90% | 8 | 3 |
+| Oro | Non comune | 2 | 30 | 10,95% | 3 | 4 |
+| Viola | Rara | 3 | 20 | 7,30% | — | — |
+| Rossa | Molto rara | 4 | 15 | 5,47% | — | — |
+| Verde | Rarissima | 5 | 12 | 4,38% | — | — |
+
+Ogni colore estraibile rende in media 24 Lumen ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
+
+Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
 
 Ogni cubo costa 1 diamante blu, pari a un Lumen del saldo. Il laboratorio usa prima i Lumen degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato.
 
-I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.
+Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
+
+<img src="../../assets/ui/items/blob_electric.svg" width="24" alt=""> **Elettrico** · Entro 3.5 metri carica un raggio.
+
+<img src="../../assets/ui/items/blob_fissure.svg" width="24" alt=""> **Tana** · Dopo 12 secondi il piccolo foro buio nella roccia può riattivarsi. Puoi colpire il blob appena spunta. Impiega 1.5 secondi a uscire, gonfiarsi e rimbalzare prima di attaccare. Puoi ostruire la tana con un cubo azzurro.
+
+<img src="../../assets/ui/items/blob_coral.svg" width="24" alt=""> **Corallo** · Al colpo si divide in due. Il sorteggio vale per la famiglia intera. Segui il piccolo che eredita la gemma. La libera quando viene sconfitto senza potersi dividere ancora. [Tipi di blob](ocra-blob.md).
 
 Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
 
 Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.
 
+Hai tre cuori divisi in quarti. Un piccolo di Corallo toglie ¼ di cuore, un adulto o uno sputo acido ½ cuore, una scarica elettrica un cuore. Catturare animali lascia invariata la salute.
+
+<img src="../../assets/ui/items/arcade_heart.svg" width="24" alt=""> **Cuore bonus** · Uno per mappa. Toccalo per recuperare fino a un cuore. A salute piena resta sul posto. Una volta consumato torna solo in una nuova spedizione.
+
 Il casco ha 12 secondi di aria in acqua e acido. Robbie avvisa al 30%. A zero perdi un cuore e poi un altro ogni tre secondi. Porta il casco sopra il pelo del liquido per ricaricare la riserva. Sotto le cascate puoi respirare.
 
 Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato alla volta. Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta a strati grigio-azzurri in tre, due e un impulso rispettivamente. La breccia ramata con frammenti chiari richiede una bomba. I nuclei neri e lucidi sono indistruttibili.
 
-Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.
+Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Puoi lavarti sotto la cascata. La nave pulisce gratis la tuta a ogni rientro e ripristina la spinta e il consumo normali senza modificare i cuori.
 
-Il jetpack si ricarica a terra o sull’ultimo piolo in 3.2 / 2.6 / 2.1 / 1.7 secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del 20%.
+Il jetpack si ricarica ovunque quando non dà spinta, anche in aria, sulle scale e mentre nuoti. I tempi per livello sono 3.2 / 2.6 / 2.1 / 1.7 secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del 20%. A serbatoio vuoto tieni Spazio o A per ripartire alla prima tacca (20%). In acqua o acido la spinta riprende dopo l’emersione.
 
-Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da 1 a 4 e 10 blocchi. Il livello 4 copre tutto il tratto. La scala fissa della nave resta indipendente.
+Premi L per prolungare gratis la scala dal fondo del pozzo asciutto. A ogni pressione aggiungi fino a 1, 4 o 10 blocchi. Il livello 4 copre tutto il tratto. La scala fissa della nave resta indipendente.
 
-Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Con il lanciabombe tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
+Clicca le icone o premi 1 per il raggio, 2 per la bomba normale, 3 per l’aspiratore, 4 per la bomba verde e 5 per la viola. B segue l’ordine scelto a bordo. Con il lanciabombe tieni premuto il clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
 
 Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a 1.5 m oltre il raggio di scavo. La roccia fa da riparo.
 
-Con l’aspiratore tieni premuto F o clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da 2.00 a 2.35, 2.70 e 3.05 metri.
+Con l’aspiratore tieni premuto il clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da 2.00 a 2.35, 2.70 e 3.05 metri.
 
-Il cono si amplia da 40° a 44°, 48° e 52°. Da vicino raccogli più in fretta. Quando il gas risale lungo la bocchetta, rilascia o spostati per evitare di contaminare la tuta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali.
+Il cono si amplia da 40° a 44°, 48° e 52°. Da vicino raccogli più in fretta. Puoi aspirare in sicurezza finché resti fuori dalla nube. Solo il contatto del corpo con il gas naturale sporca la tuta durante la raccolta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali.
 
-Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.
+Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate esplodono all’atterraggio e liberano una nube per quattro secondi. L’aspiratore raccoglie solo gas naturale. Le reazioni di creature, materiali e blob restano da scegliere.
 
 Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
 
 - <img src="../../assets/ui/items/gas_bubble_green.svg" width="24" alt=""> 1 bolla di gas verde al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_green.svg" width="24" alt=""> 1 bomba a gas verde
 - <img src="../../assets/ui/items/gas_bubble_violet.svg" width="24" alt=""> 1 bolla di gas viola al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_violet.svg" width="24" alt=""> 1 bomba a gas viola
+
+### Cintura
+
+Nel laboratorio scegli Cintura. Ogni consumabile occupa il primo dei 3 posti liberi, separati dalle bolle. Puoi riporre un oggetto a bordo e riprenderlo gratis. In missione usa Z, X, C oppure clicca le icone sotto le armi. Sul controller tieni premuto RT e premi X, Y o B. Conservi gli oggetti inutilizzati se muori.
+
+- <img src="../../assets/ui/items/belt_cloak.svg" width="24" alt=""> **Mimetismo** · 4 Lumen. I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.
+- <img src="../../assets/ui/items/belt_recall.svg" width="24" alt=""> **Richiamo** · 7 Lumen. Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.
+- <img src="../../assets/ui/items/belt_heal.svg" width="24" alt=""> **Ricarica totale** · 8 Lumen. Ripristina tutti e tre i cuori. Usala quando sei ferito.
+
+Sparare o scattare interrompe il mimetismo. Puoi agganciare un solo Richiamo. Movimento e danni interrompono la preparazione senza consumarlo. Al rientro è il portello a confermare il carico.
+
+### Potenziamenti
 
 Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.
 
@@ -56,7 +90,7 @@ Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.
 - <img src="../../assets/ui/items/ship_workshop.svg" width="24" height="24" alt=""> **Officina nave** · 5 → 10 → 15
 - <img src="../../assets/ui/items/jetpack.svg" width="24" height="24" alt=""> **Jetpack** · 5 → 10 → 15
 - <img src="../../assets/ui/items/ladder.svg" width="24" height="24" alt=""> **Scala** · 5 → 10 → 15
-- <img src="../../assets/ui/items/bomb.svg" width="24" height="24" alt=""> **Bombe** · 5 → 10 → 15
+- <img src="../../assets/ui/items/arcade_bomb.svg" width="24" height="24" alt=""> **Bombe** · 5 → 10 → 15
 - <img src="../../assets/ui/items/gas_intake.svg" width="24" height="24" alt=""> **Aspiratore** · 5 → 10 → 15
 - <img src="../../assets/ui/items/bubble_pack.svg" width="24" height="24" alt=""> **Carico** · 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13
 

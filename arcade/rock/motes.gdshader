@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
+uniform float opacity = 1.;
 uniform float clock;
 uniform vec2 span;
 uniform vec3 floor_offsets = vec3(0.);
@@ -54,5 +55,5 @@ void fragment() {
 		alpha *= texture(density_mask,gas_uv).r;
 	}
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
-	ALPHA = clamp(alpha*strength,0.,1.);
+	ALPHA = opacity*clamp(alpha*strength,0.,1.);
 }

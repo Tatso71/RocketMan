@@ -145,7 +145,7 @@ func test_stray_drops_in_a_vertical_drain_cannot_split_its_rendered_stream() -> 
 	var strips := surface._columns.visible_instance_count
 	for i in strips:
 		var offset := i*surface.STRIDE
-		if surface._data[offset+12]>=4.:
+		if int(surface._data[offset+12])&Surface.STREAM:
 			var base := surface._data[offset+7]-.5*surface._data[offset+5]
 			gap = maxf(gap,base-(-10.7))
 	surface.free()

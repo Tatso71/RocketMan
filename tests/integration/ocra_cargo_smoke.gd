@@ -35,6 +35,104 @@ func press(key: Key) -> void:
 	game.input_disabled = true
 	game.render_run(STEP)
 
+func click(point: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.pressed = true
+	event.button_index = MOUSE_BUTTON_LEFT
+	game.input_disabled = false
+	game._input(event)
+	if not game.hud.paused:
+		game.controls()
+	game.input_disabled = true
+	game.render_run(STEP)
+
+func check_belt() -> void:
+	var s = game.s
+	var h = game.hud
+	game.board()
+	game.advance_passage(game.PASSAGE_SECONDS)
+	s.lumen = 24
+	press(KEY_DOWN)
+	press(KEY_UP)
+	check(h.selected==h.Lab.BELT,"belt accessible from lab with arrows")
+	press(KEY_ENTER)
+	check(h.page=="belt","open the belt bench")
+	for i in 3:
+		click(h.button(i+1).get_center())
+	check(s.lumen==5 and s.belt.count()==3,"create and attach all supplies")
+	click(h.button(4).get_center())
+	click(h.button(1).get_center())
+	check(s.lumen==5 and s.belt.slots[0]=="cloak","withdraw the stored copy at no charge")
+	await snap("cintura-laboratorio")
+	press(KEY_ESCAPE)
+	await snap("cintura-nave")
+	press(KEY_ESCAPE)
+	game.advance_passage(game.PASSAGE_SECONDS)
+	s.pos = Vector2(6.5,s.HALF.y)
+	s.buddy = s.pos+Vector2(-1.65,.46)
+	s.hearts = .25
+	s.invulnerable = 0.
+	press(KEY_2)
+	game.center = s.pos+Vector2(.65,1.10)
+	press(KEY_2)
+	check(game.hero.belt_lights.all(func(part): return part.visible),"three fitted modules on the suit")
+	check(h.belt_rect(0).position.y>h.tool_rect(0).end.y,"belt below tools")
+	await snap("cintura")
+	click(h.belt_rect(2).get_center())
+	check(s.hearts==3. and s.winding==0. and s.belt.slots[2]=="","click heals without firing")
+	press(KEY_Z)
+	step(100)
+	check(s.belt.cloak>0. and s.mode==s.NORMAL,"keyboard cloak leaves weapon selection intact")
+	s.aim = Vector2.RIGHT
+	game.render_run(STEP)
+	await snap("cintura-mimetismo")
+	s.gas_cargo.append({"color":2,"amount":75})
+	var bank: int = s.gas_bank[2]
+	press(KEY_X)
+	step(70)
+	s.aim = Vector2.RIGHT
+	game.render_run(STEP)
+	await snap("cintura-richiamo")
+	for i in 79:
+		game.controls()
+	check(h.in_transit and s.cargo_used()==1 and s.belt.count()==0,"recall starts normal boarding with cargo intact")
+	game.advance_passage(game.PASSAGE_SECONDS)
+	check(h.page=="lab" and s.gas_bank[2]==bank+75 and s.cargo_used()==0,"hatch banks recalled cargo once")
+	# Remap the order by fitting different copies. RT chords must not fire,
+	# build a ladder or cycle the selected tool, even if X stays held.
+	s.lumen = 24
+	game.select(h.Lab.BELT)
+	for id in [3,1,2,0,0]:
+		game.select(id)
+	game.advance_passage(game.PASSAGE_SECONDS)
+	s.pos = Vector2(6.5,s.HALF.y)
+	s.hearts = .5
+	var trigger := InputEventJoypadMotion.new()
+	trigger.device = 7
+	trigger.axis = JOY_AXIS_TRIGGER_RIGHT
+	trigger.axis_value = 1.
+	Input.parse_input_event(trigger.duplicate())
+	Input.flush_buffered_events()
+	var rungs: int = s.world.ladders.size()
+	for button in [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_B]:
+		var event := InputEventJoypadButton.new()
+		event.device = 7
+		event.button_index = button
+		game.input_disabled = false
+		for held in [true,false]:
+			event.pressed = held
+			Input.parse_input_event(event.duplicate())
+			Input.flush_buffered_events()
+			game.controls()
+			game.controls()
+		game.input_disabled = true
+	trigger.axis_value = 0.
+	Input.parse_input_event(trigger)
+	Input.flush_buffered_events()
+	check(s.hearts==3. and s.belt.cloak>0. and s.belt.recall>0.,"RT + X/Y/B follow slot order")
+	check(s.winding==0. and s.flights.is_empty() and s.world.ladders.size()==rungs and s.mode==s.NORMAL,"belt chords do not activate other tools")
+
 func run() -> void:
 	game = SCENE.instantiate()
 	game.input_disabled = true
@@ -58,7 +156,8 @@ func run() -> void:
 	step(45,true)
 	check(s.winding==0. and game.hero.funnel.visible and game.hero.intake_open>.95,"funnel opens while the trigger is held")
 	check(s.intake.collecting and s.gas_cargo.size()==1,"gas flows straight to a carried vial")
-	check(s.intake.pressure>=s.Intake.WARNING and s.stain==0.,"warning before backwash")
+	check(game.hud.advice.topic=="cargo","Robbie explains the first partial vial")
+	check(s.world.cloud(s.pos)==0 and s.stain==0.,"suction at a distance is safe")
 	await snap("aspiratore")
 	step(1)
 	check(s.bombs==4 and s.flights.is_empty() and not s.intake.collecting,"release stops without throwing")
@@ -75,31 +174,56 @@ func run() -> void:
 		check(s.cargo_used()==1 and s.gas_cargo[0].color==1 and s.gas_cargo[0].amount==first,"partial sample picked up")
 		var before_count: int = s.risk_count()
 		var before_value: int = s.risk_lumen()
-		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":2})
+		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold"})
 		step(4)
 		check(s.risk_count()==before_count+1 and s.risk_lumen()==before_value+2,"gold is one crystal worth two Lumen")
 		await snap("in-viaggio")
+		s._full_hint()
+		game.render_run(STEP)
+		check(game.hud.advice.topic=="full","Robbie explains that the vial blocks another pickup")
+		await snap("robbie-bolle")
 		s.pos = s.START
 		game.board()
 		game.advance_passage(game.PASSAGE_SECONDS)
 		check(s.cargo_used()==0 and s.gas_bank[1]==first and s.risk_count()==0,"hatch secures a partial sample")
+		check(game.hud.advice.topic.is_empty(),"no cargo warning after docking")
 		var balance: int = s.lumen-2
 		game.select(14)
 		check(s.gas_ammo[1]==0 and s.gas_bank[1]==first and s.lumen==balance+2,"no charge for a short vial")
 		await snap("gas-parziale")
 		game.select(0)
 		game.advance_passage(game.PASSAGE_SECONDS)
-		s.pos = Vector2(5.85,-4.+s.HALF.y)
+		s.pos = Vector2(s.world.gas_zones[0].position.x-.1,-4.+s.HALF.y)
 		step(72,true)
-		check(s.stain>0.,"staying close risks contamination")
-		await snap("aspiratore-rischio")
-		step(190,true)
+		check(s.stain==0.,"holding the trigger close to the cloud stays safe outside it")
+		await snap("aspiratore-bordo")
+		step(90,true)
+		# Follow the shrinking edge with a base-range intake.
+		s.pos.x += .45
+		check(s.world.cloud(s.pos)==0,"the cloud has receded past the new position")
+		step(100,true)
 		step(12)
 		check(s.cargo_used()==1 and s.world.cloud(middle)==0,"closing the distance takes the rest")
+		check(s.stain==0.,"a full vial does not stain the suit")
+		s.pos = s.world.gas_zones[1].get_center()
+		s.vel = Vector2.ZERO
+		game.center = s.pos
+		step(20)
+		check(s.stain>0. and game.hud.advice.topic=="cloud","Robbie prioritizes direct gas contact")
+		await snap("robbie-contatto")
+		s.hearts = 1.25
 		s.pos = s.START
+		game.center = s.pos+Vector2(.65,1.1)
 		game.board()
+		for i in 33:
+			game.advance_passage(game.PASSAGE_SECONDS/60.)
+		check(s.stain>0.,"crossing the threshold has not yet banked the trip")
+		check(not game.hud.specks.is_empty(),"the hatch sprays the stained suit")
+		await snap("lavaggio-portello")
 		game.advance_passage(game.PASSAGE_SECONDS)
+		check(s.stain==0. and s.hearts==1.25 and game.hud.notice.contains("Tuta pulita"),"automatic wash without healing")
 		check(s.gas_bank[1]==100,"two visits fill one sphere")
+		await snap("lavaggio-laboratorio")
 		game.select(14)
 		check(s.gas_ammo[1]==1 and s.gas_bank[1]==0 and s.lumen==balance,"pay for gas through the lab")
 		game.hud.selected = 14
@@ -114,16 +238,29 @@ func run() -> void:
 		game.advance_passage(game.PASSAGE_SECONDS)
 		press(KEY_B)
 		check(s.mode==s.GAS,"order survives disembarkation")
-		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":1})
+		check(game.hud.advice.topic=="prepared" and game.hero.clog==0.,"Robbie explains the new gas bomb after the wash")
+		check(game.hero.launchers[1].visible and not game.hero.launchers[0].visible,"green model selected")
+		await snap("lanciatore-verde")
+		press(KEY_5)
+		check(game.hero.launchers[2].visible and not game.hero.launchers[1].visible,"fuchsia model selected")
+		await snap("lanciatore-fucsia")
+		press(KEY_2)
+		await snap("lanciatore-normale")
+		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
 		s.gas_cargo.append({"color":2,"amount":65})
-		s.hearts = 0
+		s.hearts = .5
+		s.stain = .8
+		s.chemical = 2
+		s.blobs.hazards.append({"kind":"green","p":s.pos,"v":Vector2.ZERO,"life":1.})
 		step(1)
+		check(s.death_cause=="Ti ha colpito lo sputo acido del Blob Verde" and s.last_hearts==.5,"fatal hit overrides suit stain")
 		check(s.ended and s.lost_bubbles==1 and s.lost_crystals==1,"lost trip")
 		await snap("perdita")
 		press(KEY_ENTER)
 		check(game.hud.in_transit,"respawn through the hatch")
 		game.advance_passage(game.PASSAGE_SECONDS)
 		check(s.hearts==3 and s.at_ship() and s.lumen==balance and s.gas_ammo[1]==1,"secured stock survives")
+		await check_belt()
 	game.queue_free()
 	await process_frame
 	# Let the audio thread release the hatch and music playback after teardown.

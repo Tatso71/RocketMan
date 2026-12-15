@@ -1,0 +1,51 @@
+# Spedizioni arcade · Tipi di blob e attacchi
+
+[Indice](README.md) · [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) · [Mappe](../../arcade/sites.gd) · [Comportamento dei blob](../../arcade/blobs.gd)
+
+## Come riconoscerli
+
+Questi cinque tipi sono giocabili su Ocra, Viridia e Nox. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
+
+L’esploratore ha tre cuori divisi in quarti. L’urto con un adulto costa ½ cuore, quello con un piccolo di Corallo costa ¼ anche dopo la seconda divisione. Ogni colpo concede 1,8 secondi di protezione. La cattura lascia invariata la salute. Su ciascuna mappa trovi un solo cuore bonus.
+
+| Tipo | Prima dell’attacco | Attacco |
+| --- | --- | --- |
+| **Rosso** | Si schiaccia a terra per 0,28 s. | Salta verso l’esploratore. Recupera per 1,12 s. |
+| **Verde** | Si comprime per 0,48 s. | Sputa acido. Un colpo costa ½ cuore, contamina la tuta e respinge. Recupera per 2,2 s. |
+| **Viola** | Nessun preavviso. Lascia la scia mentre ti insegue. | Vola fino a 3,05 m/s. Rilascia una nube contaminante ogni 0,28 s. Ogni nube dura 1,15 s. |
+| **Corallo** | Dopo la divisione un piccolo si abbassa, l’altro si allunga prima di saltare. | Se lo colpisci si divide. Un piccolo scatta rasoterra, l’altro salta in alto. Ogni piccolo toglie ¼ di cuore al contatto. |
+| **Elettrico** | La linea tratteggiata si illumina quando la mira si blocca, 0,3 s prima della scarica. | Entro 3,5 m carica per 0,7 s e spara un raggio da un cuore. Recupera per 1,5 s. |
+
+## Corallo
+
+| Fase | Numero massimo vivo per famiglia | Taglia | Velocità di pattuglia rispetto all’adulto | Pianeti |
+| --- | ---: | ---: | ---: | --- |
+| Adulto | 1 | 100% | 100% | Tutti |
+| Prima divisione | 2 | 70% | 130% | Tutti |
+| Seconda divisione | 4 | 49% | 169% | Viridia e Nox |
+
+Ogni figlio si divide solo quando viene colpito. Le due metà partono in direzioni opposte e rispettano la roccia. Per 0,4 s dopo la separazione restano innocue e invulnerabili. Questo intervallo lascia al giocatore il tempo di cambiare posizione e impedisce al fulmine di colpire i figli nella stessa scarica. Con la taglia si riduce anche l’ingombro, così i piccoli possono attraversare passaggi bassi.
+
+Lo scattista si abbassa per 0,25 s e recupera per 1 s. Il saltatore aspetta altri 0,45 s, si allunga per 0,32 s e recupera per 1,4 s. Se il soffitto è troppo basso, rimanda il salto. Alla seconda divisione anche le due coppie partono con tempi sfalsati.
+
+## Tane nella roccia
+
+I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Ogni tana ospita una famiglia alla volta. Quando sparisce l’ultimo membro la tana riposa per 12 s. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
+
+La tana è una crepa buia. I bordi seguono la geologia locale, dall’arenaria di Ocra al muschio di Viridia e al basalto violaceo di Nox. Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta al 30% della taglia, si gonfia oltre la larghezza normale e si assesta con due rimbalzi in circa un secondo. Diventa pericoloso alla fine dei 1,5 s di preavviso.
+
+La nascita richiede visuale libera, distanza fra 3 e 8 m e dislivello entro 4,5 m. Al portello, sulla scala fissa e sotto la cascata le tane restano inattive. Finché si vedono solo le schegge puoi interrompere l’uscita avvicinandoti o nascondendoti. Appena spunta il corpo, il blob è un bersaglio e completa i rimbalzi anche se ti avvicini. Puoi colpirlo nell’aria. Conserva la stessa probabilità di portare una gemma e il Corallo si divide come di consueto.
+
+## Premi
+
+Ogni blob ha il **50% di probabilità** di portare una gemma. Il vortice indica un nucleo vuoto. Nel Corallo il sorteggio vale per tutta la famiglia. A ogni divisione un solo figlio eredita l’eventuale gemma. Il portatore finale la libera alla sconfitta, anche se altri piccoli sono ancora vivi.
+
+Ogni specie può portare qualsiasi colore. Il nucleo mostra il premio già estratto. Una gemma da 5 Lumen è cinque volte meno frequente di una da 1. Ogni colore contribuisce in media allo stesso valore complessivo. [Probabilità e simulatore delle gemme](arcade.html#gemme).
+
+Ogni famiglia sconfitta vale 75 punti. Per il Corallo arrivano quando cade l’ultimo membro. Raccogliere una gemma assegna 10 punti per Lumen. Riporta le gemme al portello per metterle al sicuro.
+
+## Prove in partita
+
+- **Ocra, prima scala.** Apri la breccia sulla sinistra e cerca il Corallo nella stanza asciutta. Colpiscilo vicino alla parete e osserva le due traiettorie. A destra della scala, nella stanza della nube verde, osserva invece la tana del Viola.
+- **Viridia, galleria a est della nave.** Separa una sola metà del Corallo. Confronta il profilo dei due piccoli tondi con quello del gemello che può ancora dividersi.
+- **Nox, galleria occidentale a 8 m di profondità.** Lascia separare entrambe le metà, individua il portatore se c’è una gemma e prova a recuperarla prima di sconfiggere gli altri.

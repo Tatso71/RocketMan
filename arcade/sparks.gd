@@ -2,6 +2,8 @@ extends Node2D
 # World-space billboard layer. Drawn with the same orthographic projection
 # as the actor rig so the small effects stay sharp at any window size.
 const Rush = preload("res://arcade/rush.gd")
+const NormalBomb = preload("res://assets/ui/items/arcade_bomb.svg")
+const HeartBonus = preload("res://assets/ui/items/arcade_heart.svg")
 const SCALE := 720.0/12.6
 const CENTER := Vector2(640,360)
 const FLIP := Vector2(1,-1)
@@ -116,14 +118,9 @@ func jewel(p: Vector2, r: float, spin: float, kind := "blue") -> void:
 	stroke([a,b,c,d,e,f,a],Color("d9ffff"),maxf(0.8,r*0.072))
 
 func orb(p: Vector2,r: float, u: float) -> void:
-	var tint := Color("ff5385").lerp(HONEY,u)
-	halo(p,r*2.45,Color(tint,.52))
-	disc(p,r*1.1,Color("221a39"))
-	disc(p,r,tint)
-	disc(p+Vector2(0,-r*.09),r*.84,Color("54296b"))
-	disc(p+Vector2(-.08,-.2)*r,r*.68,Color("893ead"))
-	sparkle(p,r*0.83,Color("fff68c"))
-	stroke_arc(p,r*.84,3.54,4.76,16,Color.WHITE,r*.13)
+	halo(p,r*2.35,Color(HONEY,.32+.24*u))
+	var factor := r/22.
+	draw_texture_rect(NormalBomb,Rect2(p-Vector2(27,39)*factor,Vector2.ONE*64.*factor),false)
 
 func spray(p: Vector2, count: int, color: Color, force: float, size: float, shards: bool) -> void:
 	for i in count:
@@ -163,6 +160,11 @@ func effect(e: Dictionary) -> void:
 			var c: Color = Rush.Blobs.COLORS[e.value.kind if pop else e.value]
 			flashes.append({"p":e.p,"r":1.12 if pop else .58,"u":0.,"color":c,"speed":3.6})
 			spray(e.p,15 if pop else 7,c,5.6 if pop else 2.8,9,false)
+		"stir":
+			var chips: Color = {"Ocra":Color("724337"),"Viridia":Color("294b5d"),"Nox":Color("403667")}[s.world.planet]
+			spray(e.p+Vector2(0,-.13),4,chips,1.15,4,true)
+		"split":
+			spray(e.p,11,Color("ffb454"),4.,6.,false)
 		"acid_hit":
 			spray(e.p,10,Rush.Blobs.COLORS.green,3.8,7,false)
 		"impact","burst","hurt","friend","dash","win":
@@ -174,6 +176,11 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,36 if e.kind=="burst" else 13,c,rad*5.2,10,false)
 		"collect":
 			spray(e.p,3,MINT,1.9,6,false)
+		"heal":
+			spray(e.p,12,Color("ff5674"),3.2,8.,false)
+			spray(e.p,6,Color("ffefb5"),2.4,6.,false)
+		"cloak","arrive":
+			spray(e.p,20,MINT if e.kind=="cloak" else Color("ceb6ff"),3.8,6.,false)
 		"land","jump":
 			spray(e.p,5,Color("e18e62"),2.6,5,true)
 
@@ -299,6 +306,31 @@ func _bead(p: Vector2, size: float, tint: Color) -> void:
 	disc(p,size*.86,tint)
 	disc(p-Vector2(.23,.44)*size,size*.26,Color.WHITE)
 
+func _electric_arc(e: Dictionary) -> void:
+	var start := screen(e.p)
+	var end := screen(e.beam_end)
+	var axis := start.direction_to(end)
+	var tint: Color = Rush.Blobs.COLORS.electric
+	if e.flash<=0.:
+		var locked: bool = e.charge*Rush.Blobs.WINDUP>=Rush.Blobs.WINDUP-Rush.Blobs.LOCK
+		var length := start.distance_to(end)
+		var cursor := 12.
+		while cursor<length:
+			segment(start+cursor*axis,start+minf(cursor+6.,length)*axis,Color(tint,1. if locked else .55),2. if locked else 1.)
+			cursor += 10.
+		return
+	var alpha: float = e.flash/Rush.Blobs.FLASH_TIME
+	var path := PackedVector2Array([start])
+	var steps := maxi(2,ceili(start.distance_to(end)/14.))
+	for i in range(1,steps):
+		var jitter := sin(i*32.1+s.time*110.)*6.
+		path.append(start.lerp(end,float(i)/steps)+axis.orthogonal()*jitter)
+	path.append(end)
+	stroke(path,Color(tint,alpha*.3),13.)
+	stroke(path,Color(tint,alpha),6.)
+	stroke(path,Color(Color.WHITE,alpha),2.4)
+	sparkle(end,10.*alpha,Color.WHITE)
+
 func _blob_details() -> void:
 	for h: Dictionary in s.blobs.hazards:
 		var p := screen(h.p)
@@ -318,18 +350,22 @@ func _blob_details() -> void:
 				halo(p+offset,r,Color(c,.52*u))
 				disc(p+offset*1.5,2.*u,Color("ffbaff",u))
 	for e: Dictionary in s.enemies:
+		if e.kind=="electric" and (e.charge>0. or e.flash>0.):
+			_electric_arc(e)
+		if e.gem.is_empty():
+			continue
 		var p := screen(e.p)
 		if p.x< -80 or p.x>1360 or p.y< -80 or p.y>800:
 			continue
 		var t: float = s.time+e.phase
-		var half: Vector2 = Rush.Blobs.HALF[e.kind]
-		p.y += e.charge*half.y*SCALE*.32
-		# The same faceted cut stays visible after the jelly bursts.
-		var gem := p+Vector2(sin(t*3.)*1.5,cos(t*4.)*2.)
-		jewel(gem,11.8+1.6*e.charge,t*2.,e.kind)
+		var half := Rush.Blobs.half_size(e)
+		var size: float = e.birth.size if e.has("birth") else Rush.Blobs.SIZES[e.generation]
+		p.y += e.charge*half.y*SCALE*(-.24 if e.get("role")=="jump" else .32)
+		var gem := p+Vector2(sin(t*3.)*1.5,cos(t*4.)*2.)*size
+		jewel(gem,(11.8+1.6*e.charge)*size,t*2.,e.gem)
 		var blink := pow(maxf(0.,cos(t*3.)),14.)
 		if blink>.02:
-			sparkle(gem+Vector2(-6,-5),6.*blink,Color.WHITE)
+			sparkle(gem+Vector2(-6,-5)*size,6.*blink*size,Color.WHITE)
 
 func _sample(p: Vector2, color: int, r: float, amount := Rush.FULL_VIAL) -> void:
 	if r<1.:
@@ -410,7 +446,7 @@ func _draw_intake() -> void:
 		return
 	var mouth := origin+axis*minf(1.,s.world.reach(s.pos,s.aim,reach))*SCALE
 	var end := screen(flow.target) if flow.collecting else origin+axis*s.world.reach(s.pos,s.aim,reach)*SCALE
-	var speed := 1.75+flow.pressure
+	var speed := 2.25 if flow.collecting else 1.75
 	var t := s.time*speed
 	# Helical filaments narrow as they enter the turbine.
 	for lane in 3:
@@ -434,15 +470,6 @@ func _draw_intake() -> void:
 	if not flow.collecting:
 		return
 	halo(mouth,22.,Color(tint,.6))
-	if s.squad.has("sporello"):
-		return
-	var spill := smoothstep(Rush.Intake.WARNING,1.,flow.pressure)
-	if spill>0.:
-		for i in 15:
-			var u := fposmod(t*.62+i*.37,1.)
-			var p := mouth.lerp(origin,spill*u)+side*(12.+6.*u)*sin(i*2.4+t*2.)
-			halo(p,14.+6.*u,Color(tint,.34*spill))
-			disc(p,1.7,Color(tint,.8*spill))
 
 func _capsules() -> void:
 	for i in s.gas_cargo.size():
@@ -474,6 +501,23 @@ func _capsules() -> void:
 	var bar := screen(s.pos)-Vector2(0,60)
 	segment(bar-Vector2(36,0),bar+Vector2(36,0),Color("0b1934"),11.)
 	segment(bar-Vector2(34,0),bar+Vector2(-34+68*s.winding,0),tint,6.)
+
+func _draw_heart_bonus() -> void:
+	var bonus := s.heart_bonus
+	if bonus.is_empty():
+		return
+	var p := screen(bonus.p)
+	if not Rect2(-48,-48,1376,816).has_point(p):
+		return
+	var beat := pow(maxf(0.,sin(s.time*5.)),4.)
+	var size := 34.+3.*beat
+	if bonus.has("floor_y"):
+		draw_set_transform(screen(Vector2(bonus.p.x,bonus.floor_y)),0.,Vector2(1.,.18))
+		disc(Vector2.ZERO,13.,Color("160e3388"))
+		draw_set_transform(Vector2.ZERO)
+	halo(p,42.+8.*beat,Color("ff345699"))
+	draw_texture_rect(HeartBonus,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false)
+	sparkle(p+Vector2(13,-11),3.+4.*beat,Color("fff4b7"))
 
 func _draw() -> void:
 	if not s:
@@ -523,7 +567,7 @@ func _draw() -> void:
 		if p.x< -20 or p.x>1300 or p.y< -20 or p.y>740:
 			continue
 		var a := s.time*3+float(g.p.x)
-		var kind := Rush.gem_kind(g)
+		var kind: String = g.kind
 		var tint := gem_tint(kind)
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
@@ -545,11 +589,12 @@ func _draw() -> void:
 		elif not g.has("launch") and not g.has("pull"):
 			p.y += 3*sin(a)
 		jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
+	_draw_heart_bonus()
 	for b: Vector2 in s.placed:
 		var p := screen(b)
 		var pulse := .5+.5*sin(s.time*8.0+b.x)
 		orb(p,16+2*pulse,pulse)
-		stroke_arc(p,21+4*pulse,0,TAU,32,Color("ffa7e3a8"),1.8)
+		stroke_arc(p,21+4*pulse,0,TAU,32,Color("ffdb88a8"),1.8)
 	if s.charge>0.0:
 		electric_arc()
 	for a: Dictionary in flashes:
