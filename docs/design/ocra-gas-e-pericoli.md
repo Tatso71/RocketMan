@@ -57,7 +57,7 @@ Con il raggio tieni premuto il **clic sinistro** o **X sul pad** per scavare a i
 - **Aspiratore.** Tieni premuto il **clic sinistro** o **X sul pad**. Puoi muoverti e usare il jetpack. Il gas entra direttamente nella bolla sulla tuta. Puoi interrompere il flusso per difenderti o cambiare angolo. Sott’acqua l’aspiratore si ferma.
 
   Al bordo del cono puoi raccogliere circa il 30% al secondo. A distanza ravvicinata puoi arrivare al 55%. Segui il bordo della nube mentre si ritira e ondeggia. Puoi tenere premuto fino al 100% restando fuori. Sporello protegge la tuta e il filtro rallenta la contaminazione.
-- **Bomba a gas verde o viola.** Il lancio consuma una bomba preparata. All’atterraggio esplode e libera per quattro secondi una nube che si ferma contro la roccia. L’aspiratore raccoglie solo il gas naturale. Durante la prova gli animali, i blob e l’ambiente restano indifferenti.
+- **Bomba a gas verde o viola.** Il lancio consuma una bomba preparata. All’atterraggio esplode e libera per quattro secondi una nube che si ferma contro la roccia. L’aspiratore raccoglie solo il gas naturale. Su Viridia il gas viola fa afflosciare il fungo a soffietto, anche durante il gonfiore. Gli animali e i blob continuano a muoversi normalmente.
 
 ### Movimento al lancio
 
@@ -103,17 +103,17 @@ Le seguenti idee sono alternative da discutere. Il primo giro serve a valutare r
 | Animali | Luccivola e Mossback si avvicinano alla nube se possono raggiungerla nel loro habitat. | Echofin rallenta la fuga. Per catturarlo devi comunque raggiungerlo con una bolla libera. |
 | Blob | I piccoli del Corallo inseguono la nube. Puoi attirarli in una nicchia prima di risalire. | Dimezza la velocità dei blob nella nube e interrompe la carica dell’Elettrico. Il contatto resta pericoloso. |
 | Tane | Il richiamo interessa solo i blob già usciti. Anticipare le nascite faciliterebbe la raccolta ripetuta di gemme. | La tana resta inattiva per 15 secondi, abbastanza per rientrare con il carico. |
-| Piante e funghi | Le foglie della pianta a scatto si distendono e diventano un appoggio. | La pianta si richiude e il fungo a soffietto salta uno sbuffo di spore. |
+| Piante e funghi | Le foglie della pianta a scatto si distendono e diventano un appoggio. | La pianta si richiude per lasciarti passare. |
 
 Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo del Corallo e l’interruzione della scarica elettrica. Le pareti fermano il richiamo. I varchi del lago, la breccia, la base e il nucleo conservano le proprie regole. Su Nox, dove il gas naturale è solo viola, la cattura deve restare possibile senza esca verde.
 
-## Pericoli da sperimentare
+## Pericoli giocabili e proposte
 
-Le tabelle propongono nuovi incontri per le [tre mappe](../../arcade/sites.gd). Iniziare con **un solo incontro per pianeta**. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+Nelle [tre mappe](arcade.html#atlante) è giocabile **un incontro per pianeta**. La descrizione prima di ogni tabella indica quale. Gli altri sei incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
 ### Ocra · Terrazze di ambra
 
-Qui il pericolo nasce quando si scava o si toglie un appoggio. Prima prova consigliata con la lastra sospesa.
+Qui il pericolo nasce quando si scava o si toglie un appoggio. **Giocabile · Lastra sospesa.** Nella camera a ovest della breccia il fondo è a 4 m. Scava la cella del soffitto che tiene la lastra. Hai 0,9 s per uscire dall’ombra. La lastra toglie mezzo cuore e si sbriciola sul primo appoggio, anche se hai costruito un ponte durante la caduta. Resta distrutta dopo il rientro.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ Tenere la colata come variante locale. Nel [catalogo dei pianeti](planets.md) il
 
 ### Viridia · Foresta di micelio
 
-La vegetazione reagisce al passaggio. Prima prova consigliata con il fungo a soffietto.
+La vegetazione reagisce al passaggio. **Giocabile · Fungo a soffietto.** A est oltre la nube verde, sul ripiano a 15 m, il fungo si gonfia in 0,7 s e sporca la tuta del 48% entro 1,3 m, poi riposa 3 s. Una parete ferma le spore. Il filtro riduce la dose e Sporello la annulla. La nube viola preparata interrompe anche uno sbuffo in carica e il riposo dura fino a 3 s dopo la sua scomparsa. Scavando il terreno sotto al fungo lo rimuovi.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ Provare anche una fila di spuntoni velenosi indistruttibili alla base delle lian
 
 ### Nox · Abissi d’ombra
 
-La minaccia principale è perdere la strada verso l’aria. Nox ospita nubi naturali viola. Usare il gas sui ripiani asciutti e mantenere l’inseguimento di Luccivola risolvibile senza esca verde. Prima prova consigliata con il sifone.
+La minaccia principale è perdere la strada verso l’aria. Nox ospita nubi naturali viola. Usare il gas sui ripiani asciutti e mantenere l’inseguimento di Luccivola risolvibile senza esca verde. **Giocabili · Spuntoni di fondale.** A 19 m nel primo pozzo occidentale due punte si alzano di quasi un metro. Ogni anello si stringe per 1 s e la punta emerge per 0,75 s. Un contatto costa mezzo cuore. Restano ritratte all’asciutto e spariscono se scavi il sostegno. Prima di introdurre un sifone, verificare che lo scavo non allaghi la nicchia di arrivo.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |

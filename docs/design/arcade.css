@@ -117,6 +117,19 @@ input{accent-color:var(--mint);width:16px;height:16px;margin:0}
 .gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:16px}
 .gallery div{border-radius:10px}.gallery small{display:block;color:var(--soft)}
 #idee .kicker{color:var(--gold)}#proposals table{min-width:750px}
+#cockpit{margin:20px auto;max-width:1000px;padding:14px}
+#cockpit canvas{margin:14px 0}
+#cockpit .switch{flex-wrap:wrap}
+#cockpit button{touch-action:none;user-select:none}
+#cockpit button:disabled{opacity:.55;cursor:default}
+#cockpit [data-route]::before{content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;border-radius:50%;margin-right:7px;background:radial-gradient(circle at 30% 25%,#fff5b4,var(--planet) 48%,#171c44)}
+#cockpit [data-route="0"]{--planet:#fd702a}
+#cockpit [data-route="1"]{--planet:#50dfa0}
+#cockpit [data-route="2"]{--planet:#6884ff}
+#cockpit #takeoff{color:var(--ink);background:var(--mint)}
+#cockpit button:active:enabled{background:white;color:var(--ink)}
+#radio{color:var(--mint);font-weight:700}
+#conditions{font-size:14px}
 footer.wrap{padding:28px 0 54px}
 @media(max-width:1080px){
   .bar{flex-direction:column;align-items:start;gap:5px}nav{width:100%}nav a{font-size:14px;padding:6px 12px}

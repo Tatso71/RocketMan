@@ -8,7 +8,9 @@ func _map(s: Rush) -> Dictionary:
 	var g := s.world
 	var m := {"name":g.planet, "title":g.SITES[g.planet], "cells":[], "gas":[], "falls":[],
 		"water":[], "acid":g.pool_kinds.size()-g.pool_kinds.count(0), "actors":[], "friends":[], "gates":[],
-		"heart":[g.site.heart.x,-g.site.heart.y]}
+		"heart":[g.site.heart.x,-g.site.heart.y],"hazards":[]}
+	for h in s.hazards:
+		m.hazards.append([h.origin.x,-h.origin.y,h.kind,h.DELAY[h.kind]])
 	for d in range(1,1-g.BOTTOM):
 		var line := ""
 		for x in range(g.LEFT,g.RIGHT):
@@ -90,10 +92,12 @@ func _initialize() -> void:
 	for kind in Rush.Blobs.COLORS:
 		data.colors[kind] = "#"+Rush.Blobs.COLORS[kind].to_html(false)
 	for name in Rush.Burrow.SITES:
-		data.maps.append(_map(Rush.new(name,0)))
-		data.ideas[name] = _rows(hazards.get_slice("### "+name,1),"Pericolo")
-		if data.ideas[name].size()!=3:
-			push_error("Missing design proposals for "+name)
+		var m := _map(Rush.new(name,0))
+		data.maps.append(m)
+		var encounters := _rows(hazards.get_slice("### "+name,1),"Pericolo")
+		data.ideas[name] = encounters.filter(func(row): return row[0]!=m.hazards[0][2])
+		if encounters.size()!=3 or data.ideas[name].size()!=2:
+			push_error("Expected one playable encounter and two proposals for "+name)
 			quit(1)
 			return
 	var species: Array = JSON.parse_string(FileAccess.get_file_as_string("res://design/v1/creatures.json"))

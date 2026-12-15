@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
+const Hazard = preload("res://arcade/hazard.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const Belt = preload("res://arcade/belt.gd")
 const Intake = preload("res://arcade/intake.gd")
@@ -63,6 +64,7 @@ const HOVER := .105
 const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
+var hazards: Array[Hazard] = []
 var rng := RandomNumberGenerator.new()
 var _gem_rng := RandomNumberGenerator.new()
 var pos := START
@@ -158,6 +160,9 @@ func _init(planet := "Ocra", gem_seed := randi()) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
+	var encounter: Array = Hazard.ENCOUNTERS[planet]
+	for origin in encounter[1]:
+		hazards.append(Hazard.new(encounter[0],origin))
 	heart_bonus = {"p":world.site.heart,"v":Vector2.ZERO,"phase":0.}
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
@@ -516,6 +521,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_friends(dt)
 	cargo_hint -= dt
 	update_suit(dt)
+	for hazard in hazards:
+		hazard.step(self,dt)
 	_breathe(dt)
 	update_enemies(dt)
 	if hearts <= 0 or (not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
@@ -593,23 +600,25 @@ func update_suit(dt: float) -> void:
 			stain_source = ""
 			emit("clean",pos)
 	elif struck or acid>0 or cloud_id>0:
+		var source := "cloud"
 		if struck:
-			stain_source = "spit"
-		elif acid>0:
-			stain_source = "acid"
-		elif contact.get("kind")=="violet":
-			stain_source = "trail"
-		else:
-			stain_source = "cloud"
-		if struck:
+			source = "spit"
 			emit("acid_hit",contact.p)
 			_hurt(.5,Vector2(contact.v.x*.86,4.6),"Ti ha colpito lo sputo acido del Blob Verde")
+		elif acid>0:
+			source = "acid"
+		elif contact.get("kind")=="violet":
+			source = "trail"
 		var exposure := 1 if struck else (acid if acid>0 else cloud_id)
-		if chemical != exposure:
-			emit("stained",pos,stain==0.)
-		chemical = exposure
 		var dose := .48 if struck else dt*(1.25 if acid>0 else .68)
-		stain = minf(1.0,stain+dose*(1.-.15*(levels.filter-1)))
+		contaminate(exposure,dose,source)
+
+func contaminate(exposure: int, dose: float, source: String) -> void:
+	stain_source = source
+	if chemical != exposure:
+		emit("stained",pos,stain==0.)
+	chemical = exposure
+	stain = minf(1.0,stain+dose*(1.-.15*(levels.filter-1)))
 
 func has_ladder() -> bool:
 	var cell := Vector2i(pos.floor())

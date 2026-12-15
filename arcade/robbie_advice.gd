@@ -5,6 +5,9 @@ extends RefCounted
 const Rush = preload("res://arcade/rush.gd")
 const READ_TIME := 4.5
 const LINES := {
+	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
+	"slab":["Occhio alla lastra!","Se trema spostati di lato.","Esci dall’ombra a terra."],
+	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
 	"air":["Manca l’ossigeno!","Nuota verso la superficie","o cerca una sacca d’aria."],
 	"cloud":["Tuta sporca, volo ridotto!","Aspira dal bordo della nube.","Lavati alla cascata o alla nave."],
 	"acid":["Questa pozza è acida!","La tuta sporca frena il volo.","Lavati alla cascata o alla nave."],
@@ -33,6 +36,14 @@ func _unread(key: String) -> bool:
 func _choose(s: Rush) -> String:
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
 		return "air"
+	for h in s.hazards:
+		if h.gone or h.hidden or s.pos.distance_to(h.origin)>=4.:
+			continue
+		if h.kind==Rush.Hazard.SLAB and _unread("slab") and s.world.clear_path(s.pos,h.origin-Vector2(0,.15)):
+			return "slab"
+		# Let the player finish reading even after the rings contract.
+		if h.kind==Rush.Hazard.SPIKE and _unread("spikes") and (h.warning() or topic=="spikes"):
+			return "spikes"
 	if s.swimming and not s.submerged and (s.fuel<Rush.RESTART_FUEL or topic=="refill") and _unread("refill"):
 		return "refill"
 	if s.stain>0. and not s.washing and not s.stain_source.is_empty() and _unread(s.stain_source):

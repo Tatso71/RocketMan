@@ -134,6 +134,13 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"crumble":
+			spray(e.p,20,Color("f98939"),4.3,9.,true)
+		"spores":
+			spray(e.p,31,Color("dcff64"),3.2,6.,false)
+			flashes.append({"p":e.p,"r":Rush.Hazard.SPORE_RADIUS,"u":0.,"color":Color("d4ff58"),"speed":3.})
+		"pierce":
+			spray(e.p,9,Color("ff7e98"),2.,5.,false)
 		"bounce":
 			spray(e.p,6,HONEY,3.8,5,false)
 			flashes.append({"p":e.p,"r":.62,"u":0.,"color":HONEY,"speed":6.2,"bounce":true})
