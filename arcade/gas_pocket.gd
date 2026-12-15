@@ -17,6 +17,7 @@ var _targets := PackedVector2Array()
 var _elapsed := MIX_SECONDS
 var _pull := Vector2.ZERO
 var _strength := 0.
+var _streaming := false
 
 func _init(bounds: Rect2) -> void:
 	area = bounds
@@ -38,19 +39,15 @@ func contains(p: Vector2) -> bool:
 	var xy := Vector2i(uv*Vector2(mask.get_size()))
 	return mask.get_pixelv(xy.clamp(Vector2i.ZERO,mask.get_size()-Vector2i.ONE)).r>.32
 
-func extract(at: Vector2, radius: float) -> int:
-	if points.is_empty() or not area.grow(radius).has_point(at):
-		return 0
-	var left := PackedVector2Array()
-	for p in points:
-		if p.distance_squared_to(at)>radius*radius:
-			left.append(p)
-	var amount := points.size()-left.size()
-	if amount==0:
-		return 0
+# Indices are in ascending order in the live density field.
+func take(indices: PackedInt32Array, at: Vector2, streaming := false) -> void:
+	if indices.is_empty():
+		return
+	_streaming = streaming
 	_pull = (at-area.get_center()).normalized()
-	_strength = sqrt(minf(1.,2.*amount/points.size()))
-	points = left
+	_strength = sqrt(minf(1.,2.*indices.size()/points.size()))
+	for i in range(indices.size()-1,-1,-1):
+		points.remove_at(indices[i])
 	_source = points.duplicate()
 	_targets.clear()
 	_elapsed = 0. if not points.is_empty() else MIX_SECONDS
@@ -67,7 +64,6 @@ func extract(at: Vector2, radius: float) -> int:
 		_targets.append(open[best])
 		open.remove_at(best)
 	_refresh_density()
-	return amount
 
 func stir(kick: Vector2) -> void:
 	if points.is_empty() or kick.is_zero_approx():
@@ -76,6 +72,7 @@ func stir(kick: Vector2) -> void:
 	_source = points.duplicate()
 	if _targets.is_empty():
 		_targets = points.duplicate()
+	_streaming = false
 	_pull = kick.normalized()
 	_strength = minf(1.,kick.length()*.15)
 	_elapsed = 0.
@@ -92,7 +89,9 @@ func step(dt: float) -> void:
 		var start := (_source[i]-center)/radii
 		var rest := (_targets[i]-center)/radii
 		var age := maxf(0.,_elapsed-.06*(1.-start.dot(_pull)))
-		var p := start.lerp(rest,smoothstep(0.,.48,age))
+		# A continuous draw should already pull in the edges before the next pulse.
+		var blend := 1.-pow(1.-minf(1.,_elapsed/.54),3.) if _streaming else smoothstep(0.,.48,age)
+		var p := start.lerp(rest,blend)
 		# A fading pressure wave carries the cloud past equilibrium.
 		# Cross currents roll its edges at different speeds.
 		var phase := TAU*(age-.32)/.84

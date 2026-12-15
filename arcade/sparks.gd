@@ -140,12 +140,11 @@ func effect(e: Dictionary) -> void:
 		"bounce":
 			spray(e.p,6,HONEY,3.8,5,false)
 			flashes.append({"p":e.p,"r":.62,"u":0.,"color":HONEY,"speed":6.2,"bounce":true})
-		"vacuum","gas_release","sample":
-			var color: Color = Rush.GAS_TINT[e.value if e.kind=="gas_release" else e.value.color]
-			var r := s.vacuum_radius() if e.kind=="vacuum" else (.5 if e.kind=="sample" else 2.)
-			flashes.append({"p":e.p,"r":r,"u":0.,"color":color,"speed":2.5,"suction":e.kind=="vacuum"})
-			if e.kind!="vacuum":
-				spray(e.p,23,color,r*4.,8.,false)
+		"gas_release","sample":
+			var color: Color = Rush.GAS_TINT[e.value]
+			var r := .5 if e.kind=="sample" else 2.
+			flashes.append({"p":e.p,"r":r,"u":0.,"color":color,"speed":2.5})
+			spray(e.p,23,color,r*4.,8.,false)
 		"construct":
 			spray(e.p,12,MINT,3.8,5,false)
 			flashes.append({"p":e.p,"r":.85,"u":0.,"color":MINT,"speed":4.2})
@@ -381,41 +380,93 @@ func _fill_label(p: Vector2, amount: int, color: int) -> void:
 	draw_string_outline(face,origin,text,HORIZONTAL_ALIGNMENT_LEFT,-1,14,5,Color("071124"))
 	draw_string(face,origin,text,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Rush.GAS_TINT[color].lightened(.6))
 
-func _filling_amount(vial: Dictionary) -> int:
-	var elapsed: float = s.time-vial.get("filled_at",-1.)
-	return roundi(lerpf(vial.get("previous",0),vial.amount,smoothstep(0.,.32,elapsed)))
+func _draw_intake() -> void:
+	var flow := s.intake
+	var tint: Color = Rush.GAS_TINT[flow.color] if flow.collecting else MINT
+	if flow.blocked:
+		tint = Color("ffa28b")
+	var axis := s.aim*FLIP
+	var side := axis.orthogonal()
+	var origin := screen(s.pos)
+	var reach := s.vacuum_reach()
+	var width := s.vacuum_angle()
+	var prev := origin
+	# Clip the aiming fan to the exposed faces of the cave.
+	for i in 17:
+		var dir := s.aim.rotated(width*(i/16.-.5))
+		var limit := s.world.reach(s.pos,dir,reach)
+		var point := origin+dir*FLIP*limit*SCALE
+		if i>0:
+			if flow.held:
+				fill_shape([origin,prev,point],Color(tint,.08))
+			if i%2 and point.distance_to(prev)<22.:
+				segment(prev,point,Color(tint,.74),2.)
+		if i==0 or i==16:
+			for j in range(5,10,2):
+				if limit*j/10.>.82:
+					segment(origin.lerp(point,j/10.),origin.lerp(point,(j+1)/10.),Color(tint,.6),1.6)
+		prev = point
+	if not flow.held or flow.blocked or flow.sealed:
+		return
+	var mouth := origin+axis*minf(1.,s.world.reach(s.pos,s.aim,reach))*SCALE
+	var end := screen(flow.target) if flow.collecting else origin+axis*s.world.reach(s.pos,s.aim,reach)*SCALE
+	var speed := 1.75+flow.pressure
+	var t := s.time*speed
+	# Helical filaments narrow as they enter the turbine.
+	for lane in 3:
+		var phase := lane*TAU/3.-t*TAU
+		var point := mouth
+		for i in 16:
+			var u := (i+1)/16.
+			var turn := phase+u*7.4
+			var width_px := 5.+u*17.
+			var next := mouth.lerp(end,u)+side*width_px*sin(turn)+axis*4.*cos(turn)
+			var alpha := (.55+.25*cos(turn))*(1.-u*.84)*(.92 if flow.collecting else .45)
+			segment(point,next,Color(tint.lightened(.5),alpha),1.6+u*2.)
+			point = next
+	for i in 24:
+		var u := 1.-fposmod(t+i*.618,1.)
+		var p := mouth.lerp(end,u)+side*sin(8.*u+i*1.83-t*4.)*(5.+u*22.)
+		var size := (1.3+i%3)*sin(PI*u)
+		if flow.collecting:
+			halo(p,11.+12.*u,Color(tint,.26))
+		disc(p,size,Color(tint.lightened(.5),.85))
+	if not flow.collecting:
+		return
+	halo(mouth,22.,Color(tint,.6))
+	if s.squad.has("sporello"):
+		return
+	var spill := smoothstep(Rush.Intake.WARNING,1.,flow.pressure)
+	if spill>0.:
+		for i in 15:
+			var u := fposmod(t*.62+i*.37,1.)
+			var p := mouth.lerp(origin,spill*u)+side*(12.+6.*u)*sin(i*2.4+t*2.)
+			halo(p,14.+6.*u,Color(tint,.34*spill))
+			disc(p,1.7,Color(tint,.8*spill))
 
 func _capsules() -> void:
-	var stacks := {}
-	for drop in s.gas_drops:
-		var count: int = stacks.get(drop.p,0)
-		stacks[drop.p] = count+1
-		var at := screen(drop.p)+Vector2(count*43.,-11.+3.*sin(s.time*3.+count))
-		_sample(at,drop.color,18.,_filling_amount(drop))
-		_fill_label(at-Vector2(0,30),drop.amount,drop.color)
 	for i in s.gas_cargo.size():
 		var vial := s.gas_cargo[i]
 		var slot: int = s.joined.size()-s.aboard.size()+i
 		var offset := Vector2(-s.facing*(.99+.79*(slot%5)),1.+.95*floorf(slot/5.)+.06*sin(4.*s.time+i))
 		var at := screen(s.pos+offset+s.sway)
-		_sample(at,vial.color,15.*bubble_scale,_filling_amount(vial))
+		var level := roundi(lerpf(vial.get("previous",0),vial.amount,smoothstep(0.,Rush.Intake.PULSE,s.time-vial.get("filled_at",-1.))))
+		_sample(at,vial.color,15.*bubble_scale,level)
 		if bubble_scale>.9:
 			_fill_label(at-Vector2(0,26),vial.amount,vial.color)
 	for ball in s.flights:
 		if ball.mode==Rush.NORMAL:
 			orb(screen(ball.p),12,.5)
 		else:
-			_sample(screen(ball.p),1+(ball.mode-Rush.SUCTION)%2,11.)
+			_sample(screen(ball.p),ball.mode-Rush.GAS+1,11.)
 	if s.winding<=0.:
 		return
 	var ghost := Rush.Throw.launch(s.world,s.pos,s.aim,s.winding,s.mode)
-	var tint: Color = HONEY if s.mode==Rush.NORMAL else Rush.GAS_TINT[1+(s.mode-Rush.SUCTION)%2]
+	var tint: Color = HONEY if s.mode==Rush.NORMAL else Rush.GAS_TINT[s.mode-Rush.GAS+1]
 	for i in 210:
 		var settled := Rush.Throw.step(s.world,ghost,1./60.)
 		if settled:
 			stroke_arc(screen(ghost.p),10,0.,TAU,24,tint,2.)
-			if s.mode in [Rush.SUCTION,Rush.SUCTION+1]:
-				stroke_arc(screen(ghost.p),s.vacuum_radius()*SCALE,0.,TAU,72,Color(tint,.55),1.8)
 			break
 		if i%4==0:
 			disc(screen(ghost.p),3.7,Color("0c1a39da"))
@@ -512,13 +563,6 @@ func _draw() -> void:
 			continue
 		if a.get("bounce",false):
 			stroke_arc(p,a.r*SCALE*sqrt(u),0,TAU,32,Color(a.color,1.-u),3.*(1.-u))
-			continue
-		if a.get("suction",false):
-			var orbit: float = a.r*SCALE*(1.-u)
-			for i in 22:
-				var bead := p+Vector2.from_angle(i*2.4+u*4.)*orbit*(.5+.5*float(i%4)/3.)
-				disc(bead,2.+i%4,Color(a.color,1.-u))
-			stroke_arc(p,orbit,0.,TAU,48,Color(a.color,.6),3.)
 			continue
 		var r := float(a.r)*SCALE*(1.0-pow(1.0-u,3))
 		halo(p, maxf(2,r*1.32),Color(a.color,(1-u)*0.63))

@@ -27,30 +27,21 @@ func _advance(s: Rush, frames: int) -> void:
 	for i in frames:
 		s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
 
-func test_blast_kicks_settled_and_floating_diamonds_and_a_partial_vial() -> void:
+func test_blast_kicks_settled_and_floating_diamonds() -> void:
 	var s := _room()
 	s.drop(Vector2(9.,.5),1,true)
 	_advance(s,110)
 	var gold := s.loot[0]
 	var blue := _gem(s,Vector2(11.,.45))
 	var far := _gem(s,Vector2(18.,.45))
-	var bubble := {"p":Vector2(11.5,.17),"color":1,"amount":60}
-	s.gas_drops.append(bubble)
 	_burst(s)
 	_advance(s,8)
 	assert_float(gold.p.x).is_less(8.82)
 	assert_float(blue.p.x).is_greater(11.2)
 	assert_float(blue.p.y).is_greater(.6)
-	assert_float(bubble.p.x).is_greater(11.6)
-	assert_float(bubble.p.y).is_greater(.25)
 	assert_vector(far.p).is_equal(Vector2(18.,.45))
 	_advance(s,140)
 	assert_bool(gold.has("floor_y") and blue.has("floor_y")).is_true()
-	assert_float(bubble.p.y).is_equal_approx(.17,.002)
-	s.pos = bubble.p+Vector2(0,.5)
-	_advance(s,1)
-	assert_int(s.gas_cargo.size()).is_equal(1)
-	assert_int(s.gas_cargo[0].amount).is_equal(60)
 
 func test_wave_spares_and_pushes_survivors_and_wildlife() -> void:
 	for kind in ["red","green","violet"]:
@@ -93,16 +84,16 @@ func test_wall_shields_before_excavation_and_chain_keeps_loot_in_bounds() -> voi
 		assert_bool(s.world.solid(g.p)).is_false()
 		assert_float(g.v.length()).is_less(13.)
 
-func test_vacuum_tugs_inward_and_leaves_new_vial_at_the_impact() -> void:
+func test_a_flying_blob_and_diamond_ride_the_intake_current() -> void:
 	var s := _room()
-	var p: Vector2 = s.world.gas_zones[0].get_center()
-	var gem := _gem(s,p+Vector2.RIGHT)
-	s.spawn_blob("violet",p+Vector2.LEFT)
-	s._land_capsule({"mode":Rush.SUCTION,"p":p})
-	_advance(s,7)
-	assert_float(gem.p.x).is_less(p.x+.86)
-	assert_float(s.enemies[0].p.x).is_greater(p.x-.86)
-	assert_vector(s.gas_drops[0].p).is_equal(p)
+	s.mode = s.SUCTION
+	s.pos = Vector2(8.,Rush.HALF.y)
+	var gem := _gem(s,s.pos+Vector2.RIGHT*1.95)
+	s.spawn_blob("violet",s.pos+Vector2.RIGHT*1.85)
+	for i in 7:
+		s.tick(STEP,Vector2.ZERO,Vector2.RIGHT,false,false,true,false,false)
+	assert_float(gem.p.x).is_less(9.8)
+	assert_float(s.enemies[0].p.x).is_less(9.71)
 	assert_int(s.popped).is_zero()
 
 func test_landing_jostles_nearby_gems_before_q_without_excavating() -> void:
@@ -118,7 +109,8 @@ func test_a_blast_stirs_a_partially_collected_cloud_without_creating_more_gas() 
 	var s := _room()
 	var zone := s.world.pockets[0]
 	var center := zone.area.get_center()
-	var taken := s.world.extract_gas(center,.8,1)
+	var taken := 18
+	zone.take(PackedInt32Array(range(taken)),center)
 	s.world.step_gas(.22)
 	var before := zone.points.duplicate()
 	s.placed.append(center+Vector2.RIGHT)
@@ -128,7 +120,7 @@ func test_a_blast_stirs_a_partially_collected_cloud_without_creating_more_gas() 
 	s.world.step_gas(.65)
 	assert_bool(zone.points!=before).is_true()
 	s.world.step_gas(2.)
-	assert_int(s.world.extract_gas(center,4.,1)+taken).is_equal(zone.capacity)
+	assert_int(zone.points.size()+taken).is_equal(zone.capacity)
 
 func test_blast_moves_a_swimmer_inside_the_pool_and_does_not_detach_cargo() -> void:
 	var s := _room()

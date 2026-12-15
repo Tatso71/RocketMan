@@ -274,6 +274,10 @@
       "name": "Portabolle",
       "path": "assets/ui/items/bubble_pack.svg"
     },
+    "gas_intake": {
+      "name": "Aspiratore",
+      "path": "assets/ui/items/gas_intake.svg"
+    },
     "gas_bubble_green": {
       "name": "Bolla di gas verde",
       "path": "assets/ui/items/gas_bubble_green.svg"
@@ -282,10 +286,6 @@
       "name": "Bomba a gas verde",
       "path": "assets/ui/items/gas_bomb_green.svg"
     },
-    "vacuum_green": {
-      "name": "Aspirante verde",
-      "path": "assets/ui/items/vacuum_green.svg"
-    },
     "gas_bubble_violet": {
       "name": "Bolla di gas viola",
       "path": "assets/ui/items/gas_bubble_violet.svg"
@@ -293,10 +293,6 @@
     "gas_bomb_violet": {
       "name": "Bomba a gas viola",
       "path": "assets/ui/items/gas_bomb_violet.svg"
-    },
-    "vacuum_violet": {
-      "name": "Aspirante viola",
-      "path": "assets/ui/items/vacuum_violet.svg"
     }
   },
   "aliases": {

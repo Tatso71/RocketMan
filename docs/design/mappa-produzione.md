@@ -32,13 +32,15 @@ Il jetpack si ricarica a terra o sull’ultimo piolo in 3.2 / 2.6 / 2.1 / 1.7 se
 
 Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da 1 a 4 e 10 blocchi. Il livello 4 copre tutto il tratto. La scala fissa della nave resta indipendente.
 
-Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
+Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Con il lanciabombe tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
 
-Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a 1.5 m oltre il raggio di scavo. La roccia fa da riparo. Le aspiranti attirano per un istante diamanti, bolle, animali e blob verso il punto di raccolta.
+Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a 1.5 m oltre il raggio di scavo. La roccia fa da riparo.
 
-Le due aspiranti usano le quattro cariche condivise con le bombe normali. All’atterraggio aspirano solo la porzione di nube del colore scelto entro 2.0 / 2.6 / 3.2 / 3.8 metri. Il gas rimasto ondeggia e si assesta in una nube più piccola. Puoi aspirarlo anche mentre si muove. Il livello nella bolla e la percentuale indicano quanto gas hai raccolto.
+Con l’aspiratore tieni premuto F o clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da 2.00 a 2.35, 2.70 e 3.05 metri.
 
-Puoi completare una bolla con gas dello stesso colore anche a carico pieno. L’eccedenza resta sul posto. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.
+Il cono si amplia da 40° a 44°, 48° e 52°. Da vicino raccogli più in fretta. Quando il gas risale lungo la bocchetta, rilascia o spostati per evitare di contaminare la tuta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali.
+
+Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.
 
 Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
 
@@ -55,7 +57,7 @@ Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.
 - <img src="../../assets/ui/items/jetpack.svg" width="24" height="24" alt=""> **Jetpack** · 5 → 10 → 15
 - <img src="../../assets/ui/items/ladder.svg" width="24" height="24" alt=""> **Scala** · 5 → 10 → 15
 - <img src="../../assets/ui/items/bomb.svg" width="24" height="24" alt=""> **Bombe** · 5 → 10 → 15
-- <img src="../../assets/ui/items/vacuum_green.svg" width="24" height="24" alt=""> **Aspiranti** · 5 → 10 → 15
+- <img src="../../assets/ui/items/gas_intake.svg" width="24" height="24" alt=""> **Aspiratore** · 5 → 10 → 15
 - <img src="../../assets/ui/items/bubble_pack.svg" width="24" height="24" alt=""> **Carico** · 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13
 
 ## Campagna classica

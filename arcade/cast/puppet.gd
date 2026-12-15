@@ -21,6 +21,9 @@ var sleeve: Node3D
 var arm: Node3D
 var tip: Node3D
 var launchers: Array[Node3D] = []
+var funnel: Node3D
+var turbine: Node3D
+var intake_open := 0.
 var aurora: Node3D
 var rings: Array[Node3D] = []
 var legs: Array[Node3D] = []
@@ -102,7 +105,7 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 	_running = run
 	for fin in fins:
 		fin.visible = swimming
-	arm.visible = not swimming and (not on_ladder or charge > .001)
+	arm.visible = not swimming and (not on_ladder or charge > .001 or funnel.visible)
 	grips.visible = on_ladder
 	hand.visible = not on_ladder
 	free_hand.visible = swimming
@@ -141,7 +144,7 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 	free_hand.scale.y = 1.
 	head.position.y = .38
 	if on_ladder:
-		_climb(velocity.y,side,charge)
+		_climb(velocity.y,side,1. if funnel.visible else charge)
 	elif run:
 		_run(side,aim,charge,compression)
 	else:

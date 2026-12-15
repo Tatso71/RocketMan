@@ -177,13 +177,6 @@ func cloud(p: Vector2) -> int:
 			return site.gas_kinds[i]
 	return 0
 
-func extract_gas(at: Vector2, radius: float, color: int) -> int:
-	var amount := 0
-	for i in pockets.size():
-		if site.gas_kinds[i]==color:
-			amount += pockets[i].extract(at,radius)
-	return amount
-
 func step_gas(dt: float) -> void:
 	for pocket in pockets:
 		pocket.step(dt)

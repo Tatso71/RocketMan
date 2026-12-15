@@ -37,7 +37,7 @@
 				"lumen": 2,
 				"output": "gas_bomb_green",
 				"quantity": 1,
-				"tool": "vacuum_green"
+				"tool": "gas_intake"
 			},
 			{
 				"input": "gas_bubble_violet",
@@ -45,13 +45,29 @@
 				"lumen": 2,
 				"output": "gas_bomb_violet",
 				"quantity": 1,
-				"tool": "vacuum_violet"
+				"tool": "gas_intake"
 			}
 		],
 		"gas_reflow_seconds": 1.6,
 		"gas_vial_capacity": 100,
 		"goal": 50,
 		"icon": "assets/ui/items/lumen.svg",
+		"intake_cone_deg": [
+			40.0,
+			44.0,
+			48.0,
+			52.0
+		],
+		"intake_rate_percent_s": [
+			30.0,
+			55.0
+		],
+		"intake_reach_m": [
+			2.0,
+			2.35,
+			2.7,
+			3.05
+		],
 		"jetpack_refill_seconds": [
 			3.2,
 			2.6,
@@ -116,8 +132,8 @@
 				"name": "Biosonar"
 			},
 			"vacuum": {
-				"icon": "assets/ui/items/vacuum_green.svg",
-				"name": "Aspiranti"
+				"icon": "assets/ui/items/gas_intake.svg",
+				"name": "Aspiratore"
 			},
 			"workshop": {
 				"icon": "assets/ui/items/ship_workshop.svg",
@@ -128,12 +144,6 @@
 			5,
 			10,
 			15
-		],
-		"vacuum_radii_m": [
-			2.0,
-			2.6,
-			3.2,
-			3.8
 		]
 	},
 	"automatic_logistics": {

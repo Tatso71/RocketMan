@@ -7,6 +7,7 @@ var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var slot := 0
 var music := AudioStreamPlayer.new()
+var suction := AudioStreamPlayer.new()
 var paused := false
 var muted := false:
 	set(value):
@@ -14,6 +15,7 @@ var muted := false:
 		if music.is_inside_tree():
 			music.stream_paused = paused or muted
 		if muted:
+			suction.stop()
 			for player in voices:
 				player.stop()
 var last_chime := -1.0
@@ -53,12 +55,23 @@ func _ready() -> void:
 	patch("unseal",245,1020,.67,.08)
 	patch("construct",520,1360,.16)
 	patch("mode",315,592,.075,.05)
-	patch("vacuum",126,790,.34,.47)
+	add_child(suction)
+	patch("intake",158.,158.,.5,.42,true)
+	suction.stream = bank.intake
 	patch("sample",460,955,.19,.04)
 	patch("gas_release",310,96,.4,.72)
 	patch("hurt",355,60,0.39,0.06)
 	patch("win",440,1760,0.75)
 	patch("out",360,66,0.72)
+
+func intake(active: bool, pressure: float) -> void:
+	if not active or paused or muted:
+		suction.stop()
+		return
+	suction.pitch_scale = .9+.86*pressure
+	suction.volume_db = -18.+7.*pressure
+	if not suction.playing:
+		suction.play()
 
 func pause_music(value: bool) -> void:
 	paused = value
@@ -66,15 +79,19 @@ func pause_music(value: bool) -> void:
 
 func _exit_tree() -> void:
 	music.stop()
+	suction.stop()
 	for player in voices:
 		player.stop()
 
-func patch(key: String, start: float, finish: float, seconds: float, noise := 0.0) -> void:
+func patch(key: String, start: float, finish: float, seconds: float, noise := 0.0, loop := false) -> void:
 	var sound := AudioStreamWAV.new()
 	sound.format = AudioStreamWAV.FORMAT_16_BITS
 	sound.mix_rate = RATE
 	var pcm := PackedByteArray()
 	var n := int(seconds*RATE)
+	if loop:
+		sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		sound.loop_end = n
 	pcm.resize(2*n)
 	var phase := 0.0
 	var hiss := 0.0
@@ -84,7 +101,7 @@ func patch(key: String, start: float, finish: float, seconds: float, noise := 0.
 		phase += TAU * lerpf(start,finish,sqrt(u)) / RATE
 		hiss = lerpf(hiss,rng.randf_range(-1,1),0.38)
 		var sample := lerpf(sin(phase) + 0.18*sin(phase*2.0), hiss*2.5, noise)
-		var envelope := minf(1.0,i/62.0)*pow(1.0-u,2.1)
+		var envelope := .7+.09*sin(TAU*4.*u) if loop else minf(1.0,i/62.0)*pow(1.0-u,2.1)
 		pcm.encode_s16(i*2,clampi(int(sample*envelope*13700),-32767,32767))
 	sound.data = pcm
 	bank[key] = sound

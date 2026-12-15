@@ -46,7 +46,9 @@ func build() -> void:
 		"cargo_prices":Rush.CARGO_COSTS,"slots_max":Rush.CARGO_COSTS.size()+1,
 		"jetpack_refill_seconds":Rush.JETPACK_REFILL,"echofin_rate":Rush.ECHOFIN_RATE,
 		"ladder_blocks":Rush.LADDER_LIMITS,"full_shaft_level":Rush.LADDER_LIMITS.size(),
-		"bomb_radius_m":Rush.BUBBLE_RADIUS,"bomb_step_m":Rush.BOMB_STEP,"vacuum_radii_m":Rush.RADII,
+		"bomb_radius_m":Rush.BUBBLE_RADIUS,"bomb_step_m":Rush.BOMB_STEP,
+		"intake_reach_m":Rush.Intake.REACH,"intake_cone_deg":Rush.Intake.ARC,
+		"intake_rate_percent_s":[Rush.Intake.EDGE_RATE,Rush.Intake.NEAR_RATE],
 		"pressure_margin_m":Rush.PRESSURE_MARGIN,
 		"gas_conversion_cost":Rush.GAS_COST,"gas_recipes":[],
 		"gas_vial_capacity":Rush.FULL_VIAL,"gas_reflow_seconds":Rush.Burrow.GasPocket.MIX_SECONDS,
@@ -61,7 +63,7 @@ func build() -> void:
 	for tool in Rush.TOOLS:
 		data.arcade.tools[tool] = {"name":Rush.TOOLS[tool],"icon":Icons.path(Rush.TOOL_ICONS[tool]).trim_prefix("res://")}
 	for color in ["green","violet"]:
-		data.arcade.gas_recipes.append({"tool":"vacuum_"+color,"input":"gas_bubble_"+color,
+		data.arcade.gas_recipes.append({"tool":"gas_intake","input":"gas_bubble_"+color,
 			"input_percent":Rush.FULL_VIAL,"lumen":Rush.GAS_COST,"output":"gas_bomb_"+color,"quantity":1})
 	for kind in Rush.Blobs.COLORS:
 		data.arcade.blob_drops[kind] = Icons.path("blob_"+kind).trim_prefix("res://")
@@ -252,10 +254,11 @@ func markdown() -> String:
 		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.", "",
 		"Il jetpack si ricarica a terra o sull’ultimo piolo in %.1f / %.1f / %.1f / %.1f secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del %d%%." % [arcade.jetpack_refill_seconds[0],arcade.jetpack_refill_seconds[1],arcade.jetpack_refill_seconds[2],arcade.jetpack_refill_seconds[3],roundi((arcade.echofin_rate-1.)*100.)], "",
 		"Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da %d a %d e %d blocchi. Il livello %d copre tutto il tratto. La scala fissa della nave resta indipendente." % [arcade.ladder_blocks[0],arcade.ladder_blocks[1],arcade.ladder_blocks[2],arcade.full_shaft_level], "",
-		"Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da %.2f m e cresce di %.2f m per livello." % [arcade.bomb_radius_m,arcade.bomb_step_m], "",
-		"Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a %.1f m oltre il raggio di scavo. La roccia fa da riparo. Le aspiranti attirano per un istante diamanti, bolle, animali e blob verso il punto di raccolta." % arcade.pressure_margin_m, "",
-		"Le due aspiranti usano le quattro cariche condivise con le bombe normali. All’atterraggio aspirano solo la porzione di nube del colore scelto entro %.1f / %.1f / %.1f / %.1f metri. Il gas rimasto ondeggia e si assesta in una nube più piccola. Puoi aspirarlo anche mentre si muove. Il livello nella bolla e la percentuale indicano quanto gas hai raccolto." % arcade.vacuum_radii_m, "",
-		"Puoi completare una bolla con gas dello stesso colore anche a carico pieno. L’eccedenza resta sul posto. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.", "",
+		"Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Con il lanciabombe tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da %.2f m e cresce di %.2f m per livello." % [arcade.bomb_radius_m,arcade.bomb_step_m], "",
+		"Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a %.1f m oltre il raggio di scavo. La roccia fa da riparo." % arcade.pressure_margin_m, "",
+		"Con l’aspiratore tieni premuto F o clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da %.2f a %.2f, %.2f e %.2f metri." % arcade.intake_reach_m, "",
+		"Il cono si amplia da %d° a %d°, %d° e %d°. Da vicino raccogli più in fretta. Quando il gas risale lungo la bocchetta, rilascia o spostati per evitare di contaminare la tuta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali." % arcade.intake_cone_deg, "",
+		"Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.", "",
 		"Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a %d posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi %d Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano." % [arcade.slots_max,arcade.goal], ""
 	]
 	for recipe: Dictionary in arcade.gas_recipes:
