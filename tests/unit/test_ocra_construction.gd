@@ -9,7 +9,7 @@ func _start(blue := 4) -> Rush:
 	s.enemies.clear()
 	s.loot.clear()
 	for i in blue:
-		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":1})
+		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
 	s.update_loot(STEP)
 	s.pos = Vector2(.5,Rush.HALF.y)
 	return s
@@ -41,14 +41,14 @@ func test_a_cube_spends_one_blue_and_never_earns_back_points_or_loot() -> void:
 func test_lab_uses_other_lumen_first_and_gold_cannot_buy_blue_cubes() -> void:
 	var s := _start(5)
 	s.pos = Rush.START
-	s.drop(s.pos,1,true)
+	s.drop(s.pos,1,"gold")
 	s.loot[0].age = 1.
 	s.update_loot(STEP)
 	assert_bool(s.upgrade("magnet")).is_true()
 	assert_int(s.blue_available).is_equal(2)
 	assert_bool(s.build_cube(Vector2i(-2,0))).is_true()
 	assert_bool(s.build_cube(Vector2i(-3,0))).is_true()
-	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":2})
+	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold"})
 	s.update_loot(STEP)
 	assert_int(s.lumen).is_equal(2)
 	assert_bool(s.build_cube(Vector2i(-11,0))).is_false()
@@ -117,6 +117,6 @@ func test_a_cube_cannot_close_a_lake_gate_or_bury_a_custom_ladder() -> void:
 	assert_bool(s.build_cube(gate)).is_false()
 	assert_bool(s.build_cube(gate+Vector2i.DOWN)).is_false()
 	s.pos = Vector2(-2.5,-3.3)
-	assert_int(s.world.toggle_ladder(Vector2(-.5,-3.3))).is_greater(0)
+	assert_int(s.world.extend_ladder(Vector2(-.5,-3.3))).is_greater(0)
 	assert_bool(s.build_cube(Vector2i(-1,-4))).is_false()
 	assert_int(s.blue_available).is_equal(4)

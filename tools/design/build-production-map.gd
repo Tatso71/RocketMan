@@ -41,10 +41,23 @@ func build() -> void:
 	data.arcade = {
 		"currency":"lumen", "icon":Icons.path("lumen").trim_prefix("res://"),
 		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
-		"station":"Laboratorio di bordo", "tools":{}, "blob_drops":{},
+		"station":"Laboratorio di bordo", "tools":{}, "gem_economy":Rush.Gems.catalogue(),
+		"blob_coral":{"icon":Icons.path("blob_coral").trim_prefix("res://"),
+			"split_depth":Rush.Blobs.SPLITS,"size":Rush.Blobs.SIZES,"speed":Rush.Blobs.SPEEDS,
+			"grace_seconds":Rush.Blobs.SPLIT_GRACE,"max_gems_per_family":1},
+		"blob_electric":{"icon":Icons.path("blob_electric").trim_prefix("res://"),
+			"range":Rush.Blobs.ELECTRIC_RANGE,"windup":Rush.Blobs.WINDUP,"lock":Rush.Blobs.LOCK},
+		"blob_fissure":{"icon":Icons.path("blob_fissure").trim_prefix("res://"),
+			"cooldown_seconds":Rush.Blobs.REST_SECONDS,"warning_seconds":Rush.Blobs.FORM_SECONDS,
+			"max_residents":1},
 		"air_seconds":Rush.AIR_SECONDS, "air_warning":Rush.AIR_WARNING,
+		"heart_bonus":{"icon":Icons.path("arcade_heart").trim_prefix("res://"),
+			"per_expedition":1,"restore":Rush.HEART_HEAL,"cap":Rush.MAX_HEARTS},
+		"belt":{"slots":Rush.Belt.SIZE,"recipes":[],"max_recall":1,
+			"cloak_seconds":Rush.Belt.CLOAK_SECONDS,"recall_seconds":Rush.Belt.RECALL_SECONDS},
 		"cargo_prices":Rush.CARGO_COSTS,"slots_max":Rush.CARGO_COSTS.size()+1,
 		"jetpack_refill_seconds":Rush.JETPACK_REFILL,"echofin_rate":Rush.ECHOFIN_RATE,
+		"jetpack_restart_fraction":Rush.RESTART_FUEL,
 		"ladder_blocks":Rush.LADDER_LIMITS,"full_shaft_level":Rush.LADDER_LIMITS.size(),
 		"bomb_radius_m":Rush.BUBBLE_RADIUS,"bomb_step_m":Rush.BOMB_STEP,
 		"intake_reach_m":Rush.Intake.REACH,"intake_cone_deg":Rush.Intake.ARC,
@@ -62,11 +75,13 @@ func build() -> void:
 	}
 	for tool in Rush.TOOLS:
 		data.arcade.tools[tool] = {"name":Rush.TOOLS[tool],"icon":Icons.path(Rush.TOOL_ICONS[tool]).trim_prefix("res://")}
+	for key in Rush.Belt.RECIPES:
+		var supply: Dictionary = Rush.Belt.RECIPES[key]
+		data.arcade.belt.recipes.append({"name":supply.name,"lumen":supply.cost,"quantity":1,
+			"output":supply.icon,"icon":Icons.path(supply.icon).trim_prefix("res://"),"effect":supply.effect})
 	for color in ["green","violet"]:
 		data.arcade.gas_recipes.append({"tool":"gas_intake","input":"gas_bubble_"+color,
 			"input_percent":Rush.FULL_VIAL,"lumen":Rush.GAS_COST,"output":"gas_bomb_"+color,"quantity":1})
-	for kind in Rush.Blobs.COLORS:
-		data.arcade.blob_drops[kind] = Icons.path("blob_"+kind).trim_prefix("res://")
 	data.runtime_flags = {"natural_gas_pockets": Site.HazardLayout.gas_pockets_enabled, "gas_industry_supply": "natural_gas" if Site.HazardLayout.gas_pockets_enabled else "paused_without_natural_gas", "greenhouse_supply": "ship_or_lab_cable_unlimited_else_local_lab_or_converter"}
 	data.greenhouse_cabling = {"ship_ports": Network.SHIP_ENERGY_PORTS.map(func(cell: Vector2i): return [cell.x, cell.y]), "distance_limit": false, "cost_per_cell": Industry.load_data().conduit_cost.energy.duplicate(), "lab_port": "bottom_left", "storage": "shared_ship_battery", "placement": "mouse_cardinal_drag", "aboveground": true}
 	data.solar_generation = {
@@ -243,28 +258,46 @@ func markdown() -> String:
 		"## Spedizioni arcade", "",
 		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
 		"Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.", "",
-		"Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
-		"Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa clic sinistro o F per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",
+		"Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il laboratorio spende solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
+		"Ogni famiglia di blob ha il %d%% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in Lumen. Le probabilità in tabella includono anche le nascite senza premio." % roundi(arcade.gem_economy.gem_chance*100.), "",
+		"| Gemma | Rarità | Lumen | Peso su %d | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |" % arcade.gem_economy.weight_sum,
+		"| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+	for gem: Dictionary in arcade.gem_economy.tiers:
+		section.append("| %s | %s | %d | %d | %s%% | %s | %s |" % [gem.name,gem.rarity,gem.lumen,gem.weight,
+			("%.2f"%(gem.chance*100.)).replace(".",","),gem.get("veins_per_100","—"),gem.get("pieces","—")])
+	section.append_array(["",
+		"Ogni colore estraibile rende in media %d Lumen ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono %d nella prima galleria e %d per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme)." % [arcade.gem_economy.lumen_per_100_per_ore,arcade.gem_economy.starter,arcade.gem_economy.trail], "",
+		"Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",
 		"Ogni cubo costa %d diamante blu, pari a un Lumen del saldo. Il laboratorio usa prima i Lumen degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato." % arcade.blue_cube.blue_cost, "",
-		"I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.", "",
+		"Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.", "",
+		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Elettrico** · Entro %.1f metri carica un raggio." % [arcade.blob_electric.icon,arcade.blob_electric.range], "",
+		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Tana** · Dopo %d secondi il piccolo foro buio nella roccia può riattivarsi. Puoi colpire il blob appena spunta. Impiega %.1f secondi a uscire, gonfiarsi e rimbalzare prima di attaccare. Puoi ostruire la tana con un cubo azzurro." % [arcade.blob_fissure.icon,arcade.blob_fissure.cooldown_seconds,arcade.blob_fissure.warning_seconds], "",
+		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Corallo** · Al colpo si divide in due. Il sorteggio vale per la famiglia intera. Segui il piccolo che eredita la gemma. La libera quando viene sconfitto senza potersi dividere ancora. [Tipi di blob](ocra-blob.md)." % arcade.blob_coral.icon, "",
 		"Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa %d Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus." % arcade.study_cost, "",
 		"Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.", "",
+		"Hai tre cuori divisi in quarti. Un piccolo di Corallo toglie ¼ di cuore, un adulto o uno sputo acido ½ cuore, una scarica elettrica un cuore. Catturare animali lascia invariata la salute.", "",
+		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Cuore bonus** · Uno per mappa. Toccalo per recuperare fino a un cuore. A salute piena resta sul posto. Una volta consumato torna solo in una nuova spedizione." % arcade.heart_bonus.icon, "",
 		"Il casco ha %d secondi di aria in acqua e acido. Robbie avvisa al %d%%. A zero perdi un cuore e poi un altro ogni tre secondi. Porta il casco sopra il pelo del liquido per ricaricare la riserva. Sotto le cascate puoi respirare." % [arcade.air_seconds, roundi(arcade.air_warning*100)], "",
 		"Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato alla volta. Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta a strati grigio-azzurri in tre, due e un impulso rispettivamente. La breccia ramata con frammenti chiari richiede una bomba. I nuclei neri e lucidi sono indistruttibili.", "",
-		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.", "",
-		"Il jetpack si ricarica a terra o sull’ultimo piolo in %.1f / %.1f / %.1f / %.1f secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del %d%%." % [arcade.jetpack_refill_seconds[0],arcade.jetpack_refill_seconds[1],arcade.jetpack_refill_seconds[2],arcade.jetpack_refill_seconds[3],roundi((arcade.echofin_rate-1.)*100.)], "",
-		"Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da %d a %d e %d blocchi. Il livello %d copre tutto il tratto. La scala fissa della nave resta indipendente." % [arcade.ladder_blocks[0],arcade.ladder_blocks[1],arcade.ladder_blocks[2],arcade.full_shaft_level], "",
-		"Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Con il lanciabombe tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da %.2f m e cresce di %.2f m per livello." % [arcade.bomb_radius_m,arcade.bomb_step_m], "",
+		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Puoi lavarti sotto la cascata. La nave pulisce gratis la tuta a ogni rientro e ripristina la spinta e il consumo normali senza modificare i cuori.", "",
+		"Il jetpack si ricarica ovunque quando non dà spinta, anche in aria, sulle scale e mentre nuoti. I tempi per livello sono %.1f / %.1f / %.1f / %.1f secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del %d%%. A serbatoio vuoto tieni Spazio o A per ripartire alla prima tacca (%d%%). In acqua o acido la spinta riprende dopo l’emersione." % [arcade.jetpack_refill_seconds[0],arcade.jetpack_refill_seconds[1],arcade.jetpack_refill_seconds[2],arcade.jetpack_refill_seconds[3],roundi((arcade.echofin_rate-1.)*100.),roundi(100.*arcade.jetpack_restart_fraction)], "",
+		"Premi L per prolungare gratis la scala dal fondo del pozzo asciutto. A ogni pressione aggiungi fino a %d, %d o %d blocchi. Il livello %d copre tutto il tratto. La scala fissa della nave resta indipendente." % [arcade.ladder_blocks[0],arcade.ladder_blocks[1],arcade.ladder_blocks[2],arcade.full_shaft_level], "",
+		"Clicca le icone o premi 1 per il raggio, 2 per la bomba normale, 3 per l’aspiratore, 4 per la bomba verde e 5 per la viola. B segue l’ordine scelto a bordo. Con il lanciabombe tieni premuto il clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da %.2f m e cresce di %.2f m per livello." % [arcade.bomb_radius_m,arcade.bomb_step_m], "",
 		"Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a %.1f m oltre il raggio di scavo. La roccia fa da riparo." % arcade.pressure_margin_m, "",
-		"Con l’aspiratore tieni premuto F o clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da %.2f a %.2f, %.2f e %.2f metri." % arcade.intake_reach_m, "",
-		"Il cono si amplia da %d° a %d°, %d° e %d°. Da vicino raccogli più in fretta. Quando il gas risale lungo la bocchetta, rilascia o spostati per evitare di contaminare la tuta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali." % arcade.intake_cone_deg, "",
-		"Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.", "",
+		"Con l’aspiratore tieni premuto il clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da %.2f a %.2f, %.2f e %.2f metri." % arcade.intake_reach_m, "",
+		"Il cono si amplia da %d° a %d°, %d° e %d°. Da vicino raccogli più in fretta. Puoi aspirare in sicurezza finché resti fuori dalla nube. Solo il contatto del corpo con il gas naturale sporca la tuta durante la raccolta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali." % arcade.intake_cone_deg, "",
+		"Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate esplodono all’atterraggio e liberano una nube per quattro secondi. L’aspiratore raccoglie solo gas naturale. Le reazioni di creature, materiali e blob restano da scegliere.", "",
 		"Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a %d posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi %d Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano." % [arcade.slots_max,arcade.goal], ""
-	]
+	])
 	for recipe: Dictionary in arcade.gas_recipes:
 		var color := "verde" if recipe.input.ends_with("green") else "viola"
 		section.append("- <img src=\"../../%s\" width=\"24\" alt=\"\"> 1 bolla di gas %s al %d%% + %d Lumen → <img src=\"../../%s\" width=\"24\" alt=\"\"> 1 bomba a gas %s" % [Icons.path(recipe.input).trim_prefix("res://"),color,recipe.input_percent,recipe.lumen,Icons.path(recipe.output).trim_prefix("res://"),color])
-	section.append_array(["", "Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.", ""])
+	section.append_array(["", "### Cintura", "",
+		"Nel laboratorio scegli Cintura. Ogni consumabile occupa il primo dei %d posti liberi, separati dalle bolle. Puoi riporre un oggetto a bordo e riprenderlo gratis. In missione usa Z, X, C oppure clicca le icone sotto le armi. Sul controller tieni premuto RT e premi X, Y o B. Conservi gli oggetti inutilizzati se muori." % arcade.belt.slots,""])
+	for item: Dictionary in arcade.belt.recipes:
+		section.append("- <img src=\"../../%s\" width=\"24\" alt=\"\"> **%s** · %d Lumen. %s" % [item.icon,item.name,item.lumen,item.effect])
+	section.append_array(["", "Sparare o scattare interrompe il mimetismo. Puoi agganciare un solo Richiamo. Movimento e danni interrompono la preparazione senza consumarlo. Al rientro è il portello a confermare il carico.", "",
+		"### Potenziamenti", "", "Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.", ""])
 	for key in arcade.tools:
 		var tool: Dictionary = arcade.tools[key]
 		var prices := PackedStringArray(arcade.cargo_prices.map(func(n): return str(n))) if key=="cargo" else costs

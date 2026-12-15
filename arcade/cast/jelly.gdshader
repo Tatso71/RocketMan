@@ -4,6 +4,9 @@ render_mode unshaded, cull_back, fog_disabled;
 uniform vec3 tint;
 uniform float clock;
 uniform float charge;
+uniform bool empty_core;
+uniform bool divisible;
+uniform float separating;
 uniform int shape;
 varying vec3 sphere;
 
@@ -17,6 +20,13 @@ void vertex() {
 	float ripple = sin(4.*x + t) * cos(2.*y - t*.41);
 	VERTEX.x *= 1. - taper*y + .05*sin(5.*y+t);
 	VERTEX.y += .041*ripple + (shape == 2 ? .066*sin(5.*x + .55*sin(t)) : .0);
+	if (shape == 3 && divisible) {
+		// Two rounded lobes with a soft notch down the centre.
+		float pinch = exp(-14.*x*x);
+		VERTEX.y *= .98 - (.40 + .05*sin(t*1.7))*pinch;
+		VERTEX.y += .04*x*sin(t);
+		VERTEX.z *= 1. - .36*pinch;
+	}
 	if (shape == 1) {
 		VERTEX.x += .13*y*y + .07*y;
 	} else {
@@ -44,5 +54,28 @@ void fragment() {
 	jelly += vec3(1.,.93,.77)*(1.-smoothstep(.04,.081,dot_light));
 	jelly += vec3(.46,.29,.45)*exp(-58.*dot(n.xy-vec2(.65,.5),n.xy-vec2(.65,.5)));
 	jelly += tint*pow(charge,3.)*.45;
+	if (shape == 4) {
+		float pulse = .5 + .5*sin(clock*19.);
+		jelly = mix(jelly, vec3(1.,.88,.065), .18+.24*charge);
+		vec2 flicker = vec2(.55,.28*sin(clock*7.));
+		jelly += vec3(1.,1.,.79)*(.45+.55*pulse)*
+			(exp(-165.*dot(n.xy-flicker,n.xy-flicker))+exp(-110.*dot(n.xy+flicker,n.xy+flicker)));
+	}
+	if (shape == 3) {
+		float seam = exp(-100.*n.x*n.x);
+		jelly = mix(jelly, vec3(1.,.34,.1), .23+.18*base);
+		if (divisible) {
+			jelly += vec3(1.,.74,.25)*(.4+.15*sin(clock*7.))*seam;
+			jelly += vec3(1.,.91,.73)*exp(-160.*dot(n.xy-vec2(.51,.57),n.xy-vec2(.51,.57)));
+		}
+		jelly += vec3(1.,.79,.44)*separating*.54;
+	}
+	// The slow current identifies a blob with no collectible gem.
+	if (empty_core) {
+		float radius = length(n.xy);
+		float turn = 10.*radius - clock*2.8;
+		float curl = dot(n.xy,vec2(cos(turn),sin(turn)));
+		jelly += tint*.6*exp(-140.*curl*curl-5.*radius*radius);
+	}
 	ALBEDO = OUTPUT_IS_SRGB ? jelly : pow(jelly,vec3(2.2));
 }

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>RocketMan Arcade · Guida al game design</title>
+  <link rel="icon" href="../../assets/ui/items/arc_ray.svg">
+  <link rel="stylesheet" href="arcade.css">
+  <script defer src="../../design/generated/arcade.js"></script>
+  <script defer src="arcade.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#spedizione"><img alt="" src="../../assets/ui/items/arc_ray.svg">RocketMan <small>ARCADE</small></a>
+    <nav aria-label="Sezioni della guida">
+      <a href="#spedizione">Spedizione</a>
+      <a href="#atlante">Atlante</a>
+      <a href="#blob">Blob</a>
+      <a href="#creature">Creature</a>
+      <a href="#gemme">Gemme</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#cintura">Cintura</a>
+      <a href="#pericoli">Pericoli</a>
+      <a href="#idee">Idee</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Attiva JavaScript per esplorare mappe e tabelle offline.</noscript>
+  <section id="spedizione">
+    <div class="hero">
+      <img src="arcade-ocra.webp" alt="L’esploratore e Robbie escono dalla nave sulle terrazze di Ocra." width="1280" height="720">
+      <div>
+        <span class="kicker">Guida al game design</span>
+        <h1>Il ritorno <br>alla nave<span>.</span></h1>
+        <p>Porta a bordo tutti e <strong>tre gli animali</strong> del pianeta e deposita in totale <strong><span data-field="goal"></span> Lumen</strong>. Puoi fare più viaggi. Scegli quando rischiare un’altra galleria e quando rientrare con Robbie.</p>
+        <a class="cta" href="#atlante">Esplora l’atlante <span>↓</span></a>
+      </div>
+    </div>
+    <div class="cards">
+      <article>
+        <img alt="" class="icon" src="../../assets/ui/items/biosonar.svg">
+        <h3>Segui il segnale</h3>
+        <p>Scendi dalla scala e scava verso il segnale dorato del Biosonar. Avvicinati con la visuale libera per scoprire un animale. Se fugge, segui la scia.</p>
+      </article>
+      <article>
+        <img alt="" class="icon" src="../../assets/ui/items/bubble_pack.svg">
+        <h3>Una bolla, un posto</h3>
+        <p>Gas e animali condividono il carico. Con <strong>Bolle 1/1</strong> e il gas in viaggio, la creatura resta nella grotta. Vai al portello e premi <kbd>E</kbd> per depositare gratis.</p>
+      </article>
+      <article>
+        <img alt="" class="icon" src="../../assets/ui/items/ship_workshop.svg">
+        <h3>Prepara il ritorno</h3>
+        <p>Alla nave puoi spendere i Lumen senza perdere i progressi dell’obiettivo. Studia un compagno o migliora gli strumenti per aprire un ingresso del lago.</p>
+      </article>
+    </div>
+    <details>
+      <summary>Comandi della spedizione</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Azione</th><th>Tastiera e mouse</th><th>Controller</th></tr></thead>
+        <tbody>
+          <tr><td>Muoversi, nuotare e salire</td><td>WASD o frecce</td><td>Leva sinistra</td></tr>
+          <tr><td>Saltare e volare</td><td>Tieni premuto Spazio</td><td>A</td></tr>
+          <tr><td>Scattare</td><td>Ctrl</td><td>RB</td></tr>
+          <tr><td>Usare lo strumento</td><td>Clic sinistro</td><td>X</td></tr>
+          <tr><td>Cambiare strumento</td><td>1–5 o clic sull’icona. B o clic destro per scorrere</td><td>B</td></tr>
+          <tr><td>Usare un oggetto della <a href="#cintura">cintura</a></td><td>Z, X, C o clic sul posto</td><td>RT + X, RT + Y, RT + B</td></tr>
+          <tr><td>Far esplodere le bombe normali</td><td>Q, Invio o clic centrale</td><td>LB</td></tr>
+          <tr><td>Costruire un cubo</td><td>Tieni Shift e premi il clic sinistro</td><td>LT + X</td></tr>
+          <tr><td>Allungare una scala</td><td>L</td><td>Y</td></tr>
+          <tr><td>Entrare nella nave</td><td>E</td><td>View / Back</td></tr>
+          <tr><td>Pausa e scelta del pianeta</td><td>Esc</td><td>Start</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </section>
+  <section id="atlante">
+    <div class="row">
+      <h2>Atlante delle spedizioni</h2>
+      <div class="switch" id="planets" role="group" aria-label="Pianeta"></div>
+    </div>
+    <article class="chart">
+      <div class="row" aria-live="polite"><h3 id="site"></h3><span id="counts"></span></div>
+      <p id="route"></p>
+      <div class="row controls">
+        <label><input id="actors" type="checkbox" checked> Blob</label>
+        <label><input id="holes" type="checkbox"> Tane</label>
+        <label><input id="reveal" type="checkbox"> Svela animali, varchi e cuore</label>
+        <label><input id="zoom" type="checkbox"> Ingrandisci</label>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="Mappa scorrevole">
+        <canvas width="1664" height="880" aria-label="Sezione del pianeta" aria-describedby="route counts"></canvas>
+      </div>
+      <div id="legend" class="row"></div>
+      <p class="note" id="map-note"></p>
+    </article>
+    <p>La griglia mostra il pianeta all’atterraggio. Ogni cella misura un metro. Rimuovere il terreno fa cadere animali terrestri, blob a terra e diamanti, sposta gli spruzzi delle cascate e ridistribuisce i liquidi.</p>
+    <details>
+      <summary>Come aprire il lago e raggiungere Echofin</summary>
+      <p>Il guscio nero attorno al lago è indistruttibile. Per superarlo scegli se acquistare un potenziamento o studiare un compagno e portarlo in missione. Entrambi i percorsi costano <span data-field="study"></span> Lumen. Un varco aperto resta accessibile per tutta la spedizione.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Pianeta</th><th>Ingresso sinistro</th><th>Ingresso destro</th></tr></thead>
+        <tbody id="gates"></tbody>
+      </table></div>
+    </details>
+  </section>
+  <section id="blob">
+    <span class="kicker">Fauna ostile</span>
+    <h2>I blob e i loro attacchi</h2>
+    <p>Ogni blob arriva da una tana. Anche quelli già in giro hanno la stessa probabilità del <strong><span data-field="chance"></span>%</strong> di portare una gemma. Qualsiasi specie può custodire tutti e cinque i colori. Guarda il nucleo per conoscere il <a href="#gemme">valore del premio</a>. Il vortice indica un nucleo vuoto.</p>
+    <div class="scroll panel" tabindex="0" aria-label="Confronto dei tipi di blob">
+      <table class="blobs">
+        <thead><tr><th>Blob</th><th>Prima dell’attacco</th><th>Attacco</th></tr></thead>
+        <tbody id="blob-rows"></tbody>
+      </table>
+    </div>
+    <div class="cards two">
+      <article>
+        <img alt="" class="icon" src="../../assets/ui/items/blob_fissure.svg">
+        <h3>Il passaggio si ripopola</h3>
+        <p>Eliminare l’ultimo membro della famiglia vale <span data-field="points"></span> punti. Dopo <span data-field="rest"></span> s la tana può riaprirsi. Tra 3 e 8 m, con visuale libera, osserva il foro nella parete. Il nuovo blob si gonfia in <span data-field="birth"></span> s.</p>
+        <p>Puoi colpire il blob appena spunta, anche durante i due rimbalzi. Diventa pericoloso solo alla fine dell’uscita.</p>
+      </article>
+      <article>
+        <img alt="" class="icon" src="../../assets/ui/items/blob_coral.svg">
+        <h3>Corallo si divide</h3>
+        <p>Allontanati durante i primi 0,4 s. Lo scattista attacca basso e il saltatore parte dopo. Segui il nucleo, perché la gemma passa a un solo erede per divisione.</p>
+        <p>Il piccolo che porta la gemma nell’ultima generazione la libera appena lo sconfiggi, anche se i fratelli sono ancora vivi.</p>
+      </article>
+    </div>
+    <details><summary>Confronta le generazioni del Corallo</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Fase</th><th>Massimo per famiglia</th><th>Taglia</th><th>Velocità di pattuglia</th><th>Dove</th></tr></thead>
+        <tbody id="generations"></tbody>
+      </table></div>
+      <p>Lo scattista si abbassa per 0,25 s e recupera per 1 s. Il saltatore aspetta altri 0,45 s, si allunga per 0,32 s e recupera per 1,4 s. Se il soffitto è troppo basso, rimanda il salto.</p>
+    </details>
+    <details>
+      <summary>Come si riapre una tana</summary>
+      <p>Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta piccolo, si gonfia e si assesta con due rimbalzi. Diventa pericoloso alla fine del preavviso.</p>
+      <p>La tana richiede un dislivello massimo di 4,5 m. Puoi interrompere l’uscita avvicinandoti o nascondendoti finché vedi soltanto le schegge. Per bloccare la tana chiudila con un cubo, allagala o togli l’appoggio ai blob terrestri. Al portello, sulla scala fissa e sotto la cascata le tane restano inattive.</p>
+    </details>
+  </section>
+  <section id="creature">
+    <span class="kicker">Quattro specie giocabili · Tre per sito</span>
+    <h2>Creature e abilità</h2>
+    <p>Raggiungi la creatura con un posto libero per farla entrare in bolla. Dopo il deposito, lo studio costa <strong><span data-field="study"></span> Lumen</strong>. Scegli <strong>Porta in missione</strong> per attivare il potere e far volare il compagno al tuo fianco. I tre compagni possono seguirti insieme. Le loro abilità si sommano e non occupano bolle.</p>
+    <div class="cards pets" id="pets"></div>
+    <details><summary>Catalogo illustrato delle 36 specie</summary>
+      <p>La tavola mostra i concept e i pianeti d’origine del progetto esteso. Solo le quattro specie qui sopra sono presenti nelle spedizioni Arcade. Le loro destinazioni e abilità possono differire dal catalogo.</p>
+      <a href="../../assets/design/concepts/creatures-36-alien.png" target="_blank" rel="noopener">Apri la tavola originale ↗</a>
+      <div class="gallery" id="gallery"></div>
+    </details>
+  </section>
+  <section id="gemme">
+    <span class="kicker">Economia della spedizione</span>
+    <h2>Gemme e Lumen</h2>
+    <p>Premi <kbd>Esc</kbd> per controllare i valori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i Lumen che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
+    <p>Alla nascita, ogni famiglia ha il <strong><span data-field="chance"></span>%</strong> di probabilità di portare una gemma. Il gioco estrae il colore con un peso inversamente proporzionale al valore. Un blu è cinque volte più probabile di un verde. A ogni divisione del Corallo un solo figlio eredita il premio.</p>
+    <div class="scroll panel" tabindex="0" aria-label="Probabilità delle gemme">
+      <table class="rates">
+        <thead><tr><th>Gemma</th><th>Rarità</th><th>Valore</th><th>Peso</th><th>Se il nucleo è pieno</th><th>Su tutte le nascite</th></tr></thead>
+        <tbody id="gem-rates"></tbody>
+      </table>
+    </div>
+    <p class="note" id="gem-average"></p>
+    <article class="yield">
+      <span class="kicker">Simulatore</span>
+      <h3>Quanto vale un viaggio?</h3>
+      <div class="cards">
+        <label>Celle idonee scavate <output id="mined-count" for="mined"></output>
+          <input type="range" min="0" max="200" value="50" id="mined">
+        </label>
+        <label>Famiglie di blob sconfitte <output id="family-count" for="families"></output>
+          <input type="range" min="0" max="100" value="10" id="families">
+        </label>
+        <div aria-live="polite"><strong id="expected-income"></strong><div id="income-parts"></div></div>
+      </div>
+      <p class="note">La stima presuppone uno scavo uniforme e il rientro con tutti i premi. Le gemme libere si aggiungono a parte. Ogni rinascita vale un nuovo sorteggio. I frammenti di un Corallo contano insieme come una famiglia.</p>
+    </article>
+    <details>
+      <summary>Riserve iniziali dei tre pianeti</summary>
+      <p id="vein-rule"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Pianeta</th><th>Blu liberi</th><th>Vene blu</th><th>Vene d’oro</th><th>Lumen da scavo</th><th>Famiglie iniziali</th><th>Lumen attesi dai primi blob</th></tr></thead>
+        <tbody id="gem-planets"></tbody>
+      </table></div>
+      <p class="note">Le quantità iniziali descrivono l’intera mappa. Le vene vicine alla nave rientrano nella quota. I premi dei blob che rinascono si sommano durante il gioco.</p>
+    </details>
+  </section>
+  <section id="laboratorio">
+    <span class="kicker">A bordo</span>
+    <h2>Laboratorio e attrezzatura</h2>
+    <p>Il laboratorio spende prima i Lumen degli altri colori per conservare i blu da costruzione. Gli acquisti lasciano invariati i progressi della missione e i conteggi delle <a href="#gemme">gemme raccolte</a>.</p>
+    <div class="cards">
+      <article><img alt="" class="icon" src="../../assets/ui/items/gas_intake.svg"><h3>Aspira il gas</h3>
+        <p>Premi <kbd>3</kbd> e tieni premuto il clic sinistro. Segui il bordo della nube mentre si ritira. Puoi aspirare in sicurezza finché resti fuori e rabboccare la bolla con lo stesso colore anche a carico pieno.</p></article>
+      <article><img alt="" class="icon" src="../../assets/ui/items/gas_bubble_violet.svg"><h3>Converti in laboratorio</h3>
+        <p>Il gas dello stesso colore si somma tra i viaggi. Ogni <strong>100% di gas + <span data-field="gas"></span> Lumen</strong> produce una bomba di quel colore. Il gas avanzato resta in deposito.</p></article>
+      <article><img alt="" class="icon" src="../../assets/ui/items/gas_bomb_violet.svg"><h3>Trova la bomba viola</h3>
+        <p>Esci dalla nave e premi <kbd>5</kbd> o clicca sull’icona <strong id="violet-mode"></strong>. Tieni premuto il clic sinistro o <kbd>X</kbd> sul controller, mira e rilascia. Le scorte sono separate dalle quattro cariche normali.</p></article>
+    </div>
+    <h3>Selezione rapida</h3>
+    <div class="row keys" id="quick-slots"></div>
+    <p>Puoi anche cliccare sull’icona dello strumento. <kbd>B</kbd> segue l’ordine impostato in laboratorio. I numeri restano fissi.</p>
+    <p>Il lanciatore resta color metallo per la bomba normale con la miccia. Premi <kbd>Q</kbd> per farla esplodere. Con il gas la fascia si illumina di <strong>verde</strong> o di <strong>fucsia</strong> secondo il colore scelto.</p>
+    <p>Le bombe a gas rilasciano all’atterraggio una nube che dura <strong>4 secondi</strong>. Non puoi aspirarla. La nube lascia intatti terreno, animali e blob. Gli <a href="#idee">effetti proposti dal Designer</a> sono ancora da provare.</p>
+    <h3>Potenziamenti in Lumen</h3>
+    <p>Ogni prezzo vale per il passaggio dal livello precedente. I valori mostrano l’equipaggiamento senza compagni.</p>
+    <div class="scroll panel" tabindex="0" aria-label="Tabella dei potenziamenti">
+      <table><thead id="levels"></thead><tbody id="tools"></tbody></table>
+    </div>
+    <details><summary>Carico da 1 a 10 bolle</summary><div class="scroll"><table id="slots"></table></div></details>
+    <details><summary>Rocce, costruzioni e scavo</summary>
+      <p><strong>Raggio.</strong> Il primo strato solido ferma ogni impulso. I diamanti liberi lasciano passare il colpo. La pietra richiede due impulsi iniziali o uno con il raggio potenziato. La roccia compatta a strati richiede almeno il livello 2.</p>
+      <p><strong>Bombe.</strong> La breccia ramata cede solo con l’esplosione. Tieni premuto per aumentare la gittata, rilascia per lanciare, premi <kbd>Q</kbd> per far esplodere anche in volo. Il nucleo nero e la base di atterraggio beige restano intatti.</p>
+      <p><strong>Passerelle.</strong> Tieni premuto <kbd>Shift</kbd> e mira in una cella libera e asciutta. Un clic acquista un cubo per un diamante blu. Romperlo non restituisce nulla.</p>
+      <p><strong>Scale.</strong> Ogni pressione di <kbd>L</kbd> aggiunge gratis un tratto dal basso, senza rimuovere i precedenti. Puoi prolungare una scala anche in volo sopra una pozza.</p>
+    </details>
+  </section>
+  <section id="cintura">
+    <span class="kicker">Laboratorio · Cintura</span>
+    <h2>Tre posti per i consumabili</h2>
+    <p>Apri <strong>Cintura</strong> in laboratorio. Ogni oggetto che fabbrichi va nel primo posto libero. Puoi avere più copie dello stesso oggetto, ma un solo Richiamo alla volta. I tre posti della cintura lasciano libere tutte le bolle per il gas e gli animali.</p>
+    <div class="cards" id="belt-recipes"></div>
+    <h3>Come usare gli oggetti</h3>
+    <p>In missione clicca su un posto sotto le armi o usa il comando corrispondente. I tasti seguono la posizione dell’oggetto sulla cintura.</p>
+    <div class="row keys" id="belt-keys">
+      <span>Posto 1 <kbd>Z</kbd> o <kbd>RT + X</kbd></span>
+      <span>Posto 2 <kbd>X</kbd> o <kbd>RT + Y</kbd></span>
+      <span>Posto 3 <kbd>C</kbd> o <kbd>RT + B</kbd></span>
+    </div>
+    <p>In laboratorio clicca su un posto occupato per riporre l’oggetto a bordo. Puoi equipaggiarlo di nuovo gratis. Se perdi l’ultimo cuore conservi i consumabili inutilizzati. Cambiando pianeta riparti da zero.</p>
+    <p><a href="#pozioni">Esplora le ricette proposte per i tre pianeti</a> e confronta i costi per una cintura completa.</p>
+  </section>
+  <section id="pericoli">
+    <span class="kicker">Durante la spedizione</span>
+    <h2>Cuori, ossigeno e tuta</h2>
+    <p>Hai <strong>3 cuori divisi in 12 quarti</strong>. Quando subisci un colpo, la parte persa lampeggia e hai 1,8 secondi di protezione. L’ultimo cuore pulsa. La cattura di un animale lascia invariata la salute.</p>
+    <p><img src="../../assets/ui/items/arcade_heart.svg" width="32" height="32" alt="" style="vertical-align:middle"> <strong>Un cuore bonus per mappa.</strong> Toccalo per recuperare fino a un cuore. A salute piena resta sul posto. Il magnete lo ignora. Una volta preso, ricompare solo in una nuova spedizione.</p>
+    <div class="cards">
+      <article><h3>Urti e scariche</h3><p>Un piccolo di Corallo toglie <strong>¼ di cuore</strong>. Un blob adulto o lo sputo acido del Verde tolgono <strong>½ cuore</strong>. L’acido sporca anche la tuta. Una scarica dell’Elettrico costa <strong>1 cuore</strong>.</p></article>
+      <article><h3>Casco sommerso</h3><p>In acqua o acido hai <span data-field="oxygen"></span> s di aria. Robbie avvisa al 30%. A zero perdi un cuore, poi un altro ogni tre secondi. Risali con Spazio. Sott’acqua puoi usare solo le bombe.</p></article>
+      <article><h3>Jetpack</h3><p>Si ricarica ovunque quando non dà spinta, anche in aria e in immersione. Se sei a secco, tieni premuto Spazio o A. Riparti alla prima tacca. In acqua o acido il motore si accende dopo l’emersione. Per salire più in alto puoi aspettare a galla la ricarica completa.</p><p>Il contatto con gas o acido sporca la tuta. Al 100% il jetpack consuma il 65% in più e sale il 20% più lentamente. Lavati sotto una cascata o rientra alla nave. Il portello pulisce la tuta gratis e lascia invariati i cuori.</p></article>
+    </div>
+    <p><strong>Robbie</strong> spiega i primi incontri e ricorda i consigli già letti durante la spedizione. Se l’aria scarseggia o tocchi una nube mentre raccogli gas, dà la precedenza al pericolo e riprende la spiegazione delle bolle appena possibile.</p>
+    <p><strong>Se perdi l’ultimo cuore</strong>, riparti dalla nave. Perdi il contenuto delle bolle e i cristalli ancora in viaggio. Ritrovi le creature nelle loro tane. Restano le gallerie scavate, i depositi a bordo, gli studi e i potenziamenti della spedizione.</p>
+  </section>
+  <section id="idee">
+    <span class="kicker">Proposte da provare · Fuori dal gioco attuale</span>
+    <h2>Due gas, due strategie</h2>
+    <p>Immagina di tornare alla nave con l’unica bolla occupata. Un gruppo di blob blocca il corridoio. Dove lanceresti il gas per aprirti un varco?</p>
+    <div class="scroll panel" tabindex="0" aria-label="Effetti proposti per le bombe a gas">
+      <table id="gas-ideas">
+        <thead><tr><th scope="col">Bersaglio</th>
+          <th scope="col"><img alt="" src="../../assets/ui/items/gas_bomb_green.svg">Verde · Richiama e stimola</th>
+          <th scope="col"><img alt="" src="../../assets/ui/items/gas_bomb_violet.svg">Viola · Calma e rallenta</th>
+        </tr></thead>
+        <tbody id="gas-targets"></tbody>
+      </table>
+    </div>
+    <p>Le pareti fermerebbero il richiamo. La base, il nucleo, la breccia e i varchi del lago manterrebbero le proprie regole. Su Nox si trova solo gas viola, quindi ogni animale deve restare raggiungibile senza esca verde.</p>
+    <h2>Nuovi pericoli per pianeta</h2>
+    <p>Prima prova con un incontro per pianeta. Il passaggio deve avere una soluzione con l’attrezzatura iniziale. Il gas potrebbe dare un vantaggio, come attirare una creatura o calmare una pianta.</p>
+    <div id="proposals"></div>
+    <p>Restano da valutare anche le incompatibilità tra compagni e i materiali che reagiscono al gas.</p>
+    <div id="pozioni">
+      <span class="kicker">Proposta del Designer · Ricette da provare</span>
+      <h2>Una perla, due preparazioni</h2>
+      <p>Sei riemerso da un pozzo di Nox con una sola perla mnemonica. Puoi usarla per tornare alla nave con il prossimo carico oppure per recuperare tre cuori nel momento peggiore. Quale dose prepari?</p>
+      <p>Qui puoi confrontare le nuove ricette e i cinque oggetti proposti. <a href="#cintura">I tre consumabili in gioco</a> costano ancora solo Lumen. I materiali provengono dal <a href="resources.md">catalogo di design</a> e le modalità di raccolta sono ipotesi per Arcade.</p>
+      <div id="recipe-planets" class="switch" role="group" aria-label="Pianeta delle ricette"></div>
+      <div id="recipe-sources" class="cards two" aria-live="polite"></div>
+      <p id="recipe-gas"></p>
+      <div class="scroll panel" tabindex="0" aria-label="Ricette proposte per singola dose">
+        <table class="doses">
+          <thead><tr><th>Consumabile</th><th>In gioco oggi</th><th>Prezzo proposto</th><th>Ingredienti per dose</th><th>Effetto</th></tr></thead>
+          <tbody id="dose-rows"></tbody>
+        </table>
+      </div>
+      <article class="budget">
+        <h3>Quanto costa riempire la cintura?</h3>
+        <p>Simula una spesa sui primi 50 Lumen raccolti. Un potenziamento iniziale o lo studio di una specie costano 5 Lumen ciascuno.</p>
+        <div class="cards" id="dose-picker">
+          <label>Posto 1<select id="dose-1"></select></label>
+          <label>Posto 2<select id="dose-2"></select></label>
+          <label>Posto 3<select id="dose-3"></select></label>
+        </div>
+        <output id="dose-total" for="dose-1 dose-2 dose-3"></output>
+      </article>
+      <details>
+        <summary>Come provare la raccolta con una sola bolla</summary>
+        <p><strong>Prima prova su Ocra.</strong> Scava la prima vena chiara, aspira almeno il 25% di una nube viola e torna alla nave. Con 8 Lumen puoi preparare una dose di Mimetismo. Decidi se usarla per raggiungere il cactus in fiore o conservarla per il ritorno con un animale.</p>
+        <p>I campioni solidi viaggerebbero insieme ai cristalli a rischio. Il gas occuperebbe una bolla. Al portello potresti depositare gli ingredienti in viaggi diversi e al laboratorio spenderesti soltanto la quantità richiesta per ogni dose. Le nubi delle bombe resterebbero inutilizzabili.</p>
+        <p>Prevediamo due fonti rare per mappa, una accessibile prima del varco del lago. Ogni fonte offre un campione garantito. Se muori prima del deposito, il campione torna alla fonte. Dopo il deposito la fonte si esaurisce per la spedizione. Nessuna creatura viene consumata e ogni percorso resta completabile senza pozioni.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="wrap row"><span>RocketMan Arcade · La campagna classica è separata e si apre da Esc.</span><a href="#spedizione">Torna in alto ↑</a></footer>
+</body>
+</html>

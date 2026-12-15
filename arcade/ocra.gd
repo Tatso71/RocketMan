@@ -30,8 +30,8 @@ var springs := Waterworks.new()
 var ladders: MeshInstance3D
 var pets: Array[Node3D] = []
 var enemies: Array[Blob] = []
+var openings: Array[Blob.Opening] = []
 var queued := {}
-var shift_held := false
 var wait_fire_release := false
 var pad_id := -1
 var shake := 0.0
@@ -87,11 +87,24 @@ func _ready() -> void:
 	buddy = actor("robbie")
 	for f in s.friends:
 		pets.append(actor(f.kind))
-	for e in s.enemies:
-		var node := Blob.new(e.kind)
+	for kind in s.blobs.slots:
+		var node := Blob.new(kind)
+		node.hide()
 		add_child(node)
-		e.index = enemies.size()
 		enemies.append(node)
+	var outcrops := Facets.new()
+	for f in s.blobs.fissures:
+		if f.origin.y>=0.:
+			terrain.outcrop(outcrops,f.origin)
+		var opening := Blob.Opening.new(f,terrain.fissure_material(f.origin))
+		add_child(opening)
+		openings.append(opening)
+	if not outcrops.points.is_empty():
+		var rock := StandardMaterial3D.new()
+		rock.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		rock.vertex_color_use_as_albedo = true
+		rock.cull_mode = BaseMaterial3D.CULL_DISABLED
+		outcrops.finish(self,"Surface rock",rock)
 	_start_passage(false)
 
 func draw_ladders() -> void:
@@ -140,7 +153,6 @@ func pause_run(value: bool) -> void:
 	audio.pause_music(value)
 	hud.selected = 0
 	queued.clear()
-	shift_held = false
 	hud.building = false
 	hud.pointing = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -151,6 +163,7 @@ func board() -> void:
 		_start_passage(true)
 
 func _start_passage(inward: bool) -> void:
+	s.belt.reset_effects()
 	entering = inward
 	passage_time = 0.
 	passenger_starts.clear()
@@ -159,6 +172,7 @@ func _start_passage(inward: bool) -> void:
 	pause_run(false)
 	if inward:
 		hud.started = true
+		hud.advice.reset_trip()
 	hud.in_transit = true
 	hud.toast_time = 0.
 	hud.trail.clear()
@@ -191,20 +205,16 @@ func advance_passage(dt: float) -> void:
 	var spring := sin(bump*34.)*exp(-8.*bump)*(1.-smoothstep(.85,1.,u))
 	var click := maxf(0.,u-.93)
 	vista.cabin.passage(open,.043*spring*s.facing,.057*spring+.018*sin(PI*click/.07))
+	if entering and s.stain>0. and last<.48 and u>=.48:
+		hud.spray(Vector2(Map.SHAFT,1.18),18,Color("cafff9"),2.6,7.,false)
+		audio.play("clean")
 	if last<.72 and u>=.72:
 		audio.play("hatch",.76,-12.)
 	if last<.93 and u>=.93:
 		audio.play("latch")
 	var t := s.time+passage_time
-	var closeup := smoothstep(0.,.48,u if entering else 1.-u)
-	var zoom := 1.+1.06*closeup
-	var focus := center.lerp(Vector2(Map.SHAFT,1.56),closeup)
-	camera.position = Vector3(focus.x,focus.y,28)
-	camera.size = 12.6/zoom
-	vista.follow(focus,t)
-	hud.scale = Vector2.ONE*zoom
-	hud.position = hud.CENTER*(1.-zoom)
-	hud.update_frame(dt,focus)
+	vista.follow(center,t)
+	hud.update_frame(dt,center)
 	_cross_sill(t,u)
 	_passengers(t,u)
 	if u>=1.:
@@ -225,6 +235,10 @@ func _cross_sill(t: float, u: float) -> void:
 	var impact := maxf(0.,u-(.49 if entering else .83))
 	var landing := .59*sin(impact*39.)*exp(-19.*impact)
 	hero.hatch_pose(t,s.facing,entering,turn,walk,landing)
+	if entering and s.stain>0.:
+		var tint := s.suit_tint()
+		tint.a *= 1.-smoothstep(.48,.72,u)
+		hero.set_stain(tint)
 	lamp.position = hero.position+Vector3(0,.44,1.3)
 
 func _passengers(t: float, u: float) -> void:
@@ -254,23 +268,23 @@ func _passengers(t: float, u: float) -> void:
 
 func _finish_passage() -> void:
 	hud.in_transit = false
-	hud.scale = Vector2.ONE
-	hud.position = Vector2.ZERO
 	hud.bubble_scale = 1.
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
-	camera.size = 12.6
 	s.pos = Rush.START
 	s.buddy = Vector2(buddy.position.x,buddy.position.y)
 	s.grounded = true
 	if entering:
 		var cargo := s.cargo_used()
 		var value := s.risk_lumen()
+		var washed := s.stain>0.
 		s.dock()
 		hero.hide()
 		pause_run(true)
 		hud.page = "lab"
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %d Lumen"%[bubbles,value] if cargo or value else ""
+		if washed:
+			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
@@ -283,6 +297,27 @@ func reorder(index: int, step: int) -> void:
 
 func select(index: int) -> void:
 	if hud.in_transit:
+		return
+	if hud.page=="belt":
+		if index==0:
+			hud.page = "lab"
+			hud.selected = Instruments.Lab.BELT
+			hud.notice = ""
+		elif index<=Rush.Belt.RECIPES.size():
+			var kind: String = Rush.Belt.RECIPES.keys()[index-1]
+			var slot := s.belt.slots.find("")
+			var stocked: bool = s.belt.stock[kind]>0
+			if s.belt.equip(s,kind):
+				var key: String = "RT + "+Rush.Belt.PAD[slot] if hud.pad else Rush.Belt.KEYS[slot]
+				var cost := "Dalla scorta" if stocked else "−%d Lumen"%Rush.Belt.RECIPES[kind].cost
+				hud.notice = "%s in cintura   ·   %s   ·   Usa con %s"%[Rush.Belt.RECIPES[kind].name,cost,key]
+				audio.play("upgrade")
+			else:
+				hud.notice = s.belt.issue(s,kind)
+		else:
+			var slot := index-1-Rush.Belt.RECIPES.size()
+			hud.notice = "Oggetto riposto a bordo. Puoi riagganciarlo gratis." if s.belt.store(s,slot) else "Posto libero. Scegli un oggetto qui sotto."
+		hud.queue_redraw()
 		return
 	if hud.page=="order":
 		if index==0:
@@ -307,13 +342,19 @@ func select(index: int) -> void:
 				hud.notice = Rush.NAMES[kind]+"   ·   "+s.ability(kind)+"   ·   Seleziona per aggiungere alla squadra"
 			else:
 				hud.notice = "Ti mancano %d Lumen per lo studio" % (Rush.STUDY_COST-s.lumen)
+		elif index==Instruments.Lab.BELT:
+			hud.page = "belt"
+			hud.selected = 1
+			hud.notice = ""
 		elif index==16:
 			hud.page = "order"
 			hud.selected = 1
 		elif index>=14:
 			var color := index-13
 			if s.convert_gas(color):
-				hud.notice = "Bomba a gas %s pronta   ·   −%d Lumen"%["verde" if color==1 else "viola",Rush.GAS_COST]
+				hud.advice.prepared = color
+				var shortcut := "B" if hud.pad else str(Rush.GAS+color)
+				hud.notice = "%s ×%d    ·    −%d Lumen    ·    In missione seleziona con %s"%[Rush.MODES[Rush.GAS+color-1],s.gas_ammo[color],Rush.GAS_COST,shortcut]
 				audio.play("upgrade")
 			elif s.gas_bank[color]<Rush.FULL_VIAL:
 				hud.notice = "Gas %s   ·   Manca il %d%% per una bomba"%["verde" if color==1 else "viola",Rush.FULL_VIAL-s.gas_bank[color]]
@@ -388,8 +429,14 @@ func toggle_audio() -> void:
 
 func _queue_fire(modifier: bool) -> void:
 	queued.fire = true
-	if modifier or shift_held:
+	if modifier or Input.is_key_pressed(KEY_SHIFT):
 		queued.cube = hud.world_pointer()
+
+func _use_slot(slot: int) -> void:
+	queued.belt = slot
+	wait_fire_release = true
+	queued.erase("fire")
+	queued.erase("cube")
 
 func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
@@ -409,6 +456,16 @@ func _input(event: InputEvent) -> void:
 						else:
 							select(i)
 					return
+		elif not hud.building and hud.belt_at(event.position)>=0:
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+				_use_slot(hud.belt_at(event.position))
+			hud.pointing = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif not hud.building and hud.tool_at(event.position)>=0:
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+				_change_mode(hud.tool_at(event.position))
+			hud.pointing = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		elif event is InputEventMouseMotion and s.mode==Rush.SUCTION and not hud.building:
 			hud.pointing = true
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -431,10 +488,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey:
 		hud.pad = false
 		if event.keycode==KEY_SHIFT and not menu:
-			shift_held = event.pressed
 			hud.pointer = get_viewport().get_mouse_position()
 			hud.pointing = false
-			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if shift_held else Input.MOUSE_MODE_VISIBLE
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if event.pressed else Input.MOUSE_MODE_VISIBLE
 			return
 	else:
 		return
@@ -461,6 +517,8 @@ func _input(event: InputEvent) -> void:
 			var dy := int(k in [KEY_DOWN,KEY_S] or b==JOY_BUTTON_DPAD_DOWN)-int(k in [KEY_UP,KEY_W] or b==JOY_BUTTON_DPAD_UP)
 			if hud.page=="lab" and (dx or dy):
 				hud.selected = Instruments.Lab.navigate(hud.selected,dx,dy)
+			elif hud.page=="belt" and (dx or dy):
+				hud.selected = Instruments.Lab.belt_navigate(hud.selected,dx,dy)
 			elif hud.page=="order" and dx:
 				reorder(hud.selected,dx)
 			elif dy:
@@ -470,11 +528,17 @@ func _input(event: InputEvent) -> void:
 		board()
 	elif k == KEY_SPACE or b == JOY_BUTTON_A:
 		queued.jump = true
-	elif k in [KEY_F,KEY_1] or b == JOY_BUTTON_X:
-		_queue_fire(event is InputEventKey and event.shift_pressed)
+	elif k>=KEY_1 and k<=KEY_5:
+		_change_mode(k-KEY_1)
+	elif k in [KEY_Z,KEY_X,KEY_C]:
+		_use_slot([KEY_Z,KEY_X,KEY_C].find(k))
+	elif b in [JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_B] and Input.get_joy_axis(pad_id,JOY_AXIS_TRIGGER_RIGHT)>.5:
+		_use_slot([JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_B].find(b))
+	elif b == JOY_BUTTON_X:
+		_queue_fire(false)
 	elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_Q] or b == JOY_BUTTON_LEFT_SHOULDER:
 		queued.pop = true
-	elif k in [KEY_B,KEY_3] or b == JOY_BUTTON_B:
+	elif k == KEY_B or b == JOY_BUTTON_B:
 		_change_mode()
 	elif k == KEY_L or b == JOY_BUTTON_Y:
 		queued.ladder = true
@@ -496,18 +560,23 @@ func controls() -> void:
 	if movement==Vector2.ZERO:
 		movement = stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	var click := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	var fire := queued.has("fire") or click or down(KEY_F,KEY_1,JOY_BUTTON_X)
+	var fire := queued.has("fire") or click or (pad_id>=0 and Input.is_joy_button_pressed(pad_id,JOY_BUTTON_X))
 	var dash := queued.has("dash")
 	var jump := down(KEY_SPACE,KEY_SPACE,JOY_BUTTON_A)
 	var aim := stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y)
 	var trigger := hud.pad and pad_id>=0 and Input.get_joy_axis(pad_id,JOY_AXIS_TRIGGER_LEFT)>.5
-	hud.building = shift_held or Input.is_key_pressed(KEY_SHIFT) or trigger
+	# A release can be consumed by another window. Only the click itself
+	# keeps a snapshot of the modifier until the next simulation tick.
+	var was_building := hud.building
+	hud.building = Input.is_key_pressed(KEY_SHIFT) or trigger
+	if was_building and not hud.building and not hud.pointing:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cube := Vector2.INF
 	if hud.building or queued.has("cube"):
 		if trigger:
 			var offset := aim*Rush.ARC_RANGE if aim!=Vector2.ZERO else Vector2(s.facing*2.,0)
 			hud.pointer = hud.screen(s.pos+offset)
-		elif not input_disabled and Input.mouse_mode!=Input.MOUSE_MODE_HIDDEN:
+		elif hud.building and not input_disabled and Input.mouse_mode!=Input.MOUSE_MODE_HIDDEN:
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		cube = queued.get("cube",hud.world_pointer())
 		aim = cube.floor()+Vector2(.5,.5)-s.pos
@@ -519,7 +588,14 @@ func controls() -> void:
 		fire = false
 	else:
 		wait_fire_release = false
-	if not cube.is_finite() and (click or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
+	if queued.has("select"):
+		s.select_mode(queued.select)
+		fire = false
+	if queued.has("belt"):
+		s.winding = 0.
+		s.belt.use(s,queued.belt)
+		fire = false
+	if not cube.is_finite() and ((click and fire) or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
 	elif aim==Vector2.ZERO and (fire or dash):
 		aim = movement
@@ -531,9 +607,17 @@ func controls() -> void:
 		return
 	s.tick(STEP,movement,aim,queued.has("jump"),jump,fire,queued.has("cycle"),dash,queued.has("pop"),queued.has("ladder"),cube)
 	queued.clear()
+	if s.belt.arriving:
+		center = s.pos+Vector2(.65*s.facing,1.10)
+		board()
 
-func _change_mode() -> void:
-	queued.cycle = true
+func _change_mode(index := -1) -> void:
+	queued.erase("cycle")
+	queued.erase("select")
+	if index<0:
+		queued.cycle = true
+	else:
+		queued.select = index
 	wait_fire_release = true
 	queued.erase("fire")
 	queued.erase("cube")
@@ -546,48 +630,57 @@ func _process(dt: float) -> void:
 		advance_passage(minf(dt,.06))
 		return
 	frame_time += minf(dt,0.12)
-	while frame_time>=STEP and not s.ended:
+	while frame_time>=STEP and not s.ended and not hud.in_transit:
 		frame_time -= STEP
 		controls()
-	render_run(dt)
+	if not hud.in_transit:
+		render_run(dt)
 
 func consume() -> void:
+	springs.sync_bursts(s.gas_bursts,s.world,not s.changed.is_empty())
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
-		springs.update_falls(s.world)
+		springs.update_terrain(s.world)
 		s.changed.clear()
 	for e in s.events:
 		hud.effect(e)
 		audio.cue(e.kind,s.time)
 		match e.kind:
 			"mode":
+				if e.value!=Rush.GAS+hud.advice.prepared-1:
+					hud.advice.prepared = 0
 				hud.toast = Rush.MODES[e.value]
 				if e.value==Rush.SUCTION:
-					hud.toast += "   ·   Tieni premuto %s e segui la nube"%("X" if hud.pad else "F o clic")
-				elif e.value!=Rush.RAY:
-					hud.toast += "   ·   Tieni premuto %s e rilascia"%("X" if hud.pad else "F o clic")
+					hud.toast += "   ·   Tieni premuto %s e segui la nube"%("X" if hud.pad else "il clic sinistro")
+				elif e.value==Rush.NORMAL:
+					hud.toast += "   ·   %s per farla esplodere"%("LB" if hud.pad else "Q")
+				elif e.value>=Rush.GAS:
+					hud.toast += "   ·   Nube all’atterraggio" if s.gas_ammo[e.value-Rush.GAS+1] else "   ·   Creala nel laboratorio"
 				hud.toast_time = 2.
 			"sample":
 				hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%("verde" if e.value==1 else "viola")
 				hud.toast_time = 2.4
-			"full","gas_release","no_ammo":
-				hud.toast = {"full":"Carico pieno   ·   Torna alla nave",
-					"no_ammo":"Gas esaurito   ·   B cambia strumento","gas_release":"Prova gas   ·   Solo effetto visivo"}[e.kind]
+			"full":
+				hud.advice.blocked()
+			"gas_release","no_ammo":
+				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.
 			"ladder":
-				draw_ladders()
-				hud.toast = "Scala rimossa" if e.value<0 else "Scala   ·   Sali e scendi con ↑ e ↓"
-				if e.value>0 and s.levels.ladder==1:
-					hud.toast = "Scala da 1 blocco   ·   ↑ ↓   ·   Potenziala a bordo"
-				if e.value==0:
-					hud.toast = "Costruisci la scala in un passaggio scavato"
+				if e.value>0:
+					draw_ladders()
+					hud.toast = "Scala +%d   ·   %s per allungarla   ·   ↑ ↓"%[e.value,"Y" if hud.pad else "L"]
+				else:
+					hud.toast = "Scala completa" if s.has_ladder() else "Serve un passaggio asciutto"
 				hud.toast_time = 1.65
-			"stained":
-				if e.value:
-					hud.robbie_time = hud.ROBBIE_SECONDS
 			"clean":
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
 				hud.toast_time = 1.65
+			"heal":
+				hud.belt_message = "Energia al massimo   ·   3 cuori" if e.value>1. else ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"][roundi(e.value*4.)]
+				hud.belt_until = s.time+1.5
+			"belt":
+				hud.belt_message = e.value
+				hud.belt_until = s.time+1.8
 			"friend":
 				hud.toast = "%s è in bolla. Scopri la sua abilità a bordo" % Rush.NAMES[e.value]
 				hud.toast_time = 3.2
@@ -604,11 +697,14 @@ func consume() -> void:
 				hud.toast_time = 1.0
 			"hurt","burst":
 				shake = 0.17
-			"impact","pop":
+				if e.kind=="hurt":
+					hud.flash_damage(e.value)
+			"impact","pop","split":
 				shake = maxf(shake,0.065)
-				if e.kind=="pop":
+				if e.kind!="impact":
 					enemies[e.value.index].hide()
 			"win","out":
+				hud.advice.reset_trip()
 				audio.pause_music(true)
 				hud.selected = 0
 				hud.hi_score = maxi(hud.hi_score,s.score)
@@ -629,6 +725,8 @@ func render_run(dt: float) -> void:
 	hero.position.z = -.45 if hero.climbing else 0.
 	hero.swimming = s.swimming
 	hero.clog = s.stain
+	hero.set_cloak(s.belt.cloak>0.)
+	cast.sync_belt(hero,s.belt.slots,s.belt.cloak>0.)
 	hero.set_stain(s.suit_tint())
 	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
@@ -643,7 +741,7 @@ func render_run(dt: float) -> void:
 	var span: float = .68+.38*hero.intake_open
 	hero.turbine.scale = Vector3(1.,span,span)
 	hero.turbine.rotation.x += dt*(1.+hero.intake_open*14.)
-	audio.intake(s.intake.collecting and not s.ended and not hud.paused,s.intake.pressure)
+	audio.intake(s.intake.collecting and not s.ended and not hud.paused,float(s.intake.fill)/Rush.FULL_VIAL)
 	hud.exhaust(dt,hero.jets)
 	arc_light.visible = s.charge>0.0
 	arc_light.position = Vector3(s.endpoint.x,s.endpoint.y,1.3)
@@ -670,8 +768,11 @@ func render_run(dt: float) -> void:
 		blob.visible = onscreen(e.p)
 		if blob.visible:
 			blob.pose(s.time,e)
+	for opening in openings:
+		opening.visible = onscreen(opening.source.origin)
 	hud.toast_time = maxf(0,hud.toast_time-dt)
-	hud.robbie_time = 0. if hud.in_transit or s.washing or s.stain<=0. else maxf(0.,hud.robbie_time-dt)
+	if not hud.in_transit and not hud.paused and not s.ended:
+		hud.advice.update(s,dt)
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)

@@ -250,6 +250,34 @@ func _cube(pos: Vector2i) -> void:
 		_rock_data[i] = Vector2(Map.BLUE_CUBE,0.)
 
 
+func _depth(p: Vector2) -> float:
+	return smoothstep(5.5,23.,-p.y+sin(p.x*.56)*2.25)
+
+func _bedrock(ochre: float, basalt: float, depth: float) -> Color:
+	var surface := Color("a13d34").lerp(Color("e8773d"),ochre)
+	return surface.lerp(Color("57396b").lerp(Color("525499"),basalt),depth)
+
+func _night_rock(tone: float) -> Color:
+	return Color("17204a").lerp(Color("473977" if _planet=="Nox" else "285787"),tone)
+
+func outcrop(g: Facets, mouth: Vector2) -> void:
+	var stone := _bedrock(.45,0.,0.) if _planet=="Ocra" else _night_rock(.77)
+	var side := 1. if sin(mouth.x*7.)>0. else -1.
+	g.origin = Vector3(mouth.x,0,-3.96)
+	g.orb(Vector3(.04*side,.31,0),Vector3(.81,mouth.y+.25,.54),stone,7)
+	g.orb(Vector3(-.57*side,.11,.08),Vector3(.57,.48,.42),stone.darkened(.24),5)
+	g.orb(Vector3(.64*side,.06,.12),Vector3(.36,.33,.32),stone.lightened(.07),6)
+
+# Freshly chipped faces expose the same stone as the surrounding blocks.
+func fissure_material(at: Vector2) -> ShaderMaterial:
+	var edge := _bedrock(.56,.35,_depth(at)) if _planet=="Ocra" else _night_rock(.83)
+	var stone := ShaderMaterial.new()
+	stone.shader = preload("res://arcade/rock/fissure.gdshader")
+	stone.set_shader_parameter("bedrock",Vector3(edge.r,edge.g,edge.b))
+	stone.set_shader_parameter("moss",_planet=="Viridia")
+	stone.set_shader_parameter("basalt",_planet=="Nox")
+	return stone
+
 func _block(pos: Vector2i, kind: int) -> void:
 	if kind==Map.BLUE_CUBE:
 		_cube(pos)
@@ -260,10 +288,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	for i in 4:
 		center += _junction(pos + CORNERS[i],i,wall,pts)*.25
 	_rng.seed = hash(pos) + 6201
-	var depth := smoothstep(5.5,23., -center.y + sin(center.x*0.56)*2.25)
-	var ochre := Color("a13d34").lerp(Color("e8773d"), _rng.randf())
-	var basalt := Color("57396b").lerp(Color("525499"), _rng.randf())
-	var body := ochre.lerp(basalt,depth)
+	var depth := _depth(Vector2(center.x,center.y))
+	var body := _bedrock(_rng.randf(),_rng.randf(),depth)
 	if kind == 2:
 		body = Color("803233").lerp(Color("3f3567"),depth)
 	elif wall:
@@ -273,7 +299,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = body.lerp(Color("f36c30"),0.25)
 	if _planet!="Ocra":
 		var nox := _planet=="Nox"
-		body = Color("17204a").lerp(Color("473977" if nox else "285787"),_rng.randf())
+		body = _night_rock(_rng.randf())
 		if wall:
 			body = Color("080f2b").lerp(Color("181649" if nox else "0e3150"),_rng.randf())
 		elif kind==Map.STONE:

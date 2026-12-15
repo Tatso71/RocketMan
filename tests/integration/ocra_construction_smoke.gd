@@ -21,6 +21,12 @@ func key(code: Key, pressed := true) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.pressed = pressed
+	if code == KEY_SHIFT:
+		game.input_disabled = false
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		game.input_disabled = true
+		return
 	send(event)
 
 func step(count := 1) -> void:
@@ -56,6 +62,14 @@ func run() -> void:
 	await process_frame
 	game.advance_passage(game.PASSAGE_SECONDS)
 	var s = game.s
+	var diamond := Vector2(-2.5,.28)
+	s.loot.append({"p":diamond,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
+	game.render_run(game.STEP)
+	point(diamond)
+	click()
+	step()
+	check(s.charge>0. and s.endpoint.x>diamond.x and s.loot.any(func(g): return g.p.is_equal_approx(diamond)),"click a low diamond and fire past it")
+	s.loot.pop_back()
 	s.pos = Vector2(-2.5,s.HALF.y)
 	s.buddy = s.pos+Vector2(-1.65,.46)
 	for x in range(-2,3):
@@ -70,16 +84,13 @@ func run() -> void:
 	step()
 	check(s.dug==dug and not s.world.solid(Vector2(-1.5,-.5)),"no mining or placement without blue")
 	for i in 8:
-		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":1})
+		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
 	step()
 	for x in range(-2,2):
 		var p := Vector2(x+.5,-.5)
 		point(p)
 		check(game.hud.world_pointer().distance_to(p)<.001,"pointer follows moving camera")
-		if x%2==0:
-			click()
-		else:
-			key(KEY_F)
+		click()
 		step(10)
 		check(s.world.solid(p),"walkway extends from the near edge")
 	point(Vector2(2.5,-.5))
@@ -97,6 +108,54 @@ func run() -> void:
 	key(KEY_SHIFT,false)
 	step()
 	check(not game.hud.building and s.world.solid(Vector2(-.5,1.5)),"quick Shift click creates the intended above-ground cell")
+	key(KEY_SHIFT)
+	step()
+	check(game.hud.building,"can build again")
+	# Release while another view consumes input, as when returning from another window.
+	var release := InputEventKey.new()
+	release.keycode = KEY_SHIFT
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	step()
+	check(not game.hud.building,"no stale construction preview after a missed Shift release")
+	key(KEY_SHIFT)
+	key(KEY_ESCAPE)
+	key(KEY_SHIFT,false)
+	key(KEY_ESCAPE)
+	step()
+	check(not game.hud.building,"release during pause returns to normal")
+	s.charge = 0.
+	key(KEY_F)
+	step()
+	check(s.charge==0. and s.winding==0.,"F is unbound")
+	s.gas_ammo[2] = 1
+	s.move_mode(4,-1)
+	key(KEY_2)
+	step()
+	check(s.mode==s.NORMAL,"2 selects normal bombs")
+	key(KEY_5)
+	step()
+	check(s.mode==s.GAS+1 and s.winding==0.,"5 selects purple regardless of cycle order")
+	game.hud.pointer = game.hud.tool_rect(s.NORMAL).get_center()
+	click()
+	step()
+	check(s.mode==s.NORMAL and s.winding==0.,"click selects normal without throwing")
+	game.hud.pointer = game.hud.tool_rect(s.GAS+1).get_center()
+	click()
+	step()
+	check(s.mode==s.GAS+1 and s.winding==0. and s.gas_ammo[2]==1,"click selects purple without spending")
+	await snap("selezione-viola")
+	point(s.pos+Vector2.RIGHT)
+	click()
+	step(35)
+	check(s.bombs==4 and s.gas_ammo[2]==0 and s.gas_bursts.size()==1,"purple cloud uses its own ammo")
+	await snap("nube-viola")
+	step(240)
+	check(s.gas_bursts.is_empty() and game.springs._bursts.is_empty(),"temporary vapour clears")
+	key(KEY_1)
+	step()
+	check(s.mode==s.RAY and s.charge==0.,"1 selects without firing")
 	key(KEY_CTRL)
 	step()
 	check(s.boost>0.,"Ctrl dashes")

@@ -7,7 +7,7 @@ const INK := Color("07172b")
 const CREAM := Color("fff3d4")
 const YELLOW := Color("ffd461")
 const COLLECTION := Rect2(945,17,316,93)
-const ROBBIE_SECONDS := 4.5
+const Advice = preload("res://arcade/robbie_advice.gd")
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
@@ -15,6 +15,9 @@ var cube_icon: Texture2D
 var ladder_icon: Texture2D
 var tool_icons := {}
 var mode_icons: Array[Texture2D] = []
+var belt_icons := {}
+var belt_message := ""
+var belt_until := 0.
 var gas_icon: Texture2D
 var drop_icon: Texture2D
 var air_icon: Texture2D
@@ -27,7 +30,10 @@ var pad := false
 var muted := false
 var toast := ""
 var toast_time := 0.0
-var robbie_time := 0.
+var advice := Advice.new()
+var _heart_shapes: Array[PackedVector2Array] = [PackedVector2Array()]
+var _before_hit := 0.
+var _hit_time := -1.
 var hi_score := 0
 var started := false
 var hint_time := 0.0
@@ -38,6 +44,7 @@ var selected := 0
 
 func _ready() -> void:
 	super()
+	_prepare_hearts()
 	font.font_names = PackedStringArray(["Segoe UI","DejaVu Sans"])
 	font.font_weight = 700
 	heavy.font_names = PackedStringArray(["Segoe UI Black","Arial Black","DejaVu Sans"])
@@ -52,6 +59,8 @@ func _ready() -> void:
 	air_icon = Icons.texture("air_supply")
 	for icon in Rush.MODE_ICONS:
 		mode_icons.append(Icons.texture(icon))
+	for key in Rush.Belt.RECIPES:
+		belt_icons[key] = Icons.texture(Rush.Belt.RECIPES[key].icon)
 	for tool in Rush.TOOLS:
 		tool_icons[tool] = Icons.texture(Rush.TOOL_ICONS[tool])
 
@@ -81,15 +90,37 @@ func panel(rect: Rect2, r: float) -> void:
 	box(rect.grow(-3),r-3,INK)
 	box(rect.grow(-5),r-5,NAVY)
 
-func heart(p: Vector2, filled: bool) -> void:
+func _prepare_hearts() -> void:
 	var shape := PackedVector2Array()
 	for i in 41:
 		var a := TAU*i/40
-		shape.append(p+Vector2(pow(sin(a),3)*16,-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))))
-	fill_shape(shape, Color("ff5251") if filled else Color("273d52"))
-	stroke(shape, Color("ffad84") if filled else Color("496177"),1.7)
-	if filled:
-		stroke_arc(p+Vector2(-7.3,-4.5),5.2,3.55,5.25,10,Color("ffedce"),2.8)
+		shape.append(Vector2(pow(sin(a),3)*16,-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))))
+	# Precompute the three partial silhouettes once, from left to right.
+	for edge in [-8.,0.,8.]:
+		var mask := PackedVector2Array([Vector2(-20,-20),Vector2(edge,-20),Vector2(edge,20),Vector2(-20,20)])
+		_heart_shapes.append(Geometry2D.intersect_polygons(shape,mask)[0])
+	_heart_shapes.append(shape)
+
+func flash_damage(previous: float) -> void:
+	_before_hit = previous
+	_hit_time = s.time
+
+func heart(p: Vector2, index: int) -> void:
+	var quarters := clampi(roundi(4.*(s.hearts-index)),0,4)
+	var before := clampi(roundi(4.*(_before_hit-index)),0,4)
+	var flash := 1.-smoothstep(.06,.42,s.time-_hit_time) if before>quarters else 0.
+	var beat := pow(maxf(0.,sin(s.time*6.)),4.) if index==0 and s.hearts<=1. and quarters>0 else 0.
+	draw_set_transform(p,0.,Vector2.ONE*(1.+.09*flash+.06*beat))
+	var outline := _heart_shapes[4]
+	if quarters<4:
+		fill_shape(outline,Color("273d52"))
+	if flash>0.:
+		fill_shape(_heart_shapes[before],Color("273d52").lerp(Color("ffdab0"),flash))
+	if quarters>0:
+		fill_shape(_heart_shapes[quarters],Color("ff5251"))
+		stroke_arc(Vector2(-7.3,-4.5),5.2,3.55,4.32 if quarters==1 else 5.25,10,Color("ffedce"),2.8)
+	stroke(outline,Color("ffad84") if quarters else Color("496177"),1.7)
+	draw_set_transform(Vector2.ZERO)
 
 func helmet(p: Vector2) -> void:
 	var tint := s.suit_tint()
@@ -177,16 +208,16 @@ func _draw() -> void:
 		disc(pointer,2,YELLOW)
 	panel(Rect2(24,18,214,65),30)
 	helmet(Vector2(54,50))
-	for i in 3:
-		heart(Vector2(117+i*42,41), i<s.hearts)
-	for i in 5:
+	for i in Rush.MAX_HEARTS:
+		heart(Vector2(117+i*42,41),i)
+	for i in Rush.FUEL_BARS:
 		var r := Rect2(102+i*24,64,21,9)
 		box(r,3,Color("2e4862"))
-		var pct := clampf(5*s.fuel-i,0,1)
+		var pct := clampf(Rush.FUEL_BARS*s.fuel-i,0,1)
 		if pct > 0.08:
 			r.size.x *= pct
-			box(r,minf(3,r.size.x*.4),MINT)
-			if s.grounded and pct<1.:
+			box(r,minf(3,r.size.x*.4),YELLOW if s.jet_restarting else MINT)
+			if not s.thrust and pct<1.:
 				box(Rect2(r.end.x-2,r.position.y,2,r.size.y),1,Color.WHITE)
 	_collection()
 	if not s.ended and not paused:
@@ -202,44 +233,17 @@ func _draw() -> void:
 			_stain_meter()
 		if s.oxygen<1. or s.submerged:
 			_air_meter()
-		if s.submerged and s.oxygen<=Rush.AIR_WARNING:
-			_robbie_warning("Manca l’ossigeno!","Nuota verso la superficie","o cerca una sacca d’aria.")
-		elif robbie_time>0. and not s.washing:
-			_robbie_warning("Jetpack intasato!","Spinge meno e consuma di più.","Lava la tuta sotto una cascata.")
-		var p := Vector2(57,659)
-		panel(Rect2(18,620,78,78),39)
-		var tool := cube_icon if building else (drop_icon if s.swimming and s.mode==Rush.RAY else mode_icons[s.mode])
-		draw_texture_rect(tool,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
-		panel(Rect2(94,631,158,62),24)
-		title(Rush.MODES[s.mode],Vector2(172,648),16,MINT,0,false)
-		if s.mode==Rush.SUCTION:
-			var pressure := s.intake.pressure
-			var protected := s.squad.has("sporello")
-			var warning := pressure>=Rush.Intake.WARNING and not protected
-			var needle := Color("ff6440") if pressure>=.85 else YELLOW
-			var text := "Filtro attivo" if protected else ("Rischio!" if warning else "Risucchio")
-			title(text,Vector2(169,666),13,needle if warning else CREAM,0,false)
-			box(Rect2(123,676,90,6),3,INK)
-			if pressure>.04:
-				box(Rect2(123,676,90*pressure,6),3,needle if warning else MINT)
-		else:
-			var count: int = s.gas_ammo[s.mode-Rush.GAS+1] if s.mode>=Rush.GAS else s.bombs
-			orb(Vector2(126,671),11,.2)
-			title("×%d"%count,Vector2(162,670),19)
-			if s.mode<Rush.GAS and s.bombs+s.active_bombs()<s.MAGAZINE:
-				stroke_arc(Vector2(126,671),15,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,3)
-		var keys := [[223,"B"],[77,"X" if pad else "F"]]
-		if not s.swimming:
-			panel(Rect2(259,637,54,54),26)
-			draw_texture_rect(ladder_icon,Rect2(265,641,42,42),false)
-			keys.append([297,"Y" if pad else "L"])
-		for a in keys:
-			box(Rect2(a[0]-11,678,23,22),6,CREAM)
-			title(a[1],Vector2(a[0],688),15,NAVY,0,false)
-		if s.boost_wait>0:
-			stroke_arc(Vector2(57,659),34,-PI/2,-PI/2+TAU*(1-s.boost_wait/0.95),36,MINT,3)
-		if building:
-			var action := "X  Posa cubo" if pad else "Clic o F  Posa cubo"
+		if not advice.topic.is_empty():
+			var lines := advice.lines(s,pad)
+			_robbie_warning(lines[0],lines[1],lines[2])
+		_tool_bar()
+		_belt_bar()
+		if s.belt.recall>0.:
+			hint("Richiamo   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
+		elif s.time<belt_until:
+			hint(belt_message,YELLOW)
+		elif building:
+			var action := "X  Posa cubo" if pad else "Clic  Posa cubo"
 			var status := action if issue.is_empty() else issue
 			hint("%s    ·    %d blu per cubo    ·    %d disponibili"%[status,Rush.CUBE_COST,s.blue_available],MINT if issue.is_empty() else Color("ffaaa0"))
 		elif s.intake.held:
@@ -249,16 +253,22 @@ func _draw() -> void:
 				hint("Carico pieno   ·   Torna alla nave",YELLOW)
 			elif not s.intake.collecting:
 				hint("Segui la nube   ·   Portata %.2f m"%s.vacuum_reach(),MINT)
-			elif s.intake.pressure>=Rush.Intake.WARNING and not s.squad.has("sporello"):
-				hint("Il gas risale!   ·   Rilascia o allontanati",YELLOW)
 			else:
 				var gas := "verde" if s.intake.color==1 else "viola"
 				hint("Gas %s   ·   Bolla al %d%%"%[gas,s.intake.fill],Rush.GAS_TINT[s.intake.color].lightened(.4))
 		elif s.winding>0.:
 			if s.mode>=Rush.GAS:
-				hint("Prova gas   ·   Solo effetto visivo",YELLOW)
+				hint("Rilascia per lanciare   ·   Nube all’atterraggio",YELLOW)
 			else:
 				hint("Rilascia X per lanciare" if pad else "Rilascia per lanciare",YELLOW)
+		elif s.swimming and not s.submerged and s.placed.is_empty():
+			var prefix := "Acido!   ·   " if s.acid>0 else ""
+			var action := "Tieni %s per decollare"%("A" if pad else "Spazio")
+			hint(prefix+"Jetpack %d%%   ·   "%floori(100.*s.fuel)+action,YELLOW if s.fuel<Rush.RESTART_FUEL else MINT)
+		elif s.mode>=Rush.GAS and s.gas_ammo[s.mode-Rush.GAS+1]==0:
+			hint(toast if toast_time>0. else "Scorta esaurita   ·   Crea altre bombe a bordo",YELLOW)
+		elif s.mode>=Rush.GAS:
+			hint("Tieni premuto %s e rilascia   ·   Nube all’atterraggio"%("X" if pad else "il clic sinistro"),Rush.GAS_TINT[s.mode-Rush.GAS+1].lightened(.45))
 		elif s.near_gate>=0:
 			hint(s.gate_hint(),YELLOW)
 		elif s.at_ship() and not started:
@@ -281,7 +291,7 @@ func _draw() -> void:
 		elif not s.placed.is_empty():
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
 		elif not started or hint_time<5:
-			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "F  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
+			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
 		elif hint_time < 10:
 			hint("Porta a bordo 3 amici e %d Lumen"%Rush.GOAL,YELLOW)
 		elif s.has_ladder():
@@ -366,10 +376,113 @@ func _wash_feedback() -> void:
 		segment(tag+Vector2(-30,8),tag+Vector2(50,8),Color("365673"),4)
 		segment(tag+Vector2(-30,8),tag+Vector2(-30+80*progress,8),MINT,4)
 
+func tool_rect(mode: int) -> Rect2:
+	return Rect2(24+mode*57,549,52,60)
+
+func tool_at(point: Vector2) -> int:
+	for mode in Rush.MODES.size():
+		if tool_rect(mode).has_point(point):
+			return mode
+	return -1
+
+func belt_rect(slot: int) -> Rect2:
+	return Rect2(24+slot*95,638,90,60)
+
+func belt_at(point: Vector2) -> int:
+	for i in Rush.Belt.SIZE:
+		if belt_rect(i).has_point(point):
+			return i
+	return -1
+
+func _belt_bar() -> void:
+	panel(Rect2(14,621,302,86),20)
+	box(Rect2(117,613,96,23),10,INK)
+	title("CINTURA",Vector2(165,624),13,MINT,0,false)
+	for i in Rush.Belt.SIZE:
+		var kind: String = s.belt.slots[i]
+		var r := belt_rect(i)
+		var p := r.get_center()
+		var focus := not pad and not building and r.has_point(pointer)
+		var edge := YELLOW if focus else (Color("41617e") if kind.is_empty() else Color("50bcbc"))
+		box(r,12,edge)
+		box(r.grow(-2),10,INK)
+		if kind.is_empty():
+			title("+",p-Vector2(0,8),22,Color("6987a5"),0,false)
+		else:
+			draw_texture_rect(belt_icons[kind],Rect2(p-Vector2(14,27),Vector2(39,39)),false)
+		var key: String = "RT+"+Rush.Belt.PAD[i] if pad else Rush.Belt.KEYS[i]
+		var w := 35 if pad else 19
+		box(Rect2(r.position-Vector2(1,1),Vector2(w,19)),5,YELLOW if focus else CREAM)
+		title(key,r.position+Vector2(w*.5-1,8),11 if pad else 14,INK,0,false)
+		var caption: String = "Libero" if kind.is_empty() else Rush.Belt.RECIPES[kind].short
+		title(caption,p+Vector2(0,18),13,Color("a7b9cc") if kind.is_empty() else CREAM,0,false)
+	if s.belt.cloak>0. or s.belt.recall>0.:
+		var at := screen(s.pos)
+		var recall := s.belt.recall>0.
+		var tint := Color("ceb6ff") if recall else MINT
+		var progress := 1.-s.belt.recall/Rush.Belt.RECALL_SECONDS if recall else s.belt.cloak/Rush.Belt.CLOAK_SECONDS
+		if recall:
+			halo(at,75.,Color(tint,.45))
+			stroke_arc(at,49.,0.,TAU,48,INK,5.)
+			stroke_arc(at,49.,-PI/2,-PI/2+TAU*progress,48,tint,3.)
+			for j in 3:
+				var phase := fposmod(progress*4.+j/3.,1.)
+				var pos := at+Vector2(0,37.-phase*74.)
+				segment(pos-Vector2(21,0),pos+Vector2(21,0),Color(tint,sin(phase*PI)*.65),2.)
+		else:
+			var tag := at-Vector2(0,64)
+			box(Rect2(tag-Vector2(78,15),Vector2(156,30)),12,INK)
+			title("Mimetismo   %.1f s"%s.belt.cloak,tag-Vector2(0,2),14,tint,0,false)
+			segment(tag+Vector2(-65,10),tag+Vector2(-65+130*progress,10),tint,2.)
+
+func _tool_bar() -> void:
+	panel(Rect2(14,510,302,110),22)
+	var name_text: String = "Cubo azzurro" if building else Rush.MODES[s.mode]
+	title(name_text,Vector2(103,529),17,MINT,0,false)
+	title("B  Cambia",Vector2(257,529),14,CREAM,0,false)
+	for mode in Rush.MODES.size():
+		var r := tool_rect(mode)
+		var p := r.get_center()
+		var active := mode==s.mode and not building
+		var empty: bool = mode>=Rush.GAS and not s.gas_ammo[mode-Rush.GAS+1]
+		var wet := s.swimming and mode in [Rush.RAY,Rush.SUCTION]
+		var tint := YELLOW if active else Color("476183")
+		box(r,12,tint)
+		box(r.grow(-2),10,Color("224d65") if active else INK)
+		var icon := cube_icon if building and mode==Rush.RAY else mode_icons[mode]
+		draw_texture_rect(icon,Rect2(p-Vector2(19,23),Vector2(38,38)),false,Color(1.,1.,1.,.4 if empty or wet else 1.))
+		if not pad:
+			box(Rect2(r.position-Vector2(1,2),Vector2(17,18)),5,tint if active else CREAM)
+			title(str(mode+1),r.position+Vector2(7,6),13,INK,0,false)
+		var text := ""
+		if mode==Rush.NORMAL:
+			text = "×%d"%s.bombs
+			if s.bombs+s.active_bombs()<s.MAGAZINE:
+				stroke_arc(p-Vector2(0,4),19,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,2)
+		elif mode>=Rush.GAS:
+			text = "×%d"%s.gas_ammo[mode-Rush.GAS+1]
+		elif wet:
+			text = "—"
+		elif mode==Rush.RAY:
+			text = "Cubo" if building else "Raggio"
+			if s.boost_wait>0.:
+				stroke_arc(p-Vector2(0,4),19,-PI/2,-PI/2+TAU*(1-s.boost_wait/.95),30,MINT,2)
+		else:
+			text = "Aspira"
+			if active and (s.intake.collecting or s.intake.sealed):
+				text = "%d%%"%s.intake.fill
+		title(text,p+Vector2(0,20),15 if mode==Rush.NORMAL or mode>=Rush.GAS else 12,Color("a7b9cc") if empty else CREAM,0,false)
+	if not s.swimming:
+		panel(Rect2(322,640,52,52),23)
+		draw_texture_rect(ladder_icon,Rect2(329,646,38,38),false)
+		box(Rect2(354,678,23,22),6,CREAM)
+		title("Y" if pad else "L",Vector2(365,688),15,NAVY,0,false)
+
 func hint(text: String, color := CREAM) -> void:
 	var w := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+46
-	box(Rect2(640-w*.5,650,w,40),18,Color("0a1a31ec"))
-	title(text,Vector2(640,669),17,color,0,false)
+	var x := maxf(640.,388.+w*.5)
+	box(Rect2(x-w*.5,650,w,40),18,Color("0a1a31ec"))
+	title(text,Vector2(x,669),17,color,0,false)
 
 func guidance() -> void:
 	var placed: Array[Vector2] = []
@@ -446,7 +559,9 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 
 func labels() -> Array:
 	if page=="lab":
-		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi"]
+		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi","Cintura"]
+	if page=="belt":
+		return ["Laboratorio"]+Rush.Belt.RECIPES.keys()+s.belt.slots
 	if page=="order":
 		return ["Laboratorio"]+s.order
 	if page=="planets":
@@ -461,6 +576,8 @@ func labels() -> Array:
 	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica"]
 
 func button(index: int) -> Rect2:
+	if page=="belt":
+		return Lab.belt_button(index)
 	if page=="lab":
 		return Lab.button(index)
 	if page=="order":
@@ -484,11 +601,43 @@ func _order_menu() -> void:
 		title(str(i),Vector2(404,cy),19,ink)
 		draw_texture_rect(mode_icons[mode],Rect2(445,cy-21,42,42),false)
 		title(Rush.MODES[mode],Vector2(608,cy),20,ink)
+		if mode>=Rush.GAS:
+			title("×%d"%s.gas_ammo[mode-Rush.GAS+1],Vector2(748,cy),19,ink)
 		title("↑",Vector2(817,cy),25,ink,0,false)
 		title("↓",Vector2(882,cy),25,ink,0,false)
 	title("↑ ↓  Seleziona     ← →  Sposta     Esc  Indietro",Vector2(640,649),15,MINT,0,false)
 
+func _defeat() -> void:
+	var quarters := roundi(s.last_hearts*4.)
+	var before := ["","Ti restava un quarto di cuore.","Ti restava mezzo cuore.",
+		"Ti restavano tre quarti di cuore.","Ti restava un cuore."]
+	var loss := ["","l’ultimo quarto di cuore","l’ultimo mezzo cuore","gli ultimi tre quarti di cuore","l’ultimo cuore"]
+	title(before[quarters],Vector2(640,236),22,Color("ffb29f"),0,false)
+	title(s.death_cause,Vector2(640,266),20,CREAM,0,false)
+	title("e hai perso "+loss[quarters]+".",Vector2(640,290),20,CREAM,0,false)
+	var crystals := "1 cristallo" if s.lost_crystals==1 else "%d cristalli"%s.lost_crystals
+	var bubbles := "1 bolla" if s.lost_bubbles==1 else "%d bolle"%s.lost_bubbles
+	title("Persi in viaggio     ·     "+crystals+"     ·     "+bubbles,Vector2(640,326),17,YELLOW,0,false)
+	title("%d punti    ·    %d blocchi    ·    Record %d"%[s.score,s.dug,hi_score],Vector2(640,552),17,MINT,0,false)
+
+func _gem_prices() -> void:
+	panel(Rect2(970,146,288,334),23)
+	title("Valore per gemma",Vector2(1114,176),20,MINT)
+	var y := 219.
+	for kind in Rush.Gems.TIERS:
+		var tier: Dictionary = Rush.Gems.TIERS[kind]
+		jewel(Vector2(1002,y),14.,1.1,kind)
+		title(tier.name,Vector2(1068,y-8),17,CREAM)
+		title(tier.rarity,Vector2(1068,y+10),13,Color("b4d7ee"),0,false)
+		title("%d Lumen"%tier.lumen,Vector2(1192,y),16,YELLOW)
+		y += 45.
+	segment(Vector2(990,425),Vector2(1238,425),Color("375774"),1.5)
+	title("%d Lumen a rischio"%s.risk_lumen(),Vector2(1114,450),16,MINT,0,false)
+
 func menu() -> void:
+	if page=="belt":
+		Lab.draw_belt(self)
+		return
 	if page=="lab":
 		Lab.draw(self)
 		return
@@ -498,28 +647,27 @@ func menu() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
 	title(s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper(),Vector2(640,141),19,MINT,0,false)
-	var caption := ("Squadra al completo!" if s.won else "Riproviamo?") if s.ended else "Pausa"
+	var caption := ("Squadra al completo!" if s.won else "Energia esaurita") if s.ended else "Pausa"
 	if page=="planets":
 		caption = "Scegli il pianeta"
 	title(caption,Vector2(640,194),39,YELLOW,4)
-	title("%d punti    •    %d blocchi" % [s.score,s.dug],Vector2(640,242),18,CREAM,0,false)
+	if not s.ended or s.won or page=="planets":
+		title("%d punti    •    %d blocchi" % [s.score,s.dug],Vector2(640,242),18,CREAM,0,false)
 	if page=="planets":
 		title("Scegli dove iniziare una nuova spedizione.",Vector2(640,279),19,MINT,0,false)
 		title("Ripartirai senza cristalli, studi o potenziamenti.",Vector2(640,313),16,CREAM,0,false)
 	elif s.ended:
 		if s.won:
 			title("%d Lumen     /     %d amici     /     %d blob" % [s.gems,s.joined.size(),s.popped],Vector2(640,287),22)
+			title("Record della sessione    %d"%hi_score,Vector2(640,332),19,MINT,0,false)
 		else:
-			title("Persi in viaggio",Vector2(640,269),17,MINT)
-			var crystals := "1 cristallo" if s.lost_crystals==1 else "%d cristalli"%s.lost_crystals
-			var bubbles := "1 bolla" if s.lost_bubbles==1 else "%d bolle"%s.lost_bubbles
-			title(crystals+"     ·     "+bubbles,Vector2(640,302),21)
-		title("Record della sessione    %d"%hi_score,Vector2(640,332),19,MINT,0,false)
+			_defeat()
 	else:
-		title("Laboratorio sulla nave     ·     %d Lumen disponibili"%s.lumen,Vector2(640,272),17,MINT,0,false)
+		_gem_prices()
+		title("Saldo sulla nave     ·     %d Lumen"%[s.lumen-s.risk_lumen()],Vector2(640,272),17,MINT,0,false)
 		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
-		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "B  Cambia     Clic o F  Carica e lancia     Q  Esplodi",Vector2(640,322),16,CREAM,0,false)
-		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic o F  Cubo blu    •    In acqua solo bombe",Vector2(640,343),16,MINT,0,false)
+		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "1–5  Seleziona     Clic  Usa     Q  Esplodi bombe normali",Vector2(640,322),16,CREAM,0,false)
+		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic  Cubo blu    •    B  Cambia",Vector2(640,343),16,MINT,0,false)
 	var options := labels()
 	for i in options.size():
 		var rect := button(i)

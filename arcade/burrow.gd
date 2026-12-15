@@ -13,6 +13,9 @@ const SPORES := 9
 const LANDING_PAD := 10
 const BLUE_CUBE := 11
 const Site = preload("res://arcade/sites.gd")
+const Gems = preload("res://arcade/gem_economy.gd")
+const ORES := {GOLD:"gold",CYAN:"blue"}
+const Caverns = preload("res://arcade/caverns.gd")
 enum Tool { RAY, DASH, BOMB }
 const LEFT := -48
 const RIGHT := 48
@@ -44,14 +47,15 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 	planet = destination
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	var seams := {}
 	for x in range(LEFT, RIGHT):
 		for y in range(BOTTOM, 0):
 			var roll := rng.randf()
 			var block := DIRT
-			if roll < 0.045:
-				block = GOLD
-			elif roll < 0.17:
-				block = CYAN
+			# Preserve soft seams and the original breaks in the hard strata.
+			# Their geometry stays fixed when gem prices or quotas change.
+			if roll < .17:
+				seams[Vector2i(x,y)] = true
 			elif roll < 0.41 - y * 0.009:
 				block = STONE
 			if y == -1:
@@ -66,21 +70,57 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 	gas_zones = site.gas_zones
 	for area in gas_zones:
 		pockets.append(GasPocket.new(area))
-	_open(site.rooms)
+	var caves := Caverns.new(site,planet,cells)
+	for c in caves.space:
+		cells.erase(c)
 	for cell: Vector2i in [Vector2i(3,-3),Vector2i(4,-4),Vector2i(-1,-5),Vector2i(0,-6),Vector2i(-10,-5),Vector2i(-8,-10),Vector2i(9,-10),Vector2i(4,-7)]:
 		if cells.has(cell):
 			cells[cell] = CYAN
 	if cells.has(Vector2i(3,-4)):
 		cells[Vector2i(3,-4)] = GOLD
-	_strata(seed_value)
+	_strata(seed_value,seams)
 	_enclose_lake()
 	# The outer feet extend 2.635 m from the centre of the one-metre shaft.
 	for side in [-1,1]:
 		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
 			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
-	liquid = Liquid.new(cells,pools,pool_kinds)
+	_place_veins(rng,seams)
+	var volumes := pools.duplicate()
+	var kinds := pool_kinds.duplicate()
+	for c: Vector2i in caves.submerged:
+		var pool: int = caves.submerged[c]
+		volumes.append(Rect2(Vector2(c),Vector2(1.,minf(1.,pools[pool].end.y-c.y))))
+		kinds.append(pool_kinds[pool])
+	liquid = Liquid.new(cells,volumes,kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
+
+func _place_veins(rng: RandomNumberGenerator, seams: Dictionary) -> void:
+	# Count ordinary underground cells only after the caves, gates and
+	# special materials have been cut. Hand-placed veins share this budget.
+	var eligible := 0
+	var fixed := {CYAN:0,GOLD:0}
+	var available: Array[Vector2i] = []
+	for c: Vector2i in cells:
+		if c.y>=-1 or site.lake.has_point(c):
+			continue
+		var block: int = cells[c]
+		if fixed.has(block):
+			fixed[block] += 1
+		elif block!=DIRT and block!=STONE:
+			continue
+		elif seams.has(c):
+			available.append(c)
+		eligible += 1
+	for block in ORES:
+		var quota := Gems.veins(ORES[block],eligible)
+		assert(quota>=fixed[block] and quota-fixed[block]<=available.size())
+		for i in range(fixed[block],quota):
+			# Draw without replacement using the planet seed, never the loot RNG.
+			var pick := rng.randi_range(0,available.size()-1)
+			cells[available[pick]] = block
+			available[pick] = available.back()
+			available.pop_back()
 
 # A continuous shell stops digging around the two entrances. Both open
 # above the waterline so a player can use the ray and climb back out.
@@ -115,14 +155,8 @@ func open_gate(gate: Vector2i) -> Array[Vector2i]:
 		liquid.wake()
 	return opened
 
-func _open(rooms: Array[Rect2i]) -> void:
-	for r in rooms:
-		for x in range(r.position.x,r.end.x):
-			for y in range(r.position.y,r.end.y):
-				cells.erase(Vector2i(x,y))
-
 # Break up the diggable rock without covering existing open tunnels.
-func _strata(seed_value: int) -> void:
+func _strata(seed_value: int, seams: Dictionary) -> void:
 	var strata := RandomNumberGenerator.new()
 	strata.seed = seed_value+917
 	for y in range(-9,BOTTOM+2,-5):
@@ -135,11 +169,11 @@ func _strata(seed_value: int) -> void:
 				material = CORE
 			for i in strata.randi_range(2,4):
 				var c := start+Vector2i(i,0)
-				if cells.get(c) in [DIRT,STONE]:
+				if not seams.has(c) and cells.get(c) in [DIRT,STONE]:
 					cells[c] = material
 	# Two optional side passages demonstrate each tool near the landing site.
 	for c: Vector2i in [Vector2i(-9,-4),Vector2i(-9,-3),Vector2i(11,-3),Vector2i(11,-4)]:
-		if cells.get(c) in [DIRT,STONE]:
+		if not seams.has(c) and cells.get(c) in [DIRT,STONE]:
 			cells[c] = BRECCIA if c.x<0 else COMPACT
 
 func _update_falls() -> void:
@@ -190,9 +224,8 @@ func rung(c: Vector2i) -> bool:
 func ladder_cell(c: Vector2i) -> bool:
 	return c.x>LEFT and c.x<RIGHT-1 and c.y<0 and c.y>BOTTOM and not cells.has(c) and not wet(Vector2(c)+Vector2(.5,.5))
 
-# Count the whole dry shaft, even if digging joined two existing spans.
-# Build from the floor. The ship ladder never counts towards the limit.
-func toggle_ladder(p: Vector2, limit := 1) -> int:
+# Each press fills the lowest gaps first. Existing rungs cost no steps.
+func extend_ladder(p: Vector2, limit := 1) -> int:
 	var c := Vector2i(p.floor())
 	if c.y>=0 and p.y<1.1:
 		c.y = -1
@@ -201,21 +234,12 @@ func toggle_ladder(p: Vector2, limit := 1) -> int:
 	var bottom := c
 	while ladder_cell(bottom+Vector2i.UP):
 		bottom += Vector2i.UP
-	var free: Array[Vector2i] = []
-	var built: Array[Vector2i] = []
-	while ladder_cell(bottom):
-		if ladders.has(bottom):
-			built.append(bottom)
-		elif not fixed_ladder(bottom):
-			free.append(bottom)
+	var count := 0
+	while ladder_cell(bottom) and (limit==0 or count<limit):
+		if not rung(bottom):
+			ladders[bottom] = true
+			count += 1
 		bottom += Vector2i.DOWN
-	var count := free.size() if limit==0 else mini(free.size(),limit-built.size())
-	if count<=0:
-		for cell in built:
-			ladders.erase(cell)
-		return -built.size()
-	for i in count:
-		ladders[free[i]] = true
 	return count
 
 func solid(p: Vector2) -> bool:

@@ -83,20 +83,24 @@ func test_water_and_a_change_of_tool_cancel_suction_without_firing() -> void:
 	assert_bool(s.flights.is_empty()).is_true()
 	assert_float(s.winding).is_zero()
 
-func test_close_draw_warns_then_stains_and_a_short_release_does_not_reset_the_risk() -> void:
+func test_a_full_vial_from_outside_leaves_the_suit_clean() -> void:
 	var s := _scene()
-	_aim(s,40)
+	s.levels.vacuum = 2
+	s.pos.x = s.world.gas_zones[0].position.x-.1
 	assert_int(s.world.cloud(s.pos)).is_zero()
-	assert_float(s.intake.pressure).is_greater(Rush.Intake.WARNING)
+	_aim(s,270)
+	assert_int(s.gas_cargo[0].amount).is_equal(100)
 	assert_float(s.stain).is_zero()
-	_aim(s,4,false)
-	_aim(s,30)
+	assert_int(s.chemical).is_zero()
+
+func test_only_walking_into_the_cloud_contaminates_during_collection() -> void:
+	var s := _scene()
+	_aim(s,75)
+	assert_float(s.stain).is_zero()
+	s.pos = s.world.gas_zones[0].get_center()
+	_aim(s,4,true,Vector2.RIGHT)
 	assert_float(s.stain).is_greater(0.)
 	assert_int(s.chemical).is_equal(1)
-	var stain := s.stain
-	_aim(s,105,false)
-	assert_float(s.intake.pressure).is_zero()
-	assert_float(s.stain).is_equal(stain)
 
 func test_sporello_protects_the_suit_while_the_filter_slows_contamination() -> void:
 	var baseline := _scene()
@@ -105,7 +109,8 @@ func test_sporello_protects_the_suit_while_the_filter_slows_contamination() -> v
 	filtered.levels.filter = 4
 	protected.squad.append("sporello")
 	for s in [baseline,filtered,protected]:
-		_aim(s,84)
+		s.pos = s.world.gas_zones[0].get_center()
+		_aim(s,30,true,Vector2.RIGHT)
 		assert_int(s.gas_cargo.size()).is_equal(1)
 	assert_float(baseline.stain).is_greater(filtered.stain)
 	assert_float(filtered.stain).is_greater(0.)
@@ -119,13 +124,16 @@ func test_nox_seals_one_violet_vial_per_press_and_preserves_every_remaining_samp
 	s.mode = s.SUCTION
 	s.levels.cargo = 2
 	s.levels.vacuum = 4
-	s.pos = Vector2(6.4,-5.+s.HALF.y)
+	s.pos = Vector2(s.world.gas_zones[0].position.x-.1,-5.+s.HALF.y)
+	assert_int(s.world.cloud(s.pos)).is_zero()
 	_aim(s,260)
 	var pocket := s.world.pockets[0]
+	assert_float(s.stain).is_zero()
 	assert_int(s.gas_cargo.size()).is_equal(1)
 	assert_int(pocket.points.size()).is_equal(53)
 	assert_bool(s.intake.sealed).is_true()
 	_aim(s,2,false)
+	s.pos.x = 6.4
 	_aim(s,210)
 	assert_int(s.gas_cargo.size()).is_equal(2)
 	assert_int(pocket.points.size()).is_zero()

@@ -12,8 +12,8 @@ func _run() -> Rush:
 func _frame(s: Rush) -> void:
 	s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
 
-func _take(s: Rush, value: int) -> void:
-	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"value":value})
+func _take(s: Rush, kind: String) -> void:
+	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":kind})
 	s.update_loot(STEP)
 
 # Disturb a known set of samples to test the density field independently of aiming.
@@ -24,6 +24,29 @@ func _cut(pocket, at: Vector2, radius: float) -> int:
 			indices.append(i)
 	pocket.take(indices,at)
 	return indices.size()
+
+func test_only_a_successful_return_washes_the_suit_without_healing_or_spending() -> void:
+	for color in [1,2]:
+		var s := _run()
+		s.hearts = 1
+		s.stain = 1.
+		s.chemical = color
+		s.acid = color
+		s.cloud_id = color
+		s.intake.held = true
+		s.gas_cargo.append({"color":color,"amount":42})
+		s.pos = Vector2(5.,s.HALF.y)
+		assert_bool(s.dock()).is_false()
+		assert_float(s.stain).is_equal(1.)
+		s.pos = s.START
+		assert_bool(s.dock()).is_true()
+		assert_float(s.stain).is_zero()
+		assert_bool(s.suit_tint()==Color.TRANSPARENT).is_true()
+		assert_int(s.acid+s.chemical+s.cloud_id).is_zero()
+		assert_bool(s.intake.held).is_false()
+		assert_float(s.hearts).is_equal(1.)
+		assert_int(s.lumen).is_zero()
+		assert_int(s.gas_bank[color]).is_equal(42)
 
 func test_each_colour_combines_across_visits_and_costs_two_lumen() -> void:
 	for color in [1,2]:
@@ -135,15 +158,15 @@ func test_gas_and_new_crew_share_the_same_slot_until_docked() -> void:
 
 func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	var s := _run()
-	_take(s,2)
-	_take(s,1)
+	_take(s,"gold")
+	_take(s,"blue")
 	s.gas_cargo.append({"color":2,"amount":100})
 	s.levels.cargo = 2
 	s.joined.mossback = 0
 	s.dock()
 	assert_bool(s.convert_gas(2)).is_true()
-	_take(s,2)
-	_take(s,1)
+	_take(s,"gold")
+	_take(s,"blue")
 	assert_int(s.risk_count()).is_equal(2)
 	assert_int(s.risk_lumen()).is_equal(3)
 	s.pos = Vector2(-1.5, Rush.HALF.y)
@@ -165,14 +188,14 @@ func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	var map := s.world
 	s.respawn()
 	assert_bool(s.world==map and not s.ended and s.at_ship()).is_true()
-	assert_int(s.hearts).is_equal(3)
+	assert_float(s.hearts).is_equal(3.)
 	assert_bool(s.friends[0].p.distance_to(s.world.site.roost)<.5).is_true()
 
 func test_blue_spent_on_cubes_is_not_debited_again_on_loss() -> void:
 	var s := _run()
-	_take(s,1)
+	_take(s,"blue")
 	s.dock()
-	_take(s,1)
+	_take(s,"blue")
 	assert_bool(s.build_cube(Vector2i(-11,1))).is_true()
 	assert_int(s.risk_count()).is_zero()
 	s.hearts = 0
@@ -209,7 +232,7 @@ func test_q_only_detonates_the_normal_projectile_and_never_the_prepared_gas() ->
 	assert_int(s.flights[0].mode).is_equal(Rush.GAS)
 	assert_int(s.bombs).is_equal(3)
 
-func test_gas_round_costs_one_prepared_bomb_and_is_only_visual() -> void:
+func test_gas_round_costs_one_prepared_bomb_and_preserves_a_natural_pocket() -> void:
 	var s := _run()
 	s.gas_ammo[1] = 1
 	s.mode = Rush.SUCTION
@@ -222,11 +245,38 @@ func test_gas_round_costs_one_prepared_bomb_and_is_only_visual() -> void:
 	assert_int(s.gas_ammo[1]).is_zero()
 	assert_int(s.bombs).is_equal(4)
 	assert_bool(s.events.any(func(e): return e.kind=="gas_release" and e.value==1)).is_true()
+	assert_int(s.gas_bursts.size()).is_equal(1)
 	assert_int(s.world.cloud(s.pos)).is_equal(1)
 	assert_int(s.dug).is_zero()
 	assert_bool(s.gas_cargo.is_empty()).is_true()
 	s.cycle_mode()
 	assert_int(s.mode).is_equal(Rush.RAY)
+
+func test_special_cloud_respects_rock_cannot_be_vacuumed_and_expires() -> void:
+	for color in [1,2]:
+		var s := _run()
+		s.pos = Vector2(1.,Rush.HALF.y)
+		s.aim = Vector2.RIGHT
+		s.world.cells[Vector2i(2,0)] = s.world.DIRT
+		s.gas_ammo[color] = 1
+		s.launch_bomb(Rush.GAS+color-1,.05)
+		for i in 30:
+			s.update_bombs(STEP)
+		assert_int(s.gas_bursts.size()).is_equal(1)
+		var cloud = s.gas_bursts.front()
+		assert_int(cloud.color).is_equal(color)
+		assert_bool(cloud.covers(s.world,Vector2(1.7,.5))).is_true()
+		assert_bool(cloud.covers(s.world,Vector2(3.1,.5))).is_false()
+		assert_bool(s.world.solid(Vector2(2.5,.5))).is_true()
+		s.pos.x = -.3
+		for i in 100:
+			s.intake.step(s,STEP,true)
+			s.update_bombs(STEP)
+		assert_array(s.gas_cargo).is_empty()
+		assert_int(s.gas_bursts.size()).is_equal(1)
+		for i in 150:
+			s.update_bombs(STEP)
+		assert_array(s.gas_bursts).is_empty()
 
 func test_aim_charge_changes_landing_and_caps_at_full_power() -> void:
 	var distances := []
@@ -254,7 +304,7 @@ func test_gas_and_diamonds_only_become_secure_at_dock() -> void:
 	s.lumen = 48
 	s.aboard = {"luccivola":true,"mossback":true,"echofin":true}
 	s.joined = s.aboard.duplicate()
-	_take(s,2)
+	_take(s,"gold")
 	_frame(s)
 	assert_int(s.banked_progress()).is_equal(48)
 	assert_bool(s.won).is_false()

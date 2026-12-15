@@ -18,8 +18,11 @@ const ICE := Color("b4d7ee")
 const SHADE := Color("07172b")
 const CYAN := Color("58fff4")
 const SUN := Color("ffd461")
+const BELT := 17
 
 static func button(index: int) -> Rect2:
+	if index==BELT:
+		return Rect2(459,29,307,44)
 	if index == 0:
 		return Rect2(944,627,272,51)
 	if index == 16:
@@ -33,6 +36,8 @@ static func button(index: int) -> Rect2:
 	return Rect2()
 
 static func navigate(index: int, dx: int, dy: int) -> int:
+	if index==BELT:
+		return 0 if dy<0 else (7 if dx>0 else 4)
 	if index in [0,16]:
 		if dx:
 			return 16-index
@@ -49,7 +54,7 @@ static func navigate(index: int, dx: int, dy: int) -> int:
 		if dx:
 			return ROWS[row][1-side]
 		if row+dy<0:
-			return 0
+			return BELT
 		if row+dy>=ROWS.size():
 			return 1 if side==0 else 15
 		return ROWS[row+dy][side]
@@ -58,8 +63,18 @@ static func navigate(index: int, dx: int, dy: int) -> int:
 static func draw(h) -> void:
 	h.draw_rect(Rect2(0,0,1280,720),Color("040922"))
 	h.panel(Rect2(36,16,1208,688),36)
-	_label(h,"Laboratorio di bordo",Vector2(66,51),31,SUN,true)
-	h.title("→  Prossimo livello",Vector2(607,52),17,ICE,0,false)
+	_label(h,"Laboratorio di bordo",Vector2(66,51),30,SUN,true,361)
+	_card(h,button(BELT),h.selected==BELT)
+	var tint := SHADE if h.selected==BELT else CYAN
+	_label(h,"Cintura  %d/3"%h.s.belt.count(),Vector2(481,50),19,tint,true,148)
+	for slot in Rush.Belt.SIZE:
+		var item: String = h.s.belt.slots[slot]
+		var tile := Rect2(637+slot*38,36,31,30)
+		h.box(tile,8,SHADE)
+		if item.is_empty():
+			h.title("+",tile.get_center(),18,ICE,0,false)
+		else:
+			h.draw_texture_rect(h.belt_icons[item],tile,false)
 	h.draw_texture_rect(h.tool_icons.cargo,Rect2(790,33,38,38),false)
 	_label(h,"Carico   %d / %d"%[h.s.cargo_used(),h.s.levels.cargo],Vector2(839,51),19,ICE)
 	h.segment(Vector2(995,35),Vector2(995,69),STEEL,2.)
@@ -82,12 +97,12 @@ static func draw(h) -> void:
 			_companion(h,index)
 		else:
 			_gas(h,index)
-	var message: String = h.notice
+	var message: String = "Crea gli oggetti da usare in missione o riponili a bordo." if h.selected==BELT else h.notice
 	if message.is_empty():
 		if h.selected==16:
 			message = "Scegli in quale ordine scorrere gli strumenti in missione."
 		elif h.selected in [14,15]:
-			message = "Le bombe di gas restano in riserva."
+			message = "Seleziona con B. Tieni premuto X e rilascia." if h.pad else "4  Bomba verde     5  Bomba viola     Tieni premuto il clic e rilascia."
 		elif h.selected==13:
 			message = "Ogni animale da portare a bordo e ogni bolla di gas occupano un posto."
 		elif h.selected==12:
@@ -114,6 +129,84 @@ static func _label(h, text: String, p: Vector2, px: int, tint: Color, bold := fa
 static func _card(h, rect: Rect2, focus: bool) -> void:
 	h.box(rect,15,h.CREAM if focus else STEEL)
 	h.box(rect.grow(-2 if focus else -1),14,SUN if focus else Color("1d3b59"))
+
+# Recipes and equipped slots have separate actions. Depositing an item never
+# destroys it, and withdrawing a stored copy never triggers a purchase.
+static func belt_button(index: int) -> Rect2:
+	if index==0:
+		return Rect2(722,596,330,52)
+	if index<=Rush.Belt.SIZE:
+		return Rect2(228,132+index*102,824,90)
+	return Rect2(228+(index-Rush.Belt.SIZE-1)*280,114,264,83)
+
+static func belt_navigate(index: int, dx: int, dy: int) -> int:
+	if index>Rush.Belt.SIZE:
+		if dx:
+			return 4+posmod(index-4+dx,3)
+		return 0 if dy<0 else 1
+	if dx:
+		return index
+	if index==0:
+		return 3 if dy<0 else 4
+	if index==1 and dy<0:
+		return 4
+	return posmod(index+dy,4)
+
+static func draw_belt(h) -> void:
+	var belt: Rush.Belt = h.s.belt
+	h.draw_rect(Rect2(0,0,1280,720),Color("040922"))
+	h.panel(Rect2(190,36,900,648),34)
+	_label(h,"Cintura",Vector2(229,78),32,SUN,true)
+	_label(h,"%d / 3 posti occupati"%belt.count(),Vector2(408,80),18,ICE)
+	h.jewel(Vector2(883,79),17.,1.)
+	_label(h,"%d Lumen"%h.s.lumen,Vector2(912,78),22,CYAN,true)
+	for i in Rush.Belt.SIZE:
+		var rect := belt_button(4+i)
+		var focus: bool = h.selected==4+i
+		var p := rect.position
+		var kind := belt.slots[i]
+		_card(h,rect,focus)
+		h.box(Rect2(p+Vector2(12,13),Vector2(57,57)),14,SHADE)
+		if not kind.is_empty():
+			h.draw_texture_rect(h.belt_icons[kind],Rect2(p+Vector2(17,18),Vector2(47,47)),false)
+		else:
+			h.title("+",p+Vector2(40,39),25,STEEL,0,false)
+		var key: String = "RT + "+Rush.Belt.PAD[i] if h.pad else Rush.Belt.KEYS[i]
+		_label(h,key+"   ·   "+("Libero" if kind.is_empty() else Rush.Belt.RECIPES[kind].short),p+Vector2(82,27),18,SHADE if focus else h.CREAM,true,171)
+		_label(h,"Scegli qui sotto" if kind.is_empty() else "Riponi a bordo",p+Vector2(82,54),15,SHADE if focus else CYAN)
+	_label(h,"CONSUMABILI    ·    Ogni oggetto occupa un posto e si usa una volta.",Vector2(230,216),16,CYAN)
+	for i in Rush.Belt.RECIPES.size():
+		var kind: String = Rush.Belt.RECIPES.keys()[i]
+		var recipe: Dictionary = Rush.Belt.RECIPES[kind]
+		var qty: int = belt.stock[kind]
+		var rect := belt_button(1+i)
+		var focus: bool = h.selected==1+i
+		var p := rect.position
+		_card(h,rect,focus)
+		h.box(Rect2(p+Vector2(12,12),Vector2(66,66)),14,SHADE)
+		h.draw_texture_rect(h.belt_icons[kind],Rect2(p+Vector2(16,16),Vector2(58,58)),false)
+		_label(h,recipe.name,p+Vector2(96,26),21,SHADE if focus else h.CREAM,true)
+		_label(h,recipe.effect,p+Vector2(96,60),16,SHADE if focus else ICE,false,523)
+		h.segment(p+Vector2(635,12),p+Vector2(635,78),Color("cd902e") if focus else STEEL,1.5)
+		var cost := "%d a bordo"%qty if qty else "%d Lumen"%recipe.cost
+		var action := "Aggancia" if qty else "Crea e aggancia"
+		if kind=="recall" and belt.slots.has(kind):
+			action = "Già in cintura"
+		elif belt.count()==Rush.Belt.SIZE:
+			action = "Cintura piena"
+		elif not qty and h.s.lumen<recipe.cost:
+			action = "Lumen insufficienti"
+		h.title(cost,p+Vector2(729,27),18,SHADE if focus else h.CREAM)
+		h.title(action,p+Vector2(729,59),15,SHADE if focus else CYAN,0,false)
+	h.segment(Vector2(228,551),Vector2(1052,551),STEEL,1.5)
+	var info: String = h.notice
+	if info.is_empty():
+		info = "Scegli un oggetto per agganciarlo al primo posto libero. Quelli riposti si riprendono gratis."
+	_label(h,info,Vector2(230,572),17,CYAN,false,815)
+	_label(h,"RT + X / Y / B   Usa un oggetto in missione" if h.pad else "Z   X   C    oppure clic per usare un oggetto in missione",Vector2(230,606),16,h.CREAM)
+	_label(h,"Conservi gli oggetti inutilizzati anche se muori.",Vector2(230,635),15,ICE)
+	_card(h,belt_button(0),h.selected==0)
+	h.title("Torna al laboratorio",belt_button(0).get_center(),20,SHADE if h.selected==0 else h.CREAM)
 
 static func _tool(h, index: int, rect: Rect2) -> void:
 	var tool: String = Rush.TOOLS.keys()[index-4]
@@ -183,15 +276,16 @@ static func _gas(h, index: int) -> void:
 		bubbles = "%d %s"%[full,"piena" if full==1 else "piene"]
 		if extra>0:
 			bubbles += " + %d%%"%extra
-	var bombs := "%d %s"%[ammo,"bomba" if ammo==1 else "bombe"]
-	var detail := bubbles+"  ·  "+bombs
+	var detail := "Scorta  "+bubbles
 	var size := 15
-	while size>12 and h.font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>197.:
+	while size>12 and h.font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>130.:
 		size -= 1
-	h.title(detail,p,size,SHADE if focus else h.CREAM,0,false)
+	h.title(detail,p-Vector2(32,0),size,SHADE if focus else h.CREAM,0,false)
+	h.draw_texture_rect(h.mode_icons[Rush.GAS+color-1],Rect2(p+Vector2(32,-13),Vector2(26,26)),false)
+	h.title("×%d"%ammo,p+Vector2(75,0),16,SHADE if focus else tint,0,false)
 	var action := "Crea bomba" if full>0 else "Manca il %d%%"%(Rush.FULL_VIAL-extra)
 	if stock==0:
-		action = "Raccogli gas"
+		action = "%s  ·  Usa in missione"%("B" if h.pad else str(Rush.GAS+color)) if ammo else "Raccogli gas"
 	h.title(action,p+Vector2(0,28),16,SHADE if focus else (CYAN if full>0 and h.s.lumen>=Rush.GAS_COST else ICE),0,false)
 
 static func _link(h, start: Vector2, end: Vector2, focus: bool) -> void:
@@ -270,10 +364,16 @@ static func _astronaut(h) -> void:
 	h.box(Rect2(600,286,80,16),7,SHADE)
 	for i in 5:
 		h.box(Rect2(606+i*14,290,11,8),3,CYAN)
-	h.box(Rect2(581,321,118,25),7,Color("262439"))
-	_plate(h,Rect2(619,318,42,30),7,h.CREAM,Color("939eb3"))
-	h.box(Rect2(629,328,22,10),3,SHADE)
-	h.box(Rect2(633,331,14,4),2,CYAN)
+	h.box(Rect2(581,318,118,27),7,Color("262439"))
+	for i in Rush.Belt.SIZE:
+		var item: String = h.s.belt.slots[i]
+		var slot := Rect2(593+33*i,316,28,29)
+		_plate(h,slot,7,h.CREAM,Color("939eb3"))
+		h.box(slot.grow(-2),6,SHADE)
+		if item.is_empty():
+			h.box(Rect2(slot.position+Vector2(8,12),Vector2(12,5)),2,STEEL)
+		else:
+			h.draw_texture_rect(h.belt_icons[item],slot.grow(-2),false)
 	for tool in ["vacuum","bomb"]:
 		var mount := Vector2(586 if tool=="vacuum" else 694,355)
 		h.disc(mount,19.,SUN)

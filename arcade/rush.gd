@@ -1,7 +1,10 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
+const Gems = preload("res://arcade/gem_economy.gd")
+const Belt = preload("res://arcade/belt.gd")
 const Intake = preload("res://arcade/intake.gd")
+const GasBurst = preload("res://arcade/gas_burst.gd")
 const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
@@ -17,6 +20,9 @@ const GOAL := 50
 const CUBE_COST := 1
 const AIR_SECONDS := 12.
 const AIR_WARNING := .3
+const MAX_HEARTS := 3
+const HEART_HALF := Vector2(.26,.25)
+const HEART_HEAL := 1.
 const STUDY_COST := 5
 const COSTS := [5,10,15]
 const CARGO_COSTS := [5,6,7,8,9,10,11,12,13]
@@ -25,8 +31,8 @@ const FULL_VIAL := Burrow.GasPocket.FULL
 const BOMB_STEP := .38
 const PRESSURE_MARGIN := 1.5 # Half a metre of damage and one more metre of push.
 const LAUNCH_DELAY := .14
-const MODES := ["Raggio","Lanciabombe","Aspiratore","Gas verde","Gas viola"]
-const MODE_ICONS := ["arc_ray","bomb","gas_intake","gas_bomb_green","gas_bomb_violet"]
+const MODES := ["Raggio","Bomba normale","Aspiratore","Bomba verde","Bomba viola"]
+const MODE_ICONS := ["arc_ray","arcade_bomb","gas_intake","gas_bomb_green","gas_bomb_violet"]
 const RAY := 0
 const NORMAL := 1
 const SUCTION := 2
@@ -36,8 +42,10 @@ const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"F
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
 const TOOL_ICONS := {"sonar":"biosonar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter",
 	"workshop":"ship_workshop","jetpack":"jetpack","ladder":"ladder",
-	"bomb":"bomb","vacuum":"gas_intake","cargo":"bubble_pack"}
+	"bomb":"arcade_bomb","vacuum":"gas_intake","cargo":"bubble_pack"}
 const JETPACK_REFILL := [3.2,2.6,2.1,1.7]
+const FUEL_BARS := 5
+const RESTART_FUEL := 1. / FUEL_BARS
 const ECHOFIN_RATE := 1.2
 const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire dry shaft.
 const SCANS := ["Direzione","Distanza","Nome della specie","Tutte le creature"]
@@ -50,11 +58,13 @@ const GIFTS := {"sporello":"Filtra gas e spore","luccivola":"Luce e richiamo gem
 const GEM_HALF := Vector2(.146,.175)
 const MAGNET_RADIUS := 1.55
 const MAGNET_STEP := .6
+const BLOB_GEM_CHANCE := Gems.BLOB_CHANCE
 const HOVER := .105
 const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
 var rng := RandomNumberGenerator.new()
+var _gem_rng := RandomNumberGenerator.new()
 var pos := START
 var vel := Vector2.ZERO
 var buddy := START + Vector2(-1.65,.46)
@@ -75,10 +85,14 @@ var chemical := 0
 var cloud_id := 0
 var thrust := false
 var fuel := 1.0
+var jet_restarting := false
 var squash := 0.0
 var invulnerable := 0.0
 var time := 0.0
-var hearts := 3
+var hearts := float(MAX_HEARTS)
+var stain_source := ""
+var death_cause := ""
+var last_hearts := 0.
 var bombs := MAGAZINE
 var recharge := 0.0
 var bomb_wait := 0.0
@@ -96,7 +110,9 @@ var levels := {"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"jetpack":1,
 var gas_bank := [0,0,0]
 var gas_ammo := [0,0,0]
 var gas_cargo: Array[Dictionary] = []
+var gas_bursts: Array[GasBurst] = []
 var intake := Intake.new()
+var belt := Belt.new()
 var cargo_hint := 0.
 var pending_gems := {}
 var pending_spent := 0
@@ -130,29 +146,29 @@ var joined := {}
 var placed: Array[Vector2] = []
 var chain_wait := -1.0
 var loot: Array[Dictionary] = []
+var heart_bonus: Dictionary
 var events: Array[Dictionary] = []
 var changed: Array[Vector2i] = []
 var dug := 0
 var blobs := Blobs.new()
 var popped := 0
-var gem_counts := {"blue":0,"gold":0}
+var gem_counts := {}
 
-func _init(planet := "Ocra") -> void:
-	for kind in Blobs.COLORS:
+func _init(planet := "Ocra", gem_seed := randi()) -> void:
+	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
+	heart_bonus = {"p":world.site.heart,"v":Vector2.ZERO,"phase":0.}
 	rng.seed = 1971
+	_gem_rng.seed = gem_seed
 	friend("luccivola",world.site.roost)
 	friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
 	friend("echofin",world.pools[1].get_center())
 	for nest in world.site.nests:
-		spawn_blob(nest.kind,nest.p)
-	for i in 4:
-		var p := Vector2(-5.58+i*0.75,-2.8+0.36*sin(i*1.1))
-		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"value":1})
-	for c: Vector2 in world.site.diamonds:
-		for i in 5:
-			loot.append({"p":c+Vector2(i*0.78-1.6,sin(i*0.76)*0.46),"v":Vector2.ZERO,"age":0.0,"value":1})
+		var e := spawn_blob(nest.kind,nest.p)
+		e.fissure.origin = nest.hole
+	for p in world.site.diamonds:
+		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
 
 func friend(kind: String, p: Vector2) -> void:
 	friends.append({"kind":kind,"p":p,"home":p,"spawn":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.,
@@ -167,6 +183,7 @@ func ability(kind: String) -> String:
 func dock() -> bool:
 	if not at_ship() or ended:
 		return false
+	_service_suit()
 	for kind in joined:
 		aboard[kind] = true
 	for vial in gas_cargo:
@@ -195,12 +212,12 @@ func risk_count() -> int:
 	return total-pending_spent
 
 func risk_lumen() -> int:
-	return risk_count()+pending_gems.get("gold",0)
+	return Gems.value(pending_gems)-pending_spent
 
 func banked_progress() -> int:
 	# Building spends the carried blue first. Its discovery still counts
 	# towards the mission once the explorer actually returns to the ship.
-	return gems-risk_lumen()-pending_spent
+	return gems-Gems.value(pending_gems)
 
 func convert_gas(color: int) -> bool:
 	if not at_ship() or ended or color not in [1,2] or gas_bank[color]<FULL_VIAL or lumen<GAS_COST:
@@ -232,21 +249,31 @@ func _lose_cargo() -> void:
 	pending_gems.clear()
 	pending_spent = 0
 
+func _service_suit() -> void:
+	belt.reset_effects()
+	stain = 0.
+	stain_source = ""
+	chemical = 0
+	acid = 0
+	cloud_id = 0
+	washing = false
+	intake = Intake.new()
+	cargo_hint = 0.
+
 func respawn() -> void:
 	if not ended or won:
 		return
 	pos = START
 	vel = Vector2.ZERO
 	buddy = START+Vector2(-1.65,.46)
-	hearts = 3
+	hearts = MAX_HEARTS
+	death_cause = ""
+	last_hearts = 0.
 	invulnerable = 2.
 	fuel = 1.
+	jet_restarting = false
 	oxygen = 1.
-	stain = 0.
-	chemical = 0
-	acid = 0
-	cloud_id = 0
-	washing = false
+	_service_suit()
 	swimming = false
 	submerged = false
 	grounded = true
@@ -254,7 +281,6 @@ func respawn() -> void:
 	near_gate = -1
 	coyote = .1
 	winding = 0.
-	intake = Intake.new()
 	mode = RAY
 	ended = false
 
@@ -329,6 +355,18 @@ func refill_seconds() -> float:
 func jetpack_refill_seconds(level: int) -> float:
 	return JETPACK_REFILL[level-1] / (ECHOFIN_RATE if squad.has("echofin") else 1.)
 
+func _refill_jetpack(dt: float, hold_jump: bool) -> void:
+	# Exhaustion needs one full bar before relighting. Otherwise a held
+	# button oscillates between charging and burning a single frame of fuel.
+	if fuel<=0.:
+		jet_restarting = true
+	if not thrust:
+		fuel = minf(1.,fuel + dt/jetpack_refill_seconds(levels.jetpack))
+	if jet_restarting and fuel>=RESTART_FUEL:
+		jet_restarting = false
+		if hold_jump and grounded:
+			buffer = .12
+
 func continue_exploring() -> void:
 	if won:
 		ended = false
@@ -341,14 +379,26 @@ func signals() -> Array[Dictionary]:
 		found.resize(1)
 	return found
 
-func spawn_blob(kind: String, p: Vector2) -> void:
-	enemies.append({"kind":kind,"p":p,"home":p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),"wait":.2,"charge":0.})
+func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dictionary:
+	# A family rolls only at birth. A division transfers the visible core.
+	var depth: int = Blobs.SPLITS[world.planet] if kind=="coral" else 0
+	if not source:
+		source = Blobs.Fissure.new(kind,p,blobs.reserve(kind,depth))
+		blobs.fissures.append(source)
+	var e := {"kind":kind,"p":p,"home":source.home,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),
+		"wait":.2,"charge":0.,"index":source.index,"family":source.index,
+		"splits":depth,"generation":0,"grace":0.,
+		"fissure":source,"gem":Gems.roll(_gem_rng)}
+	enemies.append(e)
+	if kind=="electric":
+		e.flash = 0.
+	return e
 
 func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
 	events.append({"kind":kind,"p":p,"value":value})
 
 func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool, fire: bool, cycle: bool, dash: bool, pop := false, build := false, cube_target := Vector2.INF) -> void:
-	if ended:
+	if ended or belt.arriving:
 		return
 	time += dt
 	rock_hint_time = maxf(0.,rock_hint_time-dt)
@@ -359,13 +409,16 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		cycle_mode()
 		fire = false
 	if build and not swimming:
-		var count := world.toggle_ladder(pos,LADDER_LIMITS[levels.ladder-1])
-		if count < 0:
-			climbing = false
+		var on_top := at_ladder_top()
+		var count := world.extend_ladder(pos,LADDER_LIMITS[levels.ladder-1])
+		if on_top and not at_ladder_top():
+			climbing = true
 		emit("ladder",pos,count)
 	if swimming:
 		fire = fire and mode!=RAY and mode!=SUCTION and not cube_target.is_finite()
 		dash = false
+	var attacking := fire or pop or dash or winding>0. or boost>0.
+	belt.cloak = 0. if attacking else maxf(0.,belt.cloak-dt)
 	if cube_target.is_finite() or dash:
 		winding = 0.
 	if winding>0. and not fire:
@@ -404,7 +457,12 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		elif fire and mode==SUCTION:
 			charge = 0.
 		elif fire and mode!=RAY:
-			winding = minf(1.,winding+dt/Throw.CHARGE_TIME)
+			if mode>=GAS and not gas_ammo[mode-GAS+1]:
+				if bomb_wait<=0.:
+					emit("no_ammo",pos)
+					bomb_wait = LAUNCH_DELAY
+			else:
+				winding = minf(1.,winding+dt/Throw.CHARGE_TIME)
 		elif fire:
 			charge = 1.0
 			lightning()
@@ -434,13 +492,13 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			squash = 0.95
 			emit("land",pos - Vector2(0,HALF.y))
 		vel.y = 0
-		fuel = minf(1.,fuel + dt/jetpack_refill_seconds(levels.jetpack))
 		coyote = 0.10
 	elif (vel.y>0 or swimming) and absf(pos.y-prev.y) < absf(vel.y*dt)-0.0001:
 		vel.y = 0
 	if swimming and not fire and absf(vel.x)>.4:
 		facing = signf(vel.x)
 	grounded = landed
+	_refill_jetpack(dt,hold_jump)
 	# Companions and carried samples swing back without detaching from the suit.
 	sway_speed -= (sway*176.+sway_speed*12.)*dt
 	sway += sway_speed*dt
@@ -468,6 +526,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		else:
 			_lose_cargo()
 		emit("win" if won else "out",pos)
+	belt.advance(self,dt,attacking or build or jump or hold_jump or not move.is_zero_approx())
 
 func update_immersion() -> void:
 	var immersed := world.wet(pos)
@@ -503,7 +562,7 @@ func _breathe(dt: float) -> void:
 	if oxygen<=0.:
 		breath_wait -= dt
 		if breath_wait<=0. and invulnerable<=0.:
-			_hurt(vel)
+			_hurt(1.,vel,"Hai esaurito l’ossigeno sott’acqua")
 			breath_wait = 3.
 
 func suit_tint() -> Color:
@@ -519,8 +578,6 @@ func suit_tint() -> Color:
 
 func update_suit(dt: float) -> void:
 	cloud_id = 0 if squad.has("sporello") else world.cloud(pos)
-	if not cloud_id and not squad.has("sporello"):
-		cloud_id = intake.exposure()
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
 	var contact := blobs.exposure(world,pos,HALF,dt)
@@ -533,11 +590,20 @@ func update_suit(dt: float) -> void:
 		stain = maxf(0.0,stain-dt*1.35)
 		if stain == 0.0:
 			chemical = 0
+			stain_source = ""
 			emit("clean",pos)
 	elif struck or acid>0 or cloud_id>0:
 		if struck:
+			stain_source = "spit"
+		elif acid>0:
+			stain_source = "acid"
+		elif contact.get("kind")=="violet":
+			stain_source = "trail"
+		else:
+			stain_source = "cloud"
+		if struck:
 			emit("acid_hit",contact.p)
-			_hurt(Vector2(contact.v.x*.86,4.6))
+			_hurt(.5,Vector2(contact.v.x*.86,4.6),"Ti ha colpito lo sputo acido del Blob Verde")
 		var exposure := 1 if struck else (acid if acid>0 else cloud_id)
 		if chemical != exposure:
 			emit("stained",pos,stain==0.)
@@ -557,11 +623,11 @@ func at_ladder_top() -> bool:
 
 func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	if swimming:
-		# Glide, tread water when idle, and let either up or jump swim out.
+		# Swim up even on an empty tank. Wait at the waterline until there
+		# is enough thrust to clear the edge instead of repeatedly splashing.
 		var direction := Vector2(move.x,1 if hold_jump else move.y)
 		vel = vel.move_toward(direction.limit_length(1)*4.65,dt*22)
-		# Tread just below the waterline until the player chooses to surface.
-		if not hold_jump and vel.y>0 and not world.wet(pos+Vector2(0,vel.y*dt+.045)):
+		if (not hold_jump or fuel<RESTART_FUEL) and vel.y>0 and not world.wet(pos+Vector2(0,vel.y*dt+.045)):
 			vel.y = 0.
 		return
 	vel.x = move_toward(vel.x, move.x*6.8, (52.0 if grounded else 34.0)*dt)
@@ -590,7 +656,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 			vel.y = (top.y+HALF.y-pos.y)/dt
 	elif at_ladder_top() and move.y>=-.2 and absf(vel.y)<.01:
 		vel.y = 0.0
-	elif hold_jump and not grounded and fuel > 0:
+	elif hold_jump and not grounded and not jet_restarting and fuel>0.:
 		thrust = true
 		fuel = maxf(0,fuel - dt * (1.0+0.65*stain) / (3.15 if squad.has("echofin") else 2.25))
 		# Clogging slows the climb but keeps full braking during a fall.
@@ -644,7 +710,7 @@ func cube_issue(cell: Vector2i) -> String:
 	if _overlaps_cell(cell,pos,HALF):
 		return "Spostati di una cella"
 	for e in enemies:
-		if _overlaps_cell(cell,e.p,Blobs.HALF[e.kind]):
+		if _overlaps_cell(cell,e.p,Blobs.half_size(e)):
 			return "Cella occupata"
 	for f in friends:
 		if not joined.has(f.kind) and _overlaps_cell(cell,f.p,MOSS_HALF if f.kind=="mossback" or f.kind=="sporello" else ECHO_HALF):
@@ -655,6 +721,8 @@ func cube_issue(cell: Vector2i) -> String:
 	for ball in flights:
 		if _overlaps_cell(cell,ball.p,Throw.HALF):
 			return "Bomba in volo"
+	if not heart_bonus.is_empty() and _overlaps_cell(cell,heart_bonus.p,HEART_HALF):
+		return "Cella occupata dal cuore"
 	for piece in loot:
 		if _overlaps_cell(cell,piece.p,GEM_HALF):
 			return "Raccogli il diamante"
@@ -680,14 +748,15 @@ func build_cube(cell: Vector2i) -> bool:
 	emit("construct",center)
 	return true
 
-# Three samples catch the lip of a shaft as well as a point directly ahead.
+# Only axis-aligned excavation needs the two extra clearance probes.
+# On a slight downward aim the lower probe would hit the floor at our feet.
 func lightning() -> void:
 	if pulse_wait>0:
 		return
 	pulse_aim = aim
 	var dist := world.reach(pos,aim,ARC_RANGE)
 	var extent := (HALF.x if absf(aim.y)>.8 else HALF.y)-0.02
-	if absf(aim.y)<.12 or absf(aim.y)>.98:
+	if is_zero_approx(aim.y) or is_zero_approx(aim.x):
 		for side in [-1,1]:
 			var offset := aim.orthogonal()*extent*float(side)
 			dist = minf(dist,world.reach(pos+offset,aim,ARC_RANGE))
@@ -695,7 +764,11 @@ func lightning() -> void:
 	for e: Dictionary in enemies:
 		var diff: Vector2 = e.p-pos
 		var along := diff.dot(aim)
-		if along >= -0.10 and along <= dist and absf(diff.cross(aim)) < 0.79 and world.clear_path(pos,e.p):
+		# A level shot should still catch a small fragment at the hero's feet.
+		var tolerance := maxf(.46,.79*Blobs.SIZES[e.generation])
+		if e.has("birth"):
+			tolerance = aim.orthogonal().abs().dot(Blobs.half_size(e))+.12
+		if along >= -0.10 and along <= dist and absf(diff.cross(aim)) < tolerance and world.clear_path(pos,e.p):
 			dist = maxf(along,0)
 			victim = e
 	endpoint = pos+aim*dist if victim.is_empty() else victim.p
@@ -704,6 +777,8 @@ func lightning() -> void:
 	if not victim.is_empty():
 		destroy(victim)
 		for next: Dictionary in enemies:
+			if next.grace>0.:
+				continue
 			if endpoint.distance_to(next.p)<3.15 and world.clear_path(endpoint,next.p) and world.clear_path(pos,next.p):
 				fork = next.p
 				fork_time = 0.105
@@ -733,8 +808,9 @@ func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool
 			continue
 		score += 5
 		dug += 1
-		if kind == Burrow.CYAN or kind == Burrow.GOLD:
-			drop(center, 3 if kind == Burrow.CYAN else 5, kind==Burrow.GOLD)
+		if Burrow.ORES.has(kind):
+			var gem: String = Burrow.ORES[kind]
+			drop(center,Gems.TIERS[gem].pieces,gem)
 
 func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 	var closest := INF
@@ -767,22 +843,29 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 			rock_hint = "Pietra   ·   Usa il raggio"
 	rock_hint_time = .8
 
-func drop(p: Vector2, amount: int, golden := false) -> void:
+func drop(p: Vector2, amount: int, kind := "blue") -> void:
 	# Scatter from the break, independently of the hero's position.
 	for i in amount:
 		var spread := lerpf(-1.,1.,(i+.5)/amount)
 		var v := Vector2(spread*3.9,rng.randf_range(5.1,7.7)-absf(spread))
-		loot.append({"p":p,"v":v,"age":0.0,"value":2 if golden else 1,"launch":.38+.035*i,
+		loot.append({"p":p,"v":v,"age":0.0,"kind":kind,"launch":.38+.035*i,
 			"phase":p.x*1.37+3.*p.y+i*1.82})
 
 func destroy(e: Dictionary) -> void:
-	if not enemies.has(e):
+	if e.grace>0. or not enemies.has(e):
 		return
 	enemies.erase(e)
-	popped += 1
-	score += 75
-	drop(e.p,1)
-	loot.back().rare = e.kind
+	if e.splits>0:
+		enemies.append_array(blobs.divide(e,world,_gem_rng.randi_range(0,1)))
+		emit("split",e.p,e)
+		return
+	# A surviving fragment keeps its whole family alive for scoring and respawn.
+	if e.generation==0 or not enemies.any(func(other): return other.family==e.family):
+		popped += 1
+		e.fissure.cooldown = Blobs.REST_SECONDS
+		score += Blobs.POINTS
+	if not e.gem.is_empty():
+		drop(e.p,1,e.gem)
 	emit("pop",e.p,e)
 
 func smash(p: Vector2, radius: float) -> void:
@@ -790,10 +873,16 @@ func smash(p: Vector2, radius: float) -> void:
 		if p.distance_to(e.p) < radius and world.clear_path(p,e.p):
 			destroy(e)
 
-func cycle_mode() -> void:
+func select_mode(next: int) -> void:
 	intake.stop()
 	winding = 0.
 	charge = 0.
+	if swimming and next in [RAY,SUCTION]:
+		return
+	mode = next
+	emit("mode",pos,mode)
+
+func cycle_mode() -> void:
 	var index := order.find(mode)
 	for i in order.size():
 		index = (index+1)%order.size()
@@ -802,9 +891,8 @@ func cycle_mode() -> void:
 			continue
 		if candidate>=GAS and not gas_ammo[candidate-GAS+1]:
 			continue
-		mode = candidate
+		select_mode(candidate)
 		break
-	emit("mode",pos,mode)
 
 func move_mode(index: int, step: int) -> void:
 	if not at_ship() or index<0 or index>=order.size():
@@ -845,6 +933,7 @@ func _land_capsule(ball: Dictionary) -> void:
 		placed.append(p)
 		return
 	if ball.mode>=GAS:
+		gas_bursts.append(GasBurst.new(p,ball.mode-GAS+1,bomb_radius()))
 		emit("gas_release",p,ball.mode-GAS+1)
 
 func _pressure(p: Vector2, radius: float, force: float) -> void:
@@ -858,6 +947,8 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 			pocket.stir(wave.impulse(pocket.area.get_center()))
 	for g in loot:
 		wave.scatter(g)
+	if not heart_bonus.is_empty():
+		wave.scatter(heart_bonus)
 	for e in enemies:
 		wave.displace(e,1.45 if force==Wave.BURST else 1.,e.kind!="violet")
 	for f in friends:
@@ -874,6 +965,10 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 			h.v = (h.v+impulse*.65).limit_length(6.)
 
 func update_bombs(dt: float) -> void:
+	for i in range(gas_bursts.size()-1,-1,-1):
+		gas_bursts[i].age += dt
+		if gas_bursts[i].age>=GasBurst.LIFETIME:
+			gas_bursts.remove_at(i)
 	for ball in flights.duplicate():
 		var incoming: Vector2 = ball.v
 		var landed := Throw.step(world,ball,dt)
@@ -906,10 +1001,24 @@ func update_bombs(dt: float) -> void:
 	emit("burst",p,radius)
 	chain_wait = .105 if not placed.is_empty() or flights.any(func(b): return b.mode==NORMAL) else -1.
 
-static func gem_kind(piece: Dictionary) -> String:
-	return piece.get("rare","gold" if piece.value>1 else "blue")
+func _update_heart(dt: float) -> void:
+	if heart_bonus.is_empty():
+		return
+	_fall_or_hover(heart_bonus,dt,HEART_HALF,.25)
+	if hearts<=0. or hearts>=MAX_HEARTS:
+		return
+	var p: Vector2 = heart_bonus.p
+	var delta := (p-pos).abs()
+	var reach := HALF+HEART_HALF
+	if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,p):
+		return
+	var restored := minf(HEART_HEAL,MAX_HEARTS-hearts)
+	hearts += restored
+	heart_bonus.clear()
+	emit("heal",p,restored)
 
 func update_loot(dt: float) -> void:
+	_update_heart(dt)
 	var upgrades := maxi(0,levels.magnet-1)
 	var radius := MAGNET_RADIUS+MAGNET_STEP*upgrades+(.18 if squad.has("luccivola") else 0.)
 	var reach := HALF+GEM_HALF
@@ -918,24 +1027,24 @@ func update_loot(dt: float) -> void:
 		piece.age += dt
 		var launched := piece.has("launch")
 		if launched and piece.age<.15:
-			_fall_or_hover(piece,dt)
+			_fall_or_hover(piece,dt,_gem_half(piece))
 			continue
 		if not _pull_gem(piece,dt,radius,upgrades) and launched:
-			_fall_or_hover(piece,dt)
+			_fall_or_hover(piece,dt,_gem_half(piece))
 		var delta: Vector2 = (piece.p-pos).abs()
 		if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,piece.p):
 			continue
-		# One physical diamond per pickup, even when it awards two Lumen.
-		var kind := gem_kind(piece)
+		var kind: String = piece.kind
+		var value: int = Gems.TIERS[kind].lumen
 		gem_counts[kind] += 1
 		pending_gems[kind] = pending_gems.get(kind,0)+1
 		if kind=="blue":
 			blue_available += 1
-		gems += piece.value
-		lumen += piece.value
-		score += 10*piece.value
-		if piece.has("rare"):
-			emit("rare",piece.p,piece.rare)
+		gems += value
+		lumen += value
+		score += 10*value
+		if not Gems.TIERS[kind].has("pieces"):
+			emit("rare",piece.p,kind)
 		else:
 			emit("collect",piece.p)
 		loot.remove_at(i)
@@ -954,7 +1063,7 @@ func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bo
 	if (p.distance_squared_to(pos)<=reach*reach and world.clear_path(p,pos)) or _in_intake(p):
 		pull = minf(12.+upgrades*2.,maxf(2.,pull)+dt*(46.+upgrades*12.))
 		var next := p.move_toward(pos,pull*dt)
-		if not world.blocked(next,GEM_HALF*(1.2 if piece.value>1 else 1.)):
+		if not world.blocked(next,_gem_half(piece)):
 			piece.erase("floor_y")
 			piece.pull = pull
 			piece.v = p.direction_to(pos)*pull
@@ -965,16 +1074,18 @@ func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bo
 		piece.v = Vector2.ZERO
 	return false
 
-func _fall_or_hover(piece: Dictionary, dt: float) -> void:
+func _gem_half(piece: Dictionary) -> Vector2:
+	return GEM_HALF*(1.2 if piece.kind=="gold" else 1.)
+
+func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER) -> void:
 	var p: Vector2 = piece.p
 	var v: Vector2 = piece.v
-	var half := GEM_HALF*(1.2 if piece.value>1 else 1.)
 	if piece.has("floor_y"):
 		var floor_y: float = piece.floor_y
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var hover := HOVER+BOB*sin(time*3.7+piece.phase)
+			var hover := height+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)
 			return
@@ -1186,7 +1297,6 @@ func update_friends(dt: float) -> void:
 			joined[f.kind] = joined.size()
 			f.erase("push")
 			f.erase("returning")
-			hearts = mini(hearts+1,3)
 			bombs = MAGAZINE-active_bombs()
 			recharge = 0
 			if not f.has("rewarded"):
@@ -1201,30 +1311,51 @@ func _full_hint() -> void:
 
 func update_enemies(dt: float) -> void:
 	for e: Dictionary in enemies.duplicate():
+		if e.has("birth"):
+			blobs.advance_birth(self,e,dt)
+			continue
 		# The light flying blob can ride the current towards the player.
 		if e.kind=="violet" and _in_intake(e.p):
 			var drift: Vector2 = e.p.direction_to(pos)*dt*1.35
 			e.p = world.slide(e.p,drift,Blobs.HALF.violet)
 		if e.has("push"):
-			Wave.drift(e,world,Blobs.HALF[e.kind],dt)
-		blobs.step(e,world,pos,time,dt)
+			Wave.drift(e,world,Blobs.half_size(e),dt)
+		blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
+		if e.generation>0:
+			blobs.separate(e,enemies,world,dt)
+		if e.kind=="electric" and e.flash==Blobs.FLASH_TIME:
+			emit("discharge",e.p)
+			var hit := Geometry2D.get_closest_point_to_segment(pos,e.p,e.beam_end)
+			var gap := (pos-hit).abs()
+			if pos.distance_to(e.p)<=Blobs.ELECTRIC_RANGE and gap.x<=HALF.x and gap.y<=HALF.y and world.clear_path(e.p,pos):
+				_hurt(1.,Vector2(e.axis.x*6.,5.),"Ti ha colpito la scarica del Blob Elettrico")
+		if e.grace>0.:
+			continue
 		var diff: Vector2 = pos-e.p
-		var reach: Vector2 = HALF+Blobs.HALF[e.kind]
+		var reach := HALF+Blobs.half_size(e)
 		if absf(diff.x)<reach.x and absf(diff.y)<reach.y and world.clear_path(e.p,pos):
 			if not swimming and (boost>0 or (diff.y>0.58 and vel.y < -2)):
 				destroy(e)
 				vel.y = 10.8
 				squash = -0.7
 			else:
-				_hurt(Vector2(8 if diff.x>=0 else -8,7))
+				var damage := .25 if e.generation>0 else .5
+				var source: String = "un piccolo di Corallo" if e.generation>0 else "il Blob "+Blobs.NAMES[e.kind]
+				_hurt(damage,Vector2(8 if diff.x>=0 else -8,7),"Hai toccato "+source)
+	blobs.update_fissures(self,dt)
 
-func _hurt(kick: Vector2) -> void:
-	if invulnerable>0.:
+func _hurt(damage: float, kick: Vector2, cause: String) -> void:
+	if invulnerable>0. or hearts<=0.:
 		return
+	belt.cancel_recall(self)
 	climbing = false
 	grounded = false
 	boost = 0.
-	hearts -= 1
+	var previous := hearts
+	hearts = maxf(0.,hearts-damage)
+	if hearts==0:
+		death_cause = cause
+		last_hearts = previous
 	invulnerable = 1.8
 	vel = kick
-	emit("hurt",pos)
+	emit("hurt",pos,previous)

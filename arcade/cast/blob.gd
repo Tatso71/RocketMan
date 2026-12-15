@@ -4,6 +4,18 @@ const Blobs = preload("res://arcade/blobs.gd")
 const Jelly = preload("res://arcade/cast/jelly.gdshader")
 var jelly := ShaderMaterial.new()
 
+class Opening extends MeshInstance3D:
+	var source: Blobs.Fissure
+
+	func _init(f: Blobs.Fissure, stone: ShaderMaterial) -> void:
+		source = f
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(.88,.82)
+		mesh = sheet
+		position = Vector3(f.origin.x,f.origin.y,-3.3)
+		material_override = stone
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 func _init(kind: String) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radial_segments = 48
@@ -11,16 +23,28 @@ func _init(kind: String) -> void:
 	mesh = sphere
 	jelly.shader = Jelly
 	jelly.set_shader_parameter("tint",Vector3(Blobs.COLORS[kind].r,Blobs.COLORS[kind].g,Blobs.COLORS[kind].b))
-	jelly.set_shader_parameter("shape",["red","violet","green"].find(kind))
+	jelly.set_shader_parameter("shape",["red","violet","green","coral","electric"].find(kind))
 	material_override = jelly
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func pose(t: float, e: Dictionary) -> void:
-	var half: Vector2 = Blobs.HALF[e.kind]
+	var half := Blobs.half_size(e)
+	jelly.set_shader_parameter("empty_core",e.gem.is_empty())
+	if e.kind=="coral":
+		jelly.set_shader_parameter("divisible",e.splits>0)
+		jelly.set_shader_parameter("separating",e.grace/Blobs.SPLIT_GRACE)
+	if e.has("birth"):
+		scale = Vector3(half.x*2.35,half.y*2.15,.85*e.birth.size)
+		position = Vector3(e.p.x,e.p.y,e.birth.depth)
+		rotation.z = e.birth.tilt
+		jelly.set_shader_parameter("clock",t)
+		jelly.set_shader_parameter("charge",e.birth.squash*3.)
+		return
 	var phase: float = t+e.phase
 	var motion: Vector2 = e.v+e.get("push",Vector2.ZERO)
-	var stretch: float = .055*sin(phase*8.)+.022*absf(motion.y)-.32*e.charge
-	scale = Vector3(half.x*2.35*(1.-.6*stretch),half.y*2.15*(1.+stretch),.85)
+	var preload_stretch := .24 if e.get("role")=="jump" else -.32
+	var stretch: float = .055*sin(phase*8.)+.022*absf(motion.y)+preload_stretch*e.charge
+	scale = Vector3(half.x*2.35*(1.-.6*stretch),half.y*2.15*(1.+stretch),.85*Blobs.SIZES[e.generation])
 	rotation.z = clampf(-motion.x*.055,-.30,.30)+sin(phase*4.)*.044
 	position = Vector3(e.p.x,e.p.y,0.)
 	if e.kind!="violet" and e.v.y==0.:

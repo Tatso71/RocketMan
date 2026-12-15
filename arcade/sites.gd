@@ -1,6 +1,7 @@
 extends RefCounted
+const Gems = preload("res://arcade/gem_economy.gd")
 ## Hand-built expeditions. Coordinates below are (left, depth of floor)
-## in metres. Only the terrain between rooms is randomised.
+## in metres. Caverns shapes the walls around these routes and habitats.
 var rooms: Array[Rect2i] = []
 var falls: Array[Rect2] = []
 var pools: Array[Rect2] = []
@@ -9,6 +10,7 @@ var gas_zones: Array[Rect2] = []
 var gas_kinds: Array[int] = []
 var nests: Array[Dictionary] = []
 var diamonds: Array[Vector2] = []
+var heart: Vector2
 var roost: Vector2
 var den: Vector2
 var lake: Rect2i
@@ -17,22 +19,33 @@ func _init(planet: String) -> void:
 	room(-8,4,11,3)
 	room(-7,1,1,1)
 	for x in [-42,-30,-16,11,25,39]:
-		nests.append({"kind":"red","p":Vector2(x,.53)})
-		nests.append({"kind":"violet","p":Vector2(x+2,2.4)})
+		nests.append({"kind":"red","p":Vector2(x,.53),"hole":Vector2(x,.53)})
+		nests.append({"kind":"violet","p":Vector2(x+2,2.4),"hole":Vector2(x+2,.65)})
 	match planet:
 		"Ocra": _terraces()
 		"Viridia": _forest()
 		"Nox": _trench()
+	# Both the cave outline and the pickups use the same trails.
+	var trails := diamonds
+	diamonds = []
+	for i in Gems.STARTER:
+		diamonds.append(Vector2(-5.58+i*.75,-2.8+.36*sin(i*1.1)))
+	for c in trails:
+		for i in Gems.TRAIL:
+			# Retain the outer points of the arc, clear of the den warning.
+			var phase := 4.*i/maxi(1,Gems.TRAIL-1)
+			diamonds.append(c+Vector2(phase*.78-1.6,sin(phase*.76)*.46))
 
-# r = leaper, g = spitter, v = hovering mist. Empty stretches give
-# breathing room between ambushes and keep the first ladder safe.
-func room(x: int, depth: int, width: int, height: int, patrol := "") -> void:
+# Optional hole positions keep the openings on dry ledges and away from
+# gem trails. The first patrol may already have moved away from its holes.
+func room(x: int, depth: int, width: int, height: int, patrol := "", holes := {}) -> void:
 	rooms.append(Rect2i(x,-depth,width,height))
 	for i in patrol.length():
-		var kind: String = {"r":"red","g":"green","v":"violet"}[patrol[i]]
+		var symbol := patrol[i]
+		var kind: String = {"r":"red","g":"green","v":"violet","c":"coral","e":"electric"}[symbol]
 		var at := Vector2(x+width*(i+.5)/patrol.length(),-depth)
 		at.y += height-.65 if kind=="violet" else (.39 if kind=="green" else .53)
-		nests.append({"kind":kind,"p":at})
+		nests.append({"kind":kind,"p":at,"hole":holes.get(i,at)})
 
 func spring(x: int, depth: int, width: int, height: int, patrol := "") -> void:
 	room(x,depth,width,height,patrol)
@@ -62,31 +75,34 @@ func refuges(fly_x: int, fly_depth: int, foot_x: int, foot_depth: int, lake_x: i
 	basin(lake_x+2,lake_depth-2+extra_depth,6,0,2.65+extra_depth,"")
 
 func _terraces() -> void:
+	heart = Vector2(6.5,-8.5)
 	# Two stepped banks around the landing shaft, split by short seams.
 	basin(-13,10,5,0,2.4,"")
 	refuges(-21,14,24,11,12,29)
 	basin(27,17,5,1,2.5)
 	basin(-29,25,6,2,2.5)
-	room(5,4,6,3,"gv")
+	# A dry, optional encounter behind the breccia left of the first ladder.
+	room(-16,4,7,3,"c")
+	room(5,4,6,3,"gv",{0:Vector2(8,-3.61)})
 	mist(5,4,4)
-	room(-6,9,8,3,"vr")
+	room(-6,9,8,3,"vr",{0:Vector2(-4,-7.65)})
 	mist(-6,9,4,2)
 	spring(5,9,6,4)
 	room(-20,8,6,3,"rg")
 	mist(-18,8,4)
-	room(-34,13,6,3,"vr")
-	room(15,9,5,3,"gr")
+	room(-34,13,6,3,"ve")
+	room(15,9,5,3,"gr",{0:Vector2(17,-8.61)})
 	room(29,9,6,3,"vg")
 	room(-17,20,7,3,"gv")
 	mist(-16,20,4,2)
-	room(4,17,8,3,"rg")
+	room(4,17,8,3,"cg")
 	mist(5,17,4)
 	room(16,18,5,3,"vg")
 	room(-7,23,7,3,"rv")
-	room(32,23,8,3,"gr")
+	room(32,23,8,3,"ge")
 	room(-40,31,8,3,"vg")
 	room(-10,36,9,3,"gr")
-	room(30,36,8,3,"vr")
+	room(30,36,8,3,"vr",{1:Vector2(36.5,-35.47)})
 	room(-27,45,7,3,"rv")
 	room(0,46,8,3,"gv")
 	spring(-38,9,4,3)
@@ -105,22 +121,24 @@ func _terraces() -> void:
 	basin(14,39,5,1)
 	basin(-14,43,5,2)
 	basin(24,33,5,0)
-	diamonds = [Vector2(9,-2),Vector2(-4,-7.3),Vector2(-17,-6),Vector2(17,-7),Vector2(-13,1.3),Vector2(11,1.5),Vector2(7,-15),Vector2(-4,-22),Vector2(34,-35)]
+	# Leave the step below the first violet nest clear.
+	diamonds = [Vector2(8.25,-3.1),Vector2(-4,-7.3),Vector2(-17,-6),Vector2(17,-7),Vector2(-13,1.3),Vector2(11,1.5),Vector2(7,-15),Vector2(-4,-21.45),Vector2(34,-35)]
 
 func _forest() -> void:
+	heart = Vector2(.5,-15.5)
 	# Interlocking loops. The upper branches and waterfall alcoves
 	# bypass the lower spore beds, even if a pool has been breached.
 	basin(-12,14,5,0,2.2)
 	refuges(23,20,-21,10,-29,36)
 	room(-18,4,10,3,"g")
 	room(-17,10,3,7,"v")
-	room(-16,10,10,3,"rgv")
+	room(-16,10,10,3,"rgv",{1:Vector2(-12.5,-9.61)})
 	room(-7,10,3,6)
-	room(-4,10,12,3,"gvg")
+	room(-4,10,12,3,"gvg",{0:Vector2(-1,-9.61),2:Vector2(5.5,-9.61)})
 	room(5,10,3,7)
-	room(5,4,13,3,"gv")
+	room(5,4,13,3,"cv")
 	room(15,13,3,10,"v")
-	room(6,15,13,3,"gr")
+	room(6,15,13,3,"gr",{0:Vector2(10,-14.61)})
 	room(6,15,3,6,"v")
 	room(-19,20,3,10,"v")
 	room(-18,20,16,3,"grvg")
@@ -128,16 +146,16 @@ func _forest() -> void:
 	room(-3,22,12,3,"ggv")
 	room(7,22,3,8)
 	room(30,19,3,10,"v")
-	room(22,10,12,3,"grv")
+	room(22,10,12,3,"gev")
 	room(32,24,3,8,"v")
-	room(22,26,13,3,"gvg")
+	room(22,26,13,3,"cvg")
 	room(14,32,12,3,"vg")
 	room(14,32,3,9,"r")
 	room(-12,31,9,3,"gv")
-	room(-39,22,10,3,"gvg")
+	room(-39,22,10,3,"gvg",{0:Vector2(-37.5,-21.61)})
 	room(-39,16,3,10,"v")
 	room(-42,37,5,3,"rg")
-	room(-12,43,12,3,"grv")
+	room(-12,43,12,3,"gev")
 	room(18,44,12,3,"gvg")
 	for p in [Vector3i(-18,4,5),Vector3i(-15,10,6),Vector3i(0,10,6),Vector3i(9,4,7),
 			Vector3i(8,15,6),Vector3i(-17,20,6),Vector3i(2,22,5),Vector3i(22,10,6),
@@ -167,9 +185,10 @@ func _forest() -> void:
 	basin(2,45,6,1)
 	basin(34,44,6,2)
 	basin(-46,16,5,0,2.5)
-	diamonds = [Vector2(-14,-3),Vector2(9,-2),Vector2(3,-9),Vector2(-12,-19),Vector2(27,-9),Vector2(20,-31),Vector2(-35,-21),Vector2(-7,-41)]
+	diamonds = [Vector2(-14,-3),Vector2(9,-2),Vector2(3,-9),Vector2(-12,-19),Vector2(27,-8.5),Vector2(20,-31),Vector2(-35,-21),Vector2(-7,-41)]
 
 func _trench() -> void:
+	heart = Vector2(33.5,-13.5)
 	# Flooded shafts alternate with dry bridges and breathing ledges.
 	basin(-15,19,6,0,10.4)
 	refuges(-27,23,14,15,22,41,4)
@@ -192,19 +211,19 @@ func _trench() -> void:
 	room(3,5,10,3,"vrv")
 	room(-26,6,10,3,"rvv")
 	room(-24,17,3,12,"v")
-	room(-33,17,12,3,"gvr")
+	room(-33,17,12,3,"gvr",{1:Vector2(-27,-15.65)})
 	room(-32,12,3,7)
-	room(-42,8,11,3,"vrg")
-	room(15,7,14,3,"vgrv")
+	room(-42,8,11,3,"vrc")
+	room(15,7,14,3,"vgrv",{1:Vector2(19.5,-6.61),2:Vector2(21.5,-7.47)})
 	room(35,11,8,3,"gv")
 	room(13,25,3,9,"v")
 	room(4,27,17,3,"vgrv")
-	room(-15,24,13,3,"vrv")
+	room(-15,24,13,3,"vev")
 	room(-3,34,3,11,"v")
-	room(-10,35,9,3,"vgr")
+	room(-10,35,9,3,"vgc")
 	room(-30,37,9,3,"gv")
 	room(-29,45,11,3,"vgv")
-	room(34,44,8,3,"vr")
+	room(34,44,8,3,"ve")
 	room(10,46,10,3,"vg")
 	mist(5,5,6,2)
 	mist(-24,6,5,2)
@@ -234,4 +253,4 @@ func _trench() -> void:
 	basin(17,31,5,2)
 	basin(-12,46,4,1)
 	basin(-45,41,6,2)
-	diamonds = [Vector2(-20,-4),Vector2(7,-4),Vector2(23,-6),Vector2(-28,-15),Vector2(-10,-23),Vector2(16,-26),Vector2(-7,-34),Vector2(-24,-44)]
+	diamonds = [Vector2(-20,-5.1),Vector2(7,-3.45),Vector2(23,-6),Vector2(-28,-15),Vector2(-10,-22.45),Vector2(16,-25.5),Vector2(-7,-34),Vector2(-24,-44)]

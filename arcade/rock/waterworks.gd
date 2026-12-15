@@ -7,6 +7,7 @@ const SURFACES := [preload("res://arcade/rock/cascade.gdshader"), preload("res:/
 const MOTES := preload("res://arcade/rock/motes.gdshader")
 const Liquid = preload("res://arcade/rock/fluid_surface.gd")
 const GasPocket = preload("res://arcade/gas_pocket.gd")
+const GasBurst = preload("res://arcade/gas_burst.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
 const BEND := .21
 
@@ -23,6 +24,7 @@ class Zone extends Node3D:
 	var gas_revision := 0
 
 var _zones: Array[Zone] = []
+var _bursts: Dictionary[GasBurst,Zone] = {}
 var _particles: ArrayMesh
 var _liquid := Liquid.new()
 var _stone := StandardMaterial3D.new()
@@ -40,13 +42,14 @@ func setup(world) -> void:
 		var zone := _build(area, Medium.FALL)
 		zone.medium.set_shader_parameter("bend",BEND)
 		zone.spring = _spring(zone,world.planet)
-	update_falls(world)
+	update_terrain(world)
 	for i in world.gas_zones.size():
 		var cloud := _build(world.gas_zones[i], Medium.GAS, world.site.gas_kinds[i]==2)
 		cloud.gas = world.pockets[i]
 
 
-func update_falls(world) -> void:
+func update_terrain(world) -> void:
+	_liquid.terrain_changed()
 	for i in world.falls.size():
 		var zone := _zones[i]
 		if zone.area!=world.falls[i]:
@@ -65,6 +68,39 @@ func _update_gas(zone: Zone) -> void:
 	else:
 		zone.gas_texture.update(zone.gas.mask)
 	zone.gas_revision = zone.gas.revision
+
+func sync_bursts(bursts: Array[GasBurst], world, terrain_changed: bool) -> void:
+	for old: GasBurst in _bursts.keys():
+		if not bursts.has(old):
+			var expired := _bursts[old]
+			_zones.erase(expired)
+			_bursts.erase(old)
+			expired.queue_free()
+	for burst in bursts:
+		if not _bursts.has(burst):
+			var half := Vector2.ONE*burst.radius
+			_bursts[burst] = _build(Rect2(burst.center-half,2.*half),Medium.GAS,burst.color==2)
+		var zone := _bursts[burst]
+		if not zone.gas_texture or terrain_changed:
+			# Clip the temporary volume against the same walls as its area of effect.
+			const RES := 48
+			var mask := Image.create_empty(RES,RES,false,Image.FORMAT_R8)
+			for y in RES:
+				for x in RES:
+					var p := zone.area.position+(Vector2(x,y)+Vector2(.5,.5))*zone.area.size/RES
+					if burst.covers(world,p):
+						mask.set_pixel(x,y,Color.WHITE)
+			if zone.gas_texture:
+				zone.gas_texture.update(mask)
+			else:
+				zone.gas_texture = ImageTexture.create_from_image(mask)
+				for material in [zone.medium,zone.motes]:
+					material.set_shader_parameter("density_mask",zone.gas_texture)
+		var fade := 1.-smoothstep(GasBurst.LIFETIME-1.6,GasBurst.LIFETIME,burst.age)
+		var spread := smoothstep(0.,.44,burst.age)
+		zone.medium.set_shader_parameter("spread",spread)
+		zone.medium.set_shader_parameter("opacity",fade)
+		zone.motes.set_shader_parameter("opacity",fade*spread)
 
 
 func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:

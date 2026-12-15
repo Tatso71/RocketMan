@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
+uniform float opacity = 1.;
+uniform float spread = 1.;
 uniform vec2 span;
 uniform bool pink;
 uniform sampler2D density_mask : hint_default_white, filter_linear, repeat_disable;
@@ -63,5 +65,6 @@ void fragment() {
 	float remaining = .4*texture(density_mask,uv).r + .15*(
 		texture(density_mask,uv+dx).r + texture(density_mask,uv-dx).r +
 		texture(density_mask,uv+dy).r + texture(density_mask,uv-dy).r);
-	ALPHA = alpha * smoothstep(-.35,.04,outer) * remaining;
+	float expansion = 1. - smoothstep(spread,spread+.13,length(p));
+	ALPHA = alpha * smoothstep(-.35,.04,outer) * remaining * opacity * expansion;
 }

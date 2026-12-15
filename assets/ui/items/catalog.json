@@ -246,9 +246,45 @@
       "name": "Gemma verde di blob",
       "path": "assets/ui/items/blob_green.svg"
     },
+    "blob_gold": {
+      "name": "Gemma dorata",
+      "path": "assets/ui/items/blob_gold.svg"
+    },
     "sporello": {
       "name": "Sporello",
       "path": "assets/ui/items/sporello.svg"
+    },
+    "belt_cloak": {
+      "name": "Mimetismo",
+      "path": "assets/ui/items/belt_cloak.svg"
+    },
+    "belt_recall": {
+      "name": "Richiamo",
+      "path": "assets/ui/items/belt_recall.svg"
+    },
+    "belt_heal": {
+      "name": "Ricarica totale",
+      "path": "assets/ui/items/belt_heal.svg"
+    },
+    "arcade_heart": {
+      "name": "Cuore bonus",
+      "path": "assets/ui/items/arcade_heart.svg"
+    },
+    "arcade_bomb": {
+      "name": "Bomba normale",
+      "path": "assets/ui/items/arcade_bomb.svg"
+    },
+    "blob_fissure": {
+      "name": "Tana dei blob",
+      "path": "assets/ui/items/blob_fissure.svg"
+    },
+    "blob_coral": {
+      "name": "Blob Corallo",
+      "path": "assets/ui/items/blob_coral.svg"
+    },
+    "blob_electric": {
+      "name": "Blob Elettrico",
+      "path": "assets/ui/items/blob_electric.svg"
     },
     "glow_roots": {
       "name": "Radici luminose",
