@@ -1,6 +1,7 @@
 extends "res://arcade/sparks.gd"
 
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
+const Lab = preload("res://arcade/laboratory.gd")
 const NAVY := Color("102541")
 const INK := Color("07172b")
 const CREAM := Color("fff3d4")
@@ -10,8 +11,10 @@ const ROBBIE_SECONDS := 4.5
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
+var cube_icon: Texture2D
 var ladder_icon: Texture2D
 var tool_icons := {}
+var mode_icons: Array[Texture2D] = []
 var gas_icon: Texture2D
 var drop_icon: Texture2D
 var air_icon: Texture2D
@@ -30,6 +33,7 @@ var started := false
 var hint_time := 0.0
 var pointer := Vector2.ZERO
 var pointing := false
+var building := false
 var selected := 0
 
 func _ready() -> void:
@@ -41,10 +45,13 @@ func _ready() -> void:
 	heavy.font_italic = true
 	sonar_icon = Icons.texture("biosonar")
 	ray_icon = Icons.texture("arc_ray")
+	cube_icon = Icons.texture("blue_cube")
 	ladder_icon = Icons.texture("ladder")
 	gas_icon = Icons.texture("gas")
 	drop_icon = Icons.texture("water")
 	air_icon = Icons.texture("air_supply")
+	for icon in Rush.MODE_ICONS:
+		mode_icons.append(Icons.texture(icon))
 	for tool in Rush.TOOLS:
 		tool_icons[tool] = Icons.texture(Rush.TOOL_ICONS[tool])
 
@@ -104,17 +111,19 @@ func helmet(p: Vector2) -> void:
 
 func _collection() -> void:
 	panel(COLLECTION,24)
-	title("LUMEN",Vector2(1002,42),16,MINT,0,false)
-	title(str(s.gems).pad_zeros(2),Vector2(1072,41),27 if s.gems<100 else 20)
+	title("A BORDO",Vector2(1001,33),12,MINT,0,false)
+	title("LUMEN",Vector2(1001,49),13,CREAM,0,false)
+	var confirmed := s.banked_progress()
+	title(str(confirmed).pad_zeros(2),Vector2(1072,41),27 if confirmed<100 else 20)
 	title("/%d"%Rush.GOAL,Vector2(1120,43),17,MINT,0,false)
 	segment(Vector2(1148,31),Vector2(1148,54),Color("375774"),1.5)
 	for i in 3:
 		var p := Vector2(1167+i*16,43)
-		var color := YELLOW if i<s.joined.size() else Color("8494ac")
+		var color := YELLOW if i<s.aboard.size() else Color("8494ac")
 		disc(p,5.6,color)
-		if i<s.joined.size():
+		if i<s.aboard.size():
 			sparkle(p,4.2,Color.WHITE)
-	title("%d/3"%s.joined.size(),Vector2(1229,42),16,CREAM)
+	title("%d/3"%s.aboard.size(),Vector2(1229,42),16,CREAM)
 	segment(Vector2(961,63),Vector2(1245,63),Color("375774"),1.5)
 	var x := 968.
 	for kind in s.gem_counts:
@@ -123,6 +132,33 @@ func _collection() -> void:
 		var size := 18 if count<100 else (14 if count<1000 else 11)
 		title(str(count),Vector2(x+28,83),size,Color.WHITE if count>0 else Color("a4bfd6"))
 		x += 60.
+	if not paused and not s.ended:
+		var risk := s.risk_count()
+		panel(Rect2(945,115,316,52),18)
+		title("IN VIAGGIO",Vector2(1002,131),12,YELLOW,0,false)
+		title("Bolle  %d/%d"%[s.cargo_used(),s.levels.cargo],Vector2(1002,150),14,CREAM,0,false)
+		segment(Vector2(1060,125),Vector2(1060,157),Color("375774"),1.5)
+		title("%d cristall%s a rischio"%[risk,"o" if risk==1 else "i"],Vector2(1159,131),15,YELLOW if risk else MINT,0,false)
+		title("%d Lumen"%s.risk_lumen(),Vector2(1159,150),14,CREAM)
+
+func world_pointer() -> Vector2:
+	return center+(pointer-CENTER)*FLIP/SCALE
+
+func _blueprint() -> String:
+	var cell := Vector2i(world_pointer().floor())
+	var issue := s.cube_issue(cell)
+	var tint := Color("58ecff") if issue.is_empty() else Color("ff7872")
+	var square := Rect2(screen(Vector2(cell)+Vector2(0,1)),Vector2.ONE*SCALE)
+	draw_rect(square,Color(tint,.16 if issue.is_empty() else .065))
+	var corners := [square.position,Vector2(square.end.x,square.position.y),square.end,Vector2(square.position.x,square.end.y)]
+	for i in 4:
+		var a: Vector2 = corners[i]
+		var b: Vector2 = corners[(i+1)%4]
+		draw_dashed_line(a,b,INK,5.,7.)
+		draw_dashed_line(a,b,tint,2.7,7.)
+	disc(pointer,4.,INK)
+	disc(pointer,2.5,tint)
+	return issue
 
 func _draw() -> void:
 	if not s:
@@ -130,7 +166,10 @@ func _draw() -> void:
 	super()
 	if in_transit:
 		return
-	if pointing and not paused and not s.ended:
+	var issue := ""
+	if building and not paused and not s.ended:
+		issue = _blueprint()
+	elif pointing and not paused and not s.ended:
 		stroke_arc(pointer,9,0,TAU,24,INK,4)
 		stroke_arc(pointer,9,0,TAU,24,CREAM,2)
 		disc(pointer,2,YELLOW)
@@ -145,6 +184,8 @@ func _draw() -> void:
 		if pct > 0.08:
 			r.size.x *= pct
 			box(r,minf(3,r.size.x*.4),MINT)
+			if s.grounded and pct<1.:
+				box(Rect2(r.end.x-2,r.position.y,2,r.size.y),1,Color.WHITE)
 	_collection()
 	if not s.ended and not paused:
 		guidance()
@@ -165,24 +206,37 @@ func _draw() -> void:
 			_robbie_warning("Jetpack intasato!","Spinge meno e consuma di più.","Lava la tuta sotto una cascata.")
 		var p := Vector2(57,659)
 		panel(Rect2(18,620,78,78),39)
-		draw_texture_rect(drop_icon if s.swimming else ray_icon,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
-		panel(Rect2(94,637,107,54),26)
-		orb(Vector2(121,663),16,0.2)
-		title("x%d"%s.bombs,Vector2(165,662),24)
-		if s.bombs+s.placed.size()<s.MAGAZINE:
-			stroke_arc(Vector2(121,663),21,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,3)
-		var keys := [[185,"B"]]
+		var tool := cube_icon if building else (drop_icon if s.swimming and s.mode==Rush.RAY else mode_icons[s.mode])
+		draw_texture_rect(tool,Rect2(p-Vector2(30,31),Vector2(60,60)),false)
+		panel(Rect2(94,631,158,62),24)
+		title(Rush.MODES[s.mode],Vector2(172,648),16,MINT,0,false)
+		var count: int = s.gas_ammo[s.mode-Rush.GAS+1] if s.mode>=Rush.GAS else s.bombs
+		orb(Vector2(126,671),11,.2)
+		title("×%d"%count,Vector2(162,670),19)
+		if s.mode<Rush.GAS and s.bombs+s.active_bombs()<s.MAGAZINE:
+			stroke_arc(Vector2(126,671),15,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,3)
+		var keys := [[223,"B"],[77,"X" if pad else "F"]]
 		if not s.swimming:
-			panel(Rect2(207,637,54,54),26)
-			draw_texture_rect(ladder_icon,Rect2(213,641,42,42),false)
-			keys.append([245,"Y" if pad else "L"])
-			keys.append([77,"X" if pad else "F"])
+			panel(Rect2(259,637,54,54),26)
+			draw_texture_rect(ladder_icon,Rect2(265,641,42,42),false)
+			keys.append([297,"Y" if pad else "L"])
 		for a in keys:
 			box(Rect2(a[0]-11,678,23,22),6,CREAM)
 			title(a[1],Vector2(a[0],688),15,NAVY,0,false)
 		if s.boost_wait>0:
 			stroke_arc(Vector2(57,659),34,-PI/2,-PI/2+TAU*(1-s.boost_wait/0.95),36,MINT,3)
-		if s.near_gate>=0:
+		if building:
+			var action := "X  Posa cubo" if pad else "Clic o F  Posa cubo"
+			var status := action if issue.is_empty() else issue
+			hint("%s    ·    %d blu per cubo    ·    %d disponibili"%[status,Rush.CUBE_COST,s.blue_available],MINT if issue.is_empty() else Color("ffaaa0"))
+		elif s.winding>0.:
+			if s.mode in [Rush.SUCTION,Rush.SUCTION+1] and not s.can_carry_gas(s.mode-Rush.SUCTION+1):
+				hint("Carico pieno   ·   La bolla resterà sul posto",YELLOW)
+			elif s.mode>=Rush.GAS:
+				hint("Prova gas   ·   Solo effetto visivo",YELLOW)
+			else:
+				hint("Rilascia X per lanciare" if pad else "Rilascia per lanciare",YELLOW)
+		elif s.near_gate>=0:
 			hint(s.gate_hint(),YELLOW)
 		elif s.at_ship() and not started:
 			hint("↓  Scendi dalla scala     ← →  Esplora     View  Laboratorio" if pad else "↓  Scendi dalla scala     ← →  Esplora     E  Laboratorio",YELLOW)
@@ -204,9 +258,9 @@ func _draw() -> void:
 		elif not s.placed.is_empty():
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
 		elif not started or hint_time<5:
-			hint("X  Fulmini     B  Piazza bomba     A  Jetpack     RB  Scatto" if pad else "WASD  Muovi     F  Fulmini     B  Piazza bomba     Spazio  Jetpack     Maiusc  Scatto")
+			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "F  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
 		elif hint_time < 10:
-			hint("Trova 3 amici e raccogli %d Lumen su %s"%[Rush.GOAL,s.world.planet],YELLOW)
+			hint("Porta a bordo 3 amici e %d Lumen"%Rush.GOAL,YELLOW)
 		elif s.has_ladder():
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
@@ -313,7 +367,7 @@ func guidance() -> void:
 		if s.submerged:
 			return
 	var hatch := Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
-	if s.joined.size()>s.aboard.size() and not Rect2(40,74,1200,566).has_point(screen(hatch)):
+	if s.cargo_used()>0 and not Rect2(40,74,1200,566).has_point(screen(hatch)):
 		_marker(screen(hatch),s.pos.distance_to(hatch),"Nave",Color("a7a5ff"),placed)
 	if not s.joined.has("echofin") and not s.known_gates.is_empty() and not s.lake_open():
 		var target := s.gate_target()
@@ -369,7 +423,9 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 
 func labels() -> Array:
 	if page=="lab":
-		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()
+		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi"]
+	if page=="order":
+		return ["Laboratorio"]+s.order
 	if page=="planets":
 		var options := ["Indietro"]
 		for planet in Rush.Burrow.SITES:
@@ -377,77 +433,44 @@ func labels() -> Array:
 		return options
 	if s.ended:
 		var options := ["Rigioca","Cambia pianeta","Campagna classica"]
-		if s.won:
-			options.push_front("Continua a esplorare")
+		options.push_front("Continua a esplorare" if s.won else "Riparti dalla nave")
 		return options
 	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica"]
 
 func button(index: int) -> Rect2:
 	if page=="lab":
-		if index==0:
-			return Rect2(448,589,384,43)
-		return Rect2(251,171+(index-1)*42+(42 if index>3 else 0),778,38)
+		return Lab.button(index)
+	if page=="order":
+		return Rect2(417,581,446,46) if index==0 else Rect2(365,183+(index-1)*64,550,54)
 	return Rect2(431,355+index*44,418,38)
 
-func _lab() -> void:
+func _order_menu() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color("040922"))
-	panel(Rect2(218,52,844,620),38)
-	title("Laboratorio di bordo",Vector2(480,104),32,YELLOW)
-	jewel(Vector2(843,104),17,1.)
-	title("%d Lumen"%s.lumen,Vector2(932,102),22,MINT)
-	title("COMPAGNI    ·    %d in missione"%s.squad.size(),Vector2(442,145),16,MINT,0,false)
-	title("STRUMENTI    ·    TUTA    ·    NAVE",Vector2(407,315),16,MINT,0,false)
-	title("Prossimo livello",Vector2(614,315),15,MINT,0,false)
+	panel(Rect2(295,48,690,624),34)
+	title("Ordine armi",Vector2(640,101),32,YELLOW)
+	title("B cambia strumento. I gas esauriti vengono saltati.",Vector2(640,144),17,MINT,0,false)
 	for i in labels().size():
-		var rect := button(i)
-		var y := rect.get_center().y
+		var r := button(i)
+		var cy := r.get_center().y
 		var ink := INK if selected==i else CREAM
-		box(rect,16,YELLOW if selected==i else Color("203e5c"))
+		box(r,17,YELLOW if selected==i else Color("203e5c"))
 		if i==0:
-			title("Torna alla spedizione",Vector2(640,y-1),18,ink)
+			title("Torna al laboratorio",Vector2(640,cy),19,ink)
 			continue
-		var item: String
-		var info: String
-		var action: String
-		if i<=s.friends.size():
-			var kind: String = s.friends[i-1].kind
-			disc(Vector2(281,y),11,INK)
-			if s.squad.has(kind):
-				sparkle(Vector2(281,y),9,MINT)
-			elif s.aboard.has(kind):
-				stroke_arc(Vector2(281,y),7,0,TAU,18,MINT,1.8)
-				disc(Vector2(279,y-3),1.9,Color.WHITE)
-			item = Rush.NAMES[kind] if s.aboard.has(kind) else "???"
-			info = "Da trovare"
-			action = "—"
-			if s.studied.has(kind):
-				info = s.ability(kind)
-				if kind=="sporello":
-					draw_texture_rect(Icons.texture(kind),Rect2(299,y-15,30,30),false)
-				action = "Lascia a bordo" if s.squad.has(kind) else "Porta in missione"
-			elif s.aboard.has(kind):
-				info = "Abilità sconosciuta"
-				action = "Studia   ·   %d Lumen"%Rush.STUDY_COST
-		else:
-			var tool: String = Rush.TOOLS.keys()[i-1-s.friends.size()]
-			draw_texture_rect(tool_icons[tool],Rect2(264,y-17,34,34),false)
-			var level: int = s.levels[tool]
-			item = "%s   %d"%[Rush.TOOLS[tool],level]
-			var next := mini(level,3)
-			info = {"sonar":Rush.SCANS[next],"magnet":"Raggio %.2f m"%(Rush.MAGNET_RADIUS+next*Rush.MAGNET_STEP),
-				"ray":["","Roccia compatta in 3 colpi","Roccia compatta in 2 colpi","Roccia compatta in 1 colpo"][next],
-				"filter":"Spore dense  ·  −15% gas e acido" if level==1 and s.world.planet=="Viridia" else "Contaminazione −%d%%"%(15*next),
-				"workshop":"Ricarica bombe %.2f s"%(3.7-.45*next)}[tool]
-			action = "Potenzia   ·   %d Lumen"%s.price(tool) if s.price(tool)>0 else "Livello massimo"
-		title(item,Vector2(393,y-1),17,ink)
-		title(info,Vector2(614,y-1),16,ink,0,false)
-		title(action,Vector2(893,y-1),16,ink)
-	title(notice if not notice.is_empty() else "Lo studio rivela l’abilità. Scegli chi portare in missione.",Vector2(640,568),16,MINT,0,false)
-	title("A   Conferma      Menu   Esci" if pad else "↑ ↓   Seleziona      Invio   Conferma      Esc   Esci",Vector2(640,649),14,CREAM,0,false)
+		var mode: int = s.order[i-1]
+		title(str(i),Vector2(404,cy),19,ink)
+		draw_texture_rect(mode_icons[mode],Rect2(445,cy-21,42,42),false)
+		title(Rush.MODES[mode],Vector2(608,cy),20,ink)
+		title("↑",Vector2(817,cy),25,ink,0,false)
+		title("↓",Vector2(882,cy),25,ink,0,false)
+	title("↑ ↓  Seleziona     ← →  Sposta     Esc  Indietro",Vector2(640,649),15,MINT,0,false)
 
 func menu() -> void:
 	if page=="lab":
-		_lab()
+		Lab.draw(self)
+		return
+	if page=="order":
+		_order_menu()
 		return
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
@@ -461,13 +484,19 @@ func menu() -> void:
 		title("Scegli dove iniziare una nuova spedizione.",Vector2(640,279),19,MINT,0,false)
 		title("Ripartirai senza cristalli, studi o potenziamenti.",Vector2(640,313),16,CREAM,0,false)
 	elif s.ended:
-		title("%d Lumen     /     %d amici     /     %d blob" % [s.gems,s.joined.size(),s.popped],Vector2(640,287),22)
+		if s.won:
+			title("%d Lumen     /     %d amici     /     %d blob" % [s.gems,s.joined.size(),s.popped],Vector2(640,287),22)
+		else:
+			title("Persi in viaggio",Vector2(640,269),17,MINT)
+			var crystals := "1 cristallo" if s.lost_crystals==1 else "%d cristalli"%s.lost_crystals
+			var bubbles := "1 bolla" if s.lost_bubbles==1 else "%d bolle"%s.lost_bubbles
+			title(crystals+"     ·     "+bubbles,Vector2(640,302),21)
 		title("Record della sessione    %d"%hi_score,Vector2(640,332),19,MINT,0,false)
 	else:
 		title("Laboratorio sulla nave     ·     %d Lumen disponibili"%s.lumen,Vector2(640,272),17,MINT,0,false)
-		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Maiusc  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
-		title("Leva destra  ·  Mira     X  ·  Fulmini     B  ·  Piazza     LB  ·  Esplodi" if pad else "Click o F  ·  Fulmini     Destro o B  ·  Piazza     Q o Invio  ·  Esplodi",Vector2(640,322),16,CREAM,0,false)
-		title("Y   Costruisci o togli la scala     •     In acqua solo bombe" if pad else "L   Costruisci o togli la scala     •     In acqua solo bombe",Vector2(640,343),16,MINT,0,false)
+		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
+		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "B  Cambia     Clic o F  Carica e lancia     Q  Esplodi",Vector2(640,322),16,CREAM,0,false)
+		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic o F  Cubo blu    •    In acqua solo bombe",Vector2(640,343),16,MINT,0,false)
 	var options := labels()
 	for i in options.size():
 		var rect := button(i)

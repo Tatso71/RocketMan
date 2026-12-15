@@ -8,17 +8,21 @@ Start on Ocra or choose **Esc → Cambia pianeta** for the spore forest of Virid
 
 The lake has two entrances. On Ocra and Nox, upgrade the ray to level 2 and drill through the layered rock, or bring Luccivola to the roots on the other side. On Viridia, either entrance responds to Sporello or the level 2 suit filter. The cyan marker helps you return to a gate after finding it. Open passages stay open during the expedition. Sporello also filters natural gas clouds. Acid and attacks from blobs remain dangerous.
 
-Collect 50 Lumen and meet all three creatures. Follow the gold Biosonar marker. A new friend travels in a bubble with its ability hidden. Return to the lander at the top of the permanent ladder and press **E** to board. When the hatch closes, passengers are deposited for free and the lab opens. Select a species in the lab to study it for 5 Lumen. Select **Porta in missione** to equip a studied companion or **Lascia a bordo** to leave it on the ship. Press **Esc** or select **Torna alla spedizione** to step outside. Hazards pause during both animations. Only equipped companions fly alongside you and apply their skills. The victory menu lets you keep exploring and study the last arrival.
+Bring all three creatures and a cumulative 50 Lumen aboard. Follow the gold Biosonar marker. A new friend travels in a bubble with its ability hidden. Return to the lander at the top of the permanent ladder and press **E** to board. When the hatch closes, passengers are deposited for free and the lab opens. Select a species in the lab to study it for 5 Lumen. Select **Porta in missione** to equip a studied companion or **Lascia a bordo** to leave it on the ship. Press **Esc** or select **Torna alla spedizione** to step outside. Hazards pause during both animations. Only equipped companions fly alongside you and apply their skills. The victory menu lets you keep exploring and study the last arrival.
 
-Crystals add to your Lumen wallet and mission total. Purchases only reduce the wallet. The lab offers three upgrades per tool at provisional prices of 5, 10 and 15 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
+Crystals add to your Lumen wallet and mission total. Lab purchases draw on other colours first, leaving as many blue diamonds as possible for construction. The lab offers three upgrades per tool for 5, 10 and 15 Lumen. Cargo capacity grows separately from one to ten slots, at provisional prices from 5 to 13 Lumen. The Biosonar adds distance, then species names, then simultaneous signals. The suit filter slows contamination and the ship workshop reduces bomb recharge time. Research, equipment and wallet reset with each expedition.
+
+Each new companion or captured gas bubble takes one slot. Equipped companions, prepared gas bombs and diamonds travel separately. A full pack leaves gas bubbles and animals available for a later trip. The HUD shows the number and value of diamonds at risk. Returning through the hatch banks them. On death choose **Riparti dalla nave** to resume on the same planet. Undelivered bubbles and unbanked diamonds are lost, animals return to their habitats, and the excavated world, banked stock, research and upgrades stay intact.
 
 Jump on blobs, dash through them or use the lightning ray. These natural energy anomalies contain a single visible gem. Red blobs leap, green ones spit acid and violet ones trail mist. An acid hit stains the suit, knocks you back and costs one heart. Rock and waterfalls stop the shot. Direct contact and acid hits share 1.8 seconds of protection against further heart loss. Only defeated blobs release those rare colours. The magnet collects them like regular crystals.
 
 The top-right panel counts individual blue, gold, red, violet and green diamonds collected during the expedition. Each gold diamond gives 2 Lumen and every other colour gives 1. Spending Lumen leaves all five counts intact.
 
+Hold **Shift** to preview a crystal cube in the cell under the pointer. The dashed frame turns cyan on a valid target and red on a blocked one. Click or press **F** once per block to seal a hole or extend a walkway. Each cube costs one available blue diamond, worth one Lumen. The preview shows the remaining supply. Breaking a cube gives no refund, loot, points or digging credit. Build within ray range in empty, dry cells with a clear line of sight. The ship, ladders and lake entrances stay accessible.
+
 The single-deck lander sits above a 96 × 48 grid of one-metre cells. Look for blue light inside cracked rocks. Loose diamonds fly out, bounce and hover just above the ground. The suit magnet pulls nearby diamonds toward you through open space. Its starting range is 1.55 m. Each additional level adds 0.6 m and a faster pull.
 
-Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. The ladder under the ship is permanent.
+Digging away a ledge drops diamonds, wild Mossback and ground blobs onto the next floor. Echofin swims while submerged and falls if the pool drains. Build a free ladder in any open dry shaft. The next press extends it if you dug farther, or removes it if complete. Ladders grow from the bottom. The limit per connected dry shaft is 1, 4, 10, then the whole shaft. The fixed ship ladder is independent. Rest on the top rung or on the ground to recharge the jetpack in 3.2, 2.6, 2.1 or 1.7 seconds. Equipped Echofin increases flight time from 2.25 to 3.15 seconds and the refill rate by 20%.
 
 Each lightning pulse stops at the first exposed rock face. Rock shields crystals and blobs from that pulse, even if it breaks. Hold fire to dig one layer per pulse.
 
@@ -29,6 +33,7 @@ Each lightning pulse stops at the first exposed rock face. Rock shields crystals
 | Copper-coloured breccia with angular fragments | Star bomb only |
 | Layered blue-grey compact rock | Ray levels 2, 3 and 4 need three, two and one pulses respectively |
 | Glossy black core | Indestructible. Dig around it |
+| Satin beige landing pad | Three permanent blocks on each side of the ship’s ladder. You can dig underneath them. |
 
 Green and pink gas stain the suit. Acid of either colour works faster, even in shallow water. The suit and helmet change colour, the contamination meter pulses and Robbie explains how to clean up. A clogged jetpack sputters and smokes during flight. At full contamination it uses 65% more fuel and loses 20% of its climb speed and upward acceleration. Jumping and braking during a fall are unaffected. Follow the cyan indicator to a waterfall and stand in the spray until the cleaning bar fills and the suit sparkles. This restores normal fuel consumption and thrust. The waterfall follows the terrain down to the next rock and leaves a wet patch without filling the tunnels.
 
@@ -43,15 +48,23 @@ The helmet holds 12 seconds of air in water or acid. Robbie warns you at 30%. At
 | Enter the lab at the lander door | E | View / Back |
 | Lightning ray | Hold left click or F, aim down to dig below your boots | X |
 | Jump, then fly | Hold Space, land to refill | A |
-| Dash | Shift | RB |
-| Place a star bomb | Right click at the desired cell or B nearby | B |
-| Pop the placed bombs in order | Q, Enter or middle click | LB |
+| Place a crystal cube | Hold Shift and left-click or press F | Hold LT, aim with the right stick and press X |
+| Dash | Ctrl | RB |
+| Cycle tools | B or right click | B |
+| Charge a throw and release, tap to drop | Hold left click or F | Hold X |
+| Detonate normal bombs, including in flight | Q, Enter or middle click | LB |
 | Pause, retry, switch to classic | Esc, arrows and Enter | Start, D-pad and A |
 | Toggle audio | M | Y while paused |
 
-Four star bombs can be carried or placed at once. They stay put until triggered. The initial recharge time is 3.7 seconds. The score record lasts until you leave the arcade scene.
+Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a tool and left/right to shift it. Empty gas colours are skipped. The dotted path includes bounces. Normal bombs and both gas collectors share four charges, initially refilling every 3.7 seconds. Their radii upgrade separately. On landing, collectors extract only matching natural gas within their radius. The remaining gas flows back together into a smaller cloud.
 
-[Bussola di Ocra](arcade/music/ocra.ogg) is an original 30-second stereo loop at 128 BPM. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional. The game plays the included track directly.
+Normal bombs jostle nearby objects on impact. A detonation scatters diamonds and loose bubbles, stirs clouds and pushes wildlife and surviving blobs. The wave reaches one metre beyond the damage zone. Rock shields targets at the instant of detonation. Collectors briefly pull nearby objects and creatures inward on landing.
+
+The glass level and percentage show how much gas you captured. Same-colour pickups top up a partial sphere even when all slots are occupied. Excess stays in the cave. The lab combines deposits across trips and charges **100% of one colour and 2 Lumen** per gas bomb, keeping any remainder. Prepared gas bombs currently release a cosmetic cloud. Their targets and the nine proposed environmental hazards are in the [design notes](docs/design/ocra-gas-e-pericoli.md).
+
+The score record lasts until you leave the arcade scene.
+
+[Salto di cratere](arcade/music/ocra.ogg) is an original 30-second stereo loop at 128 BPM. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional. The game plays the included track directly.
 
 Tested with Godot 4.7.2 Compatibility on Windows. After importing the project, run `godot --headless --path . -s res://tests/integration/ocra_arcade_smoke.gd` and `godot --headless --path . -s res://tests/integration/ocra_zones_smoke.gd`. For screenshots omit `--headless` and append `-- --capture`. The GdUnit suite includes [a complete arcade route](tests/unit/test_ocra_arcade.gd) and [liquid flow tests](tests/unit/test_ocra_liquid.gd).
 

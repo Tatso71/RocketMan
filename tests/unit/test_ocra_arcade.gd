@@ -13,7 +13,14 @@ func in_gallery() -> Rush:
 
 func advance(run, frames: int, move := Vector2.ZERO, aim := Vector2.ZERO, ray := false, fly := false, place := false) -> void:
 	for i in frames:
-		run.tick(STEP,move,aim,fly and i==0,fly,ray,place and i==0,false,place and i==14)
+		if place and i==0:
+			run.cycle_mode()
+		run.tick(STEP,move,aim,fly and i==0,fly,ray or (place and i==0),false,false,place and i==14)
+		if place and i==14:
+			for n in Rush.MODES.size():
+				if run.mode==Rush.RAY:
+					break
+				run.cycle_mode()
 		if run.ended:
 			break
 
@@ -250,6 +257,9 @@ func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 	run.loot.append({"p":run.pos,"v":Vector2.ZERO,"age":0.,"value":1})
 	advance(run,1)
 	assert_int(run.lumen).is_equal(before+1)
+	assert_bool(run.won).is_false()
+	assert_bool(run.dock()).is_true()
+	advance(run,1)
 	assert_bool(run.won and run.ended).is_true()
 	run.continue_exploring()
 	advance(run,2)
@@ -372,7 +382,7 @@ func test_ray_does_not_mine_crystals_through_a_resistant_face() -> void:
 	assert_int(run.score).is_zero()
 	assert_array(run.loot).is_empty()
 	assert_bool(run.world.cells.has(Vector2i(2,-4))).is_true()
-	run.place_bomb(Vector2(.5,-3.5))
+	run.launch_bomb(Rush.NORMAL,0.)
 	run.chain_wait = 0.
 	run.update_bombs(STEP)
 	assert_bool(run.world.cells.has(Vector2i(1,-4))).is_false()
@@ -436,44 +446,53 @@ func test_rock_and_falling_water_stop_acid_shots() -> void:
 	assert_int(run.hearts).is_equal(3)
 	assert_float(run.stain).is_zero()
 
-func test_four_star_bombs_are_stationary_until_triggered_in_order() -> void:
+func test_four_taps_drop_bombs_and_q_triggers_them_in_order() -> void:
 	var run := in_gallery()
-	# Isolate timed recharge from the refill granted for meeting Luccivola.
-	run.friends[0].home = Vector2(-14,-7)
+	run.enemies.clear()
+	run.cycle_mode()
 	for i in 4:
-		var pointer := Vector2(1.5-i,-3.5)
-		run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,true,false,false,pointer)
-		advance(run,16)
-		assert_vector(run.placed[i]).is_equal(pointer)
+		advance(run,1,Vector2.ZERO,Vector2.ZERO,true)
+		advance(run,25)
+		assert_int(run.placed.size()).is_equal(i+1)
 	advance(run,250)
 	assert_int(run.dug).is_equal(0)
 	assert_int(run.bombs).is_equal(0)
 	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,true)
 	assert_int(run.placed.size()).is_equal(3)
-	assert_vector(run.placed[0]).is_equal(Vector2(.5,-3.5))
 	advance(run,30)
-	assert_int(run.placed.size()).is_equal(0)
-	assert_int(run.dug).is_greater(20)
+	assert_int(run.placed.size()).is_zero()
+	assert_int(run.dug).is_greater(0)
 	assert_int(run.hearts).is_equal(3)
 	advance(run,225)
 	assert_int(run.bombs).is_equal(1)
 
-func test_blocked_pointer_snaps_to_near_wall_and_duplicate_is_free() -> void:
+func test_charged_bomb_bounces_off_wall_and_does_not_cross_it() -> void:
 	var run := in_gallery()
-	run.place_bomb(Vector2(5,-3))
-	assert_vector(run.placed[0]).is_equal(Vector2(2.5,-3.5))
-	run.place_bomb(Vector2(5,-3))
+	run.enemies.clear()
+	run.cycle_mode()
+	advance(run,60,Vector2.ZERO,Vector2.RIGHT,true)
+	assert_float(run.winding).is_equal(1.)
+	assert_int(run.bombs).is_equal(4)
+	advance(run,1)
 	assert_int(run.bombs).is_equal(3)
+	var bounced := false
+	for i in 150:
+		if run.flights.is_empty():
+			break
+		assert_float(run.flights[0].p.x).is_less(3.)
+		bounced = bounced or run.flights[0].v.x<0.
+		advance(run,1)
+	assert_bool(bounced).is_true()
 	assert_int(run.placed.size()).is_equal(1)
 	run.shatter(Vector2(9,Rush.Burrow.BOTTOM+1),4.0)
 	assert_int(run.world.cells[Vector2i(9,Rush.Burrow.BOTTOM)]).is_equal(Rush.Burrow.CORE)
 
 func test_friend_bonus_counts_bombs_already_in_the_world() -> void:
 	var run := in_gallery()
-	run.place_bomb(Vector2(1.5,-3.5))
+	run.launch_bomb(Rush.NORMAL,0.)
 	run.bombs = 1
 	run.friends[0].home = run.pos
-	advance(run,3)
+	advance(run,22)
 	assert_int(run.joined.size()).is_equal(1)
 	assert_int(run.bombs).is_equal(3)
 	assert_int(run.placed.size()).is_equal(1)
@@ -485,9 +504,36 @@ func test_jetpack_recharges_only_after_touching_ground() -> void:
 	advance(run,70,Vector2.ZERO,Vector2.ZERO,false,true)
 	assert_bool(run.thrust).is_true()
 	assert_float(run.fuel).is_less(.6)
+	var used := run.fuel
+	advance(run,20)
+	assert_bool(run.grounded).is_false()
+	assert_float(run.fuel).is_equal(used)
 	advance(run,110)
 	assert_bool(run.grounded).is_true()
+	assert_float(run.fuel).is_between(used+.01,.99)
+	advance(run,100)
 	assert_float(run.fuel).is_equal(1.0)
+
+func test_jetpack_refill_improves_in_lab_and_only_with_active_echofin() -> void:
+	var run := Rush.new()
+	run.enemies.clear()
+	run.lumen = 35
+	run.joined.echofin = true
+	assert_bool(run.dock() and run.study("echofin")).is_true()
+	for seconds: float in [3.2,2.6,2.1,1.7]:
+		run.fuel = 0.
+		advance(run,60)
+		assert_float(run.fuel).is_equal_approx(1./seconds,.001)
+		assert_bool(run.toggle_companion("echofin")).is_true()
+		run.fuel = 0.
+		advance(run,60)
+		assert_float(run.fuel).is_equal_approx(1.2/seconds,.001)
+		assert_bool(run.toggle_companion("echofin")).is_true()
+		if seconds>1.7:
+			assert_bool(run.upgrade("jetpack")).is_true()
+	assert_int(run.lumen).is_zero()
+	run.lumen = 50
+	assert_bool(run.upgrade("jetpack")).is_false()
 
 func test_damage_has_a_grace_period_and_loss_stops_the_run() -> void:
 	var run := Rush.new()
@@ -557,20 +603,29 @@ func _dig_to(run: Rush, x: int, depth: int) -> void:
 		if run.grounded and run.world.cells.get(Vector2i(x,floori(run.pos.y)-1))==Rush.Burrow.BRECCIA:
 			advance(run,15,Vector2.ZERO,Vector2(0,-1),false,false,true)
 		else:
-			advance(run,1,Vector2.ZERO,_defend(run,Vector2(0,-1)),true)
+			# Stay on the narrow dry path between Nox's reservoirs.
+			var down := Vector2(0,-1)
+			advance(run,1,Vector2.ZERO,down if x>=33 else _defend(run,down),true)
 	for i in 63:
 		var aim := _defend(run)
 		advance(run,1,Vector2.ZERO,aim,aim!=Vector2.ZERO)
 
 func _climb_out(run: Rush) -> void:
-	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,Vector2.INF,true)
-	for i in 650:
-		if run.ended or run.at_ladder_top():
+	# Rest on the starting rung, then fly up the shaft. Dash on long ascents.
+	_press_l(run)
+	for i in 300:
+		if run.ended or (run.at_ladder_top() and run.fuel>=.999):
 			break
 		var aim := _defend(run)
 		advance(run,1,Vector2(0,1),aim,aim!=Vector2.ZERO)
-	advance(run,5)
 	assert_bool(run.at_ladder_top()).is_true()
+	for i in 210:
+		if run.ended or run.pos.y>Rush.HALF.y:
+			break
+		var dash := i>0 and run.pos.y < -6 and run.boost_wait<=0.
+		var aim := Vector2(0,1) if dash else _defend(run)
+		run.tick(STEP,Vector2.ZERO,aim,i==0,true,not dash and aim!=Vector2.ZERO,false,dash)
+	assert_float(run.pos.y).is_greater(0.)
 
 func _complete_route(run: Rush) -> void:
 	var site := run.world.site
@@ -598,19 +653,57 @@ func _complete_route(run: Rush) -> void:
 	assert_bool(run.transporting("luccivola")).is_true()
 	_walk_to(run,fly_x+.5)
 	_climb_out(run)
+	_walk_to(run,Rush.Burrow.SHAFT)
+	assert_bool(run.dock()).is_true()
 	var left := planet!="Nox"
 	var x := site.lake.position.x-2 if left else site.lake.end.x+2
 	_dig_to(run,x,2-site.lake.end.y)
 	advance(run,60)
 	var dir := Vector2.RIGHT if left else Vector2.LEFT
-	advance(run,50,Vector2.ZERO,dir,true)
+	advance(run,96,Vector2.ZERO,dir,true)
 	assert_bool(run.lake_open()).is_true()
 	advance(run,60 if left else 71,dir)
 	advance(run,52,Vector2(0,-1))
 	assert_bool(run.joined.has("echofin")).is_true()
 	assert_int(run.gems).is_greater_equal(Rush.GOAL)
 	assert_int(run.lumen).is_equal(run.gems-Rush.STUDY_COST if planet=="Viridia" else run.gems-Rush.COSTS[0])
+	assert_bool(run.won).is_false()
+	_return_from_lake(run,x)
+	assert_int(run.aboard.size()).is_equal(3)
 	assert_bool(run.won).is_true()
+
+func _return_from_lake(run: Rush, x: int) -> void:
+	for i in 145:
+		if run.pos.y>run.world.site.lake.end.y-1.42:
+			break
+		advance(run,1,Vector2(0,1))
+	var swim := Vector2(signf(x+.5-run.pos.x),1.)
+	for i in 74:
+		if absf(x+.5-run.pos.x)<1.:
+			break
+		run.tick(STEP,swim,Vector2.ZERO,false,true,false,false,false)
+	_walk_to(run,x+.5)
+	for leg in 4:
+		if run.pos.y>0. or run.ended:
+			break
+		for i in 235:
+			var shot := _defend(run)
+			advance(run,1,Vector2.ZERO,shot,shot!=Vector2.ZERO)
+			if run.fuel>=.999 and run.grounded:
+				break
+		for frame in 200:
+			var dash := frame>0 and run.pos.y < -6 and run.boost_wait<=0.
+			run.tick(STEP,Vector2.ZERO,Vector2(0,1),frame==0,true,false,false,dash)
+			if run.pos.y>Rush.HALF.y or run.ended:
+				break
+			if run.fuel<.32 and run.pos.y< -2 and run.boost<=0.:
+				var ledge := Vector2(x+.5,floorf(run.pos.y-Rush.HALF.y)-.5)
+				if run.cube_issue(Vector2i(ledge.floor())).is_empty():
+					run.tick(STEP,Vector2.ZERO,Vector2(0,-1),false,false,true,false,false,false,false,ledge)
+					break
+	_walk_to(run,Rush.Burrow.SHAFT)
+	assert_bool(run.dock()).is_true()
+	advance(run,1)
 
 func test_compact_caves_keep_zones_clear_and_most_of_the_interior_diggable() -> void:
 	var run := Rush.new()
@@ -708,13 +801,15 @@ func test_swimming_cancels_the_ray_and_dash_but_allows_star_bombs() -> void:
 	run.charge = 1.0
 	run.thrust = true
 	run.boost = .12
-	run.tick(STEP,Vector2.ZERO,Vector2.RIGHT,false,false,true,true,true,false,Vector2.INF,true)
+	run.tick(STEP,Vector2.ZERO,Vector2.RIGHT,false,false,true,true,true,false,true)
+	advance(run,1,Vector2.ZERO,Vector2.RIGHT,true)
+	advance(run,1)
 	assert_bool(run.swimming).is_true()
 	assert_bool(run.thrust).is_false()
 	assert_float(run.charge).is_zero()
 	assert_float(run.boost).is_zero()
 	assert_int(run.world.ladders.size()).is_zero()
-	assert_int(run.placed.size()).is_equal(1)
+	assert_int(run.active_bombs()).is_equal(1)
 	var start := run.pos
 	advance(run,15,Vector2.LEFT,Vector2.LEFT,true)
 	assert_float(run.pos.x).is_less(start.x)
@@ -756,11 +851,56 @@ func test_treading_water_does_not_repeat_the_entry_or_hide_the_swim_pose() -> vo
 	assert_float(run.vel.y).is_zero()
 	assert_bool(run.swimming).is_true()
 
-func test_build_pause_and_remove_a_ladder_in_a_dug_shaft() -> void:
+func _press_l(run: Rush) -> void:
+	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,true)
+
+func test_ladder_levels_limit_a_whole_shaft_and_leave_ship_rungs_alone() -> void:
+	var run := Rush.new()
+	run.enemies.clear()
+	run.lumen = 30
+	run.world.liquid = Rush.Burrow.Liquid.new(run.world.cells,[],[])
+	run.world.cells[Vector2i(-7,-16)] = Rush.Burrow.STONE
+	run.world.cells[Vector2i(-7,-15)] = Rush.Burrow.STONE
+	for y in range(-14,0):
+		run.world.cells.erase(Vector2i(-7,y))
+	for count: int in [1,4,10,10]:
+		_press_l(run)
+		assert_int(run.world.ladders.size()).is_equal(count)
+		assert_bool(run.world.rung(Vector2i(-7,-14))).is_true()
+		_press_l(run)
+		assert_int(run.world.ladders.size()).is_zero()
+		assert_bool(run.at_ladder_top()).is_true()
+		if run.lumen>0:
+			assert_bool(run.upgrade("ladder")).is_true()
+	assert_int(run.lumen).is_zero()
+	run.world.cells.erase(Vector2i(-7,-15))
+	_press_l(run)
+	assert_int(run.world.ladders.size()).is_equal(11)
+
+func test_first_rung_is_a_stable_recharge_stop_and_can_be_descended_or_jumped_from() -> void:
 	var run := in_gallery()
 	run.enemies.clear()
 	run.shatter(Vector2(-.5,-.5),.6)
-	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,Vector2.INF,true)
+	_press_l(run)
+	assert_int(run.world.ladders.size()).is_equal(1)
+	advance(run,48,Vector2(0,1))
+	assert_float(run.pos.y).is_equal_approx(GALLERY.y+1.,.001)
+	assert_bool(run.at_ladder_top() and run.grounded).is_true()
+	run.fuel = 0.
+	advance(run,60)
+	assert_float(run.fuel).is_equal_approx(1./3.2,.001)
+	advance(run,18,Vector2(0,-1))
+	assert_float(run.pos.y).is_less(GALLERY.y+.5)
+	advance(run,36,Vector2(0,1))
+	advance(run,1,Vector2.ZERO,Vector2.ZERO,false,true)
+	assert_float(run.vel.y).is_greater(9.)
+
+func test_build_pause_and_remove_a_ladder_in_a_dug_shaft() -> void:
+	var run := in_gallery()
+	run.levels.ladder = 4
+	run.enemies.clear()
+	run.shatter(Vector2(-.5,-.5),.6)
+	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,true)
 	assert_int(run.world.ladders.size()).is_equal(4)
 	advance(run,28,Vector2(0,1))
 	assert_bool(run.climbing).is_true()
@@ -772,7 +912,7 @@ func test_build_pause_and_remove_a_ladder_in_a_dug_shaft() -> void:
 	assert_float(run.pos.y).is_equal_approx(Rush.HALF.y,.001)
 	advance(run,21,Vector2(0,-1))
 	assert_float(run.pos.y).is_less(0.0)
-	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,Vector2.INF,true)
+	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,true)
 	assert_int(run.world.ladders.size()).is_zero()
 	advance(run,40)
 	assert_bool(run.climbing).is_false()

@@ -261,6 +261,42 @@
     "air_supply": {
       "name": "Riserva di ossigeno",
       "path": "assets/ui/items/air_supply.svg"
+    },
+    "landing_pad": {
+      "name": "Base di atterraggio",
+      "path": "assets/ui/items/landing_pad.svg"
+    },
+    "blue_cube": {
+      "name": "Cubo di cristallo blu",
+      "path": "assets/ui/items/blue_cube.svg"
+    },
+    "bubble_pack": {
+      "name": "Portabolle",
+      "path": "assets/ui/items/bubble_pack.svg"
+    },
+    "gas_bubble_green": {
+      "name": "Bolla di gas verde",
+      "path": "assets/ui/items/gas_bubble_green.svg"
+    },
+    "gas_bomb_green": {
+      "name": "Bomba a gas verde",
+      "path": "assets/ui/items/gas_bomb_green.svg"
+    },
+    "vacuum_green": {
+      "name": "Aspirante verde",
+      "path": "assets/ui/items/vacuum_green.svg"
+    },
+    "gas_bubble_violet": {
+      "name": "Bolla di gas viola",
+      "path": "assets/ui/items/gas_bubble_violet.svg"
+    },
+    "gas_bomb_violet": {
+      "name": "Bomba a gas viola",
+      "path": "assets/ui/items/gas_bomb_violet.svg"
+    },
+    "vacuum_violet": {
+      "name": "Aspirante viola",
+      "path": "assets/ui/items/vacuum_violet.svg"
     }
   },
   "aliases": {

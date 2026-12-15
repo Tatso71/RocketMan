@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 uniform float clock;
 uniform vec2 span;
 uniform bool pink;
+uniform sampler2D density_mask : hint_default_white, filter_linear, repeat_disable;
 varying vec2 point;
 
 void vertex() {
@@ -55,5 +56,12 @@ void fragment() {
 	}
 	float outer = min(span.x*.5-abs(point.x),span.y*.5-abs(point.y));
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
-	ALPHA = alpha * smoothstep(-.35,.04,outer);
+	// Stir the moving density field along the vapour's currents.
+	vec2 uv = (point + curl*.085)/span+.5;
+	vec2 dx = vec2(.075/span.x,0.);
+	vec2 dy = vec2(0.,.075/span.y);
+	float remaining = .4*texture(density_mask,uv).r + .15*(
+		texture(density_mask,uv+dx).r + texture(density_mask,uv-dx).r +
+		texture(density_mask,uv+dy).r + texture(density_mask,uv-dy).r);
+	ALPHA = alpha * smoothstep(-.35,.04,outer) * remaining;
 }

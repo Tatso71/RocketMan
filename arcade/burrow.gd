@@ -10,12 +10,16 @@ const COMPACT := 6
 const BRECCIA := 7
 const ROOTS := 8
 const SPORES := 9
+const LANDING_PAD := 10
+const BLUE_CUBE := 11
 const Site = preload("res://arcade/sites.gd")
 enum Tool { RAY, DASH, BOMB }
 const LEFT := -48
 const RIGHT := 48
 const BOTTOM := -48
+const CEILING := 8
 const SHAFT := -6.5
+const PAD_BLOCKS_PER_SIDE := 3
 const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
 const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
 var planet: String
@@ -32,6 +36,8 @@ var fall_offsets: Array[Vector3] = []
 var pools: Array[Rect2]
 var pool_kinds: Array[int]
 var gas_zones: Array[Rect2]
+const GasPocket = preload("res://arcade/gas_pocket.gd")
+var pockets: Array[GasPocket] = []
 var gates: Array[Vector2i] = []
 
 func _init(seed_value := 71, destination := "Ocra") -> void:
@@ -58,6 +64,8 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 	pools = site.pools
 	pool_kinds = site.pool_kinds
 	gas_zones = site.gas_zones
+	for area in gas_zones:
+		pockets.append(GasPocket.new(area))
 	_open(site.rooms)
 	for cell: Vector2i in [Vector2i(3,-3),Vector2i(4,-4),Vector2i(-1,-5),Vector2i(0,-6),Vector2i(-10,-5),Vector2i(-8,-10),Vector2i(9,-10),Vector2i(4,-7)]:
 		if cells.has(cell):
@@ -66,6 +74,10 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 		cells[Vector2i(3,-4)] = GOLD
 	_strata(seed_value)
 	_enclose_lake()
+	# The outer feet extend 2.635 m from the centre of the one-metre shaft.
+	for side in [-1,1]:
+		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
+			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
 	liquid = Liquid.new(cells,pools,pool_kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
@@ -160,12 +172,21 @@ func shower(p: Vector2) -> bool:
 	return false
 
 func cloud(p: Vector2) -> int:
-	for i in gas_zones.size():
-		var area := gas_zones[i]
-		var radial := (p-area.get_center())*2.0/area.size
-		if radial.length_squared() <= 1.0:
+	for i in pockets.size():
+		if pockets[i].contains(p):
 			return site.gas_kinds[i]
 	return 0
+
+func extract_gas(at: Vector2, radius: float, color: int) -> int:
+	var amount := 0
+	for i in pockets.size():
+		if site.gas_kinds[i]==color:
+			amount += pockets[i].extract(at,radius)
+	return amount
+
+func step_gas(dt: float) -> void:
+	for pocket in pockets:
+		pocket.step(dt)
 
 func fixed_ladder(c: Vector2i) -> bool:
 	return c.x == floori(SHAFT) and c.y>=-4 and c.y<0
@@ -176,9 +197,9 @@ func rung(c: Vector2i) -> bool:
 func ladder_cell(c: Vector2i) -> bool:
 	return c.x>LEFT and c.x<RIGHT-1 and c.y<0 and c.y>BOTTOM and not cells.has(c) and not wet(Vector2(c)+Vector2(.5,.5))
 
-# Fill a single connected shaft for free. A second press recovers the
-# player-built rungs, never the ladder attached to the ship.
-func toggle_ladder(p: Vector2) -> int:
+# Count the whole dry shaft, even if digging joined two existing spans.
+# Build from the floor. The ship ladder never counts towards the limit.
+func toggle_ladder(p: Vector2, limit := 1) -> int:
 	var c := Vector2i(p.floor())
 	if c.y>=0 and p.y<1.1:
 		c.y = -1
@@ -187,25 +208,48 @@ func toggle_ladder(p: Vector2) -> int:
 	var bottom := c
 	while ladder_cell(bottom+Vector2i.UP):
 		bottom += Vector2i.UP
-	var span: Array[Vector2i] = []
-	var complete := true
+	var free: Array[Vector2i] = []
+	var built: Array[Vector2i] = []
 	while ladder_cell(bottom):
-		if not fixed_ladder(bottom):
-			span.append(bottom)
-			complete = complete and ladders.has(bottom)
+		if ladders.has(bottom):
+			built.append(bottom)
+		elif not fixed_ladder(bottom):
+			free.append(bottom)
 		bottom += Vector2i.DOWN
-	for key in span:
-		if complete:
-			ladders.erase(key)
-		else:
-			ladders[key] = true
-	return -span.size() if complete else span.size()
+	var count := free.size() if limit==0 else mini(free.size(),limit-built.size())
+	if count<=0:
+		for cell in built:
+			ladders.erase(cell)
+		return -built.size()
+	for i in count:
+		ladders[free[i]] = true
+	return count
 
 func solid(p: Vector2) -> bool:
 	return cells.has(Vector2i(p.floor()))
 
+func cube_obstacle(c: Vector2i) -> String:
+	if c.x<=LEFT or c.x>=RIGHT-1 or c.y<=BOTTOM or c.y>=CEILING-1:
+		return "Fuori mappa"
+	if c.y>=0 and c.y<4 and absi(c.x-floori(SHAFT))<=PAD_BLOCKS_PER_SIDE:
+		return "Spazio della nave"
+	if rung(c):
+		return "Scala"
+	if cells.has(c):
+		return "Cella occupata"
+	if gates.has(c) or gates.has(c-Vector2i.DOWN):
+		return "Varco del lago"
+	if liquid.water.has(c):
+		return "Cella allagata"
+	return ""
+
+func place_cube(c: Vector2i) -> void:
+	cells[c] = BLUE_CUBE
+	_update_falls()
+	liquid.wake()
+
 func blocked(p: Vector2, half: Vector2) -> bool:
-	if p.x - half.x < LEFT + 1 or p.x + half.x > RIGHT - 1 or p.y + half.y > 8.0:
+	if p.x - half.x < LEFT + 1 or p.x + half.x > RIGHT - 1 or p.y + half.y > CEILING:
 		return true
 	var lo := Vector2i((p - half + Vector2.ONE * 0.0001).floor())
 	var hi := Vector2i((p + half - Vector2.ONE * 0.0001).floor())
@@ -259,7 +303,7 @@ func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
 	return reach(a,a.direction_to(b),distance,target)>=distance
 
 func required_hits(kind: int, tool: Tool, level: int) -> int:
-	if kind in [CORE,ROOTS,SPORES]:
+	if kind in [CORE,ROOTS,SPORES,LANDING_PAD]:
 		return 0
 	if kind==BRECCIA:
 		return 1 if tool==Tool.BOMB else 0

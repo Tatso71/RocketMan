@@ -55,6 +55,7 @@ func run() -> void:
 	var grid = s.world
 	var theme = game.audio.music.stream
 	check(theme.loop and theme.loop_offset==0 and absf(theme.get_length()-30.)<.001,"30 second music loop")
+	check(theme.bpm==128 and theme.beat_count==64 and theme.bar_beats==4,"16 bars of Salto di cratere")
 	game.pause_run(true)
 	check(game.audio.music.stream_paused,"pause holds the theme")
 	game.toggle_audio()
@@ -172,6 +173,9 @@ func run() -> void:
 	check(game.hero.fins[0].visible and game.hero.body.rotation.z<-.9 and absf(game.hero.head.global_basis.y.x)<.1,"flutter kick with a level helmet")
 	await snap("nuoto")
 	press(KEY_B)
+	check(s.mode==s.NORMAL and s.bombs==s.MAGAZINE,"B switches without firing")
+	press(KEY_F)
+	step(32)
 	check(s.placed.size()==1,"underwater placement")
 	await snap("bomba-in-acqua")
 	var before: int = s.dug
@@ -179,6 +183,7 @@ func run() -> void:
 	var volume: float = grid.liquid.water.values().reduce(func(a,b): return a+b,0.)
 	press(KEY_Q)
 	check(s.placed.is_empty() and s.dug>before,"underwater excavation")
+	s.mode = s.RAY
 	step(13)
 	await snap("deflusso")
 	step(100)

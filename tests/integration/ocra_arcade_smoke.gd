@@ -70,6 +70,8 @@ func run() -> void:
 	check(game.s.pos.x>3.5,"walk through the freshly dug corridor")
 	var before: int = game.s.dug
 	step(1,Vector2.ZERO,Vector2(0,-1),false,true)
+	step(1,Vector2.ZERO,Vector2(0,-1),true)
+	step(22)
 	var spot: Vector2 = game.s.placed[0]
 	step(60,Vector2.LEFT)
 	check(game.s.placed.size()==1 and game.s.placed[0]==spot and game.s.dug==before, "the star bomb stays where placed")

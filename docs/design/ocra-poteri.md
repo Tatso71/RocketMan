@@ -13,7 +13,7 @@ Una nuova creatura viaggia in bolla. Premi E al portello della nave per deposita
 | Luccivola | Tutti e tre i siti | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
 | Mossback | Ocra e Nox | Aumenta il raggio di scavo delle bombe. |
 | Sporello | Viridia | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
-| Echofin | Tutti e tre i laghi | Prolunga l’autonomia del jetpack. |
+| Echofin | Tutti e tre i laghi | Porta l’autonomia da 2,25 a 3,15 secondi e aumenta del 20% la velocità di ricarica. |
 
 Si possono portare tutti e tre gli amici del sito. I poteri agiscono ognuno sul proprio sistema. Con Mossback e Luccivola uno scoppio apre più roccia e il magnete richiama le gemme appena uscite. Lo stesso richiamo funziona con il raggio. Questa regola evita di progettare una mossa per ognuna delle 630 coppie possibili del catalogo. I cristalli vengono dalla roccia, dalle gallerie e dai blob. Le specie pacifiche danno solo abilità.
 

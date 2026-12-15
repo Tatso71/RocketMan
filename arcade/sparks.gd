@@ -137,6 +137,18 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"bounce":
+			spray(e.p,6,HONEY,3.8,5,false)
+			flashes.append({"p":e.p,"r":.62,"u":0.,"color":HONEY,"speed":6.2,"bounce":true})
+		"vacuum","gas_release","sample":
+			var color: Color = Rush.GAS_TINT[e.value if e.kind=="gas_release" else e.value.color]
+			var r := s.vacuum_radius() if e.kind=="vacuum" else (.5 if e.kind=="sample" else 2.)
+			flashes.append({"p":e.p,"r":r,"u":0.,"color":color,"speed":2.5,"suction":e.kind=="vacuum"})
+			if e.kind!="vacuum":
+				spray(e.p,23,color,r*4.,8.,false)
+		"construct":
+			spray(e.p,12,MINT,3.8,5,false)
+			flashes.append({"p":e.p,"r":.85,"u":0.,"color":MINT,"speed":4.2})
 		"unseal":
 			spray(e.p,23,Color("beff56"),3.2,8.,false)
 			flashes.append({"p":e.p,"r":1.23,"u":0.,"color":MINT,"speed":2.4})
@@ -145,7 +157,8 @@ func effect(e: Dictionary) -> void:
 			flashes.append({"p":e.p,"r":1.12,"u":0.,"color":MINT,"speed":2.65})
 			spray(e.p,14,Color("d4fffc"),3.7,9,false)
 		"chips":
-			spray(e.p,4,Color("b4533b" if e.value==1 else "cf723f"),6.6,10,true)
+			var tint := Color("b4533b" if e.value==1 else "cf723f")
+			spray(e.p,4,MINT if e.value==Rush.Burrow.BLUE_CUBE else tint,6.6,10,true)
 		"pop","rare":
 			var pop: bool = e.kind=="pop"
 			var c: Color = Rush.Blobs.COLORS[e.value.kind if pop else e.value]
@@ -156,6 +169,8 @@ func effect(e: Dictionary) -> void:
 		"impact","burst","hurt","friend","dash","win":
 			var c := [HONEY,Color("ff638d"),Color("ff6252"),MINT,MINT,HONEY][["impact","burst","hurt","friend","dash","win"].find(e.kind)] as Color
 			var rad: float = e.value if e.kind == "burst" else 1.32
+			if e.kind=="burst":
+				flashes.append({"p":e.p,"r":rad+Rush.PRESSURE_MARGIN,"u":0.,"color":Color("ffe1ad"),"speed":3.8,"wave":true})
 			flashes.append({"p":e.p,"r":rad,"u":0.0,"color":c,"speed":2.4 if e.kind=="burst" else 3.65})
 			spray(e.p,36 if e.kind=="burst" else 13,c,rad*5.2,10,false)
 		"collect":
@@ -317,9 +332,102 @@ func _blob_details() -> void:
 		if blink>.02:
 			sparkle(gem+Vector2(-6,-5),6.*blink,Color.WHITE)
 
+func _sample(p: Vector2, color: int, r: float, amount := Rush.FULL_VIAL) -> void:
+	if r<1.:
+		return
+	var c: Color = Rush.GAS_TINT[color]
+	var level := clampf(float(amount)/Rush.FULL_VIAL,0.,1.)
+	halo(p,r*1.72,Color(c,.13+.24*level))
+	disc(p,r+1.,Color("082439"))
+	disc(p,r,Color("214362"))
+	disc(p+Vector2(0.,-.12*r),r*.82,Color("112540"))
+	# Clip a rippling surface to the curved inner wall of the glass.
+	var inner := r*.87
+	if level>0.:
+		var y := (1.-2.*level)*inner
+		var wave := minf(1.3,inner*minf(level,1.-level))
+		var last_top := Vector2.ZERO
+		var last_bottom := Vector2.ZERO
+		for i in 25:
+			var x := inner*(i/12.-1.)
+			var depth := sqrt(maxf(0.,inner*inner-x*x))
+			var surface := y+wave*sin(s.time*3.8+x*.24+p.x*.012)
+			var top := p+Vector2(x,clampf(surface,-depth,depth))
+			var bottom := p+Vector2(x,depth)
+			if i>0 and (last_top!=last_bottom or top!=bottom):
+				fill_shape([last_top,top,bottom,last_bottom],c)
+				var mid := top.lerp(bottom,.42)
+				var prev_mid := last_top.lerp(last_bottom,.42)
+				fill_shape([prev_mid,mid,bottom,last_bottom],Color(c.darkened(.48),.59))
+				segment(last_top,top,c.lightened(.7),1.25)
+			last_top = top
+			last_bottom = bottom
+		for i in 4:
+			var pos_x := sin(i*4.+s.time)*inner*.55
+			var pos_y := inner*(.85-fmod(i*.43+s.time*.62,1.7))
+			if pos_y>y+wave+1. and Vector2(pos_x,pos_y).length()<inner-1.6:
+				disc(p+Vector2(pos_x,pos_y),r*.075,Color("f3ffffbb"))
+	stroke_arc(p,r,0.,TAU,40,Color("cdfaff"),1.45)
+	stroke_arc(p,r*.77,3.8,4.52,10,Color.WHITE,2.4)
+	stroke_arc(p,r*.83,.32,1.25,10,Color("89e9ffbf"),1.4)
+	disc(p+Vector2(-.76,-.17)*r,r*.087,Color.WHITE)
+	if amount==Rush.FULL_VIAL and r>12.:
+		sparkle(p+Vector2(.74,-.74)*r,5.+sin(4.*s.time),Color.WHITE)
+
+func _fill_label(p: Vector2, amount: int, color: int) -> void:
+	var face := ThemeDB.fallback_font
+	var text := "%d%%"%amount
+	var origin := (p-Vector2(face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x*.5,-4)).round()
+	draw_string_outline(face,origin,text,HORIZONTAL_ALIGNMENT_LEFT,-1,14,5,Color("071124"))
+	draw_string(face,origin,text,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Rush.GAS_TINT[color].lightened(.6))
+
+func _filling_amount(vial: Dictionary) -> int:
+	var elapsed: float = s.time-vial.get("filled_at",-1.)
+	return roundi(lerpf(vial.get("previous",0),vial.amount,smoothstep(0.,.32,elapsed)))
+
+func _capsules() -> void:
+	var stacks := {}
+	for drop in s.gas_drops:
+		var count: int = stacks.get(drop.p,0)
+		stacks[drop.p] = count+1
+		var at := screen(drop.p)+Vector2(count*43.,-11.+3.*sin(s.time*3.+count))
+		_sample(at,drop.color,18.,_filling_amount(drop))
+		_fill_label(at-Vector2(0,30),drop.amount,drop.color)
+	for i in s.gas_cargo.size():
+		var vial := s.gas_cargo[i]
+		var slot: int = s.joined.size()-s.aboard.size()+i
+		var offset := Vector2(-s.facing*(.99+.79*(slot%5)),1.+.95*floorf(slot/5.)+.06*sin(4.*s.time+i))
+		var at := screen(s.pos+offset+s.sway)
+		_sample(at,vial.color,15.*bubble_scale,_filling_amount(vial))
+		if bubble_scale>.9:
+			_fill_label(at-Vector2(0,26),vial.amount,vial.color)
+	for ball in s.flights:
+		if ball.mode==Rush.NORMAL:
+			orb(screen(ball.p),12,.5)
+		else:
+			_sample(screen(ball.p),1+(ball.mode-Rush.SUCTION)%2,11.)
+	if s.winding<=0.:
+		return
+	var ghost := Rush.Throw.launch(s.world,s.pos,s.aim,s.winding,s.mode)
+	var tint: Color = HONEY if s.mode==Rush.NORMAL else Rush.GAS_TINT[1+(s.mode-Rush.SUCTION)%2]
+	for i in 210:
+		var settled := Rush.Throw.step(s.world,ghost,1./60.)
+		if settled:
+			stroke_arc(screen(ghost.p),10,0.,TAU,24,tint,2.)
+			if s.mode in [Rush.SUCTION,Rush.SUCTION+1]:
+				stroke_arc(screen(ghost.p),s.vacuum_radius()*SCALE,0.,TAU,72,Color(tint,.55),1.8)
+			break
+		if i%4==0:
+			disc(screen(ghost.p),3.7,Color("0c1a39da"))
+			disc(screen(ghost.p),2.45,tint.lightened(.32))
+	var bar := screen(s.pos)-Vector2(0,60)
+	segment(bar-Vector2(36,0),bar+Vector2(36,0),Color("0b1934"),11.)
+	segment(bar-Vector2(34,0),bar+Vector2(-34+68*s.winding,0),tint,6.)
+
 func _draw() -> void:
 	if not s:
 		return
+	_capsules()
 	for cell: Vector2i in s.world.wear:
 		var cut := screen(Vector2(cell)+Vector2(.5,.5))
 		if not Rect2(-32,-32,1344,784).has_point(cut):
@@ -396,6 +504,22 @@ func _draw() -> void:
 	for a: Dictionary in flashes:
 		var p := screen(a.p)
 		var u: float = a.u
+		if a.get("wave",false):
+			var radius: float = a.r*SCALE*sqrt(u)
+			for i in 12:
+				var start := TAU*i/12.+u*.15
+				stroke_arc(p,radius,start,start+.35,6,Color(a.color,.72*(1.-u)),4.*(1.-u))
+			continue
+		if a.get("bounce",false):
+			stroke_arc(p,a.r*SCALE*sqrt(u),0,TAU,32,Color(a.color,1.-u),3.*(1.-u))
+			continue
+		if a.get("suction",false):
+			var orbit: float = a.r*SCALE*(1.-u)
+			for i in 22:
+				var bead := p+Vector2.from_angle(i*2.4+u*4.)*orbit*(.5+.5*float(i%4)/3.)
+				disc(bead,2.+i%4,Color(a.color,1.-u))
+			stroke_arc(p,orbit,0.,TAU,48,Color(a.color,.6),3.)
+			continue
 		var r := float(a.r)*SCALE*(1.0-pow(1.0-u,3))
 		halo(p, maxf(2,r*1.32),Color(a.color,(1-u)*0.63))
 		stroke_arc(p,r,0,TAU,56,Color(a.color,1-u),8*(1-u))

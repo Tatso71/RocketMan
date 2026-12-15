@@ -6,6 +6,7 @@ enum Medium { FALL, GAS }
 const SURFACES := [preload("res://arcade/rock/cascade.gdshader"), preload("res://arcade/rock/vapor.gdshader")]
 const MOTES := preload("res://arcade/rock/motes.gdshader")
 const Liquid = preload("res://arcade/rock/fluid_surface.gd")
+const GasPocket = preload("res://arcade/gas_pocket.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
 const BEND := .21
 
@@ -17,6 +18,9 @@ class Zone extends Node3D:
 	var offsets := Vector3.ZERO
 	var medium := ShaderMaterial.new()
 	var motes := ShaderMaterial.new()
+	var gas: GasPocket
+	var gas_texture: ImageTexture
+	var gas_revision := 0
 
 var _zones: Array[Zone] = []
 var _particles: ArrayMesh
@@ -38,7 +42,8 @@ func setup(world) -> void:
 		zone.spring = _spring(zone,world.planet)
 	update_falls(world)
 	for i in world.gas_zones.size():
-		_build(world.gas_zones[i], Medium.GAS, world.site.gas_kinds[i]==2)
+		var cloud := _build(world.gas_zones[i], Medium.GAS, world.site.gas_kinds[i]==2)
+		cloud.gas = world.pockets[i]
 
 
 func update_falls(world) -> void:
@@ -52,6 +57,16 @@ func update_falls(world) -> void:
 			zone.motes.set_shader_parameter("floor_offsets",zone.offsets)
 
 
+func _update_gas(zone: Zone) -> void:
+	if not zone.gas_texture:
+		zone.gas_texture = ImageTexture.create_from_image(zone.gas.mask)
+		for material in [zone.medium,zone.motes]:
+			material.set_shader_parameter("density_mask",zone.gas_texture)
+	else:
+		zone.gas_texture.update(zone.gas.mask)
+	zone.gas_revision = zone.gas.revision
+
+
 func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:
 	# All effects share the simulation clock, including when paused.
 	_liquid.sync(t, revision)
@@ -61,6 +76,8 @@ func sync(t: float, camera_center: Vector2, revision: int = 0) -> void:
 		if zone.visible != active:
 			zone.visible = active
 		if active:
+			if zone.gas and zone.gas_revision!=zone.gas.revision:
+				_update_gas(zone)
 			zone.medium.set_shader_parameter("clock", t)
 			zone.motes.set_shader_parameter("clock", t)
 

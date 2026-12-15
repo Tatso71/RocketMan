@@ -7,9 +7,63 @@
 			"red": "assets/ui/items/blob_red.svg",
 			"violet": "assets/ui/items/blob_violet.svg"
 		},
+		"blue_cube": {
+			"blue_cost": 1,
+			"icon": "assets/ui/items/blue_cube.svg",
+			"range_m": 6.7,
+			"refund": 0
+		},
+		"bomb_radius_m": 3.18,
+		"bomb_step_m": 0.38,
+		"cargo_prices": [
+			5,
+			6,
+			7,
+			8,
+			9,
+			10,
+			11,
+			12,
+			13
+		],
 		"currency": "lumen",
+		"echofin_rate": 1.2,
+		"full_shaft_level": 4,
+		"gas_conversion_cost": 2,
+		"gas_recipes": [
+			{
+				"input": "gas_bubble_green",
+				"input_percent": 100,
+				"lumen": 2,
+				"output": "gas_bomb_green",
+				"quantity": 1,
+				"tool": "vacuum_green"
+			},
+			{
+				"input": "gas_bubble_violet",
+				"input_percent": 100,
+				"lumen": 2,
+				"output": "gas_bomb_violet",
+				"quantity": 1,
+				"tool": "vacuum_violet"
+			}
+		],
+		"gas_reflow_seconds": 1.6,
+		"gas_vial_capacity": 100,
 		"goal": 50,
 		"icon": "assets/ui/items/lumen.svg",
+		"jetpack_refill_seconds": [
+			3.2,
+			2.6,
+			2.1,
+			1.7
+		],
+		"ladder_blocks": [
+			1,
+			4,
+			10,
+			0
+		],
 		"lake_access": {
 			"Nox": {
 				"companion": "luccivola",
@@ -24,12 +78,30 @@
 				"filter": 2
 			}
 		},
+		"pressure_margin_m": 1.5,
+		"slots_max": 10,
 		"station": "Laboratorio di bordo",
 		"study_cost": 5,
 		"tools": {
+			"bomb": {
+				"icon": "assets/ui/items/bomb.svg",
+				"name": "Bombe"
+			},
+			"cargo": {
+				"icon": "assets/ui/items/bubble_pack.svg",
+				"name": "Carico"
+			},
 			"filter": {
 				"icon": "assets/ui/items/suit_filter.svg",
 				"name": "Filtro tuta"
+			},
+			"jetpack": {
+				"icon": "assets/ui/items/jetpack.svg",
+				"name": "Jetpack"
+			},
+			"ladder": {
+				"icon": "assets/ui/items/ladder.svg",
+				"name": "Scala"
 			},
 			"magnet": {
 				"icon": "assets/ui/items/arcade_magnet.svg",
@@ -43,6 +115,10 @@
 				"icon": "assets/ui/items/biosonar.svg",
 				"name": "Biosonar"
 			},
+			"vacuum": {
+				"icon": "assets/ui/items/vacuum_green.svg",
+				"name": "Aspiranti"
+			},
 			"workshop": {
 				"icon": "assets/ui/items/ship_workshop.svg",
 				"name": "Officina nave"
@@ -52,6 +128,12 @@
 			5,
 			10,
 			15
+		],
+		"vacuum_radii_m": [
+			2.0,
+			2.6,
+			3.2,
+			3.8
 		]
 	},
 	"automatic_logistics": {

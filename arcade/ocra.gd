@@ -31,6 +31,8 @@ var ladders: MeshInstance3D
 var pets: Array[Node3D] = []
 var enemies: Array[Blob] = []
 var queued := {}
+var shift_held := false
+var wait_fire_release := false
 var pad_id := -1
 var shake := 0.0
 var frame_time := 0.0
@@ -129,11 +131,15 @@ func _notification(what: int) -> void:
 		pause_run(true)
 
 func pause_run(value: bool) -> void:
+	s.winding = 0.
+	wait_fire_release = true
 	hud.page = ""
 	hud.paused = value
 	audio.pause_music(value)
 	hud.selected = 0
 	queued.clear()
+	shift_held = false
+	hud.building = false
 	hud.pointing = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.queue_redraw()
@@ -255,17 +261,34 @@ func _finish_passage() -> void:
 	s.buddy = Vector2(buddy.position.x,buddy.position.y)
 	s.grounded = true
 	if entering:
+		var cargo := s.cargo_used()
+		var value := s.risk_lumen()
 		s.dock()
 		hero.hide()
 		pause_run(true)
 		hud.page = "lab"
-		hud.notice = ""
+		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
+		hud.notice = "Al sicuro   ·   %s   ·   %d Lumen"%[bubbles,value] if cargo or value else ""
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
 
+func reorder(index: int, step: int) -> void:
+	if index>0:
+		s.move_mode(index-1,step)
+		hud.selected = 1+posmod(index-1+step,s.order.size())
+		hud.queue_redraw()
+
 func select(index: int) -> void:
 	if hud.in_transit:
+		return
+	if hud.page=="order":
+		if index==0:
+			hud.page = "lab"
+			hud.selected = 16
+			hud.queue_redraw()
+		else:
+			reorder(index,-1)
 		return
 	if hud.page=="lab":
 		if index==0:
@@ -282,6 +305,18 @@ func select(index: int) -> void:
 				hud.notice = Rush.NAMES[kind]+"   ·   "+s.ability(kind)+"   ·   Seleziona per aggiungere alla squadra"
 			else:
 				hud.notice = "Ti mancano %d Lumen per lo studio" % (Rush.STUDY_COST-s.lumen)
+		elif index==16:
+			hud.page = "order"
+			hud.selected = 1
+		elif index>=14:
+			var color := index-13
+			if s.convert_gas(color):
+				hud.notice = "Bomba a gas %s pronta   ·   −%d Lumen"%["verde" if color==1 else "viola",Rush.GAS_COST]
+				audio.play("upgrade")
+			elif s.gas_bank[color]<Rush.FULL_VIAL:
+				hud.notice = "Gas %s   ·   Manca il %d%% per una bomba"%["verde" if color==1 else "viola",Rush.FULL_VIAL-s.gas_bank[color]]
+			else:
+				hud.notice = "Servono %d Lumen"%Rush.GAS_COST
 		else:
 			var tool: String = Rush.TOOLS.keys()[index-1-s.friends.size()]
 			if s.upgrade(tool):
@@ -301,7 +336,7 @@ func select(index: int) -> void:
 		return
 	var action: int = index
 	if s.ended:
-		action = [5,1,3,4][index] if s.won else [1,3,4][index]
+		action = [5 if s.won else 6,1,3,4][index]
 	match action:
 		0: pause_run(false)
 		1: restart()
@@ -317,6 +352,10 @@ func select(index: int) -> void:
 		5:
 			s.continue_exploring()
 			pause_run(false)
+		6:
+			s.respawn()
+			center = s.pos+Vector2(.65,1.10)
+			_start_passage(false)
 
 func restart(planet := destination) -> void:
 	var hi := maxi(s.score,hud.hi_score)
@@ -345,6 +384,11 @@ func toggle_audio() -> void:
 	hud.toast_time = 1.25
 	hud.queue_redraw()
 
+func _queue_fire(modifier: bool) -> void:
+	queued.fire = true
+	if modifier or shift_held:
+		queued.cube = hud.world_pointer()
+
 func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
@@ -358,17 +402,19 @@ func _input(event: InputEvent) -> void:
 					hud.selected = i
 					hud.queue_redraw()
 					if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-						select(i)
+						if hud.page=="order" and i>0 and event.position.x>=850:
+							reorder(i,1)
+						else:
+							select(i)
 					return
 		elif event is InputEventMouseButton and event.pressed:
 			hud.pointing = true
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 			match event.button_index:
 				MOUSE_BUTTON_LEFT:
-					queued.fire = true
+					_queue_fire(event.shift_pressed)
 				MOUSE_BUTTON_RIGHT:
-					queued.bomb = true
-					queued.cursor = hud.center + (hud.pointer-hud.CENTER)*hud.FLIP/hud.SCALE
+					_change_mode()
 				MOUSE_BUTTON_MIDDLE:
 					queued.pop = true
 		return
@@ -379,6 +425,12 @@ func _input(event: InputEvent) -> void:
 		pad_id = event.device
 	elif event is InputEventKey:
 		hud.pad = false
+		if event.keycode==KEY_SHIFT and not menu:
+			shift_held = event.pressed
+			hud.pointer = get_viewport().get_mouse_position()
+			hud.pointing = false
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if shift_held else Input.MOUSE_MODE_VISIBLE
+			return
 	else:
 		return
 	if not event.is_pressed() or event.is_echo():
@@ -399,24 +451,29 @@ func _input(event: InputEvent) -> void:
 			restart()
 		elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or b == JOY_BUTTON_A:
 			select(hud.selected)
-		elif k in [KEY_UP,KEY_W] or b == JOY_BUTTON_DPAD_UP:
-			hud.selected = posmod(hud.selected-1,hud.labels().size())
-		elif k in [KEY_DOWN,KEY_S] or b == JOY_BUTTON_DPAD_DOWN:
-			hud.selected = (hud.selected+1)%hud.labels().size()
+		else:
+			var dx := int(k in [KEY_RIGHT,KEY_D] or b==JOY_BUTTON_DPAD_RIGHT)-int(k in [KEY_LEFT,KEY_A] or b==JOY_BUTTON_DPAD_LEFT)
+			var dy := int(k in [KEY_DOWN,KEY_S] or b==JOY_BUTTON_DPAD_DOWN)-int(k in [KEY_UP,KEY_W] or b==JOY_BUTTON_DPAD_UP)
+			if hud.page=="lab" and (dx or dy):
+				hud.selected = Instruments.Lab.navigate(hud.selected,dx,dy)
+			elif hud.page=="order" and dx:
+				reorder(hud.selected,dx)
+			elif dy:
+				hud.selected = posmod(hud.selected+dy,hud.labels().size())
 		hud.queue_redraw()
 	elif k == KEY_E or b == JOY_BUTTON_BACK:
 		board()
 	elif k == KEY_SPACE or b == JOY_BUTTON_A:
 		queued.jump = true
-	elif k == KEY_F or b == JOY_BUTTON_X:
-		queued.fire = true
+	elif k in [KEY_F,KEY_1] or b == JOY_BUTTON_X:
+		_queue_fire(event is InputEventKey and event.shift_pressed)
 	elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_Q] or b == JOY_BUTTON_LEFT_SHOULDER:
 		queued.pop = true
 	elif k in [KEY_B,KEY_3] or b == JOY_BUTTON_B:
-		queued.bomb = true
+		_change_mode()
 	elif k == KEY_L or b == JOY_BUTTON_Y:
 		queued.ladder = true
-	elif k == KEY_SHIFT or b == JOY_BUTTON_RIGHT_SHOULDER:
+	elif k == KEY_CTRL or b == JOY_BUTTON_RIGHT_SHOULDER:
 		queued.dash = true
 
 func down(key: int, alt: int, button: int) -> bool:
@@ -435,13 +492,31 @@ func controls() -> void:
 		movement = stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
 	var click := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var fire := queued.has("fire") or click or down(KEY_F,KEY_1,JOY_BUTTON_X)
-	var bomb := queued.has("bomb")
 	var dash := queued.has("dash")
 	var jump := down(KEY_SPACE,KEY_SPACE,JOY_BUTTON_A)
 	var aim := stick(JOY_AXIS_RIGHT_X,JOY_AXIS_RIGHT_Y)
-	if click or (hud.pointing and (fire or bomb or dash)):
+	var trigger := hud.pad and pad_id>=0 and Input.get_joy_axis(pad_id,JOY_AXIS_TRIGGER_LEFT)>.5
+	hud.building = shift_held or Input.is_key_pressed(KEY_SHIFT) or trigger
+	var cube := Vector2.INF
+	if hud.building or queued.has("cube"):
+		if trigger:
+			var offset := aim*Rush.ARC_RANGE if aim!=Vector2.ZERO else Vector2(s.facing*2.,0)
+			hud.pointer = hud.screen(s.pos+offset)
+		elif not input_disabled and Input.mouse_mode!=Input.MOUSE_MODE_HIDDEN:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		cube = queued.get("cube",hud.world_pointer())
+		aim = cube.floor()+Vector2(.5,.5)-s.pos
+		# Each press buys one block. Releasing Shift first must never fire a mining pulse.
+		wait_fire_release = fire
+		fire = queued.has("fire")
+	elif wait_fire_release and not queued.has("fire"):
+		wait_fire_release = fire
+		fire = false
+	else:
+		wait_fire_release = false
+	if not cube.is_finite() and (click or (hud.pointing and (fire or dash))):
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
-	elif aim==Vector2.ZERO and (fire or bomb or dash):
+	elif aim==Vector2.ZERO and (fire or dash):
 		aim = movement
 	if not movement.is_zero_approx() or fire or jump or not queued.is_empty():
 		hud.started = true
@@ -449,8 +524,15 @@ func controls() -> void:
 		# Keep idle poses moving, but don't let a patrol hit a new arrival.
 		s.time += STEP
 		return
-	s.tick(STEP,movement,aim,queued.has("jump"),jump,fire,bomb,dash,queued.has("pop"),queued.get("cursor",Vector2.INF),queued.has("ladder"))
+	s.tick(STEP,movement,aim,queued.has("jump"),jump,fire,queued.has("cycle"),dash,queued.has("pop"),queued.has("ladder"),cube)
 	queued.clear()
+
+func _change_mode() -> void:
+	queued.cycle = true
+	wait_fire_release = true
+	queued.erase("fire")
+	queued.erase("cube")
+	hud.started = true
 
 func _process(dt: float) -> void:
 	if not active or hud.paused or s.ended or input_disabled:
@@ -473,9 +555,29 @@ func consume() -> void:
 		hud.effect(e)
 		audio.cue(e.kind,s.time)
 		match e.kind:
+			"mode":
+				hud.toast = Rush.MODES[e.value]
+				if e.value!=Rush.RAY:
+					hud.toast += "   ·   Tieni premuto %s e rilascia"%("X" if hud.pad else "F o clic")
+				hud.toast_time = 2.
+			"sample","vacuum":
+				var gas := "verde" if e.value.color==1 else "viola"
+				if e.kind=="vacuum":
+					hud.toast = "Gas %s   ·   %d%% raccolto   ·   Prendi la bolla"%[gas,e.value.amount]
+				elif e.value.fill==Rush.FULL_VIAL:
+					hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%gas
+				else:
+					hud.toast = "Gas %s   +%d%%   ·   Bolla al %d%%   ·   Manca il %d%%"%[gas,e.value.amount,e.value.fill,Rush.FULL_VIAL-e.value.fill]
+				hud.toast_time = 2.4
+			"full","miss","gas_release","no_ammo":
+				hud.toast = {"full":"Carico pieno   ·   Torna alla nave","miss":"Nessuna nube del colore scelto",
+					"no_ammo":"Gas esaurito   ·   B cambia strumento","gas_release":"Prova gas   ·   Solo effetto visivo"}[e.kind]
+				hud.toast_time = 2.
 			"ladder":
 				draw_ladders()
-				hud.toast = "Scala rimossa" if e.value<0 else "Sali e scendi con ↑ e ↓"
+				hud.toast = "Scala rimossa" if e.value<0 else "Scala   ·   Sali e scendi con ↑ e ↓"
+				if e.value>0 and s.levels.ladder==1:
+					hud.toast = "Scala da 1 blocco   ·   ↑ ↓   ·   Potenziala a bordo"
 				if e.value==0:
 					hud.toast = "Costruisci la scala in un passaggio scavato"
 				hud.toast_time = 1.65
@@ -494,10 +596,10 @@ func consume() -> void:
 			"unseal":
 				hud.toast = "Le spore si diradano!" if e.value==Map.SPORES else "Le radici si aprono alla luce!"
 				hud.toast_time = 2.
-			"occupied","empty":
-				hud.toast = "Cella già occupata" if e.kind=="occupied" else "Bombe in ricarica"
+			"empty":
+				hud.toast = "Bombe in ricarica"
 				if s.placed.size() == Rush.MAGAZINE:
-					hud.toast = "Hai piazzato tutte e quattro le bombe"
+					hud.toast = "Premi LB per farle esplodere" if hud.pad else "Premi Q per farle esplodere"
 				hud.toast_time = 1.0
 			"hurt","burst":
 				shake = 0.17
@@ -527,7 +629,14 @@ func render_run(dt: float) -> void:
 	hero.swimming = s.swimming
 	hero.clog = s.stain
 	hero.set_stain(s.suit_tint())
+	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
 	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
+	for ring in hero.rings:
+		ring.visible = tool==Rush.RAY
+	hero.tip.visible = tool==Rush.RAY
+	for i in hero.launchers.size():
+		hero.launchers[i].visible = i==[ -1,0,1,2,1,2 ][tool]
 	hud.exhaust(dt,hero.jets)
 	arc_light.visible = s.charge>0.0
 	arc_light.position = Vector3(s.endpoint.x,s.endpoint.y,1.3)

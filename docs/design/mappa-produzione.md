@@ -6,11 +6,15 @@ Documento generato dai cataloghi e dalle funzioni di costo del gioco. Non modifi
 
 ## Spedizioni arcade
 
-All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. Premi ↓ per scendere dalla scala o esplora la superficie.
+All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.
 
 Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.
 
 Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i 50 Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
+
+Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa clic sinistro o F per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
+
+Ogni cubo costa 1 diamante blu, pari a un Lumen del saldo. Il laboratorio usa prima i Lumen degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato.
 
 I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.
 
@@ -24,13 +28,35 @@ Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato a
 
 Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.
 
-Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.
+Il jetpack si ricarica a terra o sull’ultimo piolo in 3.2 / 2.6 / 2.1 / 1.7 secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del 20%.
+
+Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da 1 a 4 e 10 blocchi. Il livello 4 copre tutto il tratto. La scala fissa della nave resta indipendente.
+
+Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
+
+Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a 1.5 m oltre il raggio di scavo. La roccia fa da riparo. Le aspiranti attirano per un istante diamanti, bolle, animali e blob verso il punto di raccolta.
+
+Le due aspiranti usano le quattro cariche condivise con le bombe normali. All’atterraggio aspirano solo la porzione di nube del colore scelto entro 2.0 / 2.6 / 3.2 / 3.8 metri. Il gas rimasto ondeggia e si assesta in una nube più piccola. Puoi aspirarlo anche mentre si muove. Il livello nella bolla e la percentuale indicano quanto gas hai raccolto.
+
+Puoi completare una bolla con gas dello stesso colore anche a carico pieno. L’eccedenza resta sul posto. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.
+
+Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
+
+- <img src="../../assets/ui/items/gas_bubble_green.svg" width="24" alt=""> 1 bolla di gas verde al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_green.svg" width="24" alt=""> 1 bomba a gas verde
+- <img src="../../assets/ui/items/gas_bubble_violet.svg" width="24" alt=""> 1 bolla di gas viola al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_violet.svg" width="24" alt=""> 1 bomba a gas viola
+
+Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.
 
 - <img src="../../assets/ui/items/biosonar.svg" width="24" height="24" alt=""> **Biosonar** · 5 → 10 → 15
 - <img src="../../assets/ui/items/arcade_magnet.svg" width="24" height="24" alt=""> **Magnete** · 5 → 10 → 15
 - <img src="../../assets/ui/items/arc_ray.svg" width="24" height="24" alt=""> **Raggio** · 5 → 10 → 15
 - <img src="../../assets/ui/items/suit_filter.svg" width="24" height="24" alt=""> **Filtro tuta** · 5 → 10 → 15
 - <img src="../../assets/ui/items/ship_workshop.svg" width="24" height="24" alt=""> **Officina nave** · 5 → 10 → 15
+- <img src="../../assets/ui/items/jetpack.svg" width="24" height="24" alt=""> **Jetpack** · 5 → 10 → 15
+- <img src="../../assets/ui/items/ladder.svg" width="24" height="24" alt=""> **Scala** · 5 → 10 → 15
+- <img src="../../assets/ui/items/bomb.svg" width="24" height="24" alt=""> **Bombe** · 5 → 10 → 15
+- <img src="../../assets/ui/items/vacuum_green.svg" width="24" height="24" alt=""> **Aspiranti** · 5 → 10 → 15
+- <img src="../../assets/ui/items/bubble_pack.svg" width="24" height="24" alt=""> **Carico** · 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13
 
 ## Campagna classica
 
