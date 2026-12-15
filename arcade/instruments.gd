@@ -32,6 +32,7 @@ var toast := ""
 var toast_time := 0.0
 var advice := Advice.new()
 var _heart_shapes: Array[PackedVector2Array] = [PackedVector2Array()]
+var _panels := preload("res://arcade/rounded_panels.gd").new()
 var _before_hit := 0.
 var _hit_time := -1.
 var hi_score := 0
@@ -72,16 +73,7 @@ func title(text: String, p: Vector2, px: int, color := Color.WHITE, outline := 0
 	draw_string(face,origin,text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
 func box(rect: Rect2, radius: float, color: Color) -> void:
-	var a := radius
-	var b := rect.size.x-a
-	var c := rect.size.y-a
-	var vertices := PackedVector2Array()
-	var corners := [Vector2(b,a),Vector2(b,c),Vector2(a,c),Vector2(a,a)]
-	for i in 4:
-		for j in 9:
-			vertices.append(rect.position+corners[i]+Vector2.from_angle(PI*.5*(i-1+j/8.0))*radius)
-	fill_shape(vertices,color)
-	stroke(vertices+PackedVector2Array([vertices[0]]),color,1.05)
+	draw_mesh(_panels.mesh_for(rect.size,radius),null,Transform2D(0.,rect.position),color)
 
 func panel(rect: Rect2, r: float) -> void:
 	box(Rect2(rect.position+Vector2(0,4),rect.size),r,Color("060d2993"))
@@ -192,6 +184,7 @@ func _blueprint() -> String:
 	return issue
 
 func _draw() -> void:
+	_panels.begin_draw()
 	if not s:
 		return
 	super()
