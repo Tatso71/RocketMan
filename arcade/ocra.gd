@@ -3,6 +3,7 @@ extends Node3D
 const Rush = preload("res://arcade/rush.gd")
 const Blob = preload("res://arcade/cast/blob.gd")
 const Cast = preload("res://arcade/cast/actors.gd")
+const HazardModel = preload("res://arcade/cast/hazard_model.gd")
 const Terrain = preload("res://arcade/rock/terrain.gd")
 const Map = preload("res://arcade/burrow.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
@@ -20,6 +21,7 @@ var center := Rush.START+Vector2(.65,1.10)
 var terrain := Terrain.new()
 var vista := Vista.new()
 var cast := Cast.new()
+var encounters: Array[HazardModel] = []
 var hero: Node3D
 var buddy: Node3D
 var hud := Instruments.new()
@@ -77,6 +79,11 @@ func _ready() -> void:
 	terrain.setup(s.world.cells,destination)
 	add_child(springs)
 	springs.setup(s.world)
+	for h in s.hazards:
+		var model := HazardModel.new()
+		add_child(model)
+		model.setup(h,cast)
+		encounters.append(model)
 	add_child(audio)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -720,6 +727,8 @@ func render_run(dt: float) -> void:
 	camera.position = Vector3(focus.x,focus.y,28)
 	vista.follow(focus,s.time)
 	springs.sync(s.time,focus,s.world.liquid.revision)
+	for model in encounters:
+		model.sync(s.time)
 	set_position_xy(hero,s.pos)
 	hero.climbing = s.climbing and not s.at_ladder_top()
 	hero.position.z = -.45 if hero.climbing else 0.
