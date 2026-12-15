@@ -187,6 +187,16 @@ func _storm_orb(a: Puppet) -> void:
 	part(arm, GOLD, .474,0,.201, .183,.183,.081)
 	part(arm, "093455", .474,0,.242, .132,.132,.026)
 	part(arm, SIGNAL, .474,0,.256, .081,.081,.017,OVAL,LED)
+	for tint in ["ff527a","bef246","e78aff"]:
+		var launcher := joint(arm,.92)
+		a.launchers.append(launcher)
+		part(launcher, RUBBER,0,0,0,.83,.56,.58,PUFF)
+		part(launcher, IVORY,-.13,0,0,.38,.63,.61,PUFF)
+		part(launcher, tint,.13,0,0,.21,.65,.63,PUFF,LED)
+		part(launcher, SLATE,.34,0,0,.65,.23,.65,BAND).rotation.z = PI*.5
+		part(launcher, tint,-.12,.277,0,.35,.32,.38,OVAL,LED)
+		part(launcher, GOLD,-.13,0,.31,.23,.21,.06,PUFF)
+		launcher.hide()
 	part(arm, "036a90", .824,0,0, .53,.276,.276,PUFF)
 	part(arm, SIGNAL, .872,0,.094, .535,.148,.166,PUFF,LED)
 	# Three floating gyroscopes around a luminous spindle.

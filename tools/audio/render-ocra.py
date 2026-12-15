@@ -1,6 +1,8 @@
-"""Render the original 16-bar Ocra loop. Offline only.
+"""Salto di cratere. Original 16-bar arcade loop at 128 BPM.
 
-Requires numpy, scipy and soundfile. Run from the repository root.
+Run from the repository root with numpy, scipy and soundfile. The instruments
+are synthesized here and played through a little 24 kHz sampler. Only the
+finished 48 kHz stereo Ogg is needed by Godot.
 """
 from pathlib import Path
 
@@ -8,186 +10,231 @@ import numpy as np
 from scipy import signal
 import soundfile as sf
 
-RATE = 48000
-SIXTEENTH = 60 / 128 / 4
-SAMPLES = RATE * 30
-rng = np.random.default_rng(71)
-tau = 2 * np.pi
-music = np.zeros((SAMPLES, 2))
-rhythm = np.zeros_like(music)
-drums = np.zeros_like(music)
-
-# Harmony in open voicings. The C major detour in the middle eight beats
-# and the final A suspended chord lead back to the opening G major ninth.
-chords = [
-    (31, [50, 54, 57, 59, 62]), (30, [50, 54, 57, 62, 64]),
-    (28, [50, 55, 59, 62, 66]), (33, [52, 57, 59, 62, 64]),
-    (35, [50, 54, 57, 62, 66]), (33, [50, 54, 57, 62, 64]),
-    (31, [50, 55, 59, 62, 66]), (33, [52, 55, 57, 61, 64]),
-    (28, [50, 55, 59, 62, 66]), (35, [50, 54, 57, 59, 62]),
-    (36, [52, 55, 59, 62, 67]), (33, [52, 55, 59, 61, 64]),
-    (31, [50, 54, 57, 59, 62]), (30, [50, 54, 57, 62, 64]),
-    (28, [50, 55, 59, 62, 66]), (33, [52, 55, 57, 62, 64]),
-]
-
-# (sixteenth within the bar, MIDI note, length in sixteenths)
-melody = [
-    [(0,74,3),(3,69,1.5),(6,71,2),(8,78,3),(12,76,2),(14,74,2)],
-    [(0,69,5),(7,66,1),(8,69,2),(11,74,4)],
-    [(0,71,3),(3,67,2),(6,69,1.5),(8,76,3),(12,74,2),(14,71,2)],
-    [(0,69,6),(10,64,2),(12,69,2),(14,73,2)],
-    [(0,74,3),(3,69,1.5),(6,71,2),(8,78,3),(12,76,2),(14,74,2)],
-    [(0,81,4),(6,78,2),(8,76,3),(11,74,4)],
-    [(0,71,3),(3,74,2),(6,78,2),(9,76,2),(12,74,2),(14,71,2)],
-    [(0,73,5),(7,71,1.3),(9,69,4)],
-    [(2,67,2),(4,71,4),(10,74,2),(12,76,3.8)],
-    [(0,78,6),(8,74,2),(11,71,3)],
-    [(0,67,3),(3,72,2),(6,76,2),(8,79,5),(14,76,2)],
-    [(0,73,4),(6,71,2),(8,69,3),(12,73,2),(14,76,2)],
-    [(0,74,3),(3,69,1.5),(6,71,2),(8,78,3),(12,76,2),(14,74,2)],
-    [(0,81,5),(6,78,2),(8,76,3),(11,74,4)],
-    [(0,79,3),(3,78,2),(6,76,2),(8,74,3),(12,71,3)],
-    [(0,69,5),(6,71,2),(8,73,4),(13,64,1),(14,69,1),(15,73,1)],
-]
+RATE = 24_000
+BPM = 128
+STEP = 60 / BPM / 4
+FRAMES = round(16 * 16 * STEP * RATE)
+TAU = np.pi * 2
+rng = np.random.default_rng(1347)
+band = np.zeros((FRAMES, 2))
+kit = np.zeros_like(band)
 
 
-def time(seconds):
-    return np.arange(round(seconds * RATE)) / RATE
+def seconds(duration):
+    return np.arange(round(duration * RATE)) / RATE
 
 
 def noise(t, low, high):
     filt = signal.butter(2, (low, high), btype='bandpass', fs=RATE, output='sos')
     x = signal.sosfilt(filt, rng.standard_normal(len(t)))
-    return x / np.std(x)
+    return x / x.std()
 
 
-def put(track, step, x, gain, pan=0):
-    # Wrap every note, including the release of the pick-up, over the seam.
-    pos = round(SIXTEENTH * step * RATE) % SAMPLES
-    y = (gain * x[:, None]) * np.sqrt([1 - pan, 1 + pan])
-    n = min(len(x), SAMPLES - pos)
-    track[pos:pos+n] += y[:n]
+def sample_bank():
+    """Make one dry sample per instrument. Repitch it for each voice."""
+    t = seconds(.80)
+    hit = 1 - np.exp(-1250 * t)
+    kick = np.sin(TAU * (54*t - 2.2*np.exp(-41*t) - .24*np.exp(-310*t)))
+    kick = np.tanh(1.7 * kick) * np.exp(-17*t) + .21 * noise(t, 900, 3800) * np.exp(-116*t)
+    rim = noise(t, 1100, 7800) * (.79*np.exp(-31*t) + .36*np.exp(-120*t))
+    rim += np.sin(TAU * (232*t - .6*np.exp(-82*t))) * np.exp(-32*t)
+    seeds = noise(t, 4100, 9800) * (1 - np.exp(-t*170)) * np.exp(-34*t)
+    splash = noise(t, 3700, 10300) * (1 - np.exp(-t*61)) * np.exp(-7*t)
+
+    # Stretched drum skin, a short muted slap and two hollow wood blocks.
+    a = TAU * (146*t - .79*np.exp(-t*34) - .16*np.exp(-255*t))
+    tom = np.sin(a) + .55*np.sin(1.53*a)*np.exp(-9*t) + .36*np.sin(2.33*a)*np.exp(-22*t)
+    tom = (tom + .72*noise(t, 480, 3200)*np.exp(-105*t)) * np.exp(-13*t)
+    a = TAU * (472*t - .12*np.exp(-190*t))
+    wood = np.sin(a) + .82*np.sin(2.62*a) + .36*np.sin(4.14*a)
+    wood = (wood + .64*noise(t, 700, 3800)*np.exp(-127*t)) * np.exp(-33*t)
+    slap = noise(t, 750, 3500) + np.sin(a*.84) + .63*np.sin(a*1.21)
+    slap *= np.exp(-42*t)
+
+    # A pitch drop on the attack and two moving harmonics give the
+    # thumbed bass its spring. The high notes double as octave pops.
+    a = TAU * 73.416 * (t - .0015*np.exp(-69*t))
+    bass = np.sin(a + .82*np.sin(2*a)*np.exp(-23*t))
+    bass += .65*np.sin(2*a) + .42*np.sin(3*a)*np.exp(-7*t) + .22*np.sin(5*a)*np.exp(-22*t)
+    bass += .25*noise(t, 650, 3100)*np.exp(-98*t)
+    bass = np.tanh(1.18*bass) * (1 - np.exp(-620*t)) * np.exp(-2.2*t)
+
+    # A rubbery horn opens its bell as the pitch scoops up. The answering
+    # steel pan has a sharp octave and a slower, slightly detuned ring.
+    a = TAU * 349.228 * (t + .00295*np.exp(-54*t) + .00031*np.sin(5.8*TAU*t))
+    wah = (1 - np.exp(-90*t)) * np.exp(-10*t)
+    horn = np.sin(a) + .67*np.sin(2*a+.4) + .43*np.sin(3*a)
+    horn += wah * (.65*np.sin(4*a) + .43*np.sin(5*a) + .21*np.sin(7*a))
+    horn = np.tanh(horn) * (1 - np.exp(-128*t)) * np.exp(-1.6*t)
+    a = TAU * 392 * (t - .00024*np.exp(-39*t))
+    pan = np.sin(a + .57*np.sin(1.007*a)*np.exp(-18*t)) + .44*np.sin(a*2.013)
+    pan += .28*np.sin(3.008*a) + .25*np.sin(4.39*a)*np.exp(-27*t)
+    pan = (pan + .16*noise(t, 900, 2900)*np.exp(-113*t)) * np.exp(-6.9*t)
+    a = TAU * 261.626 * t
+    chop = np.sin(a + 1.18*np.sin(a)*np.exp(-17*t)) + .39*np.sin(a*3.01)
+    chop = (chop + .29*noise(t, 1400, 4200)*np.exp(-42*t)) * np.exp(-14*t)
+
+    sounds = dict(kick=kick, rim=rim, seeds=seeds, splash=splash, tom=tom,
+                  wood=wood, slap=slap, bass=bass, horn=horn, pan=pan, chop=chop)
+    return {name: np.round(x*hit*1024)/1024 for name, x in sounds.items()}
+
+
+BANK = sample_bank()
+ROOTS = {'bass': 38, 'horn': 65, 'pan': 67, 'chop': 60}
+
+
+def play(step, name, pitch, gain, pan=0, length=0):
+    """Notes use MIDI pitch. Percussion uses offsets in semitones."""
+    src = BANK[name]
+    ratio = 2 ** ((pitch - ROOTS.get(name, 0)) / 12)
+    end = round(STEP * length * RATE) if length else len(src)
+    pos = np.arange(min(round(len(src) / ratio), end + 1800))
+    cursor = pos*ratio
+    if name == 'horn' and length > 2.2:
+        # A quick downward lip bend on long notes.
+        fall = np.maximum(0, pos - end + .066*RATE)
+        cursor -= ratio * .18 * fall**2 / (.066*RATE)
+    x = np.interp(cursor, np.arange(len(src)), src)
+    if length:
+        x *= np.exp(-np.maximum(pos-end, 0) / 320)
+    x[-120:] *= np.linspace(1, 0, 120)
+    y = (x[:, None] * gain) * np.sqrt([1 - pan, 1 + pan])
+    # Slightly late sixteenths, and circular writes for tails and pickups.
+    delay = .005 if step % 2 == 1 else 0
+    start = round((STEP*step + delay + rng.uniform(-.002, .002)) * RATE) % FRAMES
+    track = band if name in ROOTS else kit
+    n = min(len(x), FRAMES - start)
+    track[start:start+n] += y[:n]
     track[:len(x)-n] += y[n:]
 
 
-def envelope(t, length, attack, release):
-    return (1 - np.exp(-t/attack)) * np.exp(-np.maximum(t-length, 0)/release)
+# Four-bar drum conversations, with a different roll into each new phrase.
+# Each character is a sixteenth, from low tom (L) to wood blocks (w,W).
+DRUMS = [
+    'L..w..M..h.W..S.',
+    '..W.M..S.L.w.Hh.',
+    'L..S..W..M.hw.H.',
+    '.w.H..L.S..W.hM.',
+]
+FILLS = {
+    1: 'M..w..L.H.HM.SML', 5: '.w.H..L.S.M.HHM.',
+    9: 'L..H..M.W.S.HMLL', 13: '.M.w..W.L..H.MS.',
+    15: 'L..w.M..HHM.SML.',
+}
+HITS = {
+    'L': ('tom', -5, .315, -.19), 'M': ('tom', 3, .29, .46),
+    'H': ('tom', 9, .225, -.49), 'h': ('tom', 10, .129, -.49),
+    'w': ('wood', -2, .143, .61), 'W': ('wood', 5, .142, -.59),
+    'S': ('slap', 0, .177, .27),
+}
 
 
-def note(step, pitch, length, voice, gain, pan=0):
-    dur = SIXTEENTH * length
-    freq = 440 * 2**((pitch-69) / 12)
-    out = music
-    if voice == 'lead':
-        # Breath, a short scoop and delayed vibrato on the held notes.
-        t = time(dur + .28)
-        a = tau*freq*(t + .00046*np.exp(-t*82) + .000102*np.sin(tau*5.7*t)*np.minimum(1,t*3))
-        tone = np.sin(a) + .18*np.sin(2*a+.41) + .14*np.sin(3*a)*np.exp(-7*t)
-        reed = .34*np.sin(a*1.003 + .27) + .018*noise(t, 1250, 4800)
-        x = (tone+reed)*(.69+.31*np.exp(-10*t))*envelope(t, dur*.86, .010, .039)
-    elif voice == 'glass':
-        t = time(.98)
-        a = tau*freq*t
-        tone = np.sin(a+.36*np.sin(2.01*a)*np.exp(-12*t))
-        x = (tone+.26*np.sin(3.015*a)*np.exp(-19*t)+.12*np.sin(5.36*a)*np.exp(-37*t))
-        x *= (1-np.exp(-640*t))*np.exp(-t*7.7)
-    elif voice == 'pad':
-        t = time(dur+1.6)
-        a = tau*freq*t
-        x = .5*(np.sin(a*1.002)+np.sin(a*.998))+.17*np.sin(a*2.003)+.075*np.sin(a*3.001)
-        x *= envelope(t,dur*.84,.14,.26)
-    elif voice == 'pluck':
-        t = time(.66)
-        a = tau*freq*t
-        x = np.sin(a+.75*np.exp(-23*t)*np.sin(a*2))+.28*np.sin(2*a)*np.exp(-11*t)
-        x *= np.exp(-11*t)*(1-np.exp(-520*t))
-    else:
-        out = rhythm
-        t = time(dur+.21)
-        a = tau*freq*(t-.0007*np.exp(-t*110))
-        x = np.tanh(1.48*np.sin(a)+.46*np.sin(2*a)+.24*np.sin(3*a)*np.exp(-12*t))
-        x *= (1+.17*np.exp(-26*t))*envelope(t, dur*.84, .006, .027)
-    put(out,step,x,gain,pan)
+def drums(bar):
+    start = bar * 16
+    for i, hit in enumerate(FILLS.get(bar, DRUMS[bar % 4])):
+        if hit != '.':
+            play(start+i, *HITS[hit])
+    for i in ((0, 6, 10) if bar % 2 == 0 else (0, 3, 8, 14)):
+        play(start+i, 'kick', 0, .38 if i == 0 else .30)
+    for i in (4, 12):
+        if bar in (0, 1, 10, 11) or (bar in FILLS and i == 12):
+            play(start+i, 'slap', 3, .149, .15)
+        else:
+            play(start+i, 'rim', -1 if i == 4 else 1, .132, -.06)
+    for i in range(16):
+        gain = (.032, .018, .061, .022)[i % 4]
+        play(start+i, 'seeds', (0, 3, -2, 1)[i % 4], gain, .51 if i % 2 else -.38)
+    if bar in (0, 4, 8, 12):
+        for i, n in ((2, -6), (7, 2), (10, -5), (13, 4), (15, 2)):
+            play(start+i, 'wood', n, .081 if i % 2 else .109, .51)
+    if bar in (2, 10, 14):
+        play(start, 'splash', -2, .072, .36)
 
 
-def drum_bar(bar, start):
-    soft = 8 <= bar < 10
-    kicks = [0,10] if soft else [0,6,10] if bar%2==0 else [0,7,10,14]
-    for i in kicks:
-        t = time(.46)
-        a = tau*(51*t - 3.2*np.exp(-34*t) - .24*np.exp(-252*t))
-        kick = np.tanh(1.6*np.sin(a)) * np.exp(-10.2*t) * (1-np.exp(-900*t))
-        kick += .11*noise(t,1350,4200)*np.exp(-210*t)
-        put(drums,start+i,kick,.63 if i==0 else .49)
-    for i in ([12] if soft else [4,12]):
-        t = time(.25)
-        snap = sum(np.exp(-np.maximum(0,t-u)*135)*(t>=u) for u in [0,.009,.023])
-        clap = noise(t,1150,7700)*(.36*snap+.32*np.exp(-22*t))
-        clap += np.sin(tau*(182*t-.61*np.exp(-39*t)))*np.exp(-28*t)
-        put(drums,start+i+.035,clap,.25,.065)
-    for i in range(0,16,2):
-        t = time(.25)
-        gate = 25 if i==14 and bar%2 else 58
-        hat = noise(t,6100,13300)*np.exp(-gate*t)*(1-np.exp(-t*740))
-        put(drums,start+i+.02,hat,(.086 if i%4 else .037)*(.55 if soft else 1),.29)
-        if not soft and i%4==2:
-            put(drums,start+i+1.075,hat,.031,-.47)
-    fill = [(3,365),(11,282)] if bar%4!=3 else [(3,365),(9,282),(11,334),(13,282),(15,180)]
-    for i,f in fill:
-        t = time(.32)
-        a = tau*(f*t - .55*np.exp(-t*64))
-        tap = (np.sin(a)+.46*np.sin(a*1.53)*np.exp(-33*t))*np.exp(-t*26)
-        put(drums,start+i+.04,tap,.104,-.33 if i%3 else .4)
+# A two-bar drum and bass launch, eight bars of call and response,
+# four bars with the pan out in front, then the hook and a turnaround.
+# Chord, bass root and riff pattern for each bar.
+PARTS = [
+    ('Dm', 38, 0), ('Dm', 38, 1),
+    ('Dm', 38, 0), ('Dm', 38, 1), ('G', 31, 0), ('G', 31, 1),
+    ('Dm', 38, 0), ('Bb', 34, 2), ('C', 36, 2), ('A', 33, 3),
+    ('F', 41, 2), ('C', 36, 1), ('G', 31, 2), ('A', 33, 3),
+    ('Dm', 38, 0), ('A', 33, 3),
+]
+CHORDS = {
+    'Dm': (53, 57, 62), 'G': (55, 59, 62), 'Bb': (53, 58, 62),
+    'C': (55, 60, 64), 'A': (55, 61, 64), 'F': (53, 57, 60),
+}
+# (step, interval above the root, duration in sixteenths)
+RIFFS = [
+    [(0, 0, 2.2), (3, 12, 1), (6, 7, 1.5), (8, 10, 1), (10, 0, 2.8), (14, 7, 1.3)],
+    [(0, 0, 2.8), (4, 10, 1), (6, 12, 2.4), (11, 6, .7), (12, 7, 1.5), (14, 10, 1.5)],
+    [(0, 0, 2.5), (3, 7, 1.3), (6, 12, 2.8), (10, 0, 1.4), (12, 7, 1), (14, 12, 1.2)],
+    [(0, 0, 2.8), (3, 7, 1.4), (6, 12, 2), (10, 7, 1), (12, 4, 1), (14, 0, 1.2)],
+]
+HOOK = [(0, 62, 1.4), (3, 65, 1.4), (6, 69, 2.1), (9, 68, .6), (10, 69, 2.8)]
+HORNS = {
+    2: HOOK,
+    4: [(0, 67, 1.4), (3, 71, 1.4), (6, 74, 2.1), (9, 73, .6), (10, 74, 2.8)],
+    6: HOOK,
+    7: [(6, 65, 1.5), (10, 62, 1.4)],
+    8: [(0, 64, 1.4), (3, 67, 1.4), (6, 72, 2.2), (10, 70, 1.7), (13, 67, 1.1)],
+    9: [(0, 69, 2.6), (4, 64, 1.3), (6, 61, 2.6)],
+    11: [(6, 60, 1.3), (10, 67, 1.8)],
+    13: [(0, 64, 1.3), (3, 61, 1.3), (6, 57, 2.8)],
+    14: HOOK,
+    15: [(0, 69, 2), (3, 64, 1.5), (6, 61, 2.3)],
+}
+# The higher voice often picks up the last two notes of the previous bar.
+PANS = {
+    1: [(10, 57), (12, 60), (14, 61)],
+    3: [(-2, 72), (0, 69), (3, 67), (6, 65), (8, 62), (12, 57), (14, 62)],
+    5: [(-2, 77), (0, 74), (3, 71), (6, 69), (8, 67), (12, 62), (14, 65)],
+    7: [(-2, 72), (0, 70), (3, 69), (6, 65), (10, 62), (12, 65), (14, 67)],
+    9: [(8, 64), (10, 67), (12, 69), (14, 73)],
+    10: [(0, 72), (3, 69), (6, 65), (9, 67), (10, 69), (14, 72)],
+    11: [(0, 76), (3, 72), (6, 67), (10, 64), (12, 65), (14, 67)],
+    12: [(0, 71), (3, 67), (6, 62), (9, 65), (10, 67), (14, 71)],
+    13: [(0, 69), (6, 64), (10, 61), (12, 64), (14, 69)],
+    15: [(8, 69), (10, 64), (12, 61), (14, 57)],
+}
 
+for bar, (chord, root, riff) in enumerate(PARTS):
+    start = bar * 16
+    drums(bar)
+    for i, offset, length in RIFFS[riff]:
+        play(start+i, 'bass', root+offset, .344 if offset == 0 else .283, 0, length)
+    if bar >= 2:
+        for i in ((2, 7, 11) if bar % 2 else (2, 6, 12, 14)):
+            for pitch in CHORDS[chord]:
+                play(start+i, 'chop', pitch, .084, -.44, 1)
+    for i, pitch, length in HORNS.get(bar, []):
+        play(start+i, 'horn', pitch, .228 if length > 1 else .166, -.20, length)
+        if bar in (6, 8, 9, 14, 15):
+            play(start+i+.055, 'horn', pitch-12.06, .115, .31, length*.91)
+    for i, pitch in PANS.get(bar, []):
+        play(start+i, 'pan', pitch, .253 if i % 2 == 0 else .215, .36, 2.4)
 
-for bar,(root,chord) in enumerate(chords):
-    start = bar*16
-    drum_bar(bar,start)
-    for i,pitch in enumerate(chord):
-        note(start+i*.041,pitch,16,'pad',.047,-.63 if i%2 else .63)
-    for i,k in enumerate([0,2,1,3,2,4,3,1]):
-        note(start+2*i+.024,chord[k]+12,2,'pluck',.083 if i%2 else .048,.42*(-1)**i)
-    for i in [2,6,10,14]:
-        if i==14 and bar%4==3:
-            continue
-        for j in [1,3,4]:
-            note(start+i+.026*j,chord[j],1,'pluck',.054,-.24)
-    pattern = [(0,root,3.8),(5,root+12,1),(6,root,2.6),(10,root+7,2.1),(13,root,2.1)]
-    if bar in (8,9):
-        pattern = [(0,root,6.6),(8,root+7,3.5),(12,root+12,2)]
-    if bar == 15:
-        pattern = [(0,root,5),(6,root+12,1.8),(8,root,3),(12,root+7,1.4),(14,root-3,1.4)]
-    for i,pitch,d in pattern:
-        note(start+i,pitch,d,'bass',.312 if i==0 else .25)
-    for i,pitch,d in melody[bar]:
-        strength = min(1,d/4)
-        note(start+i,pitch,d,'lead',.132+.047*strength,-.056)
-        if d>=3 or bar in [8,9,10]:
-            note(start+i,pitch+12,d,'glass',.059,.19)
-    if bar in (3,7,11,15):
-        t = time(.82)
-        up = noise(t,2700,8700)*np.sin(t/.82*np.pi)**2
-        put(music,start+10,up,.047,-.2)
-    if bar in (0,4,12):
-        t = time(1.1)
-        put(music,start,noise(t,4400,12400)*np.exp(-5*t),.076,.35)
-
-# Cyclic stereo echoes and a short, diffuse room. Tails continue through beat one.
-wet = music + .178*np.roll(music[:,::-1],round(SIXTEENTH*3*RATE),axis=0)
-wet += .08*np.roll(music,round(SIXTEENTH*6*RATE),axis=0)
-for ch in range(2):
-    t = time(1.54)
-    room = noise(t,390,5500)*np.exp(-4.3*t)*(1-np.exp(-40*t))
-    impulse = np.roll(room/np.linalg.norm(room),round(.018*RATE))
-    impulse[:round(.018*RATE)] = 0
-    source = music[:,ch]+.17*drums[:,ch]
-    wet[:,ch] += .275*np.fft.irfft(np.fft.rfft(source)*np.fft.rfft(impulse,SAMPLES))
-mix = wet+rhythm+drums
+# Circular convolution keeps the room and the short stereo slapback
+# running across the seam. Upsample through the same seam before export.
+mix = band + kit + .16 * np.roll(band[:, ::-1], round(3 * STEP * RATE), axis=0)
+for channel in range(2):
+    t = seconds(.88)
+    room = noise(t, 390, 5400) * np.exp(-7.3*t) * (1 - np.exp(-48*t))
+    room[:round(.014 * RATE)] = 0
+    impulse = np.fft.rfft(room / np.linalg.norm(room), FRAMES)
+    source = band[:, channel] + .65 * kit[:, channel]
+    mix[:, channel] += .29 * np.fft.irfft(np.fft.rfft(source) * impulse)
 mix -= mix.mean(axis=0)
-mix = .91*np.tanh(mix*1.46)
+mix = .83 * np.tanh(mix * 1.28)
+mix = signal.resample_poly(mix, 2, 1, axis=0, padtype='wrap')
+
+# Start just before the first downbeat, close to zero in both channels.
+tail = mix[-round(.06*RATE):-round(.012*RATE)]
+cost = np.sum(tail[1:]**2 + np.diff(tail, axis=0)**2, axis=1)
+mix = np.roll(mix, round(.06*RATE) - 1 - cost.argmin(), axis=0)
 dst = Path('arcade/music/ocra.ogg')
-dst.parent.mkdir(parents=True,exist_ok=True)
-with sf.SoundFile(dst,'w',RATE,2,subtype='VORBIS',compression_level=.32) as stream:
-    for offset in range(0,len(mix),4096):
+with sf.SoundFile(dst, 'w', RATE*2, 2, subtype='VORBIS', compression_level=.28) as stream:
+    for offset in range(0, len(mix), 4096):
         stream.write(mix[offset:offset+4096])
-print(dst, sf.info(dst).frames, 'stereo frames at', RATE, 'Hz')
+print(dst, sf.info(dst).frames, 'stereo frames at', RATE*2, 'Hz')

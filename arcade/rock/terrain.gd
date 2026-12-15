@@ -5,6 +5,7 @@ extends Node3D
 
 const CHUNK := 4
 const Map = preload("res://arcade/burrow.gd")
+const Facets = preload("res://arcade/vista/facets.gd")
 const MASK_ORIGIN := Vector2i(2-Map.LEFT,2-Map.BOTTOM)
 const CORNERS := [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE, Vector2i.DOWN]
 const EDGES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -12,7 +13,7 @@ const EDGES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 var _cells: Dictionary
 var _chunks: Dictionary[Vector2i, MeshInstance3D] = {}
 var _material := ShaderMaterial.new()
-var _mask := Image.create_empty(Map.RIGHT-Map.LEFT+4, 4-Map.BOTTOM, false, Image.FORMAT_RGBA8)
+var _mask := Image.create_empty(Map.RIGHT-Map.LEFT+4,Map.CEILING-Map.BOTTOM+4,false,Image.FORMAT_RGBA8)
 var _texture: ImageTexture
 var _rng := RandomNumberGenerator.new()
 var _vertices := PackedVector3Array()
@@ -44,6 +45,7 @@ func setup(cells: Dictionary, planet := "Ocra") -> void:
 		_texture = ImageTexture.create_from_image(_mask)
 		_material.set_shader_parameter("deposits", _texture)
 		_backdrop()
+		_landing_pad()
 	else:
 		_texture.update(_mask)
 
@@ -58,7 +60,7 @@ func refresh(changed: Array[Vector2i]) -> void:
 		for dx in [-1, 1]:
 			for dy in [-1, 1]:
 				var p := pos + Vector2i(dx, dy)
-				if p.y < 0:
+				if p.y < Map.CEILING:
 					dirty[p - Vector2i(posmod(p.x, CHUNK), posmod(p.y, CHUNK))] = true
 	_texture.update(_mask)
 	for chunk: Vector2i in dirty:
@@ -72,8 +74,10 @@ func _stamp(pos: Vector2i) -> void:
 
 
 func _garden(pos: Vector2i) -> bool:
+	if _cells.get(pos)==Map.BLUE_CUBE:
+		return false
 	if _planet!="Ocra":
-		if pos.y==-1 and absf(pos.x+.5-Map.SHAFT)<2.5:
+		if _cells.get(pos)==Map.LANDING_PAD:
 			return false
 		return posmod(pos.x+pos.y,3 if _planet=="Viridia" else 4)==0
 	return pos.y < -1 and hash(pos) % 7 == 0
@@ -83,7 +87,7 @@ func _rebuild(origin: Vector2i) -> void:
 	for x in range(origin.x, origin.x + CHUNK):
 		for y in range(origin.y, origin.y + CHUNK):
 			var pos := Vector2i(x, y)
-			if _cells.has(pos):
+			if _cells.has(pos) and _cells[pos]!=Map.LANDING_PAD:
 				_block(pos, _cells[pos])
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
@@ -143,6 +147,12 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void
 
 
 func _junction(p: Vector2i, i: int, wall: bool, pts: PackedVector3Array) -> Vector3:
+	# Keep the edge shared by the rock and the machined plates straight.
+	if not wall and _square_corner(p):
+		var corner := Vector3(p.x,p.y,.18)
+		pts.append(corner)
+		pts.append(corner)
+		return corner
 	# Split internal crossings into two triple points. The four stones
 	# touching this junction all derive the same short diagonal from p.
 	_rng.seed = hash(p)
@@ -173,6 +183,38 @@ func _junction(p: Vector2i, i: int, wall: bool, pts: PackedVector3Array) -> Vect
 	return point
 
 
+func _square_corner(p: Vector2i) -> bool:
+	if p.y in [-1,0] and absf(p.x-Map.SHAFT)<=Map.PAD_BLOCKS_PER_SIDE+.5:
+		return true
+	for offset: Vector2i in CORNERS:
+		if _cells.get(p-offset)==Map.BLUE_CUBE:
+			return true
+	return false
+
+
+func _landing_pad() -> void:
+	# One static mesh for both sides, independent of the ship's suspension
+	# and the chunks that rebuild when the player excavates beneath it.
+	var g := Facets.new()
+	g.shade = .45
+	for cell: Vector2i in _cells:
+		if _cells[cell]!=Map.LANDING_PAD:
+			continue
+		g.origin = Vector3(cell.x+.5,cell.y+.5,0.)
+		g.box(0,0,.26,1.,1.,.38,Color("584952"),.018)
+		g.box(0,.41,.5,.998,.17,.22,Color("fff1d2"),.032)
+		g.box(0,-.415,.49,.998,.14,.18,Color("bda593"),.026)
+		g.box(0,-.008,.54,.976,.665,.245,Color("f1dcc0"),.086)
+		for side in [-1.,1.]:
+			var bolt := Vector3(side*.342,0,.663)
+			g.tube(bolt,bolt+Vector3.BACK*.012,.056,.052,Color("847064"),8)
+			g.tube(bolt+Vector3.BACK*.013,bolt+Vector3.BACK*.03,.039,.033,Color("fcebd3"),8)
+	if not g.points.is_empty():
+		var metal := ShaderMaterial.new()
+		metal.shader = preload("res://arcade/rock/landing_pad.gdshader")
+		g.finish(self,"Landing pad",metal)
+
+
 func _backdrop() -> void:
 	# Two-metre slabs behind the tunnels form a continuous, differently
 	# scaled rock formation all the way down to the core.
@@ -186,7 +228,32 @@ func _backdrop() -> void:
 		wall.mesh = _bake()
 
 
+func _cube(pos: Vector2i) -> void:
+	# A square collision face with a cut gem rising above it. Keep the whole
+	# block in its normal terrain chunk, including bridges above the surface.
+	var center := Vector3(pos.x+.5,pos.y+.5,.25)
+	var outline := [Vector2(-.39,-.5),Vector2(.39,-.5),Vector2(.5,-.39),Vector2(.5,.39),
+		Vector2(.39,.5),Vector2(-.39,.5),Vector2(-.5,.39),Vector2(-.5,-.39)]
+	var first := _vertices.size()
+	var peak := center+Vector3(-.085,.1,.46)
+	for i in 8:
+		var a: Vector2 = outline[i]
+		var b: Vector2 = outline[(i+1)%8]
+		var edge := center+Vector3(a.x,a.y,0)
+		var next := center+Vector3(b.x,b.y,0)
+		var facet := center+Vector3(a.x*.74,a.y*.74,.33)
+		var other := center+Vector3(b.x*.74,b.y*.74,.33)
+		_quad(edge,next,other,facet,Color("37e8ff"))
+		_tri(facet,other,peak,Color("099aff") if i%2==0 else Color("35caff"))
+	_rock_data.resize(_vertices.size())
+	for i in range(first,_vertices.size()):
+		_rock_data[i] = Vector2(Map.BLUE_CUBE,0.)
+
+
 func _block(pos: Vector2i, kind: int) -> void:
+	if kind==Map.BLUE_CUBE:
+		_cube(pos)
+		return
 	var wall := kind == 0
 	var pts := PackedVector3Array()
 	var center := Vector3.ZERO

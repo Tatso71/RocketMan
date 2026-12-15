@@ -18,9 +18,10 @@ func _init(kind: String) -> void:
 func pose(t: float, e: Dictionary) -> void:
 	var half: Vector2 = Blobs.HALF[e.kind]
 	var phase: float = t+e.phase
-	var stretch: float = .055*sin(phase*8.)+.022*absf(e.v.y)-.32*e.charge
+	var motion: Vector2 = e.v+e.get("push",Vector2.ZERO)
+	var stretch: float = .055*sin(phase*8.)+.022*absf(motion.y)-.32*e.charge
 	scale = Vector3(half.x*2.35*(1.-.6*stretch),half.y*2.15*(1.+stretch),.85)
-	rotation.z = clampf(-e.v.x*.055,-.24,.24)+sin(phase*4.)*.044
+	rotation.z = clampf(-motion.x*.055,-.30,.30)+sin(phase*4.)*.044
 	position = Vector3(e.p.x,e.p.y,0.)
 	if e.kind!="violet" and e.v.y==0.:
 		position.y += scale.y*.46-half.y

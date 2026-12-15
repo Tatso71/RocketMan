@@ -109,6 +109,15 @@ add('sporello', 'Sporello', p('M17 33 12 54 20 53 24 40 27 55 34 56 36 42 45 54 
 add('glow_roots', 'Radici luminose', p('M8 5H20Q52 23 22 58H11Q42 26 8 5Z','#54bf70') + p('M37 5H52Q26 32 54 58H41Q14 34 37 5Z','#14aa9d') + circle(27,20,6,'#efff6c') + circle(36,43,5,'#efff6c'));
 add('spore_wall', 'Cortina di spore', circle(21,27,13,'#5b9760') + circle(35,40,16,'#b1da53') + circle(43,20,10,'#b1f861') + circle(47,37,5,'#f5ff99') + circle(15,49,6,'#defe67') + circle(32,13,4,'#fff575'));
 add('air_supply', 'Riserva di ossigeno', rect(24,6,16,10,'#86b5c8') + rect(17,15,30,41,'#53e4fa') + rect(17,28,30,15,'#33557d') + circle(32,35,5,'#e1ffff') + rect(21,19,6,6,'#e1ffff'));
+add('landing_pad', 'Base di atterraggio', rect(5,14,54,36,'#665363') + rect(5,13,54,7,'#fff2d6') + rect(6,21,52,21,'#ead2b1') + rect(6,43,52,6,'#b59f93') + p('M26 21h10L25 42H15z','#fff5dc') + circle(13,31,2.4,'#847064') + circle(51,31,2.4,'#847064'));
+add('blue_cube', 'Cubo di cristallo blu', p('M7 17 30 5l27 10v32L32 60 7 47z','#2063de') + p('M7 17 30 5l27 10-25 13z','#90ffff') + p('M7 17l25 11v32L7 47z','#1dccff') + p('M12 24l16 8-11 12z','#7bfcff') + p('M36 31l17-9-5 21-12 9z','#139ffa') + p('m17 16 13-7 12 5-11 6z','#fff'));
+add('bubble_pack', 'Portabolle', rect(11,14,42,42,'#ed9332') + rect(18,9,28,8,'#fff2cd') + rect(16,19,32,31,'#25567b') + circle(27,30,8,'#74faff') + circle(39,40,6,'#a4edff') + circle(24,27,2,'#fff'));
+for (const [id, name, tint, light] of [['green','verde','#95e735','#ebff98'],['violet','viola','#c156ef','#ffb9ff']]) {
+  const sample = circle(32,34,23,'#306182') + circle(32,34,20,tint) + p('M14 37Q28 45 38 32T50 40Q30 66 14 37Z',light) + circle(23,24,4,'#fff');
+  add('gas_bubble_'+id, 'Bolla di gas '+name, sample);
+  add('gas_bomb_'+id, 'Bomba a gas '+name, sample + rect(21,5,22,10,'#ffc64f') + rect(15,30,34,7,'#204267') + circle(32,34,8,light));
+  add('vacuum_'+id, 'Aspirante '+name, circle(32,32,26,'#254563') + circle(32,32,21,tint) + circle(32,32,10,'#133754') + p('M27 5h10v8l5 1-10 10-10-10 5-1zM27 59h10v-8l5-1-10-10-10 10 5 1z',light));
+}
 const directory = 'assets/ui/items';
 const outputs = {};
 for (const [id, entry] of Object.entries(entries)) {

@@ -6,7 +6,9 @@ uniform vec2 span;
 uniform vec3 floor_offsets = vec3(0.);
 uniform int kind;
 uniform bool pink;
+uniform sampler2D density_mask : hint_default_white, filter_linear, repeat_disable;
 varying float strength;
+varying vec2 gas_uv;
 
 void vertex() {
 	vec4 seed = COLOR;
@@ -37,6 +39,7 @@ void vertex() {
 		VERTEX.xy = vec2((seed.r-.5)*span.x*.91*arc+sway, (life-.5)*span.y)+corner*size;
 	}
 	VERTEX.z = .29*seed.a;
+	gas_uv = VERTEX.xy/span+.5;
 	strength = smoothstep(0.,.13,life)*(1.-smoothstep(.85,1.,life));
 }
 
@@ -48,6 +51,7 @@ void fragment() {
 	if (kind == 1) {
 		color = pink ? vec3(1.,.7,.89) : vec3(.9,1.,.29);
 		alpha = .96*(1.-smoothstep(.17,.8,r))+.12*(1.-r);
+		alpha *= texture(density_mask,gas_uv).r;
 	}
 	ALBEDO = OUTPUT_IS_SRGB ? color : pow(color,vec3(2.2));
 	ALPHA = clamp(alpha*strength,0.,1.);

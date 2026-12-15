@@ -1,5 +1,7 @@
 # RocketMan Specifica di contenuti e sistemi
 
+Per le spedizioni arcade consulta [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Le idee per i pericoli ambientali e le reazioni al gas sono ancora da provare.
+
 Per sapere **cosa si costruisce con cosa nel prototipo attuale**, consulta la [mappa di produzione](mappa-produzione.md): ingredienti, risultati, postazioni, tempi, energia, sblocchi e indice inverso. E' generata dalle ricette runtime; le idee future sono separate. I [dati strutturati](../../design/generated/production-map.json) preparano la futura guida del computer di bordo, non ancora implementata.
 
 Direzione attuale: [scavo manuale, logistica automatica e futura squadra di Robbie](robbie-logistica-futura.md). Filoni puri e assistente automatico sono nel prototipo; la fabbricazione di piu assistenti resta da sviluppare.

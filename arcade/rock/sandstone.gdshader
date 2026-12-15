@@ -15,6 +15,7 @@ const int COMPACT = 6;
 const int BRECCIA = 7;
 const int ROOTS = 8;
 const int SPORES = 9;
+const int BLUE_CUBE = 11;
 
 void vertex() {
 	p = VERTEX;
@@ -71,7 +72,16 @@ void fragment() {
 	vec3 mask = texture(deposits,uv).rgb;
 	vec3 halo = vec3(0.05,0.93,1.0)*mask.g + vec3(1.0,0.58,0.02)*mask.b;
 	float sun = dot(n, normalize(vec3(-0.49,0.88,0.44)));
-	if (COLOR.a < 0.3) {
+	if (int(round(UV.x)) == BLUE_CUBE) {
+		vec2 local = abs(fract(p.xy)-.5);
+		float edge = max(local.x,local.y);
+		float bevel = 1.-smoothstep(.0,.018,abs(edge-.37));
+		float shine = pow(max(0.,sin(p.x*3.1-p.y*1.8-TIME*1.8)),26.);
+		color *= .77+.34*sun+.20*n.y;
+		color += vec3(.54,.84,1.)*(.52*bevel+.30*shine+.5*max(n.y,0.));
+		color = mix(color, vec3(.016,.16,.44), smoothstep(.47,.5,edge));
+		ALBEDO = color*.08;
+	} else if (COLOR.a < 0.3) {
 		// Crystal cuts. Opaque so bright inclusions occlude each other.
 		float glint = pow(max(0.0,dot(n,normalize(vec3(-0.31,0.45,0.84)))),16.);
 		float shimmer = pow(max(0.,sin(p.x*3.1-p.y*1.8-TIME*1.8)),28.);

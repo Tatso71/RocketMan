@@ -4,6 +4,46 @@ const Rush = preload("res://arcade/rush.gd")
 const Map = Rush.Burrow
 const STEP := 1./60.
 
+func test_landing_pad_protects_the_feet_and_keeps_the_ladder_open() -> void:
+	for planet in Map.SITES:
+		var s := Rush.new(planet)
+		var grid := s.world
+		var shaft := floori(Map.SHAFT)
+		var pad: Array[Vector2i] = []
+		for side in [-1,1]:
+			for distance in range(1,4):
+				pad.append(Vector2i(shaft+side*distance,-1))
+			var edge := Vector2i(shaft+side*4,-1)
+			assert_int(grid.cells[edge]).is_equal(Map.DIRT)
+			s.shatter(Vector2(edge)+Vector2(.5,.5),.6)
+			assert_bool(grid.cells.has(edge)).is_false()
+		for cell in pad:
+			var center := Vector2(cell)+Vector2(.5,.5)
+			assert_int(grid.cells[cell]).is_equal(Map.LANDING_PAD)
+			s.shatter(center-Vector2(0,1),.6)
+			assert_bool(grid.solid(center-Vector2(0,1))).is_false()
+		var dug := s.dug
+		var prizes := s.loot.size()
+		s.levels.ray = 4
+		for cell in pad:
+			var center := Vector2(cell)+Vector2(.5,.5)
+			for direction in [Vector2(0,1),Vector2(0,-1)]:
+				s.pos = center-direction*1.3
+				for tool in [Map.Tool.RAY,Map.Tool.DASH,Map.Tool.BOMB]:
+					s.shatter(center,.6,Vector2.ZERO if tool==Map.Tool.BOMB else direction,tool)
+			assert_bool(grid.solid(center)).is_true()
+			assert_bool(grid.wear.has(cell)).is_false()
+		assert_int(s.dug).is_equal(dug)
+		assert_int(s.loot.size()).is_equal(prizes)
+		assert_str(s.rock_hint).contains("Base di atterraggio")
+		s.pos = Rush.START
+		for direction in [-1,1]:
+			for i in 96:
+				s.tick(STEP,Vector2(0,direction),Vector2.ZERO,false,false,false,false,false)
+			if direction<0:
+				assert_float(s.pos.y).is_less(-3.)
+		assert_bool(s.at_ladder_top() and s.dock()).is_true()
+
 func test_three_different_wild_sites() -> void:
 	var habitats := {}
 	var basins := {}

@@ -152,6 +152,12 @@ func run() -> void:
 	check(s.levels.sonar==2 and s.gems==24,"upgrade uses wallet only")
 	check(s.gem_counts==collected,"lab spending preserves every colour count")
 	await snap("squadra")
+	game.select(9)
+	game.select(10)
+	check(s.levels.jetpack==2 and s.levels.ladder==2 and s.lumen==4,"buy both movement upgrades from the lab")
+	game.hud.selected = 10
+	game.hud.queue_redraw()
+	await snap("mobilita")
 	await passage(false)
 	step(40)
 	check(game.pets[0].visible and not s.transporting("luccivola"),"equipped companion flies outside")

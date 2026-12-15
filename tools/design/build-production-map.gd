@@ -43,6 +43,15 @@ func build() -> void:
 		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
 		"station":"Laboratorio di bordo", "tools":{}, "blob_drops":{},
 		"air_seconds":Rush.AIR_SECONDS, "air_warning":Rush.AIR_WARNING,
+		"cargo_prices":Rush.CARGO_COSTS,"slots_max":Rush.CARGO_COSTS.size()+1,
+		"jetpack_refill_seconds":Rush.JETPACK_REFILL,"echofin_rate":Rush.ECHOFIN_RATE,
+		"ladder_blocks":Rush.LADDER_LIMITS,"full_shaft_level":Rush.LADDER_LIMITS.size(),
+		"bomb_radius_m":Rush.BUBBLE_RADIUS,"bomb_step_m":Rush.BOMB_STEP,"vacuum_radii_m":Rush.RADII,
+		"pressure_margin_m":Rush.PRESSURE_MARGIN,
+		"gas_conversion_cost":Rush.GAS_COST,"gas_recipes":[],
+		"gas_vial_capacity":Rush.FULL_VIAL,"gas_reflow_seconds":Rush.Burrow.GasPocket.MIX_SECONDS,
+		"blue_cube":{"blue_cost":Rush.CUBE_COST,"range_m":Rush.ARC_RANGE,"refund":0,
+			"icon":Icons.path("blue_cube").trim_prefix("res://")},
 		"lake_access":{
 			"Ocra":{"ray":2,"companion":"luccivola"},
 			"Viridia":{"filter":2,"companion":"sporello"},
@@ -51,6 +60,9 @@ func build() -> void:
 	}
 	for tool in Rush.TOOLS:
 		data.arcade.tools[tool] = {"name":Rush.TOOLS[tool],"icon":Icons.path(Rush.TOOL_ICONS[tool]).trim_prefix("res://")}
+	for color in ["green","violet"]:
+		data.arcade.gas_recipes.append({"tool":"vacuum_"+color,"input":"gas_bubble_"+color,
+			"input_percent":Rush.FULL_VIAL,"lumen":Rush.GAS_COST,"output":"gas_bomb_"+color,"quantity":1})
 	for kind in Rush.Blobs.COLORS:
 		data.arcade.blob_drops[kind] = Icons.path("blob_"+kind).trim_prefix("res://")
 	data.runtime_flags = {"natural_gas_pockets": Site.HazardLayout.gas_pockets_enabled, "gas_industry_supply": "natural_gas" if Site.HazardLayout.gas_pockets_enabled else "paused_without_natural_gas", "greenhouse_supply": "ship_or_lab_cable_unlimited_else_local_lab_or_converter"}
@@ -227,19 +239,33 @@ func markdown() -> String:
 		costs.append(str(cost))
 	var section: Array[String] = [
 		"## Spedizioni arcade", "",
-		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
+		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
 		"Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.", "",
 		"Su Ocra, Viridia e Nox, i cinque contatori indicano quanti diamanti hai raccolto per colore. Un diamante d’oro vale 2 Lumen, gli altri valgono 1. Gli acquisti al laboratorio riducono solo il saldo disponibile. I conteggi per colore e i progressi verso i %d Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
+		"Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa clic sinistro o F per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",
+		"Ogni cubo costa %d diamante blu, pari a un Lumen del saldo. Il laboratorio usa prima i Lumen degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato." % arcade.blue_cube.blue_cost, "",
 		"I blob racchiudono una sola gemma rossa, viola o verde. Solo la dispersione del blob libera quella gemma. I colori sono registrati separatamente e condividono la stessa valuta. Gli animali pacifici offrono abilità extra.", "",
 		"Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa %d Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus." % arcade.study_cost, "",
 		"Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.", "",
 		"Il casco ha %d secondi di aria in acqua e acido. Robbie avvisa al %d%%. A zero perdi un cuore e poi un altro ogni tre secondi. Porta il casco sopra il pelo del liquido per ricaricare la riserva. Sotto le cascate puoi respirare." % [arcade.air_seconds, roundi(arcade.air_warning*100)], "",
 		"Ogni impulso si ferma sulla prima parete. Tieni premuto per scavare uno strato alla volta. Il raggio base rompe la pietra in due impulsi. Ai livelli 2, 3 e 4 rompe anche la roccia compatta a strati grigio-azzurri in tre, due e un impulso rispettivamente. La breccia ramata con frammenti chiari richiede una bomba. I nuclei neri e lucidi sono indistruttibili.", "",
 		"Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il consumo aumenta del 65% e la velocità di salita cala del 20%. Il filtro rallenta la contaminazione. Segui l’indicatore azzurro e resta sotto la cascata per ripristinare la spinta e il consumo normali.", "",
-		"Prezzi di prova per i tre potenziamenti di ciascuno strumento al laboratorio di bordo, in Lumen per livello.", ""
+		"Il jetpack si ricarica a terra o sull’ultimo piolo in %.1f / %.1f / %.1f / %.1f secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del %d%%." % [arcade.jetpack_refill_seconds[0],arcade.jetpack_refill_seconds[1],arcade.jetpack_refill_seconds[2],arcade.jetpack_refill_seconds[3],roundi((arcade.echofin_rate-1.)*100.)], "",
+		"Premi L per montare gratis una scala dal fondo del pozzo asciutto. La capienza per pozzo passa da %d a %d e %d blocchi. Il livello %d copre tutto il tratto. La scala fissa della nave resta indipendente." % [arcade.ladder_blocks[0],arcade.ladder_blocks[1],arcade.ladder_blocks[2],arcade.full_shaft_level], "",
+		"Premi B per cambiare strumento. Puoi riordinare gli strumenti a bordo. Tieni premuto F o clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da %.2f m e cresce di %.2f m per livello." % [arcade.bomb_radius_m,arcade.bomb_step_m], "",
+		"Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a %.1f m oltre il raggio di scavo. La roccia fa da riparo. Le aspiranti attirano per un istante diamanti, bolle, animali e blob verso il punto di raccolta." % arcade.pressure_margin_m, "",
+		"Le due aspiranti usano le quattro cariche condivise con le bombe normali. All’atterraggio aspirano solo la porzione di nube del colore scelto entro %.1f / %.1f / %.1f / %.1f metri. Il gas rimasto ondeggia e si assesta in una nube più piccola. Puoi aspirarlo anche mentre si muove. Il livello nella bolla e la percentuale indicano quanto gas hai raccolto." % arcade.vacuum_radii_m, "",
+		"Puoi completare una bolla con gas dello stesso colore anche a carico pieno. L’eccedenza resta sul posto. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate mostrano uno sbuffo colorato. Le reazioni di creature, materiali e blob restano da scegliere.", "",
+		"Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a %d posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi %d Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano." % [arcade.slots_max,arcade.goal], ""
 	]
-	for tool: Dictionary in arcade.tools.values():
-		section.append("- <img src=\"../../%s\" width=\"24\" height=\"24\" alt=\"\"> **%s** · %s" % [tool.icon,tool.name," → ".join(costs)])
+	for recipe: Dictionary in arcade.gas_recipes:
+		var color := "verde" if recipe.input.ends_with("green") else "viola"
+		section.append("- <img src=\"../../%s\" width=\"24\" alt=\"\"> 1 bolla di gas %s al %d%% + %d Lumen → <img src=\"../../%s\" width=\"24\" alt=\"\"> 1 bomba a gas %s" % [Icons.path(recipe.input).trim_prefix("res://"),color,recipe.input_percent,recipe.lumen,Icons.path(recipe.output).trim_prefix("res://"),color])
+	section.append_array(["", "Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.", ""])
+	for key in arcade.tools:
+		var tool: Dictionary = arcade.tools[key]
+		var prices := PackedStringArray(arcade.cargo_prices.map(func(n): return str(n))) if key=="cargo" else costs
+		section.append("- <img src=\"../../%s\" width=\"24\" height=\"24\" alt=\"\"> **%s** · %s" % [tool.icon,tool.name," → ".join(prices)])
 	section.append_array(["", "## Campagna classica", ""])
 	lines = lines.slice(0,6)+section+lines.slice(6)
 	return "\n".join(lines)

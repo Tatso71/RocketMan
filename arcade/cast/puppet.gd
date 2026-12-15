@@ -20,6 +20,7 @@ var shoulder: Node3D
 var sleeve: Node3D
 var arm: Node3D
 var tip: Node3D
+var launchers: Array[Node3D] = []
 var aurora: Node3D
 var rings: Array[Node3D] = []
 var legs: Array[Node3D] = []

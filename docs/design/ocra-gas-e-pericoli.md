@@ -1,0 +1,124 @@
+# Spedizioni arcade · Gas, bolle e pericoli
+
+[Animali e poteri](ocra-poteri.md) · [Mappe arcade](../../arcade/sites.gd) · [Regole della spedizione](../../arcade/rush.gd) · [Catalogo dei pericoli](hazards.md)
+
+## La scelta al ritorno
+
+Su Ocra, a est della scala, trovi una nube verde. La aspiri per aprirti la strada. Ora hai una bolla, il tuo unico posto è occupato e hai qualche diamante a rischio. Quanto vuoi spingerti oltre prima di metterli al sicuro? Puoi fare un altro lancio per completare la bolla o rientrare con una raccolta parziale. Quando hai abbastanza gas puoi investire 2 Lumen in una bomba oppure risparmiare per lo studio del prossimo animale.
+
+**Punto di partenza giocabile.** Le spedizioni hanno già scavo, nubi contaminanti, pozze acide, cascate per lavarsi, blob, tre amici da incontrare e un obiettivo di 50 Lumen. Un animale nuovo viaggia in bolla fino al portello. Lo studio costa 5 Lumen e rivela il potere. Solo i compagni selezionati volano al seguito e conferiscono abilità. Il [README](../../README.md) descrive i comandi e le funzioni disponibili.
+
+**Obiettivo della prova.** Rendere il viaggio di ritorno una scelta breve e interessante. Ogni spedizione deve restare completabile con la capacità iniziale, anche dopo aver usato tutte le bombe a gas.
+
+## Regole del prototipo giocabile
+
+| Fase | Azione e risultato | Feedback |
+| --- | --- | --- |
+| Scegliere | Seleziona una delle due bombe aspiranti, verde o viola. Ciascuna raccoglie il suo colore. Le aspiranti condividono le cariche con le bombe normali. | Sagoma della bolla, nome del colore, raggio e cariche disponibili. |
+| Aspirare | All’atterraggio l’aspirante raccoglie solo il gas del suo colore entro il raggio. Il bordo più vicino rientra per primo. La nube residua ondeggia e si assesta in circa 1,6 secondi. Durante il movimento la contaminazione e le aspirazioni successive seguono il gas visibile. | La nube diventa più piccola. Il livello nel vetro e la percentuale mostrano la quantità raccolta. La bolla piena scintilla. |
+| Trasportare | Una bolla di gas o un animale occupa un posto. Il carico parte da 1 e arriva a 10. Cristalli, compagni già studiati in squadra e bombe pronte hanno contatori propri. | Piccolo riquadro con posti occupati e contenuto. Anche con tutti i posti occupati puoi completare una bolla con gas dello stesso colore. Il gas in eccesso resta sul posto, recuperabile. |
+| Depositare | Entra nella nave. Alla chiusura del portello, il carico e i cristalli passano a bordo e tutti i posti si liberano. Le quantità dello stesso colore si sommano tra più rientri. | Riepilogo di cristalli, animali e gas depositati. Le abilità da studiare restano nascoste. |
+| Preparare | Nel laboratorio scegli il colore e conferma. **1 bolla al 100% + 2 Lumen → 1 bomba a gas dello stesso colore.** | Il laboratorio indica quanto gas manca. Se il gas o i Lumen sono insufficienti, il saldo resta intatto. Il gas avanzato rimane in deposito. |
+| Usare | Seleziona la bomba preparata e lanciala. Per questa prova il gas ha solo un effetto visivo. | Il colore della nube mostra quale gas è stato liberato. |
+
+**Esempio su Ocra.** La prima nube verde contiene il 100% di una bolla. Se raccogli il 60%, il 40% residuo si ridistribuisce. Puoi aspirarlo subito o dopo il rientro. Se raccogli invece un altro 60% di verde con un solo posto, completi la bolla e lasci il 20% nella grotta. Il verde e il viola restano separati.
+
+**Vittoria.** Al rientro servono tre animali portati a bordo e 50 Lumen confermati dai depositi della spedizione. Il totale depositato misura l’obiettivo. Il saldo disponibile paga le spese. Con 48 Lumen già confermati e un diamante d’oro appena raccolto, hai **1 cristallo a rischio** del valore di **2 Lumen**. Raggiungi 50/50 al rientro. Spendere 2 Lumen in laboratorio dopo il deposito lascia intatto il 50/50.
+
+**Sconfitta.** Alla perdita dell’ultimo cuore riparti a bordo sullo stesso pianeta. Perdi le bolle in viaggio e i cristalli temporanei raccolti dall’ultimo deposito. I cristalli persi scompaiono definitivamente. Gli animali in viaggio tornano alle tane. A bordo restano i depositi precedenti, gli studi e i potenziamenti. Durante il gioco la GUI mostra sempre quanti cristalli rischi di perdere.
+
+**Potenziamenti.** Il laboratorio mostra il livello attuale e l’effetto dell’acquisto successivo. Il carico cresce di un posto alla volta da 1 a 10. I raggi delle bombe normali e delle aspiranti hanno potenziamenti separati. Verde e viola condividono il raggio di raccolta. L’Officina riduce i tempi di ricarica. Mossback aumenta il raggio di scavo anche al massimo livello. La [mappa di produzione](mappa-produzione.md) riporta i prezzi di prova.
+
+## Selezione, mira e lancio
+
+**Comandi concordati.** Premi **B** per passare allo strumento successivo. Nel laboratorio puoi personalizzare l’ordine del ciclo. La sequenza iniziale è **raggio → lanciabombe → aspirante verde → aspirante viola → bomba a gas verde → bomba a gas viola**. Le ultime due entrano nel ciclo quando prepari la rispettiva bomba.
+
+Con il raggio tieni premuto **F**, **clic sinistro** o **X sul pad** per scavare a impulsi. Con il lanciabombe e le varianti, tieni premuto lo stesso comando, regola la mira mentre la barretta si riempie e rilascia per lanciare. La bomba descrive un arco e può rimbalzare sul terreno.
+
+- **Normale.** Premi **Q** per farla esplodere, anche mentre è in volo. Puoi aspettare il rimbalzo per raggiungere una parete oltre uno spigolo.
+- **Aspirante verde o viola.** Si attiva automaticamente all’atterraggio. Mira alla zona in cui vuoi raccogliere il gas.
+- **Bomba a gas verde o viola.** Il lancio consuma la bomba preparata e mostra lo sbuffo colorato. Durante la prova gli animali, i blob e l’ambiente restano indifferenti.
+
+### Movimento al lancio
+
+Il braccio arretra al lancio. Quando una bomba normale rimbalza, gli oggetti vicini sobbalzano. Allo scoppio, il primo mezzo metro oltre il raggio di scavo rientra ancora nella zona di danno per i blob. Nel metro successivo i blob superstiti vengono spinti via. Le pareti presenti al momento dello scoppio riparano anche se poi cedono.
+
+Il colpo sposta diamanti, bolle libere e attacchi dei blob. Gli animali selvatici reagiscono con una spinta più leggera. Le nubi ondeggiano conservando tutto il gas. Il carico segue la tuta e le bolle conservano la percentuale. Un’aspirante attira brevemente gli oggetti e le creature vicine, mentre la nuova bolla si forma nel punto di arrivo.
+
+### Regole di controllo da provare
+
+| Situazione | Comportamento proposto | Motivo |
+| --- | --- | --- |
+| Strettoia o scavo in verticale | Un tocco breve posa la bomba ai piedi. Tenere premuto aumenta la gittata fino al massimo, dove la barra resta ferma. | Conservare la precisione dello scavo di una singola cella e dare tempo per mirare. |
+| Mira in movimento | Puntatore o levetta destra dirigono il tiro. Un tratteggio mostra l’arco e il primo rimbalzo con la stessa gravità del lancio reale. | Permettere di tirare dietro uno spigolo e prevedere il ritorno della bomba. |
+| Urto su roccia | La bomba perde slancio a ogni impatto e si ferma dopo pochi rimbalzi. Un piccolo lampo indica il contatto. Aggiornare l’arco se cambia il terreno. | Evitare rimbalzi infiniti in un pozzo largo una cella o fughe attraverso la roccia. |
+| Cambio strumento, pausa o portello | Annullare la carica senza spesa e attendere una nuova pressione. Con Shift e clic la costruzione ha la precedenza. | Evitare lanci alla chiusura del menu o quando si costruisce una passerella. |
+| Immersione | Rendere disponibile subito la bomba normale. Far vedere la gittata ridotta nell’acqua. All’emersione ripristinare lo strumento precedente e attendere un nuovo comando. | Conservare l’uscita dai pozzi anche se si entra in acqua con il raggio selezionato. |
+| Raccolta e carico pieno | Indicare il raggio dell’aspirante nel punto previsto di raccolta. Mostrare in anticipo se la bolla rimarrà sul posto. | Rendere possibile liberare un corridoio e recuperare il gas al ritorno. |
+| Ultima bomba a gas | Saltare il colore esaurito fino alla conversione successiva, conservandone la posizione personalizzata. | Evitare selezioni a vuoto e mantenere stabile l’ordine scelto a bordo. |
+
+## Accorgimenti da verificare
+
+**Fonti finite.** Aspirare solo nubi naturali. Escludere acido liquido, scie dei blob, cortine del lago ed effetti delle bombe già usate. Così ogni bolla ha una provenienza chiara. Il filtro di Sporello protegge il portatore lasciando disponibile la nube.
+
+**Risorse dopo una sconfitta.** Verificare che il Biosonar ritrovi gli animali perduti e che un nuovo incontro eviti di duplicare il premio. Provare più sconfitte consecutive e misurare quanti Lumen restano ottenibili sul pianeta. Se la somma dei depositi e dei cristalli ancora disponibili scende sotto 50, segnalarlo come blocco della spedizione. Verificare anche la spesa di diamanti blu per i cubi, così ogni cristallo ha una sola destinazione.
+
+**Popup in stile GdR.** Mostrare una sola scheda breve per evento con icona, nome e conseguenza. Esempi di testo in gioco sono «Gas verde · 1/1», «Carico pieno · Torna alla nave», «Bolla viola −1 · Lumen −2 · Bomba viola +1» e «Luccivola è tornata alla tana». Lasciare visibili il personaggio, la mira e gli avvisi di ossigeno. Riservare i dettagli alle schede della nave.
+
+## Effetti da scegliere dopo la prova
+
+Le seguenti idee sono alternative da discutere. Il primo giro serve a valutare raccolta, trasporto, conversione e lancio. Le interazioni nelle tabelle dipendono da una scelta successiva.
+
+- **Verde come esca.** Quando parte l’inseguimento, lanciare il verde davanti a Luccivola già avvistata. Si ferma brevemente a curiosare, lasciando al giocatore l’ultimo tratto da percorrere. Senza esca conclude comunque la fuga nella tana.
+- **Viola come diversivo.** Attirare i blob vicini in una zona raggiungibile per attraversare un corridoio o risalire con un carico prezioso. Pareti e varchi chiusi interrompono il richiamo.
+- **Gas sulla vegetazione.** Provare separatamente il verde che favorisce la crescita e il viola che calma le escrescenze. Un solo vantaggio visibile per incontro aiuta a capire se vale i 2 Lumen.
+
+## Pericoli da sperimentare
+
+Le tabelle propongono nuovi incontri per le [tre mappe](../../arcade/sites.gd). Iniziare con **un solo incontro per pianeta**. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+
+### Ocra · Terrazze di ambra
+
+Qui il pericolo nasce quando si scava o si toglie un appoggio. Prima prova consigliata con la lastra sospesa.
+
+| Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
+| --- | --- | --- | --- |
+| Lastra sospesa | Togliendo l’ultimo sostegno cadono sassolini. La lastra oscilla, poi precipita e si sbriciola. | Scavare dal fianco o uscire dall’ombra proiettata sul pavimento. | Distrarre col viola il blob che blocca la nicchia di riparo. |
+| Spuntoni di quarzo | Le punte vibrano e scattano in sequenza lungo una terrazza. | Avanzare dietro l’onda o scavare un passaggio sotto il bordo. | Attirare Luccivola col verde verso il tratto sicuro prima di attraversare. |
+| Colata di lava | In una sola cavità profonda, una fenditura arancione pulsa e una lingua di lava percorre il solco, poi si ritira. | Aspettare sul ripiano, aggirare la cavità o costruire una passerella più in alto, all’asciutto. | Richiamare col viola i blob lontano dalla passerella. |
+
+Tenere la colata come variante locale. Nel [catalogo dei pianeti](planets.md) il mondo vulcanico è Vulcania. Per la prova con morte istantanea al contatto, mostrare la prima cascata di lava da un balcone sicuro e lasciare ben visibile un percorso alternativo sopra la pozza. Verificare che un colpo di un blob fuori campo non possa spingere il giocatore direttamente nella lava.
+
+### Viridia · Foresta di micelio
+
+La vegetazione reagisce al passaggio. Prima prova consigliata con il fungo a soffietto.
+
+| Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
+| --- | --- | --- | --- |
+| Fungo a soffietto | Il cappello si gonfia, sbuffa spore contaminanti e si affloscia. | Passare subito dopo lo sbuffo o scavare nel ramo parallelo. | Il viola calma il fungo per un ciclo. |
+| Pianta a scatto | Le foglie si piegano verso il movimento. Si chiudono, spingono di lato e si riaprono. | Innescare la chiusura dal bordo e passare alla riapertura. | Il verde distende le foglie per formare un appoggio temporaneo. |
+| Liane spinose | I germogli si tendono tra due pareti e invadono a turno metà del corridoio. | Cambiare lato al ritrarsi delle spine o seguire l’anello esterno. | Il viola tiene le spine ritratte per un passaggio. |
+
+Provare anche una fila di spuntoni velenosi indistruttibili alla base delle liane. Al contatto aumenta la contaminazione. Il giocatore può costruire una passerella di cubi blu o aggirare le radici. Il fungo si gonfia appena lo si sfiora, con un breve intervallo per arretrare prima dello sbuffo. Tenere le piante mobili distinte dalle cortine permanenti del lago, dove restano valide le due soluzioni già previste, Sporello oppure Filtro 2.
+
+### Nox · Abissi d’ombra
+
+La minaccia principale è perdere la strada verso l’aria. Nox ospita nubi naturali viola. Usare il gas sui ripiani asciutti e mantenere l’inseguimento di Luccivola risolvibile senza esca verde. Prima prova consigliata con il sifone.
+
+| Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
+| --- | --- | --- | --- |
+| Sifone | Aprendo un diaframma scavabile, le bolle si inclinano verso lo scarico. Una breve corrente trascina il nuotatore. | Aspettare nella nicchia laterale o seguire la corrente fino alla prossima camera d’aria. | Distrarre prima dell’immersione il blob sul ripiano d’arrivo. |
+| Spuntoni di fondale | Una fila di anelli luminosi si contrae. Le punte emergono dal basso e rientrano. | Nuotare nella fascia alta sempre libera. | Usare il viola dalla riva per calmare il bulbo emerso che muove le punte. |
+| Funghi di marea | Le lamelle sulla riva si accendono in sequenza. Un soffio spinge verso il pozzo. | Fermarsi dietro la sporgenza e risalire tra due soffi. | Il viola sospende un soffio e facilita l’uscita. |
+
+Mantenere una nicchia respirabile al termine di ogni corrente anche dopo lo scavo. Con 12 secondi d’aria, provare percorsi che al primo tentativo lascino almeno il 30% di riserva. Nessun tratto sommerso richiede di usare il raggio o di lanciare esche.
+
+## Verifiche prima di estendere il sistema
+
+1. **Un posto basta.** Completare ciascun sito con 50 Lumen confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Nox raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
+2. **Il pieno si capisce.** Con un animale a seguito in bolla, aspirare una nube, scavare il pavimento e tornare dopo il deposito. Ritrovare la bolla con la stessa percentuale. Verificare che due depositi del 60% e del 40% permettano una sola conversione. Invertire l’ordine e verificare che l’animale resti raggiungibile.
+3. **La perdita è leggibile.** Con due posti o più, perdere l’ultimo cuore trasportando gas, un animale e un diamante d’oro a 48/50. Verificare che il riepilogo corrisponda alle perdite e che la nave conservi il 48/50. Ritrovare l’animale alla tana e raccogliere due nuovi diamanti blu. Verificare la vittoria al deposito.
+4. **I varchi tengono.** Provare i raggi massimi e Mossback accanto al nucleo, alla base e a ciascun ingresso del lago. Verificare che l’aspirante rispetti i varchi e che lo sbuffo della bomba a gas lasci intatti gli ostacoli e i bersagli vicini.
+5. **Si impara guardando.** Mostrare ciascun primo incontro senza spiegazioni. Chiedere di indicare il prossimo punto pericoloso e una via sicura. Se si capisce solo dopo aver perso un cuore, anticipare il segnale prima di aumentare il danno.
+6. **La mira è affidabile.** Riordinare il ciclo, convertire una bolla e usare l’ultima bomba di quel colore. Provare con mouse e pad un tocco ai piedi, un tiro sotto una volta bassa, una carica annullata e un tuffo a carica piena. Verificare che ogni lancio consumi una sola unità e che l’uscita dall’acqua lasci intatta la scorta.
+7. **Ogni lancio si distingue.** Premere Q a metà dell’arco di una bomba normale. Ripetere con l’aspirante e verificare che raccolga il gas solo all’atterraggio. Lanciare poi una bomba a gas accanto a Luccivola e a un blob. Verificare che le loro traiettorie rimangano invariate.
