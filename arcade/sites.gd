@@ -83,6 +83,8 @@ func _terraces() -> void:
 	basin(-29,25,6,2,2.5)
 	# A dry, optional encounter behind the breccia left of the first ladder.
 	room(-16,4,7,3,"c")
+	# Dry quartz terrace with a safe landing at either end.
+	room(14,4,9,3)
 	room(5,4,6,3,"gv",{0:Vector2(8,-3.61)})
 	mist(5,4,4)
 	room(-6,9,8,3,"vr",{0:Vector2(-4,-7.65)})

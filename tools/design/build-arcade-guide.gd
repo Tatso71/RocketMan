@@ -95,9 +95,10 @@ func _initialize() -> void:
 		var m := _map(Rush.new(name,0,0))
 		data.maps.append(m)
 		var encounters := _rows(hazards.get_slice("### "+name,1),"Pericolo")
-		data.ideas[name] = encounters.filter(func(row): return row[0]!=m.hazards[0][2])
-		if encounters.size()!=3 or data.ideas[name].size()!=2:
-			push_error("Expected one playable encounter and two proposals for "+name)
+		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[name]
+		data.ideas[name] = encounters.filter(func(row): return not playable.has(row[0]))
+		if encounters.size()-data.ideas[name].size()!=playable.size():
+			push_error("Check playable encounters for "+name)
 			quit(1)
 			return
 	var species: Array = JSON.parse_string(FileAccess.get_file_as_string("res://design/v1/creatures.json"))

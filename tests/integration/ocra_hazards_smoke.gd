@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the three encounters in the playable scene. Keep normal terrain,
+## Exercise the four encounters in the playable scene. Keep normal terrain,
 ## water, equipment and controls. Start near each encounter to skip the trek.
 const SCENE = preload("res://arcade/ocra.tscn")
 const STEP := 1./60.
@@ -40,7 +40,7 @@ func run() -> void:
 		var s = game.s
 		var h = s.hazards[0]
 		var model = game.encounters[0]
-		s.pos = {"Ocra":Vector2(-13.4,-4.+s.HALF.y),"Viridia":Vector2(16.75,-15.+s.HALF.y),"Nox":Vector2(-13.3,-18.)}[planet]
+		s.pos = {"Ocra":Vector2(15.5,-4.+s.HALF.y),"Viridia":Vector2(16.75,-15.+s.HALF.y),"Nox":Vector2(-13.3,-18.)}[planet]
 		s.buddy = s.pos+Vector2(-1.65,.46)
 		game.center = s.pos+Vector2(.65,1.10)
 		check(not s.world.blocked(s.pos,s.HALF),planet+" accessible")
@@ -51,17 +51,45 @@ func run() -> void:
 				s.enemies.erase(e)
 				game.enemies[e.index].hide()
 				s.blobs.rest(e.fissure,s.world)
-		if planet=="Ocra":
-			s.shatter(Vector2(-14.5,-1.5),.66)
 		step(34)
 		check(h.warning() and model.visible and model.signal_light.visible,planet+" visible warning")
 		await snap("pericolo-"+planet)
 		match planet:
 			"Ocra":
 				step(30)
-				check(h.drop>0. and model.body.position.y<-.1,"slab falling")
-				step(26)
-				check(not model.visible and s.hearts==3.,"sidestep survives collapse")
+				check(model.body.scale.y>.9 and game.encounters[2].body.scale.y<.3,"quartz rises in sequence")
+				check(game.hud.advice.topic=="quartz","Robbie warns about quartz")
+				await snap("pericolo-Ocra-punte")
+				step(75)
+				for i in 80:
+					s.tick(STEP,Vector2.RIGHT,Vector2.ZERO,false,false,false,false,false)
+					game.render_run(STEP)
+				check(s.pos.x>20. and s.hearts==3.,"walk across during the pause")
+				var lava = s.hazards.back()
+				var vent = game.encounters.back()
+				for e in s.enemies.duplicate():
+					if e.p.distance_to(lava.origin)<6.:
+						s.enemies.erase(e)
+						game.enemies[e.index].hide()
+				s.pos = lava.origin+Vector2(-2.2,-3.+s.HALF.y)
+				s.vel = Vector2.ZERO
+				game.center = s.pos+Vector2(.65,1.10)
+				step(50)
+				check(lava.warning() and vent.signal_light.visible and not vent.flow.visible,"lava warning")
+				step(52)
+				check(vent.flow.visible and vent.drops.visible and not vent.splash.visible,"drops lead the descending lava")
+				await snap("pericolo-lava-inizio")
+				step(33)
+				check(vent.flow.visible and vent.splash.visible and game.hud.advice.topic=="lava","lava reaches floor")
+				await snap("pericolo-lava")
+				step(124)
+				check(lava.phase==s.Hazard.Phase.REST and vent.drops.visible and not vent.flow.visible,"last droplets fade during the safe pause")
+				await snap("pericolo-lava-fine")
+				step(16)
+				check(not vent.flow.visible and not vent.splash.visible and not vent.drops.visible,"lava drains")
+				for i in 45:
+					s.tick(STEP,Vector2.RIGHT,Vector2.ZERO,false,false,false,false,false)
+				check(s.pos.x>lava.origin.x+1. and s.hearts==3.,"walk across after the lava drains")
 			"Viridia":
 				step(14)
 				check(s.stain>0. and s.stain_source=="spores" and model.body.scale.y<.5 and s.hearts==3.,"spores dirty suit")

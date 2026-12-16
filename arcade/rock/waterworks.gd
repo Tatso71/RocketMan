@@ -31,7 +31,7 @@ var _stone := StandardMaterial3D.new()
 
 
 func setup(world) -> void:
-	_particles = _spray_mesh()
+	_particles = spray_mesh()
 	_stone.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_stone.vertex_color_use_as_albedo = true
 	_stone.vertex_color_is_srgb = true
@@ -209,7 +209,7 @@ func _zone_mesh(zone: Zone, mesh: Mesh, material: ShaderMaterial, z: float) -> M
 	return plane
 
 
-func _spray_mesh() -> ArrayMesh:
+static func spray_mesh() -> ArrayMesh:
 	# One shared set of quads. Each carries four independent seeds. Their
 	# trajectories are evaluated in the vertex shader without CPU simulation.
 	var batch := SurfaceTool.new()

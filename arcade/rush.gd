@@ -162,9 +162,13 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
-	var encounter: Array = Hazard.ENCOUNTERS[planet]
-	for origin in encounter[1]:
-		hazards.append(Hazard.new(encounter[0],origin))
+	var encounters: Dictionary = Hazard.ENCOUNTERS[planet]
+	for kind in encounters:
+		for origin in encounters[kind]:
+			var hazard := Hazard.new(kind,origin)
+			hazards.append(hazard)
+			if kind==Hazard.QUARTZ:
+				world.quartz_supports[hazard.support] = true
 	heart_bonus = {"p":world.site.heart,"v":Vector2.ZERO,"phase":0.}
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
@@ -862,7 +866,7 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 		closest = distance
 		rock_hint_at = point
 		var kind: int = world.resisted[c]
-		var hits := world.required_hits(kind,tool,levels.ray)
+		var hits := world.required_hits(c,tool,levels.ray)
 		if hits>0:
 			rock_hint = "Resistenza   %d/%d" % [hits-world.wear[c],hits]
 		elif kind in [Burrow.ROOTS,Burrow.SPORES]:
@@ -1433,8 +1437,8 @@ func update_enemies(dt: float) -> void:
 				_hurt(damage,Vector2(8 if diff.x>=0 else -8,7),"Hai toccato "+source)
 	blobs.update_fissures(self,dt)
 
-func _hurt(damage: float, kick: Vector2, cause: String) -> void:
-	if invulnerable>0. or hearts<=0.:
+func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void:
+	if (invulnerable>0. and not lethal) or hearts<=0.:
 		return
 	belt.cancel_recall(self)
 	climbing = false
@@ -1446,5 +1450,13 @@ func _hurt(damage: float, kick: Vector2, cause: String) -> void:
 		death_cause = cause
 		last_hearts = previous
 	invulnerable = 1.8
+	# Keep a hit from throwing the explorer into a nearby lava column.
+	for h in hazards:
+		if h.kind!=Hazard.LAVA or h.hidden:
+			continue
+		var dx: float = h.origin.x-pos.x
+		if (dx*kick.x>0. and absf(dx)<Hazard.HALF_STREAM+HALF.x+absf(kick.x)*.5
+			and pos.y<h.origin.y+HALF.y and pos.y>h.origin.y-h.floor_depth-HALF.y):
+			kick.x = 0.
 	vel = kick
 	emit("hurt",pos,previous)

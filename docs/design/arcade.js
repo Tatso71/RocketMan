@@ -220,7 +220,7 @@ function draw(index) {
   el("counts").textContent = m.actors.length+" blob  ·  "+m.acid+" pozze acide  ·  "+m.springs+" cascate";
   el("route").textContent = route;
   el("map-note").textContent = reveal ? "Accessi al lago da sinistra e da destra · "+m.gates.map(g=>labels[g[2]]).join(" / ")+
-     "   ·   "+m.friends.map(f=>guide.species[f[2]]).join(", ")+"   ·   "+m.hazards[0][2] :
+     "   ·   "+m.friends.map(f=>guide.species[f[2]]).join(", ")+"   ·   "+[...new Set(m.hazards.map(h=>h[2]))].join(" / ") :
      "Mappa iniziale · "+m.cells[0].length+" × "+m.cells.length+" m · Profondità in metri";
   const legend = [["Acqua",liquid[0]],["Acido","linear-gradient(90deg,#bdff41,#fa53ba)"],["Gas","linear-gradient(90deg,#bdff4177,#fa53ba77)",true],["Roccia compatta",materials[6]],["Breccia",materials[7]],["Nucleo",materials[5]]];
   if (el("actors").checked) Object.entries(guide.kinds).forEach(([k,name])=>legend.push([name,guide.colors[k],true]));
@@ -288,7 +288,7 @@ function draw(index) {
   if (reveal) {
     m.hazards.forEach(([x,y,name],i)=>{
       dot(x,y,9,"#f48029","#fff3d4");
-      if (!i) label(x,y+1.9,name,"#ffbf72");
+      if (!i || name!==m.hazards[i-1][2]) label(x,y+1.9,name,"#ffbf72");
     });
     m.gates.forEach(([x,y,k],i)=>{
       dot(x,y,8,"#46ffe6","#fff");
@@ -313,6 +313,8 @@ guide.maps.forEach((m,index)=>{
   const route = el("show-"+m.name);
   route.textContent = "Atlante · "+it(delay)+" s di preavviso";
   route.addEventListener("click",()=>{el("reveal").checked=true; draw(index)});
+  if(m.name==="Ocra") el("show-lava").addEventListener("click",()=>{el("reveal").checked=true; draw(index)});
+  if(!guide.ideas[m.name].length) return;
   el("proposals").insertAdjacentHTML("beforeend", '<details><summary>'+safe(m.name)+" · "+safe(m.title)+
     '</summary><div class="scroll"><table><thead><tr><th>Pericolo</th><th>Segnale e movimento</th><th>Contromisura</th><th>Possibile uso del gas</th></tr></thead><tbody>'+
     rows(guide.ideas[m.name])+'</tbody></table></div></details>');

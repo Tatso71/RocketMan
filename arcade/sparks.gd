@@ -139,8 +139,6 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,12,Color("ff8acf"),4.6,3.,false)
 		"hatch":
 			spray(e.p,12,Color("fff4cc"),3.7,6.,true)
-		"crumble":
-			spray(e.p,20,Color("f98939"),4.3,9.,true)
 		"spores":
 			spray(e.p,31,Color("dcff64"),3.2,6.,false)
 			flashes.append({"p":e.p,"r":Rush.Hazard.SPORE_RADIUS,"u":0.,"color":Color("d4ff58"),"speed":3.})

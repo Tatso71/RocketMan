@@ -1,17 +1,20 @@
 extends RefCounted
 ## Fixed cave encounters. Heights use the same metre grid as the excavated cells.
-const Burrow = preload("res://arcade/burrow.gd")
-const SLAB := "Lastra sospesa"
 const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
+const QUARTZ := "Spuntoni di quarzo"
+const LAVA := "Cascata di lava"
+const HALF_STREAM := .42
+const POUR := 2.4
+const COOL := 2.6
+const STAGGER := .26
 const ENCOUNTERS := {
-	"Ocra":[SLAB,[Vector2(-14.5,-2)]],
-	"Viridia":[FUNGUS,[Vector2(17.5,-15)]],
-	"Nox":[SPIKE,[Vector2(-12.5,-19),Vector2(-11.5,-19)]],
+	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
+	"Viridia":{FUNGUS:[Vector2(17.5,-15)]},
+	"Nox":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
-const DELAY := {SLAB:.9,FUNGUS:.7,SPIKE:1.}
+const DELAY := {FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
-const SLAB_HEIGHT := .36
 const SPIKE_TIME := .75
 enum Phase { IDLE, WARNING, ACTIVE, REST }
 var kind: String
@@ -21,19 +24,17 @@ var phase := Phase.IDLE
 var age := 0.
 var hidden := false
 var gone := false
-var floor_y := 0.
-var drop := 0.
-var hit_player := false
+var floor_depth := 0.
+var stream_top := 0.
+var stream_bottom := 0.
 
 func _init(type: String, p: Vector2) -> void:
 	kind = type
 	origin = p
-	support = Vector2i(p.floor())
-	if type!=SLAB:
-		support.y -= 1
+	support = Vector2i(p.floor())+Vector2i.UP
 
 func warning() -> bool:
-	return phase==Phase.WARNING
+	return phase==Phase.WARNING and age>=0.
 
 func progress() -> float:
 	return clampf(age/DELAY[kind],0.,1.) if warning() else 0.
@@ -51,8 +52,8 @@ func step(s, dt: float) -> void:
 	if gone:
 		return
 	age += dt
-	if kind==SLAB:
-		_slab(s,dt)
+	if kind==LAVA:
+		_lava(s)
 		return
 	if not s.world.cells.has(support):
 		gone = true
@@ -64,36 +65,57 @@ func step(s, dt: float) -> void:
 		return
 	if kind==FUNGUS:
 		_fungus(s)
+	elif kind==QUARTZ and phase==Phase.IDLE:
+		if base.distance_to(s.pos)<2.8 and s.world.clear_path(base,s.pos):
+			_start_wave(s,base)
 	else:
 		_spike(s,base)
 
-func _slab(s, dt: float) -> void:
-	var top := origin-Vector2(0,drop+.01)
-	if s.world.solid(top):
-		gone = true
-		return
-	if phase==Phase.IDLE:
-		if s.world.cells.has(support):
+# Start from the side the explorer approached. A missing support leaves
+# a gap in the rhythm without preventing the other crystals from rising.
+func _start_wave(s, base: Vector2) -> void:
+	for h in s.hazards:
+		if h.kind==QUARTZ and not h.gone and h.phase!=Phase.IDLE:
 			return
-		_enter(Phase.WARNING)
-		s.emit("rumble",origin)
-	# The landing spot can move during the warning or even mid-fall.
-	floor_y = top.y-s.world.reach(top,Vector2.UP,top.y-Burrow.BOTTOM)
-	if warning() and age<DELAY[SLAB]:
+	var row: Array = ENCOUNTERS[s.world.planet][QUARTZ]
+	var from_left: bool = s.pos.x<=row[1].x
+	for h in s.hazards:
+		if h.kind!=QUARTZ or h.gone or s.world.solid(h.origin+Vector2(0,.1)):
+			continue
+		h._enter(Phase.WARNING)
+		var index := row.find(h.origin)
+		h.age = -STAGGER*(index if from_left else row.size()-1-index)
+	s.emit("quartz",base)
+
+# Distances below the vent, shared by collision and the visible stream.
+func _lava(s) -> void:
+	var mouth := origin-Vector2(0,.01)
+	var depth: float = .01+s.world.reach(mouth,Vector2.UP,mouth.y-s.world.BOTTOM)
+	hidden = depth<=.01
+	var nearby: bool = absf(s.pos.x-origin.x)<9. and s.pos.y<origin.y+2. and s.pos.y>origin.y-maxf(depth,4.)-2.
+	var reopened := depth>floor_depth+.1
+	floor_depth = depth
+	stream_top = 0.
+	stream_bottom = 0.
+	if hidden or not nearby:
+		_enter(Phase.IDLE)
 		return
-	if warning():
+	if phase==Phase.IDLE or (reopened and phase!=Phase.REST) or (phase==Phase.REST and age>=COOL):
+		_enter(Phase.WARNING)
+		s.emit("lava_warn",origin)
+	if warning() and age>=DELAY[LAVA]:
 		_enter(Phase.ACTIVE)
-	var last_y := origin.y-drop
-	drop += 24.*(age+.5*dt)*dt
-	var bottom := maxf(floor_y,origin.y-drop-SLAB_HEIGHT)
-	if not hit_player and absf(s.pos.x-origin.x)<.47+s.HALF.x and s.pos.y+s.HALF.y>bottom and s.pos.y-s.HALF.y<last_y:
-		if s.world.clear_path(top,s.pos):
-			s._hurt(.5,Vector2(3.*signf(s.pos.x-origin.x),-3.),"Ti è caduta addosso una lastra di roccia")
-			hit_player = true
-	if bottom<=floor_y:
-		gone = true
-		if s.pos.distance_to(Vector2(origin.x,bottom))<12.:
-			s.emit("crumble",Vector2(origin.x,bottom))
+		s.emit("lava_flow",origin)
+	if phase!=Phase.ACTIVE:
+		return
+	stream_bottom = minf(depth,12.*age*age)
+	stream_top = minf(depth,12.*pow(maxf(0.,age-POUR),2.))
+	if stream_top>=depth:
+		_enter(Phase.REST)
+		return
+	var below: float = origin.y-s.pos.y
+	if absf(s.pos.x-origin.x)<HALF_STREAM+s.HALF.x and below+s.HALF.y>stream_top and below-s.HALF.y<stream_bottom:
+		s._hurt(s.hearts,Vector2.ZERO,"Ti ha travolto la cascata di lava",true)
 
 func _fungus(s) -> void:
 	var cap := origin+Vector2(0,.55)
@@ -133,7 +155,10 @@ func _spike(s, base: Vector2) -> void:
 				return
 			var height := extension()*.96
 			if height>.12 and absf(s.pos.x-base.x)<.29+s.HALF.x and s.pos.y-s.HALF.y<origin.y+height and s.world.clear_path(base,s.pos):
-				s._hurt(.5,Vector2(0,5.),"Hai toccato gli spuntoni sul fondale")
+				if kind==QUARTZ:
+					s._hurt(1.,Vector2(0,5.),"Ti hanno colpito gli spuntoni di quarzo")
+				else:
+					s._hurt(.5,Vector2(0,5.),"Hai toccato gli spuntoni sul fondale")
 		Phase.REST:
 			if age>=1.8:
 				_enter(Phase.IDLE)

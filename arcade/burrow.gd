@@ -31,6 +31,7 @@ const Liquid = preload("res://arcade/liquid.gd")
 var liquid: Liquid
 var cells := {}
 var wear := {}
+var quartz_supports := {}
 var resisted := {}
 var ladders := {}
 var site: Site
@@ -319,7 +320,10 @@ func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
 	var distance := a.distance_to(b)
 	return reach(a,a.direction_to(b),distance,target)>=distance
 
-func required_hits(kind: int, tool: Tool, level: int) -> int:
+func required_hits(cell: Vector2i, tool: Tool, level: int) -> int:
+	if quartz_supports.has(cell):
+		return 0 if tool==Tool.DASH else 10
+	var kind: int = cells[cell]
 	if kind in [CORE,ROOTS,SPORES,LANDING_PAD]:
 		return 0
 	if kind==BRECCIA:
@@ -375,7 +379,7 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOM
 						continue
 					if not clear_path(source,Vector2(c)+Vector2(.5,.5),c):
 						continue
-			var hits := required_hits(kind,tool,level)
+			var hits := required_hits(c,tool,level)
 			targets[c] = hits
 			if hits>0 and wear.get(c,0)+1>=hits:
 				breaking[c] = true
@@ -393,6 +397,7 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOM
 	for c in removed:
 		cells.erase(c)
 		wear.erase(c)
+		quartz_supports.erase(c)
 	if not removed.is_empty():
 		_update_falls()
 		liquid.wake()

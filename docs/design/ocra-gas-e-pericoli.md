@@ -109,19 +109,18 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 ## Pericoli giocabili e proposte
 
-Nelle [tre mappe](arcade.html#atlante) è giocabile **un incontro per pianeta**. La descrizione prima di ogni tabella indica quale. Gli altri sei incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+Nelle [tre mappe](arcade.html#atlante) sono giocabili **quattro incontri**. Ocra ne ospita due, Viridia e Nox uno ciascuna. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
 ### Ocra · Terrazze di ambra
 
-Qui il pericolo nasce quando si scava o si toglie un appoggio. **Giocabile · Lastra sospesa.** Nella camera a ovest della breccia il fondo è a 4 m. Scava la cella del soffitto che tiene la lastra. Hai 0,9 s per uscire dall’ombra. La lastra toglie mezzo cuore e si sbriciola sul primo appoggio, anche se hai costruito un ponte durante la caduta. Resta distrutta dopo il rientro.
+**Giocabile · Spuntoni di quarzo.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
-| Lastra sospesa | Togliendo l’ultimo sostegno cadono sassolini. La lastra oscilla, poi precipita e si sbriciola. | Scavare dal fianco o uscire dall’ombra proiettata sul pavimento. | Attirare col verde i piccoli del Corallo fuori dalla nicchia di riparo. |
 | Spuntoni di quarzo | Le punte vibrano e scattano in sequenza lungo una terrazza. | Avanzare dietro l’onda o scavare un passaggio sotto il bordo. | Attirare Luccivola col verde verso il tratto sicuro prima di attraversare. |
-| Colata di lava | In una sola cavità profonda, una fenditura arancione pulsa e una lingua di lava percorre il solco, poi si ritira. | Aspettare sul ripiano, aggirare la cavità o costruire una passerella più in alto, all’asciutto. | Richiamare col verde i blob lontano dalla passerella. |
+| Cascata di lava | La fenditura pulsa per 1,35 s, poi la lava cade fino al primo blocco. | Aspettare sul ripiano, scavare sopra la sorgente o costruire una copertura. | Richiamare col verde i blob lontano dal passaggio. |
 
-Tenere la colata come variante locale. Nel [catalogo dei pianeti](planets.md) il mondo vulcanico è Vulcania. Per la prova con morte istantanea al contatto, mostrare la prima cascata di lava da un balcone sicuro e lasciare ben visibile un percorso alternativo sopra la pozza. Verificare che un colpo di un blob fuori campo non possa spingere il giocatore direttamente nella lava.
+**Giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
 
 ### Viridia · Foresta di micelio
 
