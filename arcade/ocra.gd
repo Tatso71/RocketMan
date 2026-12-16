@@ -5,6 +5,7 @@ const Blob = preload("res://arcade/cast/blob.gd")
 const Cast = preload("res://arcade/cast/actors.gd")
 const HazardModel = preload("res://arcade/cast/hazard_model.gd")
 const Terrain = preload("res://arcade/rock/terrain.gd")
+const Grass = preload("res://arcade/rock/grass.gd")
 const Map = preload("res://arcade/burrow.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
 const Waterworks = preload("res://arcade/rock/waterworks.gd")
@@ -20,6 +21,7 @@ var s: Rush
 var camera := Camera3D.new()
 var center := Rush.START+Vector2(.65,1.10)
 var terrain := Terrain.new()
+var grass := Grass.new()
 var vista := Vista.new()
 var cast := Cast.new()
 var encounters: Array[HazardModel] = []
@@ -78,6 +80,8 @@ func _ready() -> void:
 	vista.setup(destination)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination)
+	add_child(grass)
+	grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
 	for h in s.hazards:
@@ -658,6 +662,7 @@ func consume() -> void:
 	springs.sync_bursts(s.gas_bursts,s.world,not s.changed.is_empty())
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
+		grass.refresh(s.world)
 		springs.update_terrain(s.world)
 		s.changed.clear()
 	for e in s.events:
@@ -742,6 +747,7 @@ func render_run(dt: float) -> void:
 	var focus := center+Vector2(cos(149*s.time),sin(115*s.time))*shake
 	camera.position = Vector3(focus.x,focus.y,28)
 	vista.follow(focus,s.time)
+	grass.sync(s)
 	springs.sync(s.time,focus,s.world.liquid.revision)
 	for model in encounters:
 		model.sync(s.time)
