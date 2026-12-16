@@ -677,7 +677,7 @@ class NoDrops extends Rush:
 
 func test_complete_route_uses_only_player_controls() -> void:
 	for destination in Rush.Burrow.SITES:
-		_complete_route(NoDrops.new(destination,40))
+		_complete_route(NoDrops.new(destination,40,40))
 
 func _descend_to_gallery(run: Rush) -> void:
 	assert_bool(run.at_ladder_top() and run.at_ship()).is_true()
@@ -695,15 +695,31 @@ func _defend(run: Rush, fallback := Vector2.ZERO) -> Vector2:
 	var closest := 6.6
 	var aim := fallback
 	for e in run.enemies:
+		# Keep the surface intact when a new patrol emerges below it.
+		if run.pos.y>0. and e.p.y<0.:
+			continue
+		if e.has("stage") and e.grace>0.:
+			continue
 		var dist := run.pos.distance_to(e.p)
 		if dist<closest and run.world.clear_path(run.pos,e.p):
 			closest = dist
 			aim = run.pos.direction_to(e.p)
-			if absf(e.p.y-run.pos.y)<.65:
+			if absf(e.p.y-run.pos.y)<.65 or (run.grounded and run.pos.y>0. and e.p.y<run.pos.y):
 				aim = Vector2(signf(aim.x),0)
 	return aim
 
+func _rise(run: Rush) -> void:
+	if run.world.blocked(run.pos+Vector2(0,.35),Rush.HALF):
+		advance(run,1,Vector2.ZERO,Vector2(0,1),true)
+	elif run.grounded and run.fuel<.95:
+		advance(run,1,Vector2.ZERO)
+	else:
+		run.tick(STEP,Vector2(0,1),Vector2(0,1),run.grounded,true,false,false,run.pos.y< -5. and run.boost_wait<=0.)
+
 func _walk_to(run: Rush, x: float) -> void:
+	# A bite can knock us into an earlier shaft. Recover with the jetpack
+	# on surface trips, leaving the underwater lake crossing alone.
+	var surface := run.pos.y>0. or x==Rush.Burrow.SHAFT
 	for i in 665:
 		var gap := x-run.pos.x
 		if run.ended or absf(gap)<.065 and absf(run.vel.x)<.1:
@@ -712,6 +728,9 @@ func _walk_to(run: Rush, x: float) -> void:
 		var brake := absf(run.vel.x)*(absf(run.vel.x)/52.-STEP)*.5
 		var aim := _defend(run)
 		var jump := run.grounded and run.pos.y>0. and absf(gap)>3. and not run.world.solid(run.pos+move*.9-Vector2(0,1.)) and not run.at_ship()
+		if surface and run.pos.y<0. and not run.at_ship():
+			_rise(run)
+			continue
 		advance(run,1,move if absf(gap)>maxf(.04,brake+.05) else Vector2.ZERO,aim,aim!=Vector2.ZERO,jump)
 	advance(run,5)
 	assert_float(run.pos.x).is_equal_approx(x,.1)
@@ -759,10 +778,10 @@ func _mine_and_bank(run: Rush, x: int) -> void:
 		# Nox's last seam opens into the shallow end of a water shaft.
 		advance(run,180,Vector2(0,1))
 		assert_bool(run.swimming and not run.submerged).is_true()
-		for i in 110:
+		for i in 240:
 			if run.pos.y>Rush.HALF.y:
 				break
-			run.tick(STEP,Vector2.ZERO,Vector2.ZERO,i==0,true,false,false,false)
+			_rise(run)
 		assert_float(run.pos.y).is_greater(0.)
 	else:
 		_climb_out(run)

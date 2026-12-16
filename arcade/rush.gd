@@ -11,6 +11,7 @@ const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
 const CLIMB_SPEED := 2.55
 const HALF := Vector2(0.375,0.87)*HERO_SCALE
+const Spider = preload("res://arcade/spider.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const PET_SCALE := .8
 const MOSS_HALF := Vector2(.4,.41)*PET_SCALE
@@ -156,7 +157,7 @@ var blobs := Blobs.new()
 var popped := 0
 var gem_counts := {}
 
-func _init(planet := "Ocra", gem_seed := randi()) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
@@ -166,11 +167,21 @@ func _init(planet := "Ocra", gem_seed := randi()) -> void:
 	heart_bonus = {"p":world.site.heart,"v":Vector2.ZERO,"phase":0.}
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
+	blobs.spawn_rng.seed = spawn_seed
 	friend("luccivola",world.site.roost)
 	friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
 	friend("echofin",world.pools[1].get_center())
 	for nest in world.site.nests:
-		var e := spawn_blob(nest.kind,nest.p)
+		var kind: String = nest.kind
+		var at: Vector2 = nest.p
+		if Blobs.PROFILES[planet].weights[kind]==0:
+			kind = blobs.roll_kind(planet,nest.kind=="violet" and blobs.needs_flyer(world,nest.hole))
+			if kind=="":
+				continue
+			if nest.kind!="violet":
+				at.y = floorf(at.y)+Blobs.HALF[kind].y
+		var e := spawn_blob(kind,at)
+		e.fissure.suspended = nest.kind=="violet"
 		e.fissure.origin = nest.hole
 	for p in world.site.diamonds:
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
@@ -388,7 +399,7 @@ func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dicti
 	# A family rolls only at birth. A division transfers the visible core.
 	var depth: int = Blobs.SPLITS[world.planet] if kind=="coral" else 0
 	if not source:
-		source = Blobs.Fissure.new(kind,p,blobs.reserve(kind,depth))
+		source = Blobs.Fissure.new(kind,p,blobs.reserve(Blobs.SPLITS[world.planet]))
 		blobs.fissures.append(source)
 	var e := {"kind":kind,"p":p,"home":source.home,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),
 		"wait":.2,"charge":0.,"index":source.index,"family":source.index,
@@ -771,6 +782,8 @@ func lightning() -> void:
 			dist = minf(dist,world.reach(pos+offset,aim,ARC_RANGE))
 	var victim := {}
 	for e: Dictionary in enemies:
+		if e.get("stage")=="egg":
+			continue
 		var diff: Vector2 = e.p-pos
 		var along := diff.dot(aim)
 		# A level shot should still catch a small fragment at the hero's feet.
@@ -869,9 +882,11 @@ func destroy(e: Dictionary) -> void:
 		emit("split",e.p,e)
 		return
 	# A surviving fragment keeps its whole family alive for scoring and respawn.
-	if e.generation==0 or not enemies.any(func(other): return other.family==e.family):
+	if e.kind=="egg" and not e.has("stage"):
+		enemies.append(Spider.drop(e))
+	elif e.generation==0 or not enemies.any(func(other): return other.family==e.family):
 		popped += 1
-		e.fissure.cooldown = Blobs.REST_SECONDS
+		blobs.rest(e.fissure,world)
 		score += Blobs.POINTS
 	if not e.gem.is_empty():
 		drop(e.p,1,e.gem)
@@ -1329,7 +1344,10 @@ func update_enemies(dt: float) -> void:
 			e.p = world.slide(e.p,drift,Blobs.HALF.violet)
 		if e.has("push"):
 			Wave.drift(e,world,Blobs.half_size(e),dt)
-		blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
+		if e.has("stage"):
+			Spider.step(e,self,dt)
+		else:
+			blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
 		if e.generation>0:
 			blobs.separate(e,enemies,world,dt)
 		if e.kind=="electric" and e.flash==Blobs.FLASH_TIME:
@@ -1348,6 +1366,11 @@ func update_enemies(dt: float) -> void:
 				vel.y = 10.8
 				squash = -0.7
 			else:
+				if e.has("stage"):
+					if e.stage=="pounce":
+						Spider.retreat(e,pos)
+						_hurt(Spider.DAMAGE,Vector2(-e.v.x,5.),"Ti ha morso il Ragno Nero")
+					continue
 				var damage := .25 if e.generation>0 else .5
 				var source: String = "un piccolo di Corallo" if e.generation>0 else "il Blob "+Blobs.NAMES[e.kind]
 				_hurt(damage,Vector2(8 if diff.x>=0 else -8,7),"Hai toccato "+source)

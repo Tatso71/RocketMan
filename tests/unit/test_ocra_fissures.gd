@@ -11,6 +11,9 @@ func cleared_room() -> Rush:
 	s.enemies = s.enemies.filter(func(e): return e.home.x>5 and e.home.x<11 and e.home.y>-4 and e.home.y<0)
 	for e in s.enemies.duplicate():
 		s.destroy(e)
+		# Isolate entrance timing from the planet draw.
+		e.fissure.kind = e.kind
+		e.fissure.cooldown = 12.
 	return s
 
 func advance(s: Rush, seconds: float) -> void:
@@ -58,6 +61,8 @@ func test_each_birth_gets_an_independent_coin_flip_and_the_same_score() -> void:
 		last = carries
 		s.destroy(blob)
 		s.destroy(blob)
+		blob.fissure.kind = "violet"
+		blob.fissure.cooldown = 12.
 		assert_int(s.score).is_equal(before+75*(i+1))
 		assert_int(s.loot.size()).is_equal(1 if carries else 0)
 		if carries and not s.loot.is_empty():
@@ -159,7 +164,7 @@ func test_all_planets_have_dry_open_fissures_away_from_the_ship() -> void:
 				fail("Every initial blob needs an opening on "+planet)
 				break
 			assert_int(e.fissure.index).is_equal(e.index)
-			var mouth: Vector2 = e.fissure.origin
+			var mouth: Vector2 = e.fissure.centre()
 			colours[e.kind] = true
 			var half: Vector2 = Rush.Blobs.HALF[e.kind]
 			assert_bool(s.world.blocked(mouth,half) or s.world.wet(mouth-Vector2(0,half.y-.02)) or s.world.shower(mouth)).is_false()
@@ -175,6 +180,10 @@ func test_surface_blobs_use_the_same_birth_cycle_as_the_caves() -> void:
 	s.enemies = s.enemies.filter(func(e): return e.home.y>0. and e.home.x>=11 and e.home.x<=13)
 	for e in s.enemies.duplicate():
 		s.destroy(e)
+		if e.kind=="egg":
+			advance(s,.95)
+			s.destroy(s.enemies.back())
+		e.fissure.cooldown = 12.
 	advance(s,13.)
 	assert_int(s.enemies.size()).is_equal(2)
 	assert_bool(s.enemies.all(func(e): return e.has("birth"))).is_true()
@@ -192,3 +201,54 @@ func test_diamond_trails_do_not_hide_fissure_warnings() -> void:
 				var offset: Vector2 = (gem.p-f.origin).abs()
 				if offset.x<.88 and offset.y<.64:
 					fail("%s diamond at %s hides the opening at %s"%[planet,gem.p,f.origin])
+
+func test_planet_weights_and_rest_intervals() -> void:
+	for planet in Rush.Blobs.PROFILES:
+		var s := Rush.new(planet,17,93)
+		var profile: Dictionary = Rush.Blobs.PROFILES[planet]
+		var f := s.blobs.fissures[0]
+		var counts := {}
+		var shortest := INF
+		var longest := 0.
+		for i in 10000:
+			s.blobs.rest(f,s.world)
+			counts[f.kind] = counts.get(f.kind,0)+1
+			shortest = minf(shortest,f.cooldown)
+			longest = maxf(longest,f.cooldown)
+		assert_float(shortest).is_between(profile.rest[0],profile.rest[0]+.1)
+		assert_float(longest).is_between(profile.rest[1]-.1,profile.rest[1])
+		for kind in profile.weights:
+			if profile.weights[kind]==0:
+				assert_bool(counts.has(kind)).is_false()
+				assert_bool(s.enemies.any(func(e): return e.kind==kind)).is_false()
+			else:
+				assert_float(counts.get(kind,0)/100.).is_equal_approx(float(profile.weights[kind]),2.)
+
+func test_one_surface_hole_can_change_species_without_overwriting_its_neighbour() -> void:
+	var s := Rush.new("Nox",12,72)
+	s.pos = Vector2(6.5,Rush.HALF.y)
+	var adult: Dictionary = s.enemies.filter(func(e): return e.p==Vector2(11,.53)).front()
+	var f: Rush.Blobs.Fissure = adult.fissure
+	s.enemies.clear()
+	s.enemies.append(adult)
+	var seen := {}
+	for i in 100:
+		while not s.enemies.is_empty():
+			var part := s.enemies[0]
+			assert_int(part.index).is_between(f.index,f.index+3)
+			if part.get("stage")=="egg":
+				advance(s,.8)
+			part.grace = 0.
+			s.destroy(part)
+		assert_float(f.cooldown).is_between(8.,12.)
+		var expected := f.kind
+		s.blobs.update_fissures(s,f.cooldown)
+		assert_int(s.enemies.size()).is_equal(1)
+		if s.enemies.is_empty():
+			return
+		var next := s.enemies[0]
+		assert_str(next.kind).is_equal(expected)
+		assert_int(next.splits).is_equal(2 if expected=="coral" else 0)
+		assert_bool(s.world.blocked(next.p,Rush.Blobs.HALF[expected])).is_false()
+		seen[expected] = true
+	assert_int(seen.size()).is_equal(Rush.Blobs.NAMES.size())

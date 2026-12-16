@@ -19,7 +19,7 @@ func _init(planet: String) -> void:
 	room(-8,4,11,3)
 	room(-7,1,1,1)
 	for x in [-42,-30,-16,11,25,39]:
-		nests.append({"kind":"red","p":Vector2(x,.53),"hole":Vector2(x,.53)})
+		nests.append({"kind":"egg" if x==11 else "red","p":Vector2(x,.53),"hole":Vector2(x,.53)})
 		nests.append({"kind":"violet","p":Vector2(x+2,2.4),"hole":Vector2(x+2,.65)})
 	match planet:
 		"Ocra": _terraces()

@@ -145,6 +145,14 @@ add('blob_fissure', 'Tana dei blob',
 add('blob_coral', 'Blob Corallo',
   p('M32 22C20 1 4 22 5 38Q7 60 32 45Q57 60 59 38C60 22 44 1 32 22Z', '#7b3240', 'stroke="#ff8238" stroke-width="4"') +
   p('M32 22V45M13 25L19 20M43 20L48 24', 'none', 'stroke="#ffe098" stroke-width="3"'));
+const shell = p('M32 12C21 12 11 35 18 46C26 58 47 53 48 39Q47 18 32 12Z','#fff2c8','stroke="#45d9cd"') +
+  circle(27,38,3,'#36425a')+circle(36,28,2.6,'#36425a')+circle(38,43,2,'#36425a');
+add('blob_egg', 'Blob Egg', '<circle cx="32" cy="32" r="28" fill="#17576c" stroke="#35edda" stroke-width="4"/>'+shell);
+add('spider_egg', 'Uovo di Pepe', shell);
+add('spider_pepe', 'Pepe', p('M4 47L9 30L23 38M10 52L16 38L25 40M60 47L55 30L41 38M54 52L48 38L39 40','none','stroke="#574967" stroke-width="6"') +
+  p('M12 35L7 25L16 26L12 14L23 19L25 8L33 16L42 9L41 19L53 14L49 26L57 25L52 37Q32 61 12 35Z','#120d1c','stroke="#ac98ce" stroke-opacity="0.2"') +
+  p('M24 41L28 48L29 41M35 41L36 48L40 41','#fff1d2','stroke="none"') +
+  [16,25,39,48].map(x=>circle(x,32,x===25||x===39?6:2,'#ff111b')).join(''));
 add('blob_electric', 'Blob Elettrico',
   p('M8 41Q6 16 24 9Q41 2 52 21Q65 44 50 53Q14 63 8 41Z', '#725019', 'stroke="#fff143"') +
   p('M32 22 43 30 32 45 21 30Z', '#ffb519', 'stroke="#fff9ee" stroke-width="2"') +

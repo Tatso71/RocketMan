@@ -88,11 +88,11 @@ func _initialize() -> void:
 		"goal":Rush.GOAL, "study":Rush.STUDY_COST, "gas":Rush.GAS_COST, "oxygen":Rush.AIR_SECONDS,
 		"violetMode":Rush.MODES[Rush.GAS+1], "kinds":Rush.Blobs.NAMES,
 		"chance":roundi(Rush.BLOB_GEM_CHANCE*100.), "points":Rush.Blobs.POINTS,
-		"rest":Rush.Blobs.REST_SECONDS, "birth":Rush.Blobs.FORM_SECONDS}
+		"profiles":Rush.Blobs.PROFILES, "birth":Rush.Blobs.FORM_SECONDS}
 	for kind in Rush.Blobs.COLORS:
 		data.colors[kind] = "#"+Rush.Blobs.COLORS[kind].to_html(false)
 	for name in Rush.Burrow.SITES:
-		var m := _map(Rush.new(name,0))
+		var m := _map(Rush.new(name,0,0))
 		data.maps.append(m)
 		var encounters := _rows(hazards.get_slice("### "+name,1),"Pericolo")
 		data.ideas[name] = encounters.filter(func(row): return row[0]!=m.hazards[0][2])

@@ -155,13 +155,13 @@ func test_a_coral_hole_waits_for_the_last_fragment_then_releases_a_whole_blob() 
 	assert_int(s.enemies.size()).is_equal(1)
 	assert_bool(s.events.any(func(e): return e.kind=="stir")).is_false()
 	s.destroy(s.enemies.front())
-	advance(s,820)
+	advance(s,1060)
 	assert_int(s.enemies.size()).is_equal(1)
 	if s.enemies.size()==1:
 		var next := s.enemies[0]
 		assert_int(next.generation).is_zero()
 		assert_int(next.index).is_equal(adult.index)
-		assert_int(next.splits).is_equal(1)
+		assert_int(next.splits).is_equal(1 if next.kind=="coral" else 0)
 
 func test_each_planet_has_a_reachable_coral_on_solid_ground() -> void:
 	for planet in Rush.Burrow.SITES:

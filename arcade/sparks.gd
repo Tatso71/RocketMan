@@ -134,6 +134,8 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"hatch":
+			spray(e.p,12,Color("fff4cc"),3.7,6.,true)
 		"crumble":
 			spray(e.p,20,Color("f98939"),4.3,9.,true)
 		"spores":
@@ -338,6 +340,59 @@ func _electric_arc(e: Dictionary) -> void:
 	stroke(path,Color(Color.WHITE,alpha),2.4)
 	sparkle(end,10.*alpha,Color.WHITE)
 
+func _shell(p: Vector2, size: float) -> void:
+	halo(p,23.*size,Color("53fff29a"))
+	var shell := PackedVector2Array()
+	for i in 24:
+		var v := Vector2.from_angle(i*TAU/24.)
+		shell.append(p+Vector2(v.x*(10.+1.8*v.y),13.*v.y)*size)
+	fill_shape(shell,Color("fff4cc"))
+	shell.append(shell[0])
+	stroke(shell,Color("42dcc6"),1.6*size)
+	for spot in [Vector2(-4,4),Vector2(4,6),Vector2(3,-4)]:
+		disc(p+spot*size,2.4*size,Color("36425a"))
+	disc(p+Vector2(-3,-6)*size,2.7*size,Color.WHITE)
+
+func _spider(p: Vector2, e: Dictionary) -> void:
+	var up: Vector2 = e.normal*FLIP
+	if up==Vector2.ZERO:
+		up = Vector2.UP
+	var right := -up.orthogonal()
+	var ink := Color("0d0918")
+	var rim := Color("ad9dda", .2)
+	var centre := p-up*3.*float(e.charge)
+	var airborne: bool = e.normal==Vector2.ZERO
+	# Two alternating sets of four jointed legs. Feet follow the wall.
+	for side: float in [-1.,1.]:
+		for i in 4:
+			var gait := sin(float(e.stride)+PI*i)*side
+			var knee := centre+right*side*(7.+i*3.2)+up*(10.-i*3.+gait*2.)
+			var foot := p+right*side*(9.+i*4.2+gait*2.)-up*(11.-maxf(gait,0.)*4.)
+			if airborne:
+				foot += up*(i*4.-3.)
+			for width in [4.,2.5]:
+				var c := rim if width==4. else ink
+				segment(centre,knee,c,width)
+				segment(knee,foot,c,width)
+	# Pointed tufts break the outline even at the smallest zoom.
+	for i in 17:
+		var angle := PI*(i-2)/12.
+		var tuft := up*sin(angle)+right*cos(angle)
+		var base := centre+tuft*8.
+		var tip := centre+tuft*(12.+float(i%3))+right*signf(cos(angle))*2.
+		fill_shape([base-tuft.orthogonal()*3.,tip,base+tuft.orthogonal()*3.],rim)
+		fill_shape([base-tuft.orthogonal()*2.5,tip-tuft,base+tuft.orthogonal()*2.5],ink)
+	disc(centre,11.,ink)
+	disc(centre+up*3.,7.,Color("21162e"))
+	var eyes := Color("ea0715").lerp(Color("ff2222"),e.charge)
+	for side: float in [-1.,1.]:
+		var eye := centre+right*side*4.
+		segment(eye-up*5.,eye-up*8.-right*side,Color("ffecca"),2.)
+		if e.charge>0.:
+			halo(eye,15.*e.charge,Color.RED)
+		disc(eye,3.55+.4*e.charge,eyes)
+		disc(eye+right*side*5.6,1.35,eyes)
+
 func _blob_details() -> void:
 	for h: Dictionary in s.blobs.hazards:
 		var p := screen(h.p)
@@ -359,6 +414,17 @@ func _blob_details() -> void:
 	for e: Dictionary in s.enemies:
 		if e.kind=="electric" and (e.charge>0. or e.flash>0.):
 			_electric_arc(e)
+		if e.kind=="egg":
+			var at := screen(e.p)
+			if not Rect2(-50,-50,1380,820).has_point(at):
+				continue
+			if e.has("stage") and e.stage!="egg":
+				_spider(at,e)
+			else:
+				_shell(at,e.birth.size if e.has("birth") else 1.)
+				if not e.gem.is_empty():
+					jewel(at+Vector2(7,6),5.,s.time,e.gem)
+			continue
 		if e.gem.is_empty():
 			continue
 		var p := screen(e.p)

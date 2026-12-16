@@ -16,20 +16,24 @@ class Opening extends MeshInstance3D:
 		material_override = stone
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _init(kind: String) -> void:
+var species := ""
+
+func _init() -> void:
 	var sphere := SphereMesh.new()
 	sphere.radial_segments = 48
 	sphere.rings = 24
 	mesh = sphere
 	jelly.shader = Jelly
-	jelly.set_shader_parameter("tint",Vector3(Blobs.COLORS[kind].r,Blobs.COLORS[kind].g,Blobs.COLORS[kind].b))
-	jelly.set_shader_parameter("shape",["red","violet","green","coral","electric"].find(kind))
 	material_override = jelly
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func pose(t: float, e: Dictionary) -> void:
+	if species!=e.kind:
+		species = e.kind
+		jelly.set_shader_parameter("tint",Vector3(Blobs.COLORS[species].r,Blobs.COLORS[species].g,Blobs.COLORS[species].b))
+		jelly.set_shader_parameter("shape",["red","violet","green","coral","electric","egg"].find(species))
 	var half := Blobs.half_size(e)
-	jelly.set_shader_parameter("empty_core",e.gem.is_empty())
+	jelly.set_shader_parameter("empty_core",e.gem.is_empty() and species!="egg")
 	if e.kind=="coral":
 		jelly.set_shader_parameter("divisible",e.splits>0)
 		jelly.set_shader_parameter("separating",e.grace/Blobs.SPLIT_GRACE)

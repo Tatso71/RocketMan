@@ -282,6 +282,18 @@
       "name": "Blob Corallo",
       "path": "assets/ui/items/blob_coral.svg"
     },
+    "blob_egg": {
+      "name": "Blob Egg",
+      "path": "assets/ui/items/blob_egg.svg"
+    },
+    "spider_egg": {
+      "name": "Uovo di Pepe",
+      "path": "assets/ui/items/spider_egg.svg"
+    },
+    "spider_pepe": {
+      "name": "Pepe",
+      "path": "assets/ui/items/spider_pepe.svg"
+    },
     "blob_electric": {
       "name": "Blob Elettrico",
       "path": "assets/ui/items/blob_electric.svg"

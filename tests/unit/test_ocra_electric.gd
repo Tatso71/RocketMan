@@ -57,7 +57,7 @@ func test_no_charge_from_far_away_or_through_a_wall() -> void:
 func test_electric_can_carry_a_violet_gem_and_has_real_nests() -> void:
 	for planet in Rush.Burrow.SITES:
 		var run := Rush.new(planet)
-		assert_bool(run.enemies.any(func(e): return e.kind=="electric")).is_true()
+		assert_bool(run.enemies.any(func(e): return e.kind=="electric")).is_equal(planet!="Ocra")
 	var s := chamber()
 	var e := s.enemies.front() as Dictionary
 	e.gem = "violet"

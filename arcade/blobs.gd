@@ -1,9 +1,10 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
-const NAMES := {"red":"Rosso","green":"Verde","violet":"Viola","coral":"Corallo","electric":"Elettrico"}
-const COLORS := {"red":Color("ff3052"),"violet":Color("c057ff"),"green":Color("9cef26"),"coral":Color("ff792f"),"electric":Color("fff239")}
-const HALF := {"red":Vector2(.44,.53),"violet":Vector2(.39,.45),"green":Vector2(.48,.39),"coral":Vector2(.48,.53),"electric":Vector2(.44,.53)}
+const Spider = preload("res://arcade/spider.gd")
+const NAMES := {"egg":"Egg","red":"Rosso","green":"Verde","violet":"Viola","coral":"Corallo","electric":"Elettrico"}
+const COLORS := {"egg":Color("35edda"),"red":Color("ff3052"),"violet":Color("c057ff"),"green":Color("9cef26"),"coral":Color("ff792f"),"electric":Color("fff239")}
+const HALF := {"egg":Vector2(.44,.53),"red":Vector2(.44,.53),"violet":Vector2(.39,.45),"green":Vector2(.48,.39),"coral":Vector2(.48,.53),"electric":Vector2(.44,.53)}
 const ELECTRIC_RANGE := 3.5
 const WINDUP := .7
 const LOCK := .3
@@ -15,7 +16,12 @@ const SPEEDS := [1.,1.3,1.69]
 const SPLIT_GRACE := .4
 const MIST_RADIUS := .58
 const BEAD_RADIUS := .15
-const REST_SECONDS := 12.
+# Relative weights per new family, with a rest range in seconds.
+const PROFILES := {
+	"Ocra":{"rest":[12,16],"weights":{"egg":5,"red":45,"green":25,"violet":15,"coral":10,"electric":0}},
+	"Viridia":{"rest":[10,14],"weights":{"egg":10,"red":20,"green":35,"violet":15,"coral":15,"electric":5}},
+	"Nox":{"rest":[8,12],"weights":{"egg":15,"red":10,"green":20,"violet":20,"coral":15,"electric":20}},
+}
 const FORM_SECONDS := 1.5
 const FIRST_VISIBLE := .09
 const POINTS := 75
@@ -25,31 +31,73 @@ class Fissure:
 	var kind: String
 	var origin: Vector2
 	var home: Vector2
+	var suspended: bool
 	var index: int
 	var cooldown := -1.
 	var forming := 0.
 
 	func _init(species: String, at: Vector2, first_slot: int) -> void:
 		kind = species
+		suspended = species=="violet"
 		home = at
 		origin = at
 		index = first_slot
 
+	# Keep the wall opening fixed while placing different feet on the same ledge.
+	func centre() -> Vector2:
+		if suspended:
+			return origin
+		return Vector2(origin.x,floorf(origin.y)+HALF[kind].y)
+
+var spawn_rng := RandomNumberGenerator.new()
+
+func roll_kind(planet: String, flying_only := false) -> String:
+	var weights: Dictionary = PROFILES[planet].weights
+	if flying_only:
+		return "violet" if weights.violet>0 else ""
+	var total := 0
+	for weight in weights.values():
+		total += weight
+	if total==0:
+		return ""
+	var ticket := spawn_rng.randi_range(1,total)
+	for kind in weights:
+		ticket -= weights[kind]
+		if ticket<=0:
+			return kind
+	return ""
+
+# Suspended mouths can drop walkers onto dry ledges, never straight into a pool.
+func needs_flyer(world: Burrow, mouth: Vector2) -> bool:
+	for i in 4:
+		var point := mouth-Vector2(0,i)
+		if world.solid(point):
+			return false
+		if world.wet(point) or world.shower(point):
+			return true
+	return true
+
+func rest(f: Fissure, world: Burrow) -> void:
+	var interval: Array = PROFILES[world.planet].rest
+	f.kind = roll_kind(world.planet,f.suspended and needs_flyer(world,f.origin))
+	f.cooldown = spawn_rng.randf_range(interval[0],interval[1]) if f.kind!="" else -1.
+
 var fissures: Array[Fissure] = []
 var hazards: Array[Dictionary] = []
-var slots: Array[String] = []
+var slot_count := 0
 
 static func half_size(e: Dictionary) -> Vector2:
+	if e.has("stage"):
+		return Spider.HALF
 	if e.has("birth"):
 		return e.birth.half
 	return HALF[e.kind]*SIZES[e.generation]
 
 # Each branch gets a contiguous slice of the family's mesh slots.
 # A split only activates the second half. No new nodes during combat.
-func reserve(kind: String, depth: int) -> int:
-	var index := slots.size()
-	for i in (1 << depth):
-		slots.append(kind)
+func reserve(depth: int) -> int:
+	var index := slot_count
+	slot_count += 1 << depth
 	return index
 
 func divide(e: Dictionary, world: Burrow, carrier: int) -> Array[Dictionary]:
@@ -100,15 +148,18 @@ func _can_open(f: Fissure, s) -> bool:
 	if s.at_ship() or world.fixed_ladder(Vector2i(s.pos.floor())) or world.shower(s.pos):
 		return false
 	var half: Vector2 = HALF[f.kind]
-	var foot := f.origin-Vector2(0,half.y-.02)
-	if world.blocked(f.origin,half) or world.wet(foot) or world.shower(f.origin):
+	var centre := f.centre()
+	var foot := centre-Vector2(0,half.y-.02)
+	if world.blocked(centre,half) or world.wet(foot) or world.shower(f.origin):
 		return false
-	if f.kind!="violet" and not world.solid(foot-Vector2(0,.04)):
+	if f.suspended and f.kind!="violet" and needs_flyer(world,f.origin):
+		return false
+	if not f.suspended and not world.solid(foot-Vector2(0,.04)):
 		return false
 	if not world.clear_path(f.origin,s.pos):
 		return false
 	for e in s.enemies:
-		var gap: Vector2 = (e.p-f.origin).abs()
+		var gap: Vector2 = (e.p-centre).abs()
 		var size := half+half_size(e)
 		if gap.x<size.x and gap.y<size.y:
 			return false
@@ -131,7 +182,7 @@ func update_fissures(s, dt: float) -> void:
 		f.forming += dt
 		if f.forming>=FIRST_VISIBLE:
 			f.cooldown = -1.
-			var body: Dictionary = s.spawn_blob(f.kind,f.origin,f)
+			var body: Dictionary = s.spawn_blob(f.kind,f.centre(),f)
 			body.birth = {"seconds":0.}
 			advance_birth(s,body,f.forming)
 			f.forming = 0.
@@ -140,7 +191,7 @@ func update_fissures(s, dt: float) -> void:
 # apex of a bounce. Only movement and outgoing attacks wait for the landing.
 func advance_birth(s, e: Dictionary, dt: float) -> void:
 	var birth: Dictionary = e.birth
-	var origin: Vector2 = e.fissure.origin
+	var origin: Vector2 = e.fissure.centre()
 	var seconds: float = birth.seconds+dt
 	if birth.seconds<.33 and seconds>=.33:
 		s.emit("inflate",origin)

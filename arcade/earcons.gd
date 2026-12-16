@@ -48,6 +48,8 @@ func _ready() -> void:
 	patch("land",89,40,0.13,0.15)
 	patch("impact",160,44,0.24,0.45)
 	patch("burst",158,26,0.55,0.65)
+	patch("hatch",1340,130,.14,.42)
+	patch("skitter",350,1700,.23,.16)
 	patch("pop",250,940,.115,.07)
 	patch("stir",126,420,.63,.17)
 	patch("emerge",350,160,.21,.08)

@@ -50,7 +50,7 @@ func run() -> void:
 			if e.p.distance_to(s.pos)<4.:
 				s.enemies.erase(e)
 				game.enemies[e.index].hide()
-				e.fissure.cooldown = s.Blobs.REST_SECONDS
+				s.blobs.rest(e.fissure,s.world)
 		if planet=="Ocra":
 			s.shatter(Vector2(-14.5,-1.5),.66)
 		step(34)

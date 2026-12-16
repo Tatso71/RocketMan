@@ -169,6 +169,7 @@ const silhouettes = {
   electric:"M10 60Q3 32 26 16Q40 5 54 16Q77 32 70 60Q62 70 40 63Q18 70 10 60Z"
 };
 function blobPortrait(kind) {
+  if (kind==="egg") return '<img class="icon" src="../../assets/ui/items/blob_egg.svg" alt="">';
   const color = guide.colors[kind];
   return `<svg viewBox="0 0 80 74" aria-hidden="true">
     <radialGradient id="t-${kind}" cy="40%" r="62%"><stop stop-color="#160f2c"/><stop offset=".56" stop-color="${color}" stop-opacity=".33"/><stop offset="1" stop-color="${color}"/></radialGradient>
@@ -181,6 +182,12 @@ el("blob-rows").innerHTML = guide.blobs.map(([name, ...values]) => {
   const kind = Object.keys(guide.kinds).find(k => guide.kinds[k] === name);
   return '<tr><th scope="row" style="color:'+guide.colors[kind]+'">'+blobPortrait(kind)+safe(name)+'</th>'+cells(values)+'</tr>';
 }).join("");
+const spawnKinds = Object.keys(guide.kinds);
+el("spawn-head").innerHTML = ["Pianeta", ...Object.values(guide.kinds), "Attesa"].map(label => '<th>'+safe(label)+'</th>').join("");
+el("spawn-rates").innerHTML = rows(Object.entries(guide.profiles).map(([planet, profile]) => {
+  const total = Object.values(profile.weights).reduce((a,b) => a+b,0);
+  return [planet, ...spawnKinds.map(k => amount(100*profile.weights[k]/total)+"%"), profile.rest.join("–")+" s"];
+}));
 el("generations").innerHTML = rows(guide.coral);
 
 const cargo = guide.tools.find(t => t.id==="cargo");

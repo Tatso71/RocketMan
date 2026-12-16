@@ -94,8 +94,8 @@ func _ready() -> void:
 	buddy = actor("robbie")
 	for f in s.friends:
 		pets.append(actor(f.kind))
-	for kind in s.blobs.slots:
-		var node := Blob.new(kind)
+	for i in s.blobs.slot_count:
+		var node := Blob.new()
 		node.hide()
 		add_child(node)
 		enemies.append(node)
@@ -774,7 +774,7 @@ func render_run(dt: float) -> void:
 			pet.pose(s.time+f.phase,motion,s.facing if joined else f.dir,walking and f.v.y==0.,false,Vector2.ZERO,0,sin(s.time*7)*0.23,0)
 	for e in s.enemies:
 		var blob := enemies[e.index]
-		blob.visible = onscreen(e.p)
+		blob.visible = not e.has("stage") and onscreen(e.p)
 		if blob.visible:
 			blob.pose(s.time,e)
 	for opening in openings:

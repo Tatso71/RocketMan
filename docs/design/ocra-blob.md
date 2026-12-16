@@ -4,7 +4,7 @@
 
 ## Come riconoscerli
 
-Questi cinque tipi sono giocabili su Ocra, Viridia e Nox. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
+Le tre spedizioni hanno sei tipi di blob. Su Ocra non compaiono Elettrici. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
 
 L’esploratore ha tre cuori divisi in quarti. L’urto con un adulto costa ½ cuore, quello con un piccolo di Corallo costa ¼ anche dopo la seconda divisione. Ogni colpo concede 1,8 secondi di protezione. La cattura lascia invariata la salute. Su ciascuna mappa trovi un solo cuore bonus.
 
@@ -15,6 +15,17 @@ L’esploratore ha tre cuori divisi in quarti. L’urto con un adulto costa ½ c
 | **Viola** | Nessun preavviso. Lascia la scia mentre ti insegue. | Vola fino a 3,05 m/s. Rilascia una nube contaminante ogni 0,28 s. Ogni nube dura 1,15 s. |
 | **Corallo** | Dopo la divisione un piccolo si abbassa, l’altro si allunga prima di saltare. | Se lo colpisci si divide. Un piccolo scatta rasoterra, l’altro salta in alto. Ogni piccolo toglie ¼ di cuore al contatto. |
 | **Elettrico** | La linea tratteggiata si illumina quando la mira si blocca, 0,3 s prima della scarica. | Entro 3,5 m carica per 0,7 s e spara un raggio da un cuore. Recupera per 1,5 s. |
+| **Egg** | L’uovo maculato si vede nel blob turchese. | Salta come il Rosso. Quando scoppia libera con una piccola spinta verso l’alto un uovo che libera Pepe al primo impatto con il terreno. |
+
+## Blob Egg e Pepe
+
+<img src="../../assets/ui/items/blob_egg.svg" width="64" alt="Blob Egg"> → <img src="../../assets/ui/items/spider_egg.svg" width="64" alt="Uovo"> → <img src="../../assets/ui/items/spider_pepe.svg" width="64" alt="Pepe">
+
+Segui la superficie verso destra fino a x = 11 m. Colpisci il Blob Egg durante un salto. L’eventuale gemma cade subito. L’uovo sale di circa 18 cm e si sposta appena di lato. Un soffitto basso interrompe la salita senza rompere il guscio. L’uovo attraversa l’acqua e si rompe sul primo appoggio solido, anche su un cubo. Per 0,4 s dopo la schiusa Pepe è innocuo e invulnerabile.
+
+Pepe è un ragnetto nero e peloso, con otto zampe e occhi rossi senza pupille. Corre a 5,2 m/s lungo il profilo dei blocchi, gira sugli spigoli e cammina a testa in giù. Se scavi il suo appoggio, cade. Entro 4,6 m e con visuale libera fissa il punto di arrivo. Gli occhi diventano più luminosi per 0,35 s. Spostati dopo il segnale per schivare il balzo.
+
+Solo il morso in volo costa ¼ di cuore. Pepe rimbalza via, cerca di mantenere 3 m di distanza e aspetta 2 s prima di preparare un altro salto. Puoi colpirlo con il raggio, schiacciarlo o attraversarlo in scatto. La tana resta occupata fino alla sua sconfitta, che vale 75 punti.
 
 ## Corallo
 
@@ -30,7 +41,7 @@ Lo scattista si abbassa per 0,25 s e recupera per 1 s. Il saltatore aspetta altr
 
 ## Tane nella roccia
 
-I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Ogni tana ospita una famiglia alla volta. Quando sparisce l’ultimo membro la tana riposa per 12 s. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
+I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Ogni tana ospita una famiglia alla volta. Alla morte dell’ultimo membro la tana estrae di nuovo specie e attesa secondo i [pesi del pianeta](../../README.md). Il Blob Egg ha il 5% su Ocra, il 10% su Viridia e il 15% su Nox. Le tane sospese sopra acqua o salti profondi ammettono solo il Viola. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
 
 La tana è una crepa buia. I bordi seguono la geologia locale, dall’arenaria di Ocra al muschio di Viridia e al basalto violaceo di Nox. Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta al 30% della taglia, si gonfia oltre la larghezza normale e si assesta con due rimbalzi in circa un secondo. Diventa pericoloso alla fine dei 1,5 s di preavviso.
 

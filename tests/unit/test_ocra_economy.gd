@@ -5,7 +5,7 @@ const Grid = Rush.Burrow
 const STEP := 1./60.
 
 func test_each_species_uses_the_same_inverse_rarity_draw() -> void:
-	var s := Rush.new("Ocra",71)
+	var s := Rush.new("Viridia",71)
 	var expected := {"blue":60,"gold":30,"violet":20,"red":15,"green":12}
 	assert_dict(Rush.Gems.weights).is_equal(expected)
 	assert_int(Rush.Gems.total_weight).is_equal(137)
@@ -55,7 +55,7 @@ func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
 		assert_dict(Grid.new(Grid.SEEDS[planet],planet).cells).is_equal(terrain)
 
 func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
-	var s := Rush.new("Ocra",37)
+	var s := Rush.new("Viridia",37)
 	s.loot.clear()
 	var prizes := {"electric":"red","red":"green","violet":"gold","green":"violet"}
 	for kind in prizes:

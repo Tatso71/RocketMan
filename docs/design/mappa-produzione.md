@@ -32,9 +32,11 @@ Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
 
 <img src="../../assets/ui/items/blob_electric.svg" width="24" alt=""> **Elettrico** · Entro 3.5 metri carica un raggio.
 
-<img src="../../assets/ui/items/blob_fissure.svg" width="24" alt=""> **Tana** · Dopo 12 secondi il piccolo foro buio nella roccia può riattivarsi. Puoi colpire il blob appena spunta. Impiega 1.5 secondi a uscire, gonfiarsi e rimbalzare prima di attaccare. Puoi ostruire la tana con un cubo azzurro.
+<img src="../../assets/ui/items/blob_fissure.svg" width="24" alt=""> **Tana** · La specie e il tempo di riposo variano secondo i pesi del pianeta. Puoi colpire il blob appena spunta. Impiega 1.5 secondi a uscire, gonfiarsi e rimbalzare prima di attaccare. Puoi ostruire la tana con un cubo azzurro.
 
 <img src="../../assets/ui/items/blob_coral.svg" width="24" alt=""> **Corallo** · Al colpo si divide in due. Il sorteggio vale per la famiglia intera. Segui il piccolo che eredita la gemma. La libera quando viene sconfitto senza potersi dividere ancora. [Tipi di blob](ocra-blob.md).
+
+<img src="../../assets/ui/items/blob_egg.svg" width="24" alt=""> **Blob Egg** · L’uovo si rompe a terra. Pepe corre su pareti e soffitti. Schiva il salto quando gli occhi rossi si illuminano. Il morso costa ¼ di cuore.
 
 Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
 
