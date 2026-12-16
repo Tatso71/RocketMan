@@ -91,7 +91,7 @@ Il lanciabombe resta color metallo per la bomba normale, riconoscibile dalla mic
 
 Robbie dà la precedenza all’ossigeno in esaurimento e poi al primo contatto con una sostanza. Riprende la spiegazione delle bolle quando il pericolo è passato. Ricorda i consigli già letti durante la spedizione anche se perdi una vita. Se esaurisci l’aria o tenti di raccogliere qualcosa a carico pieno, torna ad avvisarti.
 
-La cascata pulisce la tuta sul posto. Quando rientri dal portello, la nave la lava gratis e ripristina la spinta normale del jetpack. I cuori restano invariati.
+La cascata pulisce la tuta sul posto. Quando rientri dal portello, la nave la lava gratis e ripristina la spinta normale del jetpack. A bordo recuperi solo la parte mancante del cuore già iniziato. Con 1½ cuori arrivi a 2, con 2 resti a 2. La cascata non cura.
 
 ## Effetti da scegliere dopo la prova
 

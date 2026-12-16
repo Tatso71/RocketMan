@@ -202,6 +202,7 @@ func dock() -> bool:
 	if not at_ship() or ended:
 		return false
 	_service_suit()
+	hearts = minf(MAX_HEARTS,ceilf(hearts))
 	for kind in joined:
 		aboard[kind] = true
 	for vial in gas_cargo:

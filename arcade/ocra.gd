@@ -14,6 +14,7 @@ const Earcons = preload("res://arcade/earcons.gd")
 const CLASSIC := "res://scenes/app/game_root.tscn"
 const STEP := 1.0/60
 const PASSAGE_SECONDS := 1.36
+const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
 var destination := "Ocra"
 var s: Rush
 var camera := Camera3D.new()
@@ -212,6 +213,10 @@ func advance_passage(dt: float) -> void:
 	var spring := sin(bump*34.)*exp(-8.*bump)*(1.-smoothstep(.85,1.,u))
 	var click := maxf(0.,u-.93)
 	vista.cabin.passage(open,.043*spring*s.facing,.057*spring+.018*sin(PI*click/.07))
+	if entering and s.hearts<ceilf(s.hearts):
+		hud.healing_progress = u
+		if last<.76 and u>=.76:
+			audio.play("heal")
 	if entering and s.stain>0. and last<.48 and u>=.48:
 		hud.spray(Vector2(Map.SHAFT,1.18),18,Color("cafff9"),2.6,7.,false)
 		audio.play("clean")
@@ -242,6 +247,7 @@ func _cross_sill(t: float, u: float) -> void:
 	var impact := maxf(0.,u-(.49 if entering else .83))
 	var landing := .59*sin(impact*39.)*exp(-19.*impact)
 	hero.hatch_pose(t,s.facing,entering,turn,walk,landing)
+	hud.healing_origin = Vector2(hero.position.x,hero.position.y)
 	if entering and s.stain>0.:
 		var tint := s.suit_tint()
 		tint.a *= 1.-smoothstep(.48,.72,u)
@@ -275,6 +281,7 @@ func _passengers(t: float, u: float) -> void:
 
 func _finish_passage() -> void:
 	hud.in_transit = false
+	hud.healing_progress = -1.
 	hud.bubble_scale = 1.
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
 	s.pos = Rush.START
@@ -284,6 +291,7 @@ func _finish_passage() -> void:
 		var cargo := s.cargo_used()
 		var value := s.risk_lumen()
 		var washed := s.stain>0.
+		var before := s.hearts
 		s.dock()
 		hero.hide()
 		pause_run(true)
@@ -292,6 +300,9 @@ func _finish_passage() -> void:
 		hud.notice = "Al sicuro   ·   %s   ·   %d Lumen"%[bubbles,value] if cargo or value else ""
 		if washed:
 			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
+		if s.hearts>before:
+			var gain := HEART_GAIN[roundi((s.hearts-before)*4.)] as String
+			hud.notice += ("   ·   " if not hud.notice.is_empty() else "")+gain
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
@@ -686,7 +697,7 @@ func consume() -> void:
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
 				hud.toast_time = 1.65
 			"heal":
-				hud.belt_message = "Energia al massimo   ·   3 cuori" if e.value>1. else ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"][roundi(e.value*4.)]
+				hud.belt_message = "Energia al massimo   ·   3 cuori" if e.value>1. else HEART_GAIN[roundi(e.value*4.)]
 				hud.belt_until = s.time+1.5
 			"belt":
 				hud.belt_message = e.value

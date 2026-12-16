@@ -92,7 +92,7 @@ func test_loss_distinguishes_the_adult_coral_from_its_fragments() -> void:
 		assert_float(s.last_hearts).is_equal(.25 if split else .5)
 		assert_str(s.death_cause).is_equal("Hai toccato un piccolo di Corallo" if split else "Hai toccato il Blob Corallo")
 
-func test_mixed_hits_preserve_quarters_through_a_wash_and_a_rescue() -> void:
+func test_boarding_completes_the_damaged_heart_and_rescuing_does_not_heal() -> void:
 	var s := chamber()
 	var electric := s.enemies.pop_back() as Dictionary
 	var coral := s.spawn_blob("coral",s.pos)
@@ -113,10 +113,10 @@ func test_mixed_hits_preserve_quarters_through_a_wash_and_a_rescue() -> void:
 	assert_float(s.hearts).is_equal(1.25)
 	s.pos = s.START
 	assert_bool(s.dock()).is_true()
-	assert_float(s.hearts).is_equal(1.25)
+	assert_float(s.hearts).is_equal(2.)
 	s.pos = s.friends[0].p
 	s.update_friends(STEP)
 	assert_bool(s.transporting(s.friends[0].kind)).is_true()
-	assert_float(s.hearts).is_equal(1.25)
+	assert_float(s.hearts).is_equal(2.)
 	s.update_friends(STEP)
-	assert_float(s.hearts).is_equal(1.25)
+	assert_float(s.hearts).is_equal(2.)

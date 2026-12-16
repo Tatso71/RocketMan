@@ -4,6 +4,21 @@ const Rush = preload("res://arcade/rush.gd")
 const Map = Rush.Burrow
 const STEP := 1./60.
 
+func test_boarding_only_completes_the_partial_heart() -> void:
+	var s := Rush.new()
+	for quarters in 13:
+		var initial := quarters*.25
+		s.hearts = initial
+		s.pos = Rush.START+Vector2.RIGHT*3.
+		assert_bool(s.dock()).is_false()
+		assert_float(s.hearts).is_equal(initial)
+		s.pos = Rush.START
+		var expected := [0.,1.,1.,1.,1.,2.,2.,2.,2.,3.,3.,3.,3.]
+		for visit in 2:
+			assert_bool(s.dock()).is_true()
+			assert_float(s.hearts).is_equal(expected[quarters])
+	assert_bool(s.heart_bonus.is_empty()).is_false()
+
 func test_a_single_heart_per_planet_waits_for_contact_and_missing_health() -> void:
 	for planet in Map.SITES:
 		var s := Rush.new(planet)

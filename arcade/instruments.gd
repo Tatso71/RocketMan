@@ -26,6 +26,11 @@ var notice := ""
 var sonar_icon: Texture2D
 var paused := false
 var in_transit := false
+var healing_origin := Vector2.ZERO
+var healing_progress := -1. # Only active while boarding with a partial heart.
+var heart_fill: float:
+	get:
+		return smoothstep(.16,.76,healing_progress) if healing_progress>=0. else -1.
 var pad := false
 var muted := false
 var toast := ""
@@ -89,27 +94,40 @@ func _prepare_hearts() -> void:
 		shape.append(Vector2(pow(sin(a),3)*16,-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))))
 	# Precompute the three partial silhouettes once, from left to right.
 	for edge in [-8.,0.,8.]:
-		var mask := PackedVector2Array([Vector2(-20,-20),Vector2(edge,-20),Vector2(edge,20),Vector2(-20,20)])
-		_heart_shapes.append(Geometry2D.intersect_polygons(shape,mask)[0])
+		_heart_shapes.append(_clip_heart(shape,edge))
 	_heart_shapes.append(shape)
+
+func _clip_heart(shape: PackedVector2Array, edge: float) -> PackedVector2Array:
+	var mask := PackedVector2Array([Vector2(-20,-20),Vector2(edge,-20),Vector2(edge,20),Vector2(-20,20)])
+	return Geometry2D.intersect_polygons(shape,mask)[0]
 
 func flash_damage(previous: float) -> void:
 	_before_hit = previous
 	_hit_time = s.time
 
-func heart(p: Vector2, index: int) -> void:
+func heart(p: Vector2, index: int, size := 1.) -> void:
 	var quarters := clampi(roundi(4.*(s.hearts-index)),0,4)
 	var before := clampi(roundi(4.*(_before_hit-index)),0,4)
 	var flash := 1.-smoothstep(.06,.42,s.time-_hit_time) if before>quarters else 0.
 	var beat := pow(maxf(0.,sin(s.time*6.)),4.) if index==0 and s.hearts<=1. and quarters>0 else 0.
-	draw_set_transform(p,0.,Vector2.ONE*(1.+.09*flash+.06*beat))
+	var filling := in_transit and quarters>0 and quarters<4
+	var pulse := sin(PI*heart_fill) if filling else 0.
+	if filling:
+		flash = 0.
+		beat = 0.
+		halo(p,42.*size,Color("ff8978",.54*pulse))
+	draw_set_transform(p,0.,Vector2.ONE*size*(1.+.09*flash+.06*beat+.16*pulse))
 	var outline := _heart_shapes[4]
 	if quarters<4:
 		fill_shape(outline,Color("273d52"))
 	if flash>0.:
 		fill_shape(_heart_shapes[before],Color("273d52").lerp(Color("ffdab0"),flash))
 	if quarters>0:
-		fill_shape(_heart_shapes[quarters],Color("ff5251"))
+		var filled := _heart_shapes[quarters]
+		if filling:
+			var edge := lerpf(quarters*8.-16.,16.,heart_fill)
+			filled = _clip_heart(outline,edge)
+		fill_shape(filled,Color("ff5251").lerp(Color("ff987a"),.65*pulse))
 		stroke_arc(Vector2(-7.3,-4.5),5.2,3.55,4.32 if quarters==1 else 5.25,10,Color("ffedce"),2.8)
 	stroke(outline,Color("ffad84") if quarters else Color("496177"),1.7)
 	draw_set_transform(Vector2.ZERO)
@@ -183,12 +201,47 @@ func _blueprint() -> String:
 	disc(pointer,2.5,tint)
 	return issue
 
+func _boarding_heal() -> void:
+	var rect := Rect2(24,18,204,76)
+	var pulse := pow(sin(2.*TAU*healing_progress),2.)
+	var zoom := 1.+.07*pulse
+	draw_set_transform(rect.get_center()*(1.-zoom),0.,Vector2.ONE*zoom)
+	panel(rect,34)
+	draw_set_transform(Vector2.ZERO)
+	for i in Rush.MAX_HEARTS:
+		heart(Vector2(66+i*60,54),i,1.35)
+
+	# Follow the astronaut across the sill while the simulation clock is paused.
+	var origin := screen(healing_origin)
+	for i in 7:
+		var age := (healing_progress-.09-i*.073)/.44
+		if age<=0. or age>=1.:
+			continue
+		var alpha := smoothstep(0.,.16,age)*(1.-smoothstep(.64,1.,age))
+		var side := -1. if i%2 else 1.
+		var drift := side*(10.+(31.+i%3*12.)*age+7.*sin(age*TAU+i))
+		var p := origin+Vector2(drift,-9.-age*(92.+i%3*14.))
+		var size := 22.*(.55+.45*alpha)
+		if i in [1,3,4]:
+			halo(p,size,Color("ff4261",.45*alpha))
+			draw_texture_rect(HeartBonus,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false,Color(Color.WHITE,alpha))
+		else:
+			halo(p,size,Color("58ffad",.42*alpha))
+			for axis in [Vector2.RIGHT,Vector2.DOWN]:
+				var arm: Vector2 = axis*size*.34
+				segment(p-arm,p+arm,Color("064835",alpha),7.)
+			for axis in [Vector2.RIGHT,Vector2.DOWN]:
+				var arm: Vector2 = axis*size*.31
+				segment(p-arm,p+arm,Color("71ff88",alpha),4.)
+
 func _draw() -> void:
 	_panels.begin_draw()
 	if not s:
 		return
 	super()
 	if in_transit:
+		if healing_progress>=0.:
+			_boarding_heal()
 		return
 	if s.mode==Rush.SUCTION and not (building or s.swimming or paused or s.ended):
 		_draw_intake()
