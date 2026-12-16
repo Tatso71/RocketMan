@@ -2,9 +2,10 @@ extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
 const Spider = preload("res://arcade/spider.gd")
-const NAMES := {"egg":"Egg","red":"Rosso","green":"Verde","violet":"Viola","coral":"Corallo","electric":"Elettrico"}
-const COLORS := {"egg":Color("35edda"),"red":Color("ff3052"),"violet":Color("c057ff"),"green":Color("9cef26"),"coral":Color("ff792f"),"electric":Color("fff239")}
-const HALF := {"egg":Vector2(.44,.53),"red":Vector2(.44,.53),"violet":Vector2(.39,.45),"green":Vector2(.48,.39),"coral":Vector2(.48,.53),"electric":Vector2(.44,.53)}
+const Thief = preload("res://arcade/thief.gd")
+const NAMES := {"thief":"Ladro","egg":"Egg","red":"Rosso","green":"Verde","violet":"Viola","coral":"Corallo","electric":"Elettrico"}
+const COLORS := {"thief":Color("ff519e"),"egg":Color("35edda"),"red":Color("ff3052"),"violet":Color("c057ff"),"green":Color("9cef26"),"coral":Color("ff792f"),"electric":Color("fff239")}
+const HALF := {"thief":Thief.HALF,"egg":Vector2(.44,.53),"red":Vector2(.44,.53),"violet":Vector2(.39,.45),"green":Vector2(.48,.39),"coral":Vector2(.48,.53),"electric":Vector2(.44,.53)}
 const ELECTRIC_RANGE := 3.5
 const WINDUP := .7
 const LOCK := .3

@@ -38,6 +38,8 @@ Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
 
 <img src="../../assets/ui/items/blob_egg.svg" width="24" alt=""> **Blob Egg** · L’uovo si rompe a terra. Pepe corre su pareti e soffitti. Schiva il salto quando gli occhi rossi si illuminano. Il morso costa ¼ di cuore.
 
+<img src="../../assets/ui/items/blob_thief.svg" width="24" alt=""> **Blob Ladro** · Tre colpi ravvicinati liberano la bolla rubata. Recuperala con un posto libero per conservare la creatura o il gas.
+
 Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
 
 Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.

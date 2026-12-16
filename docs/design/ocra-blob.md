@@ -4,9 +4,9 @@
 
 ## Come riconoscerli
 
-Le tre spedizioni hanno sei tipi di blob. Su Ocra non compaiono Elettrici. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
+Le tre spedizioni hanno sette tipi di blob. Su Ocra non compaiono Elettrici. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
 
-L’esploratore ha tre cuori divisi in quarti. L’urto con un adulto costa ½ cuore, quello con un piccolo di Corallo costa ¼ anche dopo la seconda divisione. Ogni colpo concede 1,8 secondi di protezione. La cattura lascia invariata la salute. Su ciascuna mappa trovi un solo cuore bonus.
+L’esploratore ha tre cuori divisi in quarti. Il Ladro ruba senza ferire. L’urto con gli altri adulti costa ½ cuore, quello con un piccolo di Corallo costa ¼ anche dopo la seconda divisione. Ogni colpo concede 1,8 secondi di protezione. La cattura lascia invariata la salute. Su ciascuna mappa trovi un solo cuore bonus.
 
 | Tipo | Prima dell’attacco | Attacco |
 | --- | --- | --- |
@@ -16,6 +16,19 @@ L’esploratore ha tre cuori divisi in quarti. L’urto con un adulto costa ½ c
 | **Corallo** | Dopo la divisione un piccolo si abbassa, l’altro si allunga prima di saltare. | Se lo colpisci si divide. Un piccolo scatta rasoterra, l’altro salta in alto. Ogni piccolo toglie ¼ di cuore al contatto. |
 | **Elettrico** | La linea tratteggiata si illumina quando la mira si blocca, 0,3 s prima della scarica. | Entro 3,5 m carica per 0,7 s e spara un raggio da un cuore. Recupera per 1,5 s. |
 | **Egg** | L’uovo maculato si vede nel blob turchese. | Salta come il Rosso. Quando scoppia libera con una piccola spinta verso l’alto un uovo che libera Pepe al primo impatto con il terreno. |
+| **Ladro** | Il blob rosa con maschera nera punta la bolla più vicina. | Ingloba una bolla e cerca riparo. Servono tre colpi ravvicinati. |
+
+## Blob Ladro
+
+<img src="../../assets/ui/items/blob_thief.svg" width="64" alt="Blob Ladro">
+
+Il Ladro è un visitatore separato dalle famiglie delle tane. Può arrivare se trasporti almeno una bolla, se una creatura selvatica è in vista entro 6 m oppure se esplori Nox. Il portello e il mantello impediscono nuovi arrivi. Compare un solo Ladro alla volta, con lo stesso preavviso degli altri blob.
+
+Quando raggiunge una bolla a distanza di presa, il Ladro la ingloba. Conserva la creatura o la quantità esatta di gas, anche per un campione parziale. Compagni equipaggiati e carico depositato sono al sicuro. Ogni 0,32 s cerca una via di fuga fra i passaggi asciutti, favorendo svolte al riparo e gallerie con più uscite. Il segnalatore indica il bottino fuori schermo.
+
+La barra sopra la testa perde un terzo a colpo. Dopo 0,85 s senza colpi la barra diventa turchese e si riempie in 1,15 s. Un nuovo colpo interrompe la cura. Tieni il raggio puntato su di lui per tre impulsi consecutivi.
+
+Alla sconfitta la bolla resta sospesa e cerchiata d’oro. Avvicinati con uno spazio libero per riprenderla. A carico pieno puoi tornare alla nave, scaricare e poi recuperarla. Se perdi la vita, la creatura torna al suo habitat e il gas si perde come il resto del carico in viaggio.
 
 ## Blob Egg e Pepe
 
@@ -41,7 +54,7 @@ Lo scattista si abbassa per 0,25 s e recupera per 1 s. Il saltatore aspetta altr
 
 ## Tane nella roccia
 
-I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Ogni tana ospita una famiglia alla volta. Alla morte dell’ultimo membro la tana estrae di nuovo specie e attesa secondo i [pesi del pianeta](../../README.md). Il Blob Egg ha il 5% su Ocra, il 10% su Viridia e il 15% su Nox. Le tane sospese sopra acqua o salti profondi ammettono solo il Viola. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
+I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Il Ladro compare separatamente. Ogni tana ospita una famiglia alla volta. Alla morte dell’ultimo membro la tana estrae di nuovo specie e attesa secondo i [pesi del pianeta](../../README.md). Il Blob Egg ha il 5% su Ocra, il 10% su Viridia e il 15% su Nox. Le tane sospese sopra acqua o salti profondi ammettono solo il Viola. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
 
 La tana è una crepa buia. I bordi seguono la geologia locale, dall’arenaria di Ocra al muschio di Viridia e al basalto violaceo di Nox. Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta al 30% della taglia, si gonfia oltre la larghezza normale e si assesta con due rimbalzi in circa un secondo. Diventa pericoloso alla fine dei 1,5 s di preavviso.
 

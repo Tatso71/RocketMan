@@ -282,6 +282,10 @@
       "name": "Blob Corallo",
       "path": "assets/ui/items/blob_coral.svg"
     },
+    "blob_thief": {
+      "name": "Blob Ladro",
+      "path": "assets/ui/items/blob_thief.svg"
+    },
     "blob_egg": {
       "name": "Blob Egg",
       "path": "assets/ui/items/blob_egg.svg"

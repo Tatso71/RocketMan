@@ -31,9 +31,9 @@ func pose(t: float, e: Dictionary) -> void:
 	if species!=e.kind:
 		species = e.kind
 		jelly.set_shader_parameter("tint",Vector3(Blobs.COLORS[species].r,Blobs.COLORS[species].g,Blobs.COLORS[species].b))
-		jelly.set_shader_parameter("shape",["red","violet","green","coral","electric","egg"].find(species))
+		jelly.set_shader_parameter("shape",["red","violet","green","coral","electric","egg","thief"].find(species))
 	var half := Blobs.half_size(e)
-	jelly.set_shader_parameter("empty_core",e.gem.is_empty() and species!="egg")
+	jelly.set_shader_parameter("empty_core",e.gem.is_empty() and species not in ["egg","thief"])
 	if e.kind=="coral":
 		jelly.set_shader_parameter("divisible",e.splits>0)
 		jelly.set_shader_parameter("separating",e.grace/Blobs.SPLIT_GRACE)

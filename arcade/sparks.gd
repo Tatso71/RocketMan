@@ -411,7 +411,26 @@ func _blob_details() -> void:
 				var offset := Vector2.from_angle(a)*r*.35
 				halo(p+offset,r,Color(c,.52*u))
 				disc(p+offset*1.5,2.*u,Color("ffbaff",u))
+	if not s.thief.cargo.is_empty():
+		var prize := screen(s.thief.at)
+		var cargo := s.thief.cargo
+		if cargo.has("color"):
+			_sample(prize,cargo.color,14.,cargo.amount)
+		else:
+			stroke_arc(prize,16.,0.,TAU,24,MINT,1.6)
+		if s.thief.dropped:
+			stroke_arc(prize,21.+2.*sin(s.time*6.),0.,TAU,32,HONEY,2.)
 	for e: Dictionary in s.enemies:
+		if e.kind=="thief":
+			if e.wounds>0.:
+				var left := screen(e.p)-Vector2(22,37)
+				segment(left-Vector2(2,0),left+Vector2(46,0),Color("120c25"),9.)
+				segment(left,left+Vector2(44.*s.thief.health(e),0),MINT if e.heal>Rush.Blobs.Thief.HEAL_DELAY else Color("ff519e"),5.)
+				for i in [1,2]:
+					var split := left+Vector2(i*44./3.,0)
+					segment(split-Vector2(0,3),split+Vector2(0,3),Color("120c25"),1.5)
+			if not s.thief.cargo.is_empty():
+				continue
 		if e.kind=="electric" and (e.charge>0. or e.flash>0.):
 			_electric_arc(e)
 		if e.kind=="egg":
@@ -547,9 +566,7 @@ func _draw_intake() -> void:
 func _capsules() -> void:
 	for i in s.gas_cargo.size():
 		var vial := s.gas_cargo[i]
-		var slot: int = s.joined.size()-s.aboard.size()+i
-		var offset := Vector2(-s.facing*(.99+.79*(slot%5)),1.+.95*floorf(slot/5.)+.06*sin(4.*s.time+i))
-		var at := screen(s.pos+offset+s.sway)
+		var at := screen(s.thief.gas_position(s,i))
 		var level := roundi(lerpf(vial.get("previous",0),vial.amount,smoothstep(0.,Rush.Intake.PULSE,s.time-vial.get("filled_at",-1.))))
 		_sample(at,vial.color,15.*bubble_scale,level)
 		if bubble_scale>.9:

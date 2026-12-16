@@ -1,0 +1,168 @@
+extends GdUnitTestSuite
+
+const Rush = preload("res://arcade/rush.gd")
+const DT := 1./60.
+
+func room(planet := "Ocra") -> Rush:
+	var s := Rush.new(planet,73,71)
+	s.enemies.clear()
+	s.loot.clear()
+	s.pos = Vector2(16.5,Rush.HALF.y)
+	s.facing = 1.
+	return s
+
+func advance(s: Rush, frames: int) -> void:
+	for i in frames:
+		s.update_enemies(DT)
+
+func defeat(s: Rush, e: Dictionary) -> void:
+	for i in 3:
+		s.destroy(e)
+		if i<2:
+			advance(s,11)
+
+func test_visit_requires_cargo_a_nearby_wild_friend_or_a_special_level() -> void:
+	var s := room()
+	s._thief_visit(5.)
+	assert_array(s.enemies).is_empty()
+	s.friends[0].p = s.pos+Vector2.RIGHT
+	s._thief_visit(1.)
+	assert_int(s.enemies.size()).is_equal(1)
+	s._thief_visit(100.)
+	assert_int(s.enemies.size()).is_equal(1)
+	var n := room("Nox")
+	n._thief_visit(5.)
+	assert_int(n.enemies.size()).is_equal(1)
+	var c := room()
+	c.gas_cargo.append({"color":1,"amount":47})
+	c._thief_visit(5.)
+	advance(c,240)
+	assert_array(c.gas_cargo).is_empty()
+	assert_int(c.thief.cargo.get("amount",0)).is_equal(47)
+
+func test_each_pulse_counts_once_and_health_returns_after_a_pause() -> void:
+	var s := room()
+	s.aim = Vector2.RIGHT
+	var e := s.spawn_blob("thief",s.pos+Vector2(3,0))
+	s.lightning()
+	assert_float(e.wounds).is_equal(1.)
+	assert_float(s.fork_time).is_zero()
+	s.destroy(e)
+	assert_float(e.wounds).is_equal(1.)
+	advance(s,11)
+	s.destroy(e)
+	assert_float(s.thief.health(e)).is_equal_approx(1./3.,.001)
+	advance(s,77)
+	assert_float(s.thief.health(e)).is_between(.4,.9)
+	advance(s,50)
+	assert_float(e.wounds).is_zero()
+	defeat(s,e)
+	assert_array(s.enemies).is_empty()
+	assert_int(s.popped).is_equal(1)
+
+func test_stolen_friend_cannot_be_banked_or_duplicated_and_waits_for_room() -> void:
+	var s := room()
+	var f := s.friends[0]
+	f.p = s.pos+Vector2.LEFT
+	s.joined[f.kind] = 0
+	var e := s.spawn_blob("thief",f.p)
+	advance(s,1)
+	assert_bool(s.transporting(f.kind)).is_false()
+	assert_int(s.cargo_used()).is_zero()
+	s.pos = Rush.START
+	s.dock()
+	assert_bool(s.aboard.has(f.kind)).is_false()
+	defeat(s,e)
+	s.pos = s.thief.at
+	s.gas_cargo.append({"color":2,"amount":38})
+	s.thief.recover(s)
+	s.update_friends(DT)
+	assert_bool(s.thief.dropped).is_true()
+	assert_bool(s.joined.has(f.kind)).is_false()
+	s.gas_cargo.clear()
+	s.thief.recover(s)
+	assert_bool(s.transporting(f.kind)).is_true()
+	assert_bool(f.has("stolen")).is_false()
+	assert_dict(s.thief.cargo).is_empty()
+
+func test_steals_only_one_vial_and_returns_the_exact_partial_amount() -> void:
+	var s := room()
+	s.levels.cargo = 2
+	s.gas_cargo.append({"color":1,"amount":32})
+	s.gas_cargo.append({"color":2,"amount":87})
+	var e := s.spawn_blob("thief",s.thief.gas_position(s,1))
+	advance(s,20)
+	assert_int(s.gas_cargo.size()).is_equal(1)
+	assert_int(s.thief.cargo.amount).is_equal(87)
+	defeat(s,e)
+	s.pos = s.thief.at
+	s.thief.recover(s)
+	s.thief.recover(s)
+	assert_int(s.gas_cargo.size()).is_equal(2)
+	assert_int(s.gas_cargo[1].amount).is_equal(87)
+	assert_int(s.gas_cargo[1].color).is_equal(2)
+
+func test_death_returns_a_stolen_friend_to_its_habitat() -> void:
+	var s := room()
+	var f := s.friends[1]
+	f.p = s.pos+Vector2.LEFT
+	s.joined[f.kind] = 0
+	s.spawn_blob("thief",f.p)
+	advance(s,1)
+	s._lose_cargo()
+	assert_vector(f.p).is_equal(f.spawn)
+	assert_bool(f.has("stolen")).is_false()
+	assert_dict(s.thief.cargo).is_empty()
+	assert_int(s.lost_bubbles).is_equal(1)
+
+func test_escape_rounds_a_corner_and_replans_after_construction() -> void:
+	var s := room()
+	var start := Vector2(10.5,1.5)
+	for y in range(0,5):
+		s.world.cells[Vector2i(12,y)] = Rush.Burrow.STONE
+	s.thief.plan(s.world,start,Vector2(14.5,1.5),false)
+	assert_bool(s.thief.route.any(func(p): return p.y>5.)).is_true()
+	s.world.cells.erase(Vector2i(12,1))
+	s.world.cells.erase(Vector2i(12,2))
+	s.thief.plan(s.world,start,Vector2(14.5,1.5),false)
+	assert_int(s.thief.route.size()).is_equal(4)
+	s.world.cells[Vector2i(12,1)] = Rush.Burrow.STONE
+	s.thief.plan(s.world,start,Vector2(8.5,1.5),true)
+	assert_bool(s.thief.route.has(Vector2(12.5,1.5))).is_false()
+	assert_float(s.thief.route.back().distance_to(Vector2(8.5,1.5))).is_greater(5.)
+
+func test_three_real_ray_pulses_free_the_stolen_vial() -> void:
+	var s := room()
+	s.gas_cargo.append({"color":1,"amount":65})
+	var e := s.spawn_blob("thief",s.thief.gas_position(s,0))
+	advance(s,1)
+	for i in 3:
+		s.aim = s.pos.direction_to(e.p)
+		s.lightning()
+		if i<2:
+			assert_bool(s.enemies.has(e)).is_true()
+			for frame in 11:
+				s.tick(DT,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
+	assert_array(s.enemies).is_empty()
+	assert_bool(s.thief.dropped).is_true()
+	assert_int(s.thief.cargo.amount).is_equal(65)
+
+func test_cloak_ship_and_equipped_companions_are_safe() -> void:
+	var s := room("Nox")
+	s.belt.cloak = 2.
+	s._thief_visit(5.)
+	assert_array(s.enemies).is_empty()
+	s.belt.cloak = 0.
+	s.pos = Rush.START
+	s._thief_visit(5.)
+	assert_array(s.enemies).is_empty()
+	var f := s.friends[0]
+	s.joined[f.kind] = 0
+	s.aboard[f.kind] = true
+	s.squad.append(f.kind)
+	s.pos = Vector2(16.5,Rush.HALF.y)
+	f.p = s.pos+Vector2.RIGHT
+	s.spawn_blob("thief",f.p)
+	advance(s,2)
+	assert_dict(s.thief.cargo).is_empty()
+	assert_bool(s.aboard.has(f.kind)).is_true()

@@ -653,6 +653,9 @@ func consume() -> void:
 		hud.effect(e)
 		audio.cue(e.kind,s.time)
 		match e.kind:
+			"theft","freed","recovered":
+				hud.toast = {"theft":"Bolla rubata! Colpisci il Ladro tre volte di fila","freed":"Bolla libera! Avvicinati per riprenderla","recovered":"Bolla recuperata"}[e.kind]
+				hud.toast_time = 2.
 			"mode":
 				if e.value!=Rush.GAS+hud.advice.prepared-1:
 					hud.advice.prepared = 0
@@ -706,6 +709,8 @@ func consume() -> void:
 				shake = 0.17
 				if e.kind=="hurt":
 					hud.flash_damage(e.value)
+			"vanish":
+				enemies[e.value.index].hide()
 			"impact","pop","split":
 				shake = maxf(shake,0.065)
 				if e.kind!="impact":
@@ -764,10 +769,12 @@ func render_run(dt: float) -> void:
 		var f := s.friends[i]
 		var pet := pets[i]
 		var joined := s.joined.has(f.kind)
-		var cargo := s.transporting(f.kind)
+		var cargo := s.transporting(f.kind) or f.has("stolen")
 		pet.visible = onscreen(f.p) and (cargo or s.squad.has(f.kind) or (not joined and f.seen)) and not s.world.solid(f.p)
 		if pet.visible:
 			set_position_xy(pet,f.p)
+			if f.has("stolen"):
+				pet.position.z = 1.15
 			pet.scale = Vector3.ONE*(.37 if cargo else (.57 if joined else Rush.PET_SCALE))
 			var walking: bool = not joined and f.kind!="luccivola" and not (f.kind=="echofin" and s.world.wet(f.p))
 			var motion: Vector2 = Vector2.ZERO if cargo else (f.v if walking else (s.vel if joined else Vector2(2,0)))

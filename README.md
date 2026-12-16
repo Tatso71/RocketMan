@@ -28,13 +28,15 @@ Open **Cintura** at the ship lab to craft supplies for the three slots below the
 
 **Coral** blobs split into two smaller, faster blobs when hit. A pinched waist means another split is possible. Expect up to two fragments on Ocra and four on Viridia and Nox. You have 0.4 seconds to react after each split. One rushes along the floor, the other jumps high after a delay. Try the dry room behind the breccia to the left of Ocra’s first ladder. See the [blob design table](docs/design/ocra-blob.md).
 
-All blobs emerge from small, dark triangular holes in the cave wall. Each hole supports one family. After its defeat the opening rolls a new species and rest time. The same species can appear twice. Suspended holes over water or deep drops only release violet blobs. Initial patrols keep their designed species unless its weight is zero. When you are in sight, 3–8 metres away, a tiny blob squeezes out, inflates and bounces twice. You can hit it as soon as its body appears. It is harmless for that 1.5-second entrance. Block the hole with a blue cube, flood it or dig out the footing of a ground opening to prevent a birth.
+Resident blobs emerge from small, dark triangular holes in the cave wall. Each hole supports one family. After its defeat the opening rolls a new species and rest time. The same species can appear twice. Suspended holes over water or deep drops only release violet blobs. Initial patrols keep their designed species unless its weight is zero. When you are in sight, 3–8 metres away, a tiny blob squeezes out, inflates and bounces twice. You can hit it as soon as its body appears. It is harmless for that 1.5-second entrance. Block the hole with a blue cube, flood it or dig out the footing of a ground opening to prevent a birth.
 
 | Planet | Red | Green | Violet | Coral | Electric | Egg | Rest |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ocra | 45% | 25% | 15% | 10% | 0% | 5% | 12–16 s |
 | Viridia | 20% | 35% | 15% | 15% | 5% | 10% | 10–14 s |
 | Nox | 10% | 20% | 20% | 15% | 20% | 15% | 8–12 s |
+
+**Blob Ladro** is a masked visitor. One can appear while you carry a bubble, within 6 m of a visible wild creature, or anywhere on Nox outside the ship. It steals one trailing gas or animal bubble and looks for cover. Land three hits less than 0.85 s apart before its health bar refills. Pick up the released bubble by moving close with a free slot. Banked cargo and equipped companions are safe.
 
 **Blob Egg** patrols the surface to the right of the ship. Its spotted egg pops up slightly and arcs down when the blob bursts. The shell cracks on solid ground and releases Pepe, a black spider that runs along walls and ceilings. When its red eyes flare, dodge the leap. A bite costs ¼ heart. Pepe springs away and waits two seconds before preparing another attack. The blob drops any gem immediately. Defeat Pepe to earn the family's 75 points and start the hole's rest.
 

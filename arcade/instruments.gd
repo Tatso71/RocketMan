@@ -481,6 +481,10 @@ func guidance() -> void:
 	var placed: Array[Vector2] = []
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
 		return
+	if not s.thief.cargo.is_empty():
+		var prize := screen(s.thief.at)
+		if not Rect2(48,100,1184,490).has_point(prize):
+			_marker(prize,s.pos.distance_to(s.thief.at),"Bolla" if s.thief.dropped else "Ladro",Color("ff91ca"),placed)
 	if s.stain>0. and not s.washing:
 		var close := INF
 		var point := Vector2.ZERO

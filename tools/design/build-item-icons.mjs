@@ -147,6 +147,11 @@ add('blob_coral', 'Blob Corallo',
   p('M32 22V45M13 25L19 20M43 20L48 24', 'none', 'stroke="#ffe098" stroke-width="3"'));
 const shell = p('M32 12C21 12 11 35 18 46C26 58 47 53 48 39Q47 18 32 12Z','#fff2c8','stroke="#45d9cd"') +
   circle(27,38,3,'#36425a')+circle(36,28,2.6,'#36425a')+circle(38,43,2,'#36425a');
+add('blob_thief', 'Blob Ladro',
+  p('M5 43Q9 8 32 7Q56 8 59 43Q57 57 32 56Q7 57 5 43Z','#6a204e','stroke="#ff519e" stroke-width="4"') +
+  p('M10 24Q32 17 54 24L48 33L32 30L16 33Z','#120c25','stroke="none"') +
+  p('M17 25L27 27Q21 33 17 25M47 25L37 27Q43 33 47 25','#ffdc56','stroke="none"') +
+  '<circle cx="32" cy="43" r="9" stroke="#77ffff" fill="#2590ac"/>'+circle(29,40,2,'#fff'));
 add('blob_egg', 'Blob Egg', '<circle cx="32" cy="32" r="28" fill="#17576c" stroke="#35edda" stroke-width="4"/>'+shell);
 add('spider_egg', 'Uovo di Pepe', shell);
 add('spider_pepe', 'Pepe', p('M4 47L9 30L23 38M10 52L16 38L25 40M60 47L55 30L41 38M54 52L48 38L39 40','none','stroke="#574967" stroke-width="6"') +

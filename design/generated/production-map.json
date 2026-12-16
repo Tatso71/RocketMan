@@ -117,6 +117,15 @@
 			},
 			"warning_seconds": 1.5
 		},
+		"blob_thief": {
+			"heal_delay": 0.85,
+			"heal_time": 1.15,
+			"icon": "assets/ui/items/blob_thief.svg",
+			"levels": [
+				"Nox"
+			],
+			"range": 6.0
+		},
 		"blue_cube": {
 			"blue_cost": 1,
 			"icon": "assets/ui/items/blue_cube.svg",

@@ -251,4 +251,4 @@ func test_one_surface_hole_can_change_species_without_overwriting_its_neighbour(
 		assert_int(next.splits).is_equal(2 if expected=="coral" else 0)
 		assert_bool(s.world.blocked(next.p,Rush.Blobs.HALF[expected])).is_false()
 		seen[expected] = true
-	assert_int(seen.size()).is_equal(Rush.Blobs.NAMES.size())
+	assert_int(seen.size()).is_equal(Rush.Blobs.PROFILES.Nox.weights.size())

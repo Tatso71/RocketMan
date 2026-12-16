@@ -154,6 +154,7 @@ var events: Array[Dictionary] = []
 var changed: Array[Vector2i] = []
 var dug := 0
 var blobs := Blobs.new()
+var thief := Blobs.Thief.new()
 var popped := 0
 var gem_counts := {}
 
@@ -183,6 +184,7 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void
 		var e := spawn_blob(kind,at)
 		e.fissure.suspended = nest.kind=="violet"
 		e.fissure.origin = nest.hole
+	thief.slot = blobs.reserve(0)
 	for p in world.site.diamonds:
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
 
@@ -244,7 +246,9 @@ func convert_gas(color: int) -> bool:
 	return true
 
 func _lose_cargo() -> void:
-	lost_bubbles = cargo_used()
+	var lost_gas := thief.cargo.has("color")
+	thief.lose(self)
+	lost_bubbles = cargo_used()+int(lost_gas)
 	lost_crystals = risk_count()
 	gas_cargo.clear()
 	for f in friends:
@@ -389,7 +393,7 @@ func continue_exploring() -> void:
 
 func signals() -> Array[Dictionary]:
 	var show_lake := known_gates.is_empty() or lake_open()
-	var found := friends.filter(func(f): return not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
+	var found := friends.filter(func(f): return not f.has("stolen") and not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
 	found.sort_custom(func(a,b): return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
 	if levels.sonar<4 and found.size()>1:
 		found.resize(1)
@@ -406,6 +410,13 @@ func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dicti
 		"splits":depth,"generation":0,"grace":0.,
 		"fissure":source,"gem":Gems.roll(_gem_rng)}
 	enemies.append(e)
+	if kind=="thief":
+		e.wounds = 0.
+		e.heal = 0.
+		e.target = pos
+		thief.active = true
+		thief.rethink = 0.
+		thief.route.clear()
 	if kind=="electric":
 		e.flash = 0.
 	return e
@@ -529,7 +540,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	var drawing := mode==SUCTION and fire and not swimming and boost<=0. and not dash and not cube_target.is_finite()
 	intake.step(self,dt,drawing)
 	update_loot(dt)
+	thief.recover(self)
 	update_friends(dt)
+	_thief_visit(dt)
 	cargo_hint -= dt
 	update_suit(dt)
 	for hazard in hazards:
@@ -729,6 +742,8 @@ func cube_issue(cell: Vector2i) -> String:
 		return "Visuale bloccata"
 	if _overlaps_cell(cell,pos,HALF):
 		return "Spostati di una cella"
+	if thief.dropped and _overlaps_cell(cell,thief.at,Vector2(.3,.3)):
+		return "Bolla da recuperare"
 	for e in enemies:
 		if _overlaps_cell(cell,e.p,Blobs.half_size(e)):
 			return "Cella occupata"
@@ -799,7 +814,7 @@ func lightning() -> void:
 	if not victim.is_empty():
 		destroy(victim)
 		for next: Dictionary in enemies:
-			if next.grace>0.:
+			if next.index==victim.index or next.grace>0.:
 				continue
 			if endpoint.distance_to(next.p)<3.15 and world.clear_path(endpoint,next.p) and world.clear_path(pos,next.p):
 				fork = next.p
@@ -876,6 +891,9 @@ func drop(p: Vector2, amount: int, kind := "blue") -> void:
 func destroy(e: Dictionary) -> void:
 	if e.grace>0. or not enemies.has(e):
 		return
+	if e.kind=="thief" and not thief.hit(e):
+		emit("thief_hit",e.p)
+		return
 	enemies.erase(e)
 	if e.splits>0:
 		enemies.append_array(blobs.divide(e,world,_gem_rng.randi_range(0,1)))
@@ -886,7 +904,10 @@ func destroy(e: Dictionary) -> void:
 		enemies.append(Spider.drop(e))
 	elif e.generation==0 or not enemies.any(func(other): return other.family==e.family):
 		popped += 1
-		blobs.rest(e.fissure,world)
+		if e.kind=="thief":
+			thief.release(self,e)
+		else:
+			blobs.rest(e.fissure,world)
 		score += Blobs.POINTS
 	if not e.gem.is_empty():
 		drop(e.p,1,e.gem)
@@ -974,9 +995,9 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 	if not heart_bonus.is_empty():
 		wave.scatter(heart_bonus)
 	for e in enemies:
-		wave.displace(e,1.45 if force==Wave.BURST else 1.,e.kind!="violet")
+		wave.displace(e,1.45 if force==Wave.BURST else 1.,e.kind not in ["violet","thief"])
 	for f in friends:
-		if joined.has(f.kind):
+		if joined.has(f.kind) or f.has("stolen"):
 			continue
 		var flying: bool = f.kind=="luccivola"
 		var swimming_now: bool = f.kind=="echofin" and world.wet(f.p)
@@ -1255,6 +1276,8 @@ func update_friends(dt: float) -> void:
 	_visit_gates()
 	var cargo := 0
 	for f: Dictionary in friends:
+		if f.has("stolen"):
+			continue
 		if joined.has(f.kind):
 			var index := squad.find(f.kind)
 			var offset: Vector2
@@ -1333,6 +1356,31 @@ func _full_hint() -> void:
 		emit("full",pos)
 		cargo_hint = 2.
 
+# A visiting thief uses a dedicated slot and does not replace a resident family.
+func _thief_visit(dt: float) -> void:
+	if thief.active or thief.dropped:
+		return
+	thief.delay -= dt
+	if thief.delay>0.:
+		return
+	thief.delay = 1.
+	if not thief.eligible(self):
+		return
+	for side in [-facing,facing]:
+		for offset in [1,0,2,-1,-2]:
+			var p := pos.floor()+Vector2(side*5+.5,offset+.5)
+			if not thief._open(world,p) or not world.clear_path(pos,p):
+				continue
+			if enemies.any(func(other): return other.p.distance_to(p)<1.1):
+				continue
+			var source := Blobs.Fissure.new("thief",p,thief.slot)
+			source.suspended = true
+			var e := spawn_blob("thief",p,source)
+			e.birth = {"seconds":0.}
+			blobs.advance_birth(self,e,Blobs.FIRST_VISIBLE)
+			emit("stir",p)
+			return
+
 func update_enemies(dt: float) -> void:
 	for e: Dictionary in enemies.duplicate():
 		if e.has("birth"):
@@ -1344,7 +1392,11 @@ func update_enemies(dt: float) -> void:
 			e.p = world.slide(e.p,drift,Blobs.HALF.violet)
 		if e.has("push"):
 			Wave.drift(e,world,Blobs.half_size(e),dt)
-		if e.has("stage"):
+		if e.kind=="thief":
+			thief.step(self,e,dt)
+			if not thief.active:
+				continue
+		elif e.has("stage"):
 			Spider.step(e,self,dt)
 		else:
 			blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
@@ -1366,6 +1418,8 @@ func update_enemies(dt: float) -> void:
 				vel.y = 10.8
 				squash = -0.7
 			else:
+				if e.kind=="thief":
+					continue
 				if e.has("stage"):
 					if e.stage=="pounce":
 						Spider.retreat(e,pos)

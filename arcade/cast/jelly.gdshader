@@ -70,6 +70,14 @@ void fragment() {
 		}
 		jelly += vec3(1.,.79,.44)*separating*.54;
 	}
+	if (shape == 6) {
+		// Dark eye mask and pointed sides leave the belly clear for the loot.
+		vec2 q = vec2(abs(n.x),n.y-.42);
+		float mask = length(vec2(q.x*.98,(q.y-.12*q.x)*4.));
+		jelly = mix(jelly,vec3(.055,.024,.105),1.-smoothstep(.77,.85,mask));
+		float eye = length((q-vec2(.31,.035))*vec2(.75,1.5));
+		jelly = mix(jelly,vec3(1.,.86,.34),1.-smoothstep(.085,.12,eye));
+	}
 	// The slow current identifies a blob with no collectible gem.
 	if (empty_core) {
 		float radius = length(n.xy);

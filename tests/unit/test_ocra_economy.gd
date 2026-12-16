@@ -12,7 +12,7 @@ func test_each_species_uses_the_same_inverse_rarity_draw() -> void:
 	var counts := {}
 	var first := []
 	for kind in Rush.Blobs.NAMES:
-		var source: Rush.Blobs.Fissure = s.enemies.filter(func(e): return e.kind==kind)[0].fissure
+		var source: Rush.Blobs.Fissure = s.blobs.fissures[0]
 		var sequence := []
 		s._gem_rng.seed = 735
 		for i in 200:
