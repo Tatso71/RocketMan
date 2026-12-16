@@ -71,6 +71,14 @@ void fragment() {
 		jelly += vec3(1.,.79,.44)*separating*.54;
 	}
 	if (shape == 6) {
+		// Shed little cells from the rim inward, keeping the eyes until late.
+		if (charge > .27) {
+			vec2 cell = floor(n.xy * 9.);
+			float noise = fract(sin(dot(cell,vec2(12.9898,78.233))) * 43758.5453);
+			float life = .53*noise + .47*n.z - smoothstep(.27,.98,charge);
+			if (life < 0.) { discard; }
+			jelly = mix(jelly,vec3(1.,.79,.97),1.-smoothstep(.0,.11,life));
+		}
 		// Dark eye mask and pointed sides leave the belly clear for the loot.
 		vec2 q = vec2(abs(n.x),n.y-.42);
 		float mask = length(vec2(q.x*.98,(q.y-.12*q.x)*4.));

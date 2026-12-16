@@ -36,7 +36,7 @@ Resident blobs emerge from small, dark triangular holes in the cave wall. Each h
 | Viridia | 20% | 35% | 15% | 15% | 5% | 10% | 10–14 s |
 | Nox | 10% | 20% | 20% | 15% | 20% | 15% | 8–12 s |
 
-**Blob Ladro** is a masked visitor. One can appear while you carry a bubble, within 6 m of a visible wild creature, or anywhere on Nox outside the ship. It steals one trailing gas or animal bubble and looks for cover. Land three hits less than 0.85 s apart before its health bar refills. Pick up the released bubble by moving close with a free slot. Banked cargo and equipped companions are safe.
+**Blob Ladro** is a masked visitor. One can appear while you carry a bubble, within 6 m of a visible wild creature, or anywhere on Nox outside the ship. A pink ring warns you before an empty thief teleports behind you. Turn around during the warning to cancel the jump. It steals one trailing gas or animal bubble and looks for cover. Land three hits less than 0.85 s apart before its health bar refills. Pick up the released bubble by moving close with a free slot. Banked cargo and equipped companions are safe.
 
 **Blob Egg** patrols the surface to the right of the ship. Its spotted egg pops up slightly and arcs down when the blob bursts. The shell cracks on solid ground and releases Pepe, a black spider that runs along walls and ceilings. When its red eyes flare, dodge the leap. A bite costs ¼ heart. Pepe springs away and waits two seconds before preparing another attack. The blob drops any gem immediately. Defeat Pepe to earn the family's 75 points and start the hole's rest.
 

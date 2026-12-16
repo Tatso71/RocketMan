@@ -67,13 +67,17 @@ func test_stolen_friend_cannot_be_banked_or_duplicated_and_waits_for_room() -> v
 	s.joined[f.kind] = 0
 	var e := s.spawn_blob("thief",f.p)
 	advance(s,1)
+	assert_vector(f.p).is_equal(s.thief.at)
+	assert_float(f.p.y).is_less(e.p.y)
 	assert_bool(s.transporting(f.kind)).is_false()
 	assert_int(s.cargo_used()).is_zero()
 	s.pos = Rush.START
 	s.dock()
 	assert_bool(s.aboard.has(f.kind)).is_false()
 	defeat(s,e)
+	assert_vector(s.thief.at).is_equal(e.p)
 	s.pos = s.thief.at
+	assert_vector(f.p).is_equal(e.p)
 	s.gas_cargo.append({"color":2,"amount":38})
 	s.thief.recover(s)
 	s.update_friends(DT)
@@ -94,7 +98,9 @@ func test_steals_only_one_vial_and_returns_the_exact_partial_amount() -> void:
 	advance(s,20)
 	assert_int(s.gas_cargo.size()).is_equal(1)
 	assert_int(s.thief.cargo.amount).is_equal(87)
+	assert_float(s.thief.at.y).is_less(e.p.y)
 	defeat(s,e)
+	assert_vector(s.thief.at).is_equal(e.p)
 	s.pos = s.thief.at
 	s.thief.recover(s)
 	s.thief.recover(s)
@@ -166,3 +172,46 @@ func test_cloak_ship_and_equipped_companions_are_safe() -> void:
 	advance(s,2)
 	assert_dict(s.thief.cargo).is_empty()
 	assert_bool(s.aboard.has(f.kind)).is_true()
+
+func test_blink_warns_then_lands_behind_and_never_repeats_with_loot() -> void:
+	for facing in [-1.,1.]:
+		var s := room()
+		s.facing = facing
+		s.gas_cargo.append({"color":1,"amount":65})
+		s.gas_cargo.append({"color":2,"amount":40})
+		var e := s.spawn_blob("thief",s.pos+Vector2(5.*facing,0))
+		advance(s,20)
+		assert_float(e.charge).is_greater(0.)
+		assert_float((e.p.x-s.pos.x)*facing).is_greater(0.)
+		advance(s,22)
+		assert_float((e.p.x-s.pos.x)*facing).is_less(0.)
+		assert_float(e.arrival).is_greater(0.)
+		assert_int(s.events.filter(func(a): return a.kind=="blink_pop").size()).is_equal(1)
+		assert_dict(s.thief.cargo).is_empty()
+		advance(s,24)
+		assert_int(s.gas_cargo.size()).is_equal(1)
+		for i in 360:
+			var before: Vector2 = e.p
+			advance(s,1)
+			assert_float(e.p.distance_to(before)).is_less(.081)
+			assert_float(e.charge).is_zero()
+		assert_int(s.gas_cargo.size()).is_equal(1)
+
+func test_blink_rechecks_destination_and_target_during_warning() -> void:
+	for reason in ["turn","block","cloak","empty","ship"]:
+		var s := room()
+		s.gas_cargo.append({"color":1,"amount":65})
+		var e := s.spawn_blob("thief",s.pos+Vector2(5,0))
+		advance(s,30)
+		assert_float(e.charge).is_greater(0.)
+		match reason:
+			"turn": s.facing = -1.
+			"block": s.world.cells[Vector2i((s.pos+e.blink_offset).floor())] = Rush.Burrow.STONE
+			"cloak": s.belt.cloak = 1.
+			"empty": s.gas_cargo.clear()
+			"ship": s.pos = Rush.START
+		advance(s,1)
+		assert_float(e.charge).is_zero()
+		assert_float(e.arrival).is_zero()
+		assert_bool(s.events.any(func(a): return a.kind=="blink_pop")).is_false()
+		assert_dict(s.thief.cargo).is_empty()

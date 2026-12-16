@@ -134,6 +134,9 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"blink_pop":
+			flashes.append({"p":e.p,"r":.92,"u":0.,"color":Color("ff9be1"),"speed":4.6,"bounce":true})
+			spray(e.p,12,Color("ff8acf"),4.6,3.,false)
 		"hatch":
 			spray(e.p,12,Color("fff4cc"),3.7,6.,true)
 		"crumble":
@@ -393,6 +396,31 @@ func _spider(p: Vector2, e: Dictionary) -> void:
 		disc(eye,3.55+.4*e.charge,eyes)
 		disc(eye+right*side*5.6,1.35,eyes)
 
+func _blink_warning(e: Dictionary) -> void:
+	var portal := screen(s.pos+e.blink_offset)
+	var u: float = e.charge
+	var pink := Color("ff69be",minf(1.,u*3.))
+	halo(portal,36.,Color(pink,.45*u))
+	for i in 3:
+		var a: float = s.time*9.+i*TAU/3.
+		stroke_arc(portal,30.-9.*u,a,a+1.6,12,pink,2.)
+		sparkle(portal+Vector2.from_angle(a)*(30.-9.*u),4.,pink)
+	# Drive the fragments from the charge so a cancelled jump leaves no residue.
+	if u<.27:
+		return
+	var origin := screen(e.p)
+	for i in 32:
+		var age := clampf((u-.27-.42*float(i%11)/10.)/.31,0.,1.)
+		var size := sin(PI*age)*(2.+i%3)
+		if size<.1:
+			continue
+		var dir := Vector2.from_angle(i*2.4+age*.48)
+		var p := origin+dir*(18.+age*(18.+i%5*4.))
+		var c := Color("ff73c9") if i%3 else Color("fff3fa")
+		var v := dir.rotated(age*4.)*size
+		var w := v.orthogonal()*.7
+		fill_shape([p-v,p+w,p+v,p-w],c)
+
 func _blob_details() -> void:
 	for h: Dictionary in s.blobs.hazards:
 		var p := screen(h.p)
@@ -422,6 +450,8 @@ func _blob_details() -> void:
 			stroke_arc(prize,21.+2.*sin(s.time*6.),0.,TAU,32,HONEY,2.)
 	for e: Dictionary in s.enemies:
 		if e.kind=="thief":
+			if e.charge>0.:
+				_blink_warning(e)
 			if e.wounds>0.:
 				var left := screen(e.p)-Vector2(22,37)
 				segment(left-Vector2(2,0),left+Vector2(46,0),Color("120c25"),9.)

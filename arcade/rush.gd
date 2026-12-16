@@ -411,6 +411,8 @@ func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dicti
 		"fissure":source,"gem":Gems.roll(_gem_rng)}
 	enemies.append(e)
 	if kind=="thief":
+		e.blink_offset = Vector2.ZERO
+		e.arrival = 0.
 		e.wounds = 0.
 		e.heal = 0.
 		e.target = pos

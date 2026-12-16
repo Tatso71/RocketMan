@@ -24,6 +24,8 @@ L’esploratore ha tre cuori divisi in quarti. Il Ladro ruba senza ferire. L’u
 
 Il Ladro è un visitatore separato dalle famiglie delle tane. Può arrivare se trasporti almeno una bolla, se una creatura selvatica è in vista entro 6 m oppure se esplori Nox. Il portello e il mantello impediscono nuovi arrivi. Compare un solo Ladro alla volta, con lo stesso preavviso degli altri blob.
 
+A pancia vuota insegue le bolle a 4,6 m/s. Se ha una bolla da raggiungere può teletrasportarsi alle tue spalle. Un anello rosa indica l’arrivo per 0,45 s. Se ti giri, attivi il mantello, raggiungi la nave o blocchi l’arrivo, il salto si annulla. Dopo il salto deve aspettare 0,3 s prima di rubare e 5 s prima di saltare ancora. Con il bottino fugge a 4,8 m/s senza teletrasporto.
+
 Quando raggiunge una bolla a distanza di presa, il Ladro la ingloba. Conserva la creatura o la quantità esatta di gas, anche per un campione parziale. Compagni equipaggiati e carico depositato sono al sicuro. Ogni 0,32 s cerca una via di fuga fra i passaggi asciutti, favorendo svolte al riparo e gallerie con più uscite. Il segnalatore indica il bottino fuori schermo.
 
 La barra sopra la testa perde un terzo a colpo. Dopo 0,85 s senza colpi la barra diventa turchese e si riempie in 1,15 s. Un nuovo colpo interrompe la cura. Tieni il raggio puntato su di lui per tre impulsi consecutivi.

@@ -42,7 +42,7 @@ func pose(t: float, e: Dictionary) -> void:
 		position = Vector3(e.p.x,e.p.y,e.birth.depth)
 		rotation.z = e.birth.tilt
 		jelly.set_shader_parameter("clock",t)
-		jelly.set_shader_parameter("charge",e.birth.squash*3.)
+		jelly.set_shader_parameter("charge",0. if species=="thief" else e.birth.squash*3.)
 		return
 	var phase: float = t+e.phase
 	var motion: Vector2 = e.v+e.get("push",Vector2.ZERO)
@@ -54,4 +54,13 @@ func pose(t: float, e: Dictionary) -> void:
 	if e.kind!="violet" and e.v.y==0.:
 		position.y += scale.y*.46-half.y
 	jelly.set_shader_parameter("clock",phase)
+	if species=="thief":
+		if e.charge>0.:
+			var shake: float = e.charge*TAU*(5.+2.*e.charge)
+			position.x += .12*sin(shake)*smoothstep(0.,.55,e.charge)
+			position.y += .045*sin(shake*1.25)*e.charge
+		elif e.arrival>0.:
+			var u: float = 1.-e.arrival/Blobs.Thief.ARRIVAL
+			var pop := .05+1.12*smoothstep(0.,.23,u)-.23*smoothstep(.23,.52,u)+.06*smoothstep(.52,.9,u)
+			scale *= pop
 	jelly.set_shader_parameter("charge",e.charge)

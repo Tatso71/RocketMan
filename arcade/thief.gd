@@ -1,9 +1,13 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
+const BELLY := Vector2(0,-.13)
 const HALF := Vector2(.42,.42)
 const LEVELS := ["Nox"]
 const RANGE := 6.
+const BLINK_WARNING := .45
+const BLINK_COOLDOWN := 5.
+const ARRIVAL := .3
 const HEAL_DELAY := .85
 const HEAL_TIME := 1.15
 const DIRS := [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.UP,Vector2i.DOWN]
@@ -50,7 +54,7 @@ func _take(s, e: Dictionary) -> void:
 			item = f
 			target = f.p
 	e.target = target
-	if nearest>.72 or not s.world.clear_path(e.p,target):
+	if e.arrival>0. or nearest>.72 or not s.world.clear_path(e.p,target):
 		return
 	if item.is_empty():
 		cargo = s.gas_cargo.pop_at(index)
@@ -59,17 +63,18 @@ func _take(s, e: Dictionary) -> void:
 		s.joined.erase(item.kind)
 		item.stolen = true
 		item.erase("push")
-	at = e.p
+	_position_cargo(e.p+BELLY)
 	rethink = 0.
 	s.emit("theft",at)
 
 func release(s, e: Dictionary) -> void:
+	e.charge = 0.
 	active = false
 	delay = 22.
 	route.clear()
 	if not cargo.is_empty():
 		dropped = true
-		at = e.p
+		_position_cargo(e.p)
 		s.emit("freed",at)
 
 func recover(s) -> void:
@@ -158,12 +163,41 @@ func plan(world: Burrow, start: Vector2, target: Vector2, fleeing: bool) -> void
 		if absf(turn.cross(start-centre))>.05:
 			route.push_front(centre)
 
+# The warning travels with the player but stays on the announced side.
+func _blink(s, e: Dictionary, dt: float) -> bool:
+	if e.wait>0. or e.target==s.pos:
+		return false
+	if e.charge==0.:
+		if e.p.distance_to(e.target)<2.4 or e.p.distance_to(s.pos)>9.:
+			return false
+		e.blink_offset = Vector2(-1.85*s.facing,.85)
+	var dest: Vector2 = s.pos+e.blink_offset
+	if (e.blink_offset.x*s.facing>=0. or not _open(s.world,dest)
+		or not s.world.clear_path(s.pos,dest)
+		or s.enemies.any(func(other): return other.index!=e.index and other.p.distance_to(dest)<.9)):
+		e.charge = 0.
+		e.wait = .6
+		return false
+	e.charge += dt/BLINK_WARNING
+	if e.charge>=1.:
+		e.p = dest
+		e.erase("push")
+		e.charge = 0.
+		e.wait = BLINK_COOLDOWN
+		e.arrival = ARRIVAL
+		s.emit("blink_pop",dest)
+		route.clear()
+		rethink = 0.
+	return true
+
 func step(s, e: Dictionary, dt: float) -> void:
 	e.grace = maxf(0.,e.grace-dt)
 	if e.wounds>0.:
 		e.heal += dt
 		if e.heal>=HEAL_DELAY+HEAL_TIME:
 			e.wounds = 0.
+	e.wait = maxf(0.,e.wait-dt)
+	e.arrival = maxf(0.,e.arrival-dt)
 	var fleeing := not cargo.is_empty()
 	if not fleeing and s.pos.distance_to(e.p)>16.:
 		s.enemies.erase(e)
@@ -174,7 +208,11 @@ func step(s, e: Dictionary, dt: float) -> void:
 		_take(s,e)
 		fleeing = not cargo.is_empty()
 	elif not fleeing:
+		e.charge = 0.
 		return
+	if not fleeing and _blink(s,e,dt):
+		return
+	e.charge = 0.
 	if not fleeing and s.cargo_used()==0 and e.p.distance_to(s.pos)<2.5:
 		return
 	var target: Vector2 = s.pos if fleeing else e.target
@@ -187,7 +225,7 @@ func step(s, e: Dictionary, dt: float) -> void:
 		goal = route[0]
 	elif not fleeing and e.p.distance_to(target)<1.5:
 		goal = target
-	var next: Vector2 = e.p.move_toward(goal,dt*(4.4 if fleeing else 3.3))
+	var next: Vector2 = e.p.move_toward(goal,dt*(4.8 if fleeing else 4.6))
 	if _open(s.world,next):
 		e.p = next
 		if not route.is_empty() and e.p.is_equal_approx(goal):
@@ -195,9 +233,12 @@ func step(s, e: Dictionary, dt: float) -> void:
 	else:
 		rethink = 0.
 	if fleeing:
-		at = e.p
-		if cargo.has("kind"):
-			cargo.p = at
+		_position_cargo(e.p+BELLY)
+
+func _position_cargo(point: Vector2) -> void:
+	at = point
+	if cargo.has("kind"):
+		cargo.p = at
 
 func remaining_damage(e: Dictionary) -> float:
 	return e.wounds*(1.-clampf((e.heal-HEAL_DELAY)/HEAL_TIME,0.,1.))
