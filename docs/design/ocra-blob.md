@@ -38,7 +38,7 @@ Alla sconfitta la bolla resta sospesa e cerchiata d’oro. Avvicinati con uno sp
 
 Segui la superficie verso destra fino a x = 11 m. Colpisci il Blob Egg durante un salto. L’eventuale gemma cade subito. L’uovo sale di circa 18 cm e si sposta appena di lato. Un soffitto basso interrompe la salita senza rompere il guscio. L’uovo attraversa l’acqua e si rompe sul primo appoggio solido, anche su un cubo. Per 0,4 s dopo la schiusa Pepe è innocuo e invulnerabile.
 
-Pepe è un ragnetto nero e peloso, con otto zampe e occhi rossi senza pupille. Corre a 5,2 m/s lungo il profilo dei blocchi, gira sugli spigoli e cammina a testa in giù. Se scavi il suo appoggio, cade. Entro 4,6 m e con visuale libera fissa il punto di arrivo. Gli occhi diventano più luminosi per 0,35 s. Spostati dopo il segnale per schivare il balzo.
+Pepe è un ragnetto nero e peloso, con otto zampe e occhi rossi senza pupille. Corre a 5,2 m/s lungo il profilo dei blocchi, gira sugli spigoli e cammina a testa in giù. Se scavi il suo appoggio, cade. Quando la roccia ti separa da Pepe, il ragno esplora i due versi lungo la superficie fino a 24 m per lato e sceglie la strada più corta per raggiungere un punto di attacco. Se non trova un passaggio, si ferma e ricontrolla ogni 0,45 s. Entro 4,6 m, con visuale e traiettoria libere, fissa il punto di arrivo. Gli occhi diventano più luminosi per 0,35 s. Spostati dopo il segnale per schivare il balzo.
 
 Solo il morso in volo costa ¼ di cuore. Pepe rimbalza via, cerca di mantenere 3 m di distanza e aspetta 2 s prima di preparare un altro salto. Puoi colpirlo con il raggio, schiacciarlo o attraversarlo in scatto. La tana resta occupata fino alla sua sconfitta, che vale 75 punti.
 

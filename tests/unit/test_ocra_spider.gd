@@ -98,3 +98,53 @@ func test_spider_wraps_around_an_isolated_block() -> void:
 		assert_bool(s.world.blocked(e.p,Spider.HALF)).is_false()
 	assert_bool(normals.has_all([Spider.UP,Vector2.RIGHT,-Spider.UP,Vector2.LEFT])).is_true()
 	assert_bool(normals.has(Vector2.ZERO)).is_false()
+
+# One metre of rock separates Pepe from a tunnel with a shaft at either end.
+func tunnel() -> Rush:
+	var s := room()
+	advance(s,45)
+	for x in range(3,19):
+		for y in range(-4,0):
+			s.world.cells[Vector2i(x,y)] = s.world.DIRT
+			if y<-1 and x>3 and x<18:
+				s.world.cells.erase(Vector2i(x,y))
+	s.pos = Vector2(11.5,-3.+Rush.HALF.y)
+	var e := s.enemies[0]
+	e.p = Vector2(11.5,Spider.HALF.y)
+	e.grace = 0.
+	return s
+
+func test_pepe_takes_the_shorter_shaft_on_either_side_then_bites() -> void:
+	for side in [-1,1]:
+		var s := tunnel()
+		var e := s.enemies[0]
+		e.dir = -side
+		s.world.cells.erase(Vector2i(11+side*3,-1))
+		s.world.cells.erase(Vector2i(11-side*5,-1))
+		var reached_shaft := false
+		var warned := false
+		for i in 180:
+			advance(s,1)
+			assert_bool(s.world.blocked(e.p,Spider.HALF)).is_false()
+			if not reached_shaft:
+				assert_float((e.p.x-s.pos.x)*side).is_greater(-.01)
+				reached_shaft = e.p.y<0.
+			if e.charge>0.:
+				warned = true
+				assert_bool(s.world.clear_path(e.p,s.pos)).is_true()
+			if s.hearts<3.:
+				break
+		assert_bool(reached_shaft).is_true()
+		assert_bool(warned).is_true()
+		assert_float(s.hearts).is_equal(2.75)
+
+func test_pepe_waits_at_a_sealed_tunnel_then_finds_a_new_opening() -> void:
+	var s := tunnel()
+	var e := s.enemies[0]
+	var start: Vector2 = e.p
+	advance(s,90)
+	assert_vector(e.p).is_equal(start)
+	assert_float(e.stride).is_zero()
+	s.world.cells.erase(Vector2i(15,-1))
+	advance(s,180)
+	assert_float(s.hearts).is_equal(2.75)
