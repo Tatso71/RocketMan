@@ -2,9 +2,11 @@ extends Node
 ## One running expedition, interrupted only at safe story cues.
 const Text = preload("res://arcade/story/text.gd")
 const PLAY := preload("res://arcade/ocra.tscn")
+const DEPARTURE := &"ocra_takeoff"
 # Ordered catalogue for story cues and the editor's scene picker.
 var scenes := {
-	&"prologue": {"title": &"CUTSCENE_PROLOGUE","script": preload("res://arcade/story/prologue.gd")}
+	&"prologue": {"title": &"CUTSCENE_PROLOGUE","script": preload("res://arcade/story/prologue.gd")},
+	DEPARTURE: {"title": &"CUTSCENE_TAKEOFF","script": preload("res://arcade/story/departure.gd")}
 }
 enum Track { STORY, GAME }
 var track := Track.GAME
@@ -13,6 +15,7 @@ var active_scene: StringName
 var completed := {}
 var pending: Array[StringName] = []
 var game_root := Node.new()
+var choosing_route := false
 var editing := false
 var editor_minimized := false
 var editor_clips := {}
@@ -102,7 +105,7 @@ func _select_scene(id: StringName) -> void:
 	_open_editor()
 
 func request_story(id: StringName) -> bool:
-	if not scenes.has(id) or completed.has(id) or pending.has(id):
+	if id==DEPARTURE or not scenes.has(id) or completed.has(id) or pending.has(id):
 		return false
 	pending.append(id)
 	return true
@@ -139,14 +142,33 @@ func _suspend_game(game) -> void:
 	game.queued.clear()
 	game.wait_fire_release = true
 
+func _depart_ocra() -> void:
+	if track!=Track.GAME or not game_root.get_child_count():
+		return
+	var game = game_root.get_child(0)
+	if game.hud.page!="training_ship" or not game.hud.tutorial.battery_charged:
+		return
+	_suspend_game(game)
+	choosing_route = true
+	_open_scene(DEPARTURE)
+	clip.route_confirmed.connect(_fly_to_destination,CONNECT_DEFERRED)
+
+func _fly_to_destination(planet: String) -> void:
+	if not choosing_route or not clip.showing_chart:
+		return
+	choosing_route = false
+	resume_game(true)
+	game_root.get_child(0).restart(planet)
+
 func _open_scene(id: StringName) -> void:
 	track = Track.STORY
 	active_scene = id
 	var opened: CanvasLayer = scenes[id].script.new()
 	clip = opened
-	opened.finished.connect(func():
-		if opened==clip and not editing:
-			resume_game())
+	if opened.has_signal("finished"):
+		opened.finished.connect(func():
+			if opened==clip and not editing:
+				resume_game())
 	if opened.has_signal("game_requested"):
 		opened.game_requested.connect(func():
 			if opened==clip:
@@ -171,6 +193,7 @@ func resume_game(skipped := false) -> void:
 	if not game_root.get_child_count():
 		var first = PLAY.instantiate()
 		first.training_requested = true
+		first.depart_ocra = _depart_ocra
 		if not skipped:
 			first.landing_left = first.LANDING_SECONDS
 		game_root.add_child(first)
@@ -184,6 +207,11 @@ func resume_game(skipped := false) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
+		return
+	if choosing_route:
+		if event is InputEventKey and event.keycode==KEY_ESCAPE:
+			clip.show_chart()
+			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.keycode==KEY_K:
 		if editing:

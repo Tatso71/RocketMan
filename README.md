@@ -2,7 +2,7 @@
 
 ## RocketMan arcade · Tempesta elettrica
 
-F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra, where Robbie guides the first training expedition. Space, Esc, Enter or A/Start on the controller skip the scene. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
+F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra, where Robbie guides the first training expedition. Space, Esc, Enter or A/Start on the controller skip the prologue. After charging the battery on Ocra, choose **Decolla da Ocra** aboard the ship. The ascent opens the stellar map. Select and confirm Viridia to travel there. Esc during the ascent opens the map immediately. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
 
 Press **Esc** during a cutscene to skip straight to the game. The **Cutscene** button in the editor lists the registered scenes.
 
@@ -14,7 +14,7 @@ Open **Esc → Cambia pianeta → Carta stellare** to simulate repeatable jumps.
 
 Browse the [interactive arcade design guide](docs/design/arcade.html) for the atlas, companions, tools and blob tactics.
 
-Start on Ocra or choose **Esc → Cambia pianeta** for the spore forest of Viridia or the flooded depths of Nox. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. Each planet has a different layout, with three hidden animals and a sealed lake. The gold Biosonar pulse marks a search area for species already in the album. Get close with a clear line of sight to spot an animal. Follow Luccivola's trail when it flees.
+In the arcade sandbox, start on Ocra or choose **Esc → Cambia pianeta** for the spore forest of Viridia or the flooded depths of Nox. Each expedition begins with the astronaut stepping out of the lander. Blobs wait for your first action. Press **↓** to climb down the ladder or walk along the surface. Each planet has a different layout, with three hidden animals and a sealed lake. The gold Biosonar pulse marks a search area for species already in the album. Get close with a clear line of sight to spot an animal. Follow Luccivola's trail when it flees.
 
 [Cave contours](arcade/caverns.gd) follow the digging grid. Look for stepped chambers on Ocra, paired vaults on Viridia and jagged shafts with submerged pockets on Nox. The layout stays the same on each visit to a planet. The landing shaft and the two lake entrances have protected clearance.
 

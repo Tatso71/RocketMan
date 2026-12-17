@@ -67,5 +67,15 @@ messages = {
 &"MAP_SHORT": &"%d g.l.",
 &"MAP_HERE": &"SEI QUI",
 &"MAP_HINT": &"Ricarica completa a ogni scalo   •   Salti illimitati",
-&"MAP_OPEN": &"Carta stellare   ·   Simula rotta"
+&"MAP_OPEN": &"Carta stellare   ·   Simula rotta",
+&"CUTSCENE_TAKEOFF": &"Decollo da Ocra",
+&"TRAINING_TAKEOFF": &"Decolla da Ocra",
+&"MAP_DEPARTURE": &"Prima destinazione",
+&"MAP_ROUTE_DISTANCE": &"Distanza · %d giorni luce",
+&"MAP_ROUTE_SELECTED": &"Rotta selezionata",
+&"MAP_SELECT_VIRIDIA": &"Seleziona Viridia",
+&"MAP_DEPART_VIRIDIA": &"Parti per Viridia",
+&"MAP_PREVIEW": &"Anteprima della rotta",
+&"DEPARTURE_PLAY": &"▶ Riproduci",
+&"DEPARTURE_PAUSE": &"Ⅱ Pausa"
 }

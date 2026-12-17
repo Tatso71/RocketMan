@@ -20,6 +20,7 @@ const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
 var destination := "Ocra"
 var training_requested := false
 var ocra_departed := false
+var depart_ocra: Callable
 var s: Rush
 var camera := Camera3D.new()
 var center := Rush.START+Vector2(.65,1.10)
@@ -391,7 +392,10 @@ func select(index: int) -> void:
 		if index==0:
 			_start_passage(false)
 		elif index==1 and hud.tutorial.battery_charged:
-			restart("Viridia")
+			if depart_ocra.is_valid():
+				depart_ocra.call_deferred()
+			else:
+				restart("Viridia")
 		return
 	if hud.page=="belt":
 		if index==0:
@@ -511,7 +515,7 @@ func select(index: int) -> void:
 			_start_passage(false)
 
 func restart(planet := destination) -> void:
-	if ocra_departed and planet=="Ocra":
+	if ocra_departed and planet!=destination:
 		return
 	if hud.tutorial and planet!="Ocra" and not hud.tutorial.battery_charged:
 		return
@@ -521,6 +525,7 @@ func restart(planet := destination) -> void:
 	active = false
 	var next = load("res://arcade/ocra.tscn").instantiate()
 	next.destination = planet
+	next.depart_ocra = depart_ocra
 	next.ocra_departed = ocra_departed or (hud.tutorial!=null and planet!="Ocra")
 	next.training_requested = training_requested and not next.ocra_departed
 	if hud.tutorial and planet!="Ocra":

@@ -693,16 +693,13 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 		title(label,p+Vector2(0,39 if dir.y<.85 else -36),15,CREAM,4,false)
 
 func destinations() -> Array:
-	var planets := Rush.Burrow.SITES.keys()
-	if ocra_departed:
-		planets.erase("Ocra")
-	return planets
+	return [s.world.planet] if ocra_departed else Rush.Burrow.SITES.keys()
 
 func labels() -> Array:
 	if page=="training_ship":
 		var options := ["Torna fuori"]
 		if tutorial.battery_charged:
-			options.append("Parti per Viridia")
+			options.append(chart.Text.line("TRAINING_TAKEOFF"))
 		return options
 	if page=="chart":
 		return chart.labels()

@@ -41,7 +41,9 @@ La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, re
 
 **Giocabile.** L’Ocra del prologo è un avamposto di 19 blocchi di larghezza con due gallerie asciutte. Robbie assegna un ordine per volta. Si scende dalla scala della nave, si apre il primo passaggio col raggio e si cala una scala dall’alto nel pozzo asciutto. I tratti scivolano fino al fondo o si fermano sopra quelli già posati. Nella galleria bassa si incontra in orizzontale un solo Blob Rosso, senza fenditura né rinascita, si usa il raggio contro di lui e si apre la breccia lanciando e detonando una bomba normale. Dietro la breccia ci sono diamanti blu e un cuore. Gli avvisi di pericolo precedono gli ordini. Gli ordini di Robbie restano ancorati al visore, anche sulla scala. Robbie indica i tre cuori all’arrivo e, al primo danno, spiega che la nave completa solo il cuore parziale. Nella nave il pannello mostra la ricarica effettiva o un esempio come 1,5 → 2. I cuori vuoti restano vuoti e ferirsi non è un requisito del tutorial.
 
-L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie conferma la ricarica al rientro e termina il tutorial. I diamanti restano nel saldo. Dalla nave si può scegliere di restare oppure partire per Viridia. Dopo la partenza Ocra non torna fra le destinazioni della spedizione. La carta stellare è ancora un simulatore dei percorsi. In caso di sconfitta ricompare sulla piattaforma una riserva di blu pari a quelli persi, fino alla quota del tutorial.
+L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie conferma la ricarica al rientro e termina il tutorial. I diamanti restano nel saldo. Dalla nave si può scegliere di restare oppure decollare. La Sfera risale da Ocra con i motori accesi e si ferma prima di aprire la carta stellare 2D. La batteria di livello 1 permette il salto di tre giorni luce verso Viridia, l’unica destinazione disponibile. Il giocatore seleziona il pianeta e conferma la partenza. Esc porta direttamente alla carta durante la risalita. Dopo il decollo Ocra resta il punto d’origine sulla carta e la spedizione prosegue su Viridia. In caso di sconfitta ricompare sulla piattaforma una riserva di blu pari a quelli persi, fino alla quota del tutorial.
+
+La progressione prevista apre tre destinazioni dopo Viridia. Pianeti, condizioni di sblocco e tappe successive sono da decidere.
 
 ## Carta stellare e batteria galattica
 
@@ -53,7 +55,7 @@ L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie confe
 | Viridia ↔ Nox | 4 | 2 |
 | Ocra ↔ Nox | 5 | 3 |
 
-Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. Al livello 3 puoi saltare direttamente da Ocra. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. **Cambia pianeta** continua a consentire l’avvio diretto di una partita su ciascuna mappa. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
+Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. Al livello 3 puoi saltare direttamente da Ocra. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. Nel sandbox arcade, **Cambia pianeta** consente l’avvio diretto su ciascuna mappa. Il simulatore resta disponibile anche dalla spedizione. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
 
 ## Volo pilotato · Proposta futura
 

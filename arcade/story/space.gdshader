@@ -8,6 +8,8 @@ uniform float yaw;
 uniform float pitch;
 uniform vec3 sun_direction;
 uniform float focal = 1.302545;
+uniform float ocra_range = 22000.;
+
 
 float hash(vec2 p) {
 	vec3 v = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -153,8 +155,8 @@ void fragment() {
 	vec3 bg=sky(sky_uv)+stars(sky_uv,6.,1.8)*.55;
 	// Circular orbit in km and seconds. Use the same camera displacement for both bodies.
 	float angle=seconds*sqrt(398600./22000.)/22000.;
-	vec3 start=vec3(sin(-.98),0.,cos(-.98))*22000.;
-	vec3 ocra=vec3(sin(-.98+angle),0.,cos(-.98+angle))*22000.;
+	vec3 start=vec3(sin(-.98),0.,cos(-.98))*ocra_range;
+	vec3 ocra=vec3(sin(-.98+angle),0.,cos(-.98+angle))*ocra_range;
 	vec3 distant=normalize(vec3(sin(-.69),-.23,cos(-.69)))*110000.+(ocra-start);
 	vec2 moon=disc_coords(view,distant,3200.);
 	if(length(moon)<1.) {

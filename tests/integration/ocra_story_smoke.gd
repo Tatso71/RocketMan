@@ -30,9 +30,17 @@ func run() -> void:
 	editor_key.pressed = true
 	d._input(editor_key)
 	check(d.editor_toolbar.visible and d.scene_picker.text.begins_with("Cutscene ") and
-		d.scene_picker.get_popup().item_count==1 and
-		d.scene_picker.get_popup().get_item_text(0)=="Prologo",
-		"The editor picker lists the prologue")
+		d.scene_picker.get_popup().item_count==2 and
+		d.scene_picker.get_popup().get_item_text(0)=="Prologo" and
+		d.scene_picker.get_popup().get_item_text(1)=="Decollo da Ocra",
+		"The editor picker lists both story scenes")
+	d._select_scene(&"ocra_takeoff")
+	var preview = d.clip
+	preview.seek(preview.DURATION)
+	preview.action.pressed.emit()
+	check(preview.showing_chart and preview.action.disabled and not d.game_root.get_child_count(),
+		"The takeoff preview opens the chart without starting the expedition")
+	d._select_scene(&"prologue")
 	d.clip.scrub.value = 3.
 	d.clip._process(.5)
 	check(d.clip.editor.visible and d.clip.clock==3.,"K pauses and scrubs")
@@ -305,6 +313,37 @@ func run() -> void:
 	check(game.hud.page=="training_ship" and game.hud.tutorial.battery_charged,
 		"Docking with eight actual blues opens the departure menu")
 	game.select(1)
+	await process_frame
+	await process_frame
+	check(d.active_scene==&"ocra_takeoff" and not game.can_process(),
+		"Leaving Ocra suspends the tutorial and starts the ascent")
+	var takeoff = d.clip
+	takeoff.seek(takeoff.SETTLE)
+	var parked: Vector3 = takeoff.pivot.position
+	takeoff.seek(takeoff.DURATION-.1)
+	check(takeoff.pivot.position.is_equal_approx(parked) and not takeoff.showing_chart and
+		takeoff.plumes[0].scale.y>0.,
+		"The ship stops before opening the chart and its engines remain lit")
+	takeoff.seek(takeoff.DURATION)
+	check(takeoff.showing_chart and not takeoff.map.route_selected and d.game_root.get_child(0)==game,
+		"The cutscene opens the chart and waits for a route")
+	takeoff.seek(2.)
+	d._input(escape)
+	check(takeoff.showing_chart and d.game_root.get_child(0)==game,
+		"Skipping the ascent opens the chart without starting a flight")
+	var target: int = takeoff.map.DESTINATION
+	check(takeoff.map.chart.PLANETS[target]=="Viridia" and takeoff.map.chart.cost(target)==3,
+		"The first route reaches Viridia within level one range")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = takeoff.map.chart.project(takeoff.map.chart.centres[target])
+	takeoff._unhandled_input(click)
+	check(takeoff.map.route_selected and d.game_root.get_child(0)==game,
+		"Clicking Viridia selects the route while waiting for confirmation")
+	takeoff.action.pressed.emit()
+	await process_frame
+	await process_frame
 	var next = d.game_root.get_child(0)
 	check(next!=game and next.destination=="Viridia" and next.ocra_departed,
 		"The departure loads Viridia and closes the tutorial")
@@ -312,11 +351,11 @@ func run() -> void:
 	next.advance_passage(next.PASSAGE_SECONDS)
 	next.pause_run(true)
 	next.select(3)
-	check(next.hud.destinations()==["Viridia","Nox"],"Ocra cannot be selected as a destination again")
+	check(next.hud.destinations()==["Viridia"],"Only Viridia is available at this stage of the story")
 	next.restart("Ocra")
-	check(d.game_root.get_child(0)==next,"Story progression refuses a return to the tutorial")
-	next.select(3)
-	next.select(3)
+	next.restart("Nox")
+	check(d.game_root.get_child(0)==next,"Story progression refuses other destinations")
+	next.select(2)
 	check(next.hud.page=="chart" and next.hud.chart.path==[1],"The chart still simulates routes after the tutorial")
 	next.select(0)
 	check(next.hud.page=="planets","Returning from the chart leaves the expedition intact")

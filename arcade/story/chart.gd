@@ -1,5 +1,5 @@
 extends RefCounted
-## Planning sandbox. Each stop recharges the ship, so only leg length matters.
+## Shared stellar map. Each stop recharges the ship, so only leg length matters.
 const Text = preload("res://arcade/story/text.gd")
 const PLANETS := ["Ocra","Viridia","Nox"]
 const DAYS := [[0,3,5],[3,0,4],[5,4,0]]
@@ -12,6 +12,7 @@ const RESET := 5
 const VIEW := Rect2(0,78,895,520)
 const FOCUS := Vector2(448,338)
 const OUTER := [Vector2(70,174),Vector2(739,157),Vector2(1070,352),Vector2(-164,380),Vector2(360,705)]
+var centres := CENTRES.duplicate()
 var zoom := 1.
 var offset := Vector2.ZERO
 var dragging := false
@@ -40,7 +41,7 @@ func _limit() -> void:
 	var bound := Vector2(655,397)*zoom
 	offset = offset.clamp(-bound,bound)
 
-func handle(event: InputEvent) -> bool:
+func handle(event: InputEvent, route_selection := false) -> bool:
 	if event is InputEventMouseMotion and dragging:
 		dragging = bool(event.button_mask&MOUSE_BUTTON_MASK_LEFT)
 		offset += event.relative
@@ -56,7 +57,8 @@ func handle(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		for i in 2:
 			if zoom_button(i).has_point(p):
-				magnify(1.25 if i else .8,project(CENTRES[path.back()]))
+				var anchor := FOCUS if route_selection else project(centres[path.back()])
+				magnify(1.25 if i else .8,anchor)
 				return true
 	if not VIEW.has_point(p):
 		return false
@@ -68,9 +70,10 @@ func handle(event: InputEvent) -> bool:
 	elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		magnify(1.15 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.15,p)
 	elif event.button_index==MOUSE_BUTTON_LEFT:
-		for i in range(1,4):
-			if button(i).has_point(p):
-				return false
+		if not route_selection:
+			for i in range(1,4):
+				if button(i).has_point(p):
+					return false
 		dragging = true
 	return true
 
@@ -100,7 +103,7 @@ func button(index: int) -> Rect2:
 		BACK: return Rect2(48,615,184,54)
 		LEVEL: return Rect2(940,207,250,47)
 		RESET: return Rect2(940,559,250,47)
-		_: return Rect2(project(CENTRES[index-1])-Vector2(87,87)*zoom,Vector2(174,199)*zoom).intersection(VIEW)
+		_: return Rect2(project(centres[index-1])-Vector2(87,87)*zoom,Vector2(174,199)*zoom).intersection(VIEW)
 
 func _shadow(h, p: Vector2, r: float, ring: bool) -> void:
 	h.disc(p,r+2.,Color("596e99"))
@@ -115,7 +118,7 @@ func _shadow(h, p: Vector2, r: float, ring: bool) -> void:
 		h.draw_polyline(points,Color("485987"),7.,true)
 
 func _planet(h, i: int, selected: bool) -> void:
-	var p: Vector2 = CENTRES[i]
+	var p: Vector2 = centres[i]
 	var r: float = [71.,64.,71.][i]
 	var ink := Color("080f2b")
 	var c: Color = TINT[i]
@@ -167,8 +170,8 @@ func _planet(h, i: int, selected: bool) -> void:
 		h.title(Text.line("MAP_HERE"),p,13,h.MINT,0,false)
 
 func _route(h, i: int, j: int) -> void:
-	var a: Vector2 = CENTRES[i]
-	var b: Vector2 = CENTRES[j]
+	var a: Vector2 = centres[i]
+	var b: Vector2 = centres[j]
 	var distance: int = DAYS[i][j]
 	var open: bool = distance<=CAPACITY[level-1]
 	var color: Color = h.MINT if open else Color("f4949c")
@@ -180,7 +183,7 @@ func _route(h, i: int, j: int) -> void:
 	h.box(Rect2(mid-Vector2(46,17),Vector2(92,34)),15,Color("0c1634"))
 	h.title(Text.line("MAP_SHORT")%distance,mid,16,color,0,false)
 
-func draw(h) -> void:
+func _draw_atlas(h, destination: int, selected: int) -> void:
 	h.draw_rect(Rect2(0,0,1280,720),Color("080e27"))
 	for i in 380:
 		var p := Vector2(fposmod(i*873.87,1280.),fposmod(sin(i*42.)*2048.,720.))
@@ -189,16 +192,21 @@ func draw(h) -> void:
 			h.sparkle(p,3.8,Color("bdd9ff"))
 	h.halo(Vector2(400,337),490.,Color("38358a77"))
 	h.draw_set_transform(project(Vector2.ZERO),0.,Vector2.ONE*zoom)
-	for i in OUTER.size():
-		var p: Vector2 = OUTER[i]
-		var radius := 34.+i*8.
-		_shadow(h,p,radius,i%2==1)
-		h.title("?",p,25,Color("a2b9db"))
-	for i in 3:
-		for j in i:
-			_route(h,i,j)
-	for i in 3:
-		_planet(h,i,h.selected==i+1)
+	if destination>=0:
+		_route(h,start,destination)
+		for i in [start,destination]:
+			_planet(h,i,selected==i)
+	else:
+		for i in OUTER.size():
+			var p: Vector2 = OUTER[i]
+			var radius := 34.+i*8.
+			_shadow(h,p,radius,i%2==1)
+			h.title("?",p,25,Color("a2b9db"))
+		for i in 3:
+			for j in i:
+				_route(h,i,j)
+		for i in 3:
+			_planet(h,i,selected==i)
 	h.draw_set_transform(Vector2.ZERO)
 	for mask in [Rect2(0,0,895,78),Rect2(895,0,385,720),Rect2(0,598,895,122)]:
 		h.draw_rect(mask,Color("080e27"))
@@ -208,11 +216,18 @@ func draw(h) -> void:
 		var control := zoom_button(i)
 		h.box(control,12,Color("263f64"))
 		h.title("+" if i else "−",control.get_center(),28,h.CREAM)
-	h.panel(Rect2(908,47,315,620),28)
-	h.title(Text.line("MAP_BATTERY"),Vector2(1065,93),22,h.CREAM)
-	for i in 5:
-		h.box(Rect2(950+i*47,124,41,20),6,h.MINT if i<CAPACITY[level-1] else Color("374969"))
-	h.title(Text.line("MAP_RANGE")%CAPACITY[level-1],Vector2(1065,173),17,h.MINT,0,false)
+
+func draw_departure(h, destination: int, selected: bool) -> void:
+	_draw_atlas(h,destination,destination if selected else -1)
+	_draw_battery(h)
+	h.title(Text.line("MAP_DEPARTURE"),Vector2(1065,278),25,h.CREAM)
+	h.title("%s  →  %s"%[PLANETS[start],PLANETS[destination]],Vector2(1065,340),25,TINT[destination])
+	h.title(Text.line("MAP_ROUTE_DISTANCE")%cost(destination),Vector2(1065,388),18,h.CREAM,0,false)
+	h.title(Text.line("MAP_ROUTE_SELECTED" if selected else "MAP_PICK"),Vector2(1065,472),18,h.MINT,0,false)
+
+func draw(h) -> void:
+	_draw_atlas(h,-1,h.selected-1)
+	_draw_battery(h)
 	h.title(Text.line("MAP_PLAN"),Vector2(1065,298),20,h.CREAM)
 	var first := maxi(0,path.size()-4)
 	for i in range(first,path.size()):
@@ -232,3 +247,10 @@ func draw(h) -> void:
 		h.box(rect,16,h.YELLOW if h.selected==i else Color("263f64"))
 		var text: String = labels()[i]
 		h.title(text%level if i==LEVEL else text,rect.get_center(),17,h.INK if h.selected==i else h.CREAM,0,false)
+
+func _draw_battery(h) -> void:
+	h.panel(Rect2(908,47,315,620),28)
+	h.title(Text.line("MAP_BATTERY"),Vector2(1065,93),22,h.CREAM)
+	for i in 5:
+		h.box(Rect2(950+i*47,124,41,20),6,h.MINT if i<CAPACITY[level-1] else Color("374969"))
+	h.title(Text.line("MAP_RANGE")%CAPACITY[level-1],Vector2(1065,173),17,h.MINT,0,false)
