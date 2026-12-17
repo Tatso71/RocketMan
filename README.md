@@ -2,7 +2,13 @@
 
 ## RocketMan arcade · Tempesta elettrica
 
-This branch starts [the arcade scene](arcade/ocra.tscn) with F5. **Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
+F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra. Space, Esc, Enter or A/Start on the controller skip the scene. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
+
+Press **F2** during the prologue to pause, scrub and tune the opening, camera pan and hold. Save and replay stores these values locally.
+
+Open **Esc → Cambia pianeta → Carta stellare** to simulate repeatable jumps. A level 1 galactic battery can cover up to three light-days per leg. The [route preview](docs/design/ocra-volo.md) does not change saves, spend diamonds or move the player.
+
+**Esc → Campagna classica** opens the original campaign. You can also run [the classic entry point](scenes/app/game_root.tscn) with F6. Arcade runs are independent of campaign saves, production recipes and unlocks. The rest of this README describes the classic game.
 
 Browse the [interactive arcade design guide](docs/design/arcade.html) for the atlas, companions, tools and blob tactics.
 

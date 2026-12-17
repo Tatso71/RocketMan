@@ -1,18 +1,54 @@
 # Dalla carta stellare al primo passo
 
-**Proposta del Designer per la modalità Arcade.** La [prova nella guida](arcade.html#volo) permette di valutare i comandi e i tempi. Nel gioco l’astronave è già atterrata, l’astronauta esce dal portello e il cambio di pianeta apre una nuova partita.
+## Il pilota senza casco
+
+![Studio 3D cartoon del pilota di fronte, di spalle e in primo piano](astronauta.png)
+
+**Proposta visiva per le scene a bordo.** Un giovane pilota con un ciuffo ribelle, lentiggini e un sorriso un po’ spavaldo. Testa grande, guanti e scarponi esagerati. Nella cabina pressurizzata possiamo leggere la sua reazione alle battute di Robbie. Prima di aprire il portello indossa il casco. In gioco resta il modello con casco.
+
+[![Copertina panoramica di RocketMan](rocketman-wide.png)](rocketman-wide.png)
+
+[Copertina verticale](rocketman-poster.png). Il raggio colpisce la roccia e libera i diamanti. Le cartucce verde e fucsia sul fucile sono una scelta grafica per la copertina.
+
+## Apertura e passaggio al gioco
+
+**Giocabile.** La [regia](../../arcade/story/director.gd) apre nello spazio profondo. La didascalia appare in basso a destra, poi si apre il wormhole. Solo dopo l’uscita della nave la camera scopre Ocra e il piccolo pianeta blu. Segue il portello del primo livello. Spazio, Invio, Esc, A o Start saltano la scena. Ricominciare una spedizione non ripete l’apertura.
+
+**F2 durante il prologo** ferma la scena. Regola spazio profondo (11 s), panoramica (17 s) e sosta (3 s). Trascina il cursore per vedere un fotogramma, premi F2 per continuare oppure salva e riproduci per memorizzare le durate in `user://prologue.cfg`. L’uscita dal wormhole resta rapida.
+
+La Sfera è una monoposto con portello a filo del terreno e piedi laterali retrattili. Per la ripresa di Ocra usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². Ocra ha raggio 6.000 km e periodo di rotazione di 24 ore. Per il corpo blu assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
+
+La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, registrarla in SCENES e chiamare request_story con il suo identificativo. La regia accoda ogni scena una volta, aspetta la fine delle transizioni e sospende la partita fino al segnale finished o al salto. Conserva la stessa istanza della spedizione.
+
+**Traduzione.** I nuovi testi usano chiavi comuni in [italiano](../../arcade/story/text/it.tres) e [inglese](../../arcade/story/text/en.tres). Per aggiungere una lingua, duplicare la tabella italiana, cambiare locale, tradurre solo i valori conservando i segnaposto e registrarla in [TABLES](../../arcade/story/text.gd). Per provare l’inglese aggiungere -- --lang=en al comando di avvio. Il resto di Arcade è ancora in italiano.
+
+## Carta stellare e batteria galattica
+
+**Simulatore giocabile.** Apri **Esc → Cambia pianeta → Carta stellare**. Usa + e −, rotella o pizzico sul trackpad per lo zoom. Trascina lo sfondo per spostarti. Le sagome con il punto interrogativo sono corpi di scenario senza rotte. Scegli una tappa con il mouse o con le frecce e Invio. Il costo in giorni luce si applica a ogni singolo salto. A ogni scalo la batteria torna piena, senza limiti al numero di viaggi. Il livello 1 copre 3 giorni luce. Distanze e livelli superiori sono valori di prova.
+
+| Tratta | Giorni luce | Livello minimo |
+| --- | ---: | ---: |
+| Ocra ↔ Viridia | 3 | 1 |
+| Viridia ↔ Nox | 4 | 2 |
+| Ocra ↔ Nox | 5 | 3 |
+
+Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. Al livello 3 puoi saltare direttamente da Ocra. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. **Cambia pianeta** continua a consentire l’avvio diretto di una partita su ciascuna mappa. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
+
+## Volo pilotato · Proposta futura
+
+La [prova nella guida](arcade.html#volo) permette di valutare i comandi e i tempi del volo assistito.
 
 ## Scegli la destinazione
 
-Al computer di bordo, accanto a laboratorio e attrezzatura, apri **Rotta**. La carta stellare mostra i tre pianeti animati. Selezionane uno per vedere ambiente, pericolo caratteristico, difficoltà e condizioni di volo. Ocra è la prima destinazione suggerita. Tutte le rotte restano disponibili.
+Al computer di bordo, accanto a laboratorio e attrezzatura, apri **Rotta**. La carta stellare mostra i tre pianeti animati. Selezionane uno per vedere ambiente, pericolo caratteristico, difficoltà e condizioni di volo. Ocra è la prima destinazione suggerita. Le tratte oltre la portata della batteria restano visibili ma bloccate.
 
 | Pianeta | Aspetto e rischio a terra | Cosa cambia ai comandi |
 | --- | --- | --- |
-| Ocra | Canyon dorati e lastre sospese | Facile. Aria calma e visuale aperta. |
+| Ocra | Canyon dorati, quarzi e lava | Facile. Aria calma e visuale aperta. |
 | Viridia | Foreste luminose e funghi a soffietto | Medio. Le spore anticipano una breve corrente laterale. |
 | Nox | Acque profonde e spuntoni bioluminescenti | Medio. I fari rivelano la piattaforma nel buio. |
 
-**Conferma di partenza.** Mostra il nome del sito di arrivo, il serbatoio e cosa lasci indietro. Con le regole attuali, iniziare una nuova spedizione azzera il saldo, gli studi e i potenziamenti. Offri “Resta a bordo” prima del decollo. Se hai depositato tre animali e raggiunto i 50 diamanti blu cumulativi puoi anche continuare a esplorare il pianeta.
+**Conferma di partenza.** Mostra il nome del sito di arrivo, la portata della batteria e cosa lasci indietro. Con le regole attuali, iniziare una nuova spedizione azzera il saldo, gli studi e i potenziamenti. Offri “Resta a bordo” prima del decollo. Se hai depositato tre animali e raggiunto i 50 diamanti blu cumulativi puoi anche continuare a esplorare il pianeta.
 
 ## Decolla in 3–4 secondi
 
@@ -37,12 +73,6 @@ Robbie dà una sola indicazione alla volta, per esempio «Un po’ a sinistra!»
 | Movimentato | Troppo veloce o fuori traiettoria | Robbie corregge gli ultimi metri e il razzo ballonzola sulle zampe. |
 
 In ogni caso conservi cuori e carico. Il portello si apre con la sequenza già presente. I blob aspettano la prima azione dell’astronauta. Per un atterraggio perfetto sperimentare una medaglia personale per pianeta, senza gemme aggiuntive.
-
-## Quanto dovrebbe costare una rotta
-
-**Prima prova con il pieno gratuito.** Oggi il cambio di pianeta azzera il saldo. Addebitare un viaggio subito prima dell’azzeramento rende la scelta poco significativa e rischia di obbligare chi ha già speso tutto a tornare in miniera.
-
-**Quando i progressi viaggeranno con la nave**, provare un serbatoio da tre tacche, ciascuna da 2 diamanti blu. Un viaggio costa **6 diamanti blu**. I cristalli di ogni colore contribuiscono per il loro valore e si usa solo il saldo depositato. Il rifornimento lascia invariato il progresso verso i 50 diamanti blu. Il primo viaggio ha il pieno, Robbie conserva una riserva di emergenza per un trasferimento assistito a saldo vuoto. La scelta da verificare è se investire gli ultimi cristalli in uno strumento o nel viaggio verso materiali più preziosi.
 
 ## Prove da fare
 

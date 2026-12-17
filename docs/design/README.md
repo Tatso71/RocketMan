@@ -1,5 +1,9 @@
 # RocketMan Specifica di contenuti e sistemi
 
+[![RocketMan su Ocra](rocketman-wide.png)](rocketman-wide.png)
+
+[Copertina verticale](rocketman-poster.png) · [Il pilota senza casco e la Sfera](ocra-volo.md)
+
 Apri la [guida interattiva al game design Arcade](arcade.html) direttamente dal progetto. Raccoglie atlante, creature, blob, [simulatore delle gemme](arcade.html#gemme), potenziamenti, pericoli e proposte. Funziona offline. Per riallineare la pagina al gioco esegui `godot --headless --path . -s res://tools/design/build-arcade-guide.gd` e ripeti con `-- --check` per verificare i dati.
 
 Per le spedizioni arcade consulta [Tipi di blob e attacchi](ocra-blob.md), [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Il [catalogo di gas e miscele](arcade-miscele.md) distingue gli effetti giocabili da 12 gas e 24 combinazioni da sperimentare. La sezione [Ingredienti raccoglibili](arcade-miscele.md#ingredienti-raccoglibili) descrive come produrre e depositare i pezzetti di funghi elettrici maledetti. Consulta anche l’[atlante](arcade.html#atlante) e le [ricette proposte per la cintura](arcade.html#pozioni). La [prova di volo](arcade.html#volo) illustra il [progetto del Designer](ocra-volo.md) ed è separata dalle spedizioni. La simulazione dei costi nella guida lascia invariati i prezzi di gioco.

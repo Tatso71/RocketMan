@@ -22,6 +22,7 @@ var drop_icon: Texture2D
 var air_icon: Texture2D
 var page := ""
 var notice := ""
+var chart := preload("res://arcade/story/chart.gd").new()
 var sonar_icon: Texture2D
 var paused := false
 var in_transit := false
@@ -659,6 +660,8 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 		title(label,p+Vector2(0,39 if dir.y<.85 else -36),15,CREAM,4,false)
 
 func labels() -> Array:
+	if page=="chart":
+		return chart.labels()
 	if page=="lab":
 		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi","Cintura"]
 	if page=="belt":
@@ -669,6 +672,7 @@ func labels() -> Array:
 		var options := ["Indietro"]
 		for planet in Rush.Burrow.SITES:
 			options.append(planet+"    ·    "+Rush.Burrow.SITES[planet])
+		options.append(chart.Text.line("MAP_OPEN"))
 		return options
 	if s.ended:
 		var options := ["Rigioca","Cambia pianeta","Campagna classica"]
@@ -677,6 +681,8 @@ func labels() -> Array:
 	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica"]
 
 func button(index: int) -> Rect2:
+	if page=="chart":
+		return chart.button(index)
 	if page=="belt":
 		return Lab.belt_button(index)
 	if page=="lab":
@@ -760,6 +766,9 @@ func _gem_prices() -> void:
 	title("Valore a rischio · %d blu"%s.risk_value(),Vector2(1114,450),16,MINT,0,false)
 
 func menu() -> void:
+	if page=="chart":
+		chart.draw(self)
+		return
 	if page=="belt":
 		Lab.draw_belt(self)
 		return

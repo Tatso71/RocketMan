@@ -50,6 +50,8 @@ var album_loaded := false
 var album_retry_at := 0.
 var input_disabled := false
 var entering := false
+const LANDING_SECONDS := 2.2
+var landing_left := 0.
 var passage_time := 0.
 var passenger_starts: Array[Vector2] = []
 
@@ -211,7 +213,8 @@ func _start_passage(inward: bool) -> void:
 	s.aim = Vector2(s.facing,0)
 	hero.show()
 	render_run(0.)
-	audio.play("hatch")
+	if landing_left<=0.:
+		audio.play("hatch")
 	advance_passage(0.)
 
 # A separate clock keeps the mission, including hazards and timed effects,
@@ -219,6 +222,17 @@ func _start_passage(inward: bool) -> void:
 func advance_passage(dt: float) -> void:
 	if not hud.in_transit:
 		return
+	if landing_left>0.:
+		landing_left = maxf(0.,landing_left-dt)
+		var descent := 1.-landing_left/LANDING_SECONDS
+		vista.cabin.lander.position.y = 9.*(1.-descent)*(1.-descent)
+		vista.cabin.deploy(smoothstep(.27,.84,descent))
+		hero.visible = landing_left==0.
+		buddy.visible = hero.visible
+		if landing_left>0.:
+			return
+		audio.play("hatch")
+		dt = 0.
 	var last := passage_time/PASSAGE_SECONDS
 	passage_time = minf(passage_time+dt,PASSAGE_SECONDS)
 	var u := passage_time/PASSAGE_SECONDS
@@ -252,8 +266,7 @@ func _cross_sill(t: float, u: float) -> void:
 	var depth := smoothstep(.30,.66,phase)
 	var turn := smoothstep(.06,.27,phase)
 	var walk := clampf((u-(.05 if entering else .30))/.62,0.,1.)
-	var hop := clampf((phase-.17)/.32,0.,1.)
-	var sole := (s.pos.y-Rush.HALF.y)*(1.-align)+.18*smoothstep(.22,.40,phase)+.23*sin(PI*hop)
+	var sole := (s.pos.y-Rush.HALF.y)*(1.-align)
 	var size := Rush.HERO_SCALE*(1.-.22*depth)
 	var x := lerpf(s.pos.x,Map.SHAFT,align)
 	hero.position = Vector3(x,sole+.87*size,(vista.cabin.SHIP.z-.67)*depth)
@@ -404,8 +417,21 @@ func select(index: int) -> void:
 		consume()
 		hud.queue_redraw()
 		return
+	if hud.page=="chart":
+		if index==hud.chart.BACK:
+			hud.page = "planets"
+			hud.selected = Map.SITES.size()+1
+		else:
+			hud.chart.choose(index)
+		hud.queue_redraw()
+		return
 	if hud.page=="planets":
-		if index==0:
+		if index==Map.SITES.size()+1:
+			hud.chart.begin(destination)
+			hud.page = "chart"
+			hud.selected = 1+hud.chart.start
+			hud.queue_redraw()
+		elif index==0:
 			hud.page = ""
 			hud.selected = 0
 			hud.queue_redraw()
@@ -477,6 +503,9 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
+	if menu and hud.page=="chart" and hud.chart.handle(event):
+		hud.queue_redraw()
+		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		hud.pad = false
 		hud.pointer = event.position
@@ -550,7 +579,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			var dx := int(k in [KEY_RIGHT,KEY_D] or b==JOY_BUTTON_DPAD_RIGHT)-int(k in [KEY_LEFT,KEY_A] or b==JOY_BUTTON_DPAD_LEFT)
 			var dy := int(k in [KEY_DOWN,KEY_S] or b==JOY_BUTTON_DPAD_DOWN)-int(k in [KEY_UP,KEY_W] or b==JOY_BUTTON_DPAD_UP)
-			if hud.page=="lab" and (dx or dy):
+			if hud.page=="chart" and (dx or dy):
+				hud.selected = posmod(hud.selected+(dx if dx else dy),hud.labels().size())
+			elif hud.page=="lab" and (dx or dy):
 				hud.selected = Instruments.Lab.navigate(hud.selected,dx,dy)
 			elif hud.page=="belt" and (dx or dy):
 				hud.selected = Instruments.Lab.belt_navigate(hud.selected,dx,dy)

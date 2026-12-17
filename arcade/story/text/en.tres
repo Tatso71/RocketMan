@@ -1,0 +1,27 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+locale = "en"
+messages = {
+&"OPENING": &"Space",
+&"PANORAMA": &"Pan",
+&"HOLD": &"Hold",
+&"SAVE_PLAY": &"Save and play",
+&"SAVE_ERROR": &"Save failed",
+&"INTRO_LOCATION": &"Somewhere in the universe",
+&"INTRO_GALAXY": &"Unknown galaxy",
+&"MAP_BACK": &"Back",
+&"MAP_LEVEL": &"Simulate level %d  ›",
+&"MAP_RESET": &"Reset route",
+&"MAP_TITLE": &"Star chart",
+&"MAP_BATTERY": &"Galactic battery",
+&"MAP_RANGE": &"%d light-days per jump",
+&"MAP_PLAN": &"Simulated route",
+&"MAP_PICK": &"Choose a destination",
+&"MAP_GO": &"Add · %d light-days",
+&"MAP_BLOCKED": &"Out of range · %d light-days",
+&"MAP_SHORT": &"%d L.D.",
+&"MAP_HERE": &"HERE",
+&"MAP_HINT": &"Full charge at every stop   •   Unlimited jumps",
+&"MAP_OPEN": &"Star chart   ·   Plan route"
+}

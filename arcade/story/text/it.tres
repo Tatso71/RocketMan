@@ -1,0 +1,27 @@
+[gd_resource type="Translation" format=3]
+
+[resource]
+locale = "it"
+messages = {
+&"OPENING": &"Spazio",
+&"PANORAMA": &"Panoramica",
+&"HOLD": &"Sosta",
+&"SAVE_PLAY": &"Salva e riproduci",
+&"SAVE_ERROR": &"Errore di salvataggio",
+&"INTRO_LOCATION": &"Da qualche parte nell’universo",
+&"INTRO_GALAXY": &"Galassia sconosciuta",
+&"MAP_BACK": &"Indietro",
+&"MAP_LEVEL": &"Simula livello %d  ›",
+&"MAP_RESET": &"Azzera percorso",
+&"MAP_TITLE": &"Carta stellare",
+&"MAP_BATTERY": &"Batteria galattica",
+&"MAP_RANGE": &"%d giorni luce per salto",
+&"MAP_PLAN": &"Rotta simulata",
+&"MAP_PICK": &"Scegli una destinazione",
+&"MAP_GO": &"Aggiungi · %d giorni luce",
+&"MAP_BLOCKED": &"Fuori portata · %d giorni luce",
+&"MAP_SHORT": &"%d g.l.",
+&"MAP_HERE": &"SEI QUI",
+&"MAP_HINT": &"Ricarica completa a ogni scalo   •   Salti illimitati",
+&"MAP_OPEN": &"Carta stellare   ·   Simula rotta"
+}
