@@ -23,10 +23,18 @@ const RIGHT := 48
 const BOTTOM := -48
 const CEILING := 8
 const SHAFT := -6.5
+const PRACTICE_LEFT := -11
+const PRACTICE_RIGHT := 7
+const PRACTICE_WALL := Vector2(-3.5,-3.48)
+const PRACTICE_LADDER := Vector2(-1.5,-4.)
+const PRACTICE_BLOB := Vector2(1.95,-6.47)
+const PRACTICE_BRECCIA := Vector2(3.5,-6.45)
+const PRACTICE_BLUE := Vector2(4.65,-6.55)
 const PAD_BLOCKS_PER_SIDE := 3
 const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
 const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
 var planet: String
+var practice_world := false
 const RUNG := 1.0/3
 const Liquid = preload("res://arcade/liquid.gd")
 var liquid: Liquid
@@ -45,8 +53,13 @@ const GasPocket = preload("res://arcade/gas_pocket.gd")
 var pockets: Array[GasPocket] = []
 var gates: Array[Vector2i] = []
 
-func _init(seed_value := 71, destination := "Ocra") -> void:
+func _init(seed_value := 71, destination := "Ocra", training := false) -> void:
 	planet = destination
+	site = Site.new(planet)
+	practice_world = training and planet=="Ocra"
+	if practice_world:
+		_setup_practice()
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var seams := {}
@@ -65,7 +78,6 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 			if x == LEFT or x == RIGHT - 1 or y == BOTTOM:
 				block = CORE
 			cells[Vector2i(x, y)] = block
-	site = Site.new(planet)
 	falls = site.falls
 	pools = site.pools
 	pool_kinds = site.pool_kinds
@@ -101,6 +113,54 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 	liquid = Liquid.new(cells,volumes,kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
+
+func _setup_practice() -> void:
+	falls = []
+	pools = []
+	pool_kinds = []
+	gas_zones = []
+	site.nests.clear()
+	site.diamonds.clear()
+	site.lake = Rect2i(-200,-200,0,0)
+	site.heart = Vector2(4.82,-5.74)
+	for x in range(PRACTICE_LEFT,PRACTICE_RIGHT+1):
+		for y in range(-9,0):
+			cells[Vector2i(x,y)] = CORE if y==-9 else DIRT
+	for edge in [PRACTICE_LEFT,PRACTICE_RIGHT]:
+		for y in range(-8,CEILING):
+			cells[Vector2i(edge,y)] = CORE
+	for x in range(-8,-4):
+		for y in range(-4,-1):
+			cells.erase(Vector2i(x,y))
+	cells.erase(Vector2i(floori(SHAFT),-1))
+	for side in [-1,1]:
+		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
+			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
+	_cut_practice_gallery()
+	liquid = Liquid.new(cells,[],[])
+
+func _cut_practice_gallery() -> void:
+	# Two dry chambers beneath the first gallery, joined by a one-cell shaft.
+	for x in range(-4,-1):
+		for y in range(-4,-1):
+			cells.erase(Vector2i(x,y))
+	for y in [-4,-3,-2]:
+		cells[Vector2i(-4,y)] = DIRT
+	for x in range(-2,6):
+		cells[Vector2i(x,-8)] = CORE
+		for y in range(-7,-4):
+			cells.erase(Vector2i(x,y))
+		cells[Vector2i(x,-4)] = CORE if x>=3 else DIRT
+	cells.erase(Vector2i(-2,-4))
+	cells.erase(Vector2i(-2,-5))
+	for y in range(-7,-4):
+		cells[Vector2i(3,y)] = BRECCIA
+	# A surplus of ordinary blue pickups lets the player miss a few.
+	for point in [Vector2(-5.75,-3.55),Vector2(-5.05,-3.55),
+			Vector2(-3.14,-3.47),Vector2(-2.61,-3.47),Vector2(-1.8,-6.65),
+			Vector2(2.6,-6.65),Vector2(4.22,-6.62),PRACTICE_BLUE,
+			Vector2(5.2,-6.63),Vector2(5.5,-6.03)]:
+		site.diamonds.append(point)
 
 # Cut before distributing ore. A low opening on either side keeps the
 # floor walkable, with basalt above the live barriers and a central refuge.
@@ -243,7 +303,36 @@ func rung(c: Vector2i) -> bool:
 func ladder_cell(c: Vector2i) -> bool:
 	return c.x>LEFT and c.x<RIGHT-1 and c.y<0 and c.y>BOTTOM and not cells.has(c) and not wet(Vector2(c)+Vector2(.5,.5))
 
-# Each press fills the lowest gaps first. Existing rungs cost no steps.
+func ladder_drop_entry(p: Vector2,feet: float,facing: float) -> Variant:
+	var lip := Vector2i(floori(p.x),floori(feet-.035))
+	if rung(lip):
+		return null
+	if not ladder_cell(lip):
+		var side := 1 if facing>0. else -1
+		var edge := float(lip.x+(1 if side>0 else 0))
+		if absf(edge-p.x)>.58:
+			return null
+		lip.x += side
+	if not ladder_cell(lip) or rung(lip):
+		return null
+	var top := lip
+	while ladder_cell(top+Vector2i.DOWN):
+		top += Vector2i.DOWN
+	if top.y-lip.y>3 or not (ladder_cell(lip+Vector2i.UP) or rung(lip+Vector2i.UP)):
+		return null
+	return lip
+
+func ladder_drop_plan(entry: Vector2i,limit: int) -> Array[Vector2i]:
+	var cells_to_fill: Array[Vector2i] = []
+	var cell := entry
+	while ladder_cell(cell) and not rung(cell):
+		cells_to_fill.push_front(cell)
+		cell += Vector2i.UP
+	if limit>0:
+		cells_to_fill.resize(mini(cells_to_fill.size(),limit))
+	return cells_to_fill
+
+# Construction inside a gallery keeps the standard placement behavior.
 func extend_ladder(p: Vector2, limit := 1) -> int:
 	var c := Vector2i(p.floor())
 	if c.y>=0 and p.y<1.1:

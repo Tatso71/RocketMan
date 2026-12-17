@@ -56,6 +56,8 @@ const FUEL_BARS := 5
 const RESTART_FUEL := 1. / FUEL_BARS
 const ECHOFIN_RATE := 1.2
 const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire dry shaft.
+var ladder_drop := {}
+var ladder_drop_id := 0
 # The future radar menu selects one layer. Animal discovery keeps its own rules.
 const Album = preload("res://arcade/encounter_album.gd")
 const ANIMALS := "animals"
@@ -84,6 +86,9 @@ var _gem_rng := RandomNumberGenerator.new()
 var pos := START
 var vel := Vector2.ZERO
 var buddy := START + Vector2(-1.65,.46)
+const BUDDY_HALF := Vector2(.24,.23)
+var buddy_ladder_direction := -1.
+var buddy_single_file := false
 var facing := 1.0
 var aim := Vector2.RIGHT
 var grounded := true
@@ -173,14 +178,18 @@ var blobs := Blobs.new()
 var thief := Blobs.Thief.new()
 var popped := 0
 var gem_counts := {}
+var practice_enabled := false
 
-func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
-	world = Burrow.new(Burrow.SEEDS[planet],planet)
-	fungi = ElectricFungi.new(ElectricFungi.positions(planet))
+	practice_enabled = training and planet=="Ocra"
+	if practice_enabled:
+		order.assign([RAY,NORMAL])
+	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled)
+	fungi = ElectricFungi.new([] if practice_enabled else ElectricFungi.positions(planet))
 	fungi.step(self,0.)
-	var encounters: Dictionary = Hazard.ENCOUNTERS[planet]
+	var encounters: Dictionary = {} if practice_enabled else Hazard.ENCOUNTERS[planet]
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
@@ -191,9 +200,10 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
 	blobs.spawn_rng.seed = spawn_seed
-	friend("luccivola",world.site.roost)
-	friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
-	friend("echofin",world.pools[1].get_center())
+	if not practice_enabled:
+		friend("luccivola",world.site.roost)
+		friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
+		friend("echofin",world.pools[1].get_center())
 	for nest in world.site.nests:
 		var kind: String = nest.kind
 		var at: Vector2 = nest.p
@@ -206,6 +216,9 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void
 		var e := spawn_blob(kind,at)
 		e.fissure.suspended = nest.kind=="violet"
 		e.fissure.origin = nest.hole
+	if practice_enabled:
+		var training_blob := _spawn_blob("red",Burrow.PRACTICE_BLOB,null,false)
+		training_blob.practice_patrol = true
 	thief.slot = blobs.reserve(0)
 	for p in world.site.diamonds:
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
@@ -296,7 +309,13 @@ func _lose_cargo() -> void:
 			f.flee = 0.
 			f.seen = false
 	diamond_balance -= risk_value()
-	blue_available -= pending_gems.get("blue",0)-pending_spent
+	var lost_blue := int(pending_gems.get("blue",0))-pending_spent
+	blue_available -= lost_blue
+	if practice_enabled:
+		# Return lost training blues to the landing pad for the next attempt.
+		for i in mini(lost_blue,8):
+			var pickup := START+Vector2(1.24+.19*i,.09+float(i%2)*.34)
+			loot.append({"p":pickup,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
 	gems = banked_progress()
 	for kind in pending_gems:
 		gem_counts[kind] -= pending_gems[kind]
@@ -320,6 +339,8 @@ func respawn() -> void:
 	pos = START
 	vel = Vector2.ZERO
 	buddy = START+Vector2(-1.65,.46)
+	buddy_ladder_direction = -1.
+	buddy_single_file = false
 	hearts = MAX_HEARTS
 	death_cause = ""
 	last_hearts = 0.
@@ -468,13 +489,17 @@ func signals() -> Array[Dictionary]:
 	return found
 
 func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dictionary:
+	return _spawn_blob(kind,p,source,true)
+
+func _spawn_blob(kind: String,p: Vector2,source: Blobs.Fissure,register_fissure: bool) -> Dictionary:
 	# A family rolls only at birth. A division transfers the visible core.
 	var depth: int = Blobs.SPLITS[world.planet] if kind=="coral" else 0
-	if not source:
+	if not source and register_fissure:
 		source = Blobs.Fissure.new(kind,p,blobs.reserve(Blobs.SPLITS[world.planet]))
 		blobs.fissures.append(source)
-	var e := {"kind":kind,"p":p,"home":source.home,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),
-		"wait":.2,"charge":0.,"index":source.index,"family":source.index,
+	var slot := source.index if source else blobs.reserve(depth)
+	var e := {"kind":kind,"p":p,"home":source.home if source else p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),
+		"wait":.2,"charge":0.,"index":slot,"family":slot,
 		"splits":depth,"generation":0,"grace":0.,
 		"fissure":source,"gem":Gems.roll(_gem_rng)}
 	enemies.append(e)
@@ -505,12 +530,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if cycle:
 		cycle_mode()
 		fire = false
+	_step_ladder_drop(dt)
 	if build and not swimming:
-		var on_top := at_ladder_top()
-		var count := world.extend_ladder(pos,LADDER_LIMITS[levels.ladder-1])
-		if on_top and not at_ladder_top():
-			climbing = true
-		emit("ladder",pos,count)
+		build_ladder()
 	if swimming:
 		fire = fire and mode!=RAY and mode!=SUCTION and not cube_target.is_finite()
 		dash = false
@@ -602,20 +624,15 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	# Companions and carried samples swing back without detaching from the suit.
 	sway_speed -= (sway*176.+sway_speed*12.)*dt
 	sway += sway_speed*dt
-	var trail := pos + Vector2(-facing*1.65,0.46+0.16*sin(time*4))+sway*1.5
-	if world.solid(trail):
-		# Follow in single file through shafts, clear of the helmet.
-		trail = pos+Vector2(0,-1.47 if vel.y>=0. else 1.47)
-		if world.solid(trail):
-			trail = pos*2.-trail
-	buddy = buddy.lerp(trail,1-exp(-dt*5.8))
+	_follow_buddy(dt)
 	update_bombs(dt)
 	var drawing := mode==SUCTION and fire and not swimming and boost<=0. and not dash and not cube_target.is_finite()
 	intake.step(self,dt,drawing)
 	update_loot(dt)
 	thief.recover(self)
 	update_friends(dt)
-	_thief_visit(dt)
+	if not practice_enabled:
+		_thief_visit(dt)
 	cargo_hint -= dt
 	update_suit(dt)
 	for hazard in hazards:
@@ -625,7 +642,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		album.obstacles(self)
 	_breathe(dt)
 	update_enemies(dt)
-	if hearts <= 0 or (not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
+	if hearts <= 0 or (not practice_enabled and not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
 		ended = true
 		won = hearts > 0
 		if won:
@@ -634,6 +651,81 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			_lose_cargo()
 		emit("win" if won else "out",pos)
 	belt.advance(self,dt,attacking or build or jump or hold_jump or not move.is_zero_approx())
+
+func build_ladder() -> void:
+	var limit: int = LADDER_LIMITS[levels.ladder-1]
+	var entry = world.ladder_drop_entry(pos,pos.y-HALF.y,facing) if grounded or at_ladder_top() else null
+	if not ladder_drop.is_empty():
+		if entry==ladder_drop.entry:
+			ladder_drop.queued += 1
+		return
+	if entry is Vector2i and _start_ladder_drop(entry,limit):
+		emit("ladder_drop",Vector2(entry)+Vector2(.5,.5))
+		return
+	var on_top := at_ladder_top()
+	var count := world.extend_ladder(pos,limit)
+	if on_top and not at_ladder_top():
+		climbing = true
+	emit("ladder",pos,count)
+
+func _start_ladder_drop(entry: Vector2i,limit: int,queued := 0,start := INF) -> bool:
+	var plan := world.ladder_drop_plan(entry,limit)
+	if plan.is_empty():
+		return false
+	var top := float(plan.back().y)
+	var height := maxf(top,float(entry.y)+.24 if not is_finite(start) else start)
+	ladder_drop_id += 1
+	ladder_drop = {"id":ladder_drop_id,"entry":entry,"top":top,"count":plan.size(),
+		"start":height,"elapsed":0.,"duration":clampf(sqrt(2.*(height-top)/30.),.14,.65),
+		"queued":queued,"limit":limit}
+	return true
+
+func _step_ladder_drop(dt: float) -> void:
+	if ladder_drop.is_empty():
+		return
+	ladder_drop.elapsed += dt
+	if ladder_drop.elapsed<ladder_drop.duration:
+		return
+	var entry: Vector2i = ladder_drop.entry
+	var limit: int = ladder_drop.limit
+	var queued: int = ladder_drop.queued
+	var top: float = ladder_drop.top
+	ladder_drop.clear()
+	var plan := world.ladder_drop_plan(entry,limit)
+	if not plan.is_empty() and float(plan.back().y)<top:
+		_start_ladder_drop(entry,limit,queued,top)
+		return
+	for cell in plan:
+		world.ladders[cell] = true
+	emit("ladder",Vector2(entry)+Vector2(.5,.5),plan.size())
+	if queued>0:
+		_start_ladder_drop(entry,limit,queued-1)
+
+func _follow_buddy(dt: float) -> void:
+	var trail := pos+Vector2(-facing*1.65,.46+.16*sin(time*4.))+sway*1.5
+	var side_blocked := world.blocked(trail,BUDDY_HALF)
+	buddy_single_file = climbing or (side_blocked and has_ladder())
+	if buddy_single_file:
+		# Keep the last actual climbing direction when the player pauses or
+		# hits the floor. Clamp the offset instead of jumping to the other side.
+		if climbing and absf(vel.y)>.35:
+			buddy_ladder_direction = signf(vel.y)
+		var column := world.slide(pos,Vector2(floorf(pos.x)+.5-pos.x,0),BUDDY_HALF)
+		trail = world.slide(column,Vector2(0.,-1.18*buddy_ladder_direction),BUDDY_HALF)
+		if buddy_ladder_direction<0. and buddy.y>=column.y:
+			trail.y = minf(trail.y,buddy.y)
+		elif buddy_ladder_direction>0. and buddy.y<=column.y:
+			trail.y = maxf(trail.y,buddy.y)
+	elif side_blocked:
+		trail = world.slide(pos,Vector2(0.,.86),BUDDY_HALF)
+	var step := (trail-buddy)*(1.-exp(-dt*5.8))
+	var direct := world.slide(buddy,step,BUDDY_HALF)
+	if direct.distance_squared_to(buddy+step)<.00001:
+		buddy = direct
+	else:
+		# Align with the shaft if the diagonal is blocked by its upper lip.
+		buddy = world.slide(buddy,Vector2(step.x,0.),BUDDY_HALF)
+		buddy = world.slide(buddy,Vector2(0.,step.y),BUDDY_HALF)
 
 func update_immersion() -> void:
 	var immersed := world.wet(pos)
@@ -899,6 +991,8 @@ func lightning() -> void:
 	pulse_wait = PULSE
 	emit("zap",endpoint)
 	if not victim.is_empty():
+		if practice_enabled:
+			emit("practice_ray_hit",victim.p)
 		destroy(victim)
 		for next: Dictionary in enemies:
 			if next.index==victim.index or next.grace>0.:
@@ -993,7 +1087,7 @@ func destroy(e: Dictionary) -> void:
 		popped += 1
 		if e.kind=="thief":
 			thief.release(self,e)
-		else:
+		elif e.fissure:
 			blobs.rest(e.fissure,world)
 		score += Blobs.POINTS
 	if not e.gem.is_empty():
@@ -1065,7 +1159,7 @@ func launch_bomb(kind: int, power: float) -> void:
 	if kind==OVERLOAD:
 		ball.targets = fungi.live_targets()
 	flights.append(ball)
-	emit("place",pos)
+	emit("place",pos,kind)
 
 func _land_capsule(ball: Dictionary) -> void:
 	var p: Vector2 = ball.p
@@ -1510,6 +1604,14 @@ func update_enemies(dt: float) -> void:
 				continue
 		elif e.has("stage"):
 			Spider.step(e,self,dt)
+		elif e.get("practice_patrol",false):
+			var patrol := Vector2(.40*sin(time*1.35),0.)
+			var goal: Vector2 = e.home+patrol
+			var step: Vector2 = e.p.move_toward(goal,dt*1.1)-e.p
+			e.p = world.slide(e.p,step,Blobs.half_size(e))
+			e.v = step/dt
+			if absf(step.x)>.001:
+				e.dir = signf(step.x)
 		else:
 			blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
 		if e.generation>0:

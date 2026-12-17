@@ -7,6 +7,9 @@ const CREAM := Color("fff3d4")
 const YELLOW := Color("ffd461")
 const COLLECTION := Rect2(945,17,316,93)
 const Advice = preload("res://arcade/robbie_advice.gd")
+const Tutorial = preload("res://arcade/ocra_tutorial.gd")
+var tutorial: Tutorial
+var ocra_departed := false
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
@@ -151,6 +154,9 @@ func helmet(p: Vector2) -> void:
 	disc(p+Vector2(2,-23),5,Color.WHITE)
 
 func _collection() -> void:
+	if tutorial:
+		_training_balance()
+		return
 	panel(COLLECTION,24)
 	title("A BORDO",Vector2(1001,33),12,MINT,0,false)
 	title("VALORE",Vector2(1001,49),12,CREAM,0,false)
@@ -182,6 +188,18 @@ func _collection() -> void:
 		title("%d diamant%s a rischio"%[risk,"e" if risk==1 else "i"],Vector2(1159,131),15,YELLOW if risk else MINT,0,false)
 		title("Valore · %d blu"%s.risk_value(),Vector2(1159,150),14,CREAM)
 		_ingredients(174.)
+
+func _training_balance() -> void:
+	panel(COLLECTION,24)
+	var carried := maxi(0,int(s.pending_gems.get("blue",0))-s.pending_spent)
+	var banked := s.blue_available-carried
+	jewel(Vector2(968,52),15.,1., "blue")
+	title("BATTERIA COSMICA",Vector2(1111,37),14,MINT,0,false)
+	if tutorial.battery_charged:
+		title("Carica completa",Vector2(1102,66),22,CREAM)
+	else:
+		title("%d / %d diamanti blu"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(1111,63),23,CREAM)
+		title("%d in viaggio   ·   %d a bordo"%[carried,banked],Vector2(1111,88),14,MINT,0,false)
 
 func _ingredients(y: float) -> void:
 	for kind in Rush.INGREDIENTS:
@@ -292,11 +310,17 @@ func _draw() -> void:
 			_stain_meter()
 		if s.oxygen<1. or s.submerged:
 			_air_meter()
+		var order := tutorial.health_instructions(s,pad) if tutorial else []
+		if tutorial and order.is_empty():
+			order = tutorial.instructions(s,pad)
 		if not advice.topic.is_empty():
 			var lines := advice.lines(s,pad)
 			_robbie_warning(lines[0],lines[1],lines[2])
+		elif not order.is_empty():
+			_robbie_warning(order[0],order[1],order[2])
 		_tool_bar()
-		_belt_bar()
+		if not tutorial:
+			_belt_bar()
 		if s.belt.recall>0.:
 			hint("Richiamo   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
 		elif s.time<belt_until:
@@ -357,7 +381,8 @@ func _draw() -> void:
 		elif not started or hint_time<5:
 			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
 		elif hint_time < 10:
-			hint("Porta a bordo 3 amici e %d diamanti blu"%Rush.GOAL,YELLOW)
+			var objective := "Riporta alla nave %d diamanti blu"%Tutorial.BLUE_GOAL if tutorial else "Porta a bordo 3 amici e %d diamanti blu"%Rush.GOAL
+			hint(objective,YELLOW)
 		elif s.has_ladder():
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
@@ -405,7 +430,7 @@ func _robbie_warning(heading: String, first: String, second: String) -> void:
 	for line in [heading,first,second]:
 		width = maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+26.)
 	var covers_hero := absf(p.x-hero.x)<width*.5+16. and absf(p.y-hero.y)<96.
-	var radio := not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(width*.5+14,172,1252-width,415).has_point(p) or covers_hero
+	var radio := tutorial!=null or s.buddy_single_file or not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(width*.5+14,172,1252-width,415).has_point(p) or covers_hero
 	if radio:
 		p = Vector2(width*.5+20,269 if s.oxygen<1. and s.stain>0. else 215)
 	var bounds := Rect2(p-Vector2(width*.5,44),Vector2(width,88))
@@ -450,7 +475,7 @@ func tool_rect(mode: int) -> Rect2:
 	return Rect2(24+mode*47,549,44,60)
 
 func tool_at(point: Vector2) -> int:
-	for mode in Rush.MODES.size():
+	for mode in (2 if tutorial else Rush.MODES.size()):
 		if tool_rect(mode).has_point(point):
 			return mode
 	return -1
@@ -459,6 +484,8 @@ func belt_rect(slot: int) -> Rect2:
 	return Rect2(24+slot*95,638,90,60)
 
 func belt_at(point: Vector2) -> int:
+	if tutorial:
+		return -1
 	for i in Rush.Belt.SIZE:
 		if belt_rect(i).has_point(point):
 			return i
@@ -506,11 +533,11 @@ func _belt_bar() -> void:
 			segment(tag+Vector2(-65,10),tag+Vector2(-65+130*progress,10),tint,2.)
 
 func _tool_bar() -> void:
-	panel(Rect2(14,510,302,110),22)
+	panel(Rect2(14,510,205 if tutorial else 302,110),22)
 	var name_text: String = "Cubo azzurro" if building else Rush.MODES[s.mode]
 	title(name_text,Vector2(103,529),17,MINT,0,false)
-	title("B  Cambia",Vector2(257,529),14,CREAM,0,false)
-	for mode in Rush.MODES.size():
+	title("B  Cambia",Vector2(174 if tutorial else 257,529),14,CREAM,0,false)
+	for mode in (2 if tutorial else Rush.MODES.size()):
 		var r := tool_rect(mode)
 		var p := r.get_center()
 		var active := mode==s.mode and not building
@@ -558,6 +585,12 @@ func guidance() -> void:
 	var placed: Array[Vector2] = []
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
 		return
+	if tutorial and not tutorial.battery_charged:
+		var target := tutorial.target(s)
+		if target.is_finite():
+			var tag := screen(target)
+			if not Rect2(Vector2.ZERO,get_viewport_rect().size).has_point(tag):
+				_marker(tag,s.pos.distance_to(target),"Obiettivo",YELLOW,placed)
 	if not s.thief.cargo.is_empty():
 		var prize := screen(s.thief.at)
 		if not Rect2(48,100,1184,490).has_point(prize):
@@ -659,7 +692,18 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 	if not label.is_empty():
 		title(label,p+Vector2(0,39 if dir.y<.85 else -36),15,CREAM,4,false)
 
+func destinations() -> Array:
+	var planets := Rush.Burrow.SITES.keys()
+	if ocra_departed:
+		planets.erase("Ocra")
+	return planets
+
 func labels() -> Array:
+	if page=="training_ship":
+		var options := ["Torna fuori"]
+		if tutorial.battery_charged:
+			options.append("Parti per Viridia")
+		return options
 	if page=="chart":
 		return chart.labels()
 	if page=="lab":
@@ -670,10 +714,13 @@ func labels() -> Array:
 		return ["Laboratorio"]+s.order
 	if page=="planets":
 		var options := ["Indietro"]
-		for planet in Rush.Burrow.SITES:
+		for planet in destinations():
 			options.append(planet+"    ·    "+Rush.Burrow.SITES[planet])
 		options.append(chart.Text.line("MAP_OPEN"))
 		return options
+	if tutorial:
+		return ["Riparti dalla nave","Ricomincia","Campagna classica"] if s.ended else [
+			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Campagna classica"]
 	if s.ended:
 		var options := ["Rigioca","Cambia pianeta","Campagna classica"]
 		options.push_front("Continua a esplorare" if s.won else "Riparti dalla nave")
@@ -765,7 +812,31 @@ func _gem_prices() -> void:
 	_ingredients(488.)
 	title("Valore a rischio · %d blu"%s.risk_value(),Vector2(1114,450),16,MINT,0,false)
 
+func _training_ship() -> void:
+	draw_rect(Rect2(0,0,1280,720),Color("060e27bd"))
+	panel(Rect2(328,116,624,420),35)
+	title("ROBBIE  ·  NAVE",Vector2(640,163),20,MINT)
+	if tutorial.battery_charged:
+		title("Batteria cosmica ricaricata",Vector2(640,223),33,YELLOW)
+		title("Possiamo partire per Viridia.",Vector2(640,276),21,CREAM)
+		title("Dopo il decollo non potremo tornare su Ocra.",Vector2(640,311),18,CREAM,0,false)
+	else:
+		title("Ricarica cosmica",Vector2(640,223),33,YELLOW)
+		title("%d / %d diamanti blu a bordo"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(640,274),21,CREAM)
+		title("Completa gli ordini e torna con i diamanti.",Vector2(640,311),18,CREAM,0,false)
+	var options := labels()
+	for i in options.size():
+		var rect := button(i)
+		box(rect,18,YELLOW if selected==i else Color("1e3d5a"))
+		title(options[i],rect.get_center(),20,INK if selected==i else CREAM,0,false)
+	segment(Vector2(369,454),Vector2(911,454),Color("375774"),1.5)
+	title(tutorial.ship_health_note(),Vector2(640,479),17,MINT,0,false)
+	title("I cuori del tutto persi restano vuoti.",Vector2(640,506),16,CREAM,0,false)
+
 func menu() -> void:
+	if page=="training_ship":
+		_training_ship()
+		return
 	if page=="chart":
 		chart.draw(self)
 		return

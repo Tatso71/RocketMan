@@ -101,11 +101,14 @@ func pause_music(value: bool) -> void:
 	paused = value
 	music.stream_paused = paused or muted
 
-func _exit_tree() -> void:
+func stop_all() -> void:
 	music.stop()
 	suction.stop()
 	for player in voices:
 		player.stop()
+
+func _exit_tree() -> void:
+	stop_all()
 
 func patch(key: String, start: float, finish: float, seconds: float, noise := 0.0, loop := false) -> void:
 	var sound := AudioStreamWAV.new()

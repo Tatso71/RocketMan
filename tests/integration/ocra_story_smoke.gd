@@ -289,14 +289,39 @@ func run() -> void:
 	await process_frame
 	check(d.track==d.Track.GAME and d.game_root.get_child(0)==game and game.s.diamond_balance==13,
 		"Esc returns to the same expedition after opening the editor from the planet")
-	game.pause_run(true)
-	game.select(3)
-	game.select(4)
-	game.select(2)
-	game.select(3)
-	check(game.hud.page=="chart" and game.hud.chart.path==[0,1],"Planner blocks a four-day leg")
-	game.select(0)
-	check(game.hud.page=="planets" and game.s.diamond_balance==13,"Planner leaves trip intact")
+	check(game.hud.tutorial!=null and game.s.world.practice_world,"The story lands on the compact tutorial map")
+	game.hud.tutorial.descended = true
+	game.hud.tutorial.dug = true
+	game.hud.tutorial.built_ladder = true
+	game.hud.tutorial.reached_lower_gallery = true
+	game.hud.tutorial.met_blob = true
+	game.hud.tutorial.hit_blob = true
+	game.hud.tutorial.threw_bomb = true
+	game.hud.tutorial.detonated = true
+	game.s.blue_available = 8
+	game.s.pos = game.Rush.START
+	game.board()
+	game.advance_passage(game.PASSAGE_SECONDS)
+	check(game.hud.page=="training_ship" and game.hud.tutorial.battery_charged,
+		"Docking with eight actual blues opens the departure menu")
+	game.select(1)
+	var next = d.game_root.get_child(0)
+	check(next!=game and next.destination=="Viridia" and next.ocra_departed,
+		"The departure loads Viridia and closes the tutorial")
+	next.advance_passage(next.LANDING_SECONDS)
+	next.advance_passage(next.PASSAGE_SECONDS)
+	next.pause_run(true)
+	next.select(3)
+	check(next.hud.destinations()==["Viridia","Nox"],"Ocra cannot be selected as a destination again")
+	next.restart("Ocra")
+	check(d.game_root.get_child(0)==next,"Story progression refuses a return to the tutorial")
+	next.select(3)
+	next.select(3)
+	check(next.hud.page=="chart" and next.hud.chart.path==[1],"The chart still simulates routes after the tutorial")
+	next.select(0)
+	check(next.hud.page=="planets","Returning from the chart leaves the expedition intact")
+	next.audio.stop_all()
+	await create_timer(.35).timeout
 	d.queue_free()
 	# Allow the audio mixer to release the prologue and the level music.
 	await create_timer(.2).timeout

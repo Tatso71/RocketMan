@@ -170,6 +170,7 @@ func resume_game(skipped := false) -> void:
 	clip = null
 	if not game_root.get_child_count():
 		var first = PLAY.instantiate()
+		first.training_requested = true
 		if not skipped:
 			first.landing_left = first.LANDING_SECONDS
 		game_root.add_child(first)

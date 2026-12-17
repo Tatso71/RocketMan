@@ -18,6 +18,8 @@ const STEP := 1.0/60
 const PASSAGE_SECONDS := 1.36
 const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
 var destination := "Ocra"
+var training_requested := false
+var ocra_departed := false
 var s: Rush
 var camera := Camera3D.new()
 var center := Rush.START+Vector2(.65,1.10)
@@ -36,6 +38,8 @@ var lamp := OmniLight3D.new()
 var arc_light := OmniLight3D.new()
 var springs := Waterworks.new()
 var ladders: MeshInstance3D
+var falling_ladder: MeshInstance3D
+var falling_ladder_id := -1
 var pets: Array[Node3D] = []
 var enemies: Array[Blob] = []
 var openings: Array[Blob.Opening] = []
@@ -56,7 +60,11 @@ var passage_time := 0.
 var passenger_starts: Array[Vector2] = []
 
 func _ready() -> void:
-	s = Rush.new(destination)
+	hud.ocra_departed = ocra_departed
+	var training := training_requested and destination=="Ocra"
+	s = Rush.new(destination,randi(),randi(),training)
+	if training:
+		hud.tutorial = hud.Tutorial.new()
 	old_aa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)
@@ -131,6 +139,24 @@ func _ready() -> void:
 		outcrops.finish(self,"Surface rock",rock)
 	_start_passage(false)
 
+func _ladder_segment(g,origin: Vector3) -> void:
+	g.origin = origin
+	for side in [-.34,.34]:
+		g.tube(Vector3(side,0,0),Vector3(side,1,0),.044,.044,Color("ff993a"),7)
+		g.box(side,.03,.01,.124,.135,.11,Color("525572"))
+		g.box(side,.04,.067,.07,.045,.02,Color("78f4ff"),.005)
+	for j in 3:
+		var y := (j+.5)*Map.RUNG
+		g.tube(Vector3(-.34,y,.01),Vector3(.34,y,.01),.035,.035,Color("ffd66c"),7)
+
+func _ladder_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
 func draw_ladders() -> void:
 	if is_instance_valid(ladders):
 		ladders.queue_free()
@@ -138,20 +164,26 @@ func draw_ladders() -> void:
 		return
 	var g := Facets.new()
 	for cell: Vector2i in s.world.ladders:
-		g.origin = Vector3(cell.x+.5,cell.y,-.89)
-		for side in [-.34,.34]:
-			g.tube(Vector3(side,0,0),Vector3(side,1,0),.044,.044,Color("ff993a"),7)
-			g.box(side,.03,.01,.124,.135,.11,Color("525572"))
-			g.box(side,.04,.067,.07,.045,.02,Color("78f4ff"),.005)
-		for j in 3:
-			var y := (j+.5)*Map.RUNG
-			g.tube(Vector3(-.34,y,.01),Vector3(.34,y,.01),.035,.035,Color("ffd66c"),7)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ladders = g.finish(self,"Scale",material)
+		_ladder_segment(g,Vector3(cell.x+.5,cell.y,-.89))
+	ladders = g.finish(self,"Scale",_ladder_material())
+
+func _draw_ladder_drop() -> void:
+	var drop := s.ladder_drop
+	if drop.is_empty():
+		if is_instance_valid(falling_ladder):
+			falling_ladder.queue_free()
+			falling_ladder = null
+		return
+	if not is_instance_valid(falling_ladder) or falling_ladder_id!=drop.id:
+		if is_instance_valid(falling_ladder):
+			falling_ladder.queue_free()
+		falling_ladder_id = drop.id
+		var g := Facets.new()
+		for i in drop.count:
+			_ladder_segment(g,Vector3(0.,-i,-.89))
+		falling_ladder = g.finish(self,"Tratti di scala in discesa",_ladder_material())
+	var progress := clampf(drop.elapsed/drop.duration,0.,1.)
+	falling_ladder.position = Vector3(drop.entry.x+.5,lerpf(drop.start,drop.top,progress*progress),0.)
 
 func actor(kind: String) -> Node3D:
 	var node := cast.make(kind)
@@ -324,13 +356,19 @@ func _finish_passage() -> void:
 		var washed := s.stain>0.
 		var before := s.hearts
 		s.dock()
+		if hud.tutorial:
+			hud.tutorial.boarded(before,s.hearts)
+		var charged: bool = hud.tutorial!=null and hud.tutorial.dock(s)
 		hero.hide()
 		pause_run(true)
-		hud.page = "lab"
+		hud.page = "training_ship" if hud.tutorial else "lab"
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
 		if ingredients:
 			hud.notice += ("   ·   " if hud.notice else "Al sicuro   ·   ")+("1 ingrediente" if ingredients==1 else "%d ingredienti"%ingredients)
+		if charged:
+			hud.notice = "Robbie  ·  Batteria cosmica ricaricata!"
+			audio.play("upgrade")
 		if washed:
 			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
 		if s.hearts>before:
@@ -347,7 +385,13 @@ func reorder(index: int, step: int) -> void:
 		hud.queue_redraw()
 
 func select(index: int) -> void:
-	if hud.in_transit:
+	if hud.in_transit or index<0 or index>=hud.labels().size():
+		return
+	if hud.page=="training_ship":
+		if index==0:
+			_start_passage(false)
+		elif index==1 and hud.tutorial.battery_charged:
+			restart("Viridia")
 		return
 	if hud.page=="belt":
 		if index==0:
@@ -423,13 +467,13 @@ func select(index: int) -> void:
 	if hud.page=="chart":
 		if index==hud.chart.BACK:
 			hud.page = "planets"
-			hud.selected = Map.SITES.size()+1
+			hud.selected = hud.destinations().size()+1
 		else:
 			hud.chart.choose(index)
 		hud.queue_redraw()
 		return
 	if hud.page=="planets":
-		if index==Map.SITES.size()+1:
+		if index==hud.destinations().size()+1:
 			hud.chart.begin(destination)
 			hud.page = "chart"
 			hud.selected = 1+hud.chart.start
@@ -439,10 +483,12 @@ func select(index: int) -> void:
 			hud.selected = 0
 			hud.queue_redraw()
 		else:
-			restart(Map.SITES.keys()[index-1])
+			restart(hud.destinations()[index-1])
 		return
 	var action: int = index
-	if s.ended:
+	if hud.tutorial:
+		action = [6,1,4][index] if s.ended else [0,1,2,4][index]
+	elif s.ended:
 		action = [5 if s.won else 6,1,3,4][index]
 	match action:
 		0: pause_run(false)
@@ -465,16 +511,25 @@ func select(index: int) -> void:
 			_start_passage(false)
 
 func restart(planet := destination) -> void:
+	if ocra_departed and planet=="Ocra":
+		return
+	if hud.tutorial and planet!="Ocra" and not hud.tutorial.battery_charged:
+		return
 	var hi := maxi(s.score,hud.hi_score)
 	var mute := audio.muted
 	var pad := hud.pad
 	active = false
 	var next = load("res://arcade/ocra.tscn").instantiate()
 	next.destination = planet
+	next.ocra_departed = ocra_departed or (hud.tutorial!=null and planet!="Ocra")
+	next.training_requested = training_requested and not next.ocra_departed
+	if hud.tutorial and planet!="Ocra":
+		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
 	next.hud.pad = pad
 	next.audio.muted = mute
 	next.hud.muted = mute
+	audio.stop_all()
 	var tree := get_tree()
 	var parent := get_parent()
 	var was_current := self == tree.current_scene
@@ -681,6 +736,8 @@ func controls() -> void:
 		board()
 
 func _change_mode(index := -1) -> void:
+	if hud.tutorial and index>Rush.NORMAL:
+		return
 	queued.erase("cycle")
 	queued.erase("select")
 	if index<0:
@@ -720,6 +777,8 @@ func consume() -> void:
 		springs.update_terrain(s.world)
 		s.changed.clear()
 	for e in s.events:
+		if hud.tutorial:
+			hud.tutorial.record(e)
 		hud.effect(e)
 		audio.cue(e.kind,s.time)
 		match e.kind:
@@ -750,6 +809,9 @@ func consume() -> void:
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.
+			"ladder_drop":
+				hud.toast = "Sto calando la scala…"
+				hud.toast_time = .65
 			"ladder":
 				if e.value>0:
 					draw_ladders()
@@ -805,6 +867,7 @@ func render_run(dt: float) -> void:
 	if shock.visible:
 		shock.restore()
 	consume()
+	_draw_ladder_drop()
 	var target := Vector2(clampf(s.pos.x+0.65*s.facing,Map.LEFT+11.2,Map.RIGHT-11.2),clampf(s.pos.y+1.10,Map.BOTTOM+6.3,2.1))
 	center = center.lerp(target,1-exp(-8*dt))
 	shake = move_toward(shake,0,dt*0.88)
@@ -849,7 +912,7 @@ func render_run(dt: float) -> void:
 	lamp.position = hero.position+Vector3(0,0.44,1.3)
 	set_position_xy(buddy,s.buddy)
 	buddy.visible = not s.world.solid(s.buddy)
-	buddy.position.z = -1.02 if s.climbing or s.buddy.distance_to(s.pos)<1.02 else .2
+	buddy.position.z = -1.02 if s.buddy_single_file or s.buddy.distance_to(s.pos)<1.02 else .2
 	buddy.pose(s.time,s.vel,s.facing,false,false,s.aim,0,0,0)
 	for i in pets.size():
 		var f := s.friends[i]
@@ -874,6 +937,8 @@ func render_run(dt: float) -> void:
 		opening.visible = onscreen(opening.source.origin)
 	hud.toast_time = maxf(0,hud.toast_time-dt)
 	if not hud.in_transit and not hud.paused and not s.ended:
+		if hud.tutorial:
+			hud.tutorial.observe(s)
 		hud.advice.update(s,dt)
 	if hud.started:
 		hud.hint_time += dt

@@ -37,6 +37,12 @@ La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, re
 
 **Traduzione.** I nuovi testi usano chiavi comuni in [italiano](../../arcade/story/text/it.tres) e [inglese](../../arcade/story/text/en.tres). Per aggiungere una lingua, duplicare la tabella italiana, cambiare locale, tradurre solo i valori conservando i segnaposto e registrarla in [TABLES](../../arcade/story/text.gd). Per provare l’inglese aggiungere -- --lang=en al comando di avvio. Il resto di Arcade è ancora in italiano.
 
+## Prima spedizione su Ocra
+
+**Giocabile.** L’Ocra del prologo è un avamposto di 19 blocchi di larghezza con due gallerie asciutte. Robbie assegna un ordine per volta. Si scende dalla scala della nave, si apre il primo passaggio col raggio e si cala una scala dall’alto nel pozzo asciutto. I tratti scivolano fino al fondo o si fermano sopra quelli già posati. Nella galleria bassa si incontra in orizzontale un solo Blob Rosso, senza fenditura né rinascita, si usa il raggio contro di lui e si apre la breccia lanciando e detonando una bomba normale. Dietro la breccia ci sono diamanti blu e un cuore. Gli avvisi di pericolo precedono gli ordini. Gli ordini di Robbie restano ancorati al visore, anche sulla scala. Robbie indica i tre cuori all’arrivo e, al primo danno, spiega che la nave completa solo il cuore parziale. Nella nave il pannello mostra la ricarica effettiva o un esempio come 1,5 → 2. I cuori vuoti restano vuoti e ferirsi non è un requisito del tutorial.
+
+L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie conferma la ricarica al rientro e termina il tutorial. I diamanti restano nel saldo. Dalla nave si può scegliere di restare oppure partire per Viridia. Dopo la partenza Ocra non torna fra le destinazioni della spedizione. La carta stellare è ancora un simulatore dei percorsi. In caso di sconfitta ricompare sulla piattaforma una riserva di blu pari a quelli persi, fino alla quota del tutorial.
+
 ## Carta stellare e batteria galattica
 
 **Simulatore giocabile.** Apri **Esc → Cambia pianeta → Carta stellare**. Usa + e −, rotella o pizzico sul trackpad per lo zoom. Trascina lo sfondo per spostarti. Le sagome con il punto interrogativo sono corpi di scenario senza rotte. Scegli una tappa con il mouse o con le frecce e Invio. Il costo in giorni luce si applica a ogni singolo salto. A ogni scalo la batteria torna piena, senza limiti al numero di viaggi. Il livello 1 copre 3 giorni luce. Distanze e livelli superiori sono valori di prova.

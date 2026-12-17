@@ -2,7 +2,7 @@
 
 ## RocketMan arcade · Tempesta elettrica
 
-F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra. Space, Esc, Enter or A/Start on the controller skip the scene. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
+F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra, where Robbie guides the first training expedition. Space, Esc, Enter or A/Start on the controller skip the scene. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
 
 Press **Esc** during a cutscene to skip straight to the game. The **Cutscene** button in the editor lists the registered scenes.
 

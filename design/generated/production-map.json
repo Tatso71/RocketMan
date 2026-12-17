@@ -334,6 +334,13 @@
 				"name": "Officina nave"
 			}
 		},
+		"tutorial": {
+			"can_return_after_departure": false,
+			"next_planet": "Viridia",
+			"planet": "Ocra",
+			"required_banked_blue": 8,
+			"spends_gems": false
+		},
 		"upgrade_prices": [
 			5,
 			10,

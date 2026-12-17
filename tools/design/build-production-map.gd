@@ -13,6 +13,7 @@ const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const WaterCircuit = preload("res://scripts/systems/water_circuit.gd")
 const Network = preload("res://scripts/systems/utility_network.gd")
 const Rush = preload("res://arcade/rush.gd")
+const OcraTutorial = preload("res://arcade/ocra_tutorial.gd")
 const JSON_PATH := "res://design/generated/production-map.json"
 const DOC_PATH := "res://docs/design/mappa-produzione.md"
 const GROUPS := {"refining": "Semilavorati", "production": "Componenti e consumabili", "assembly": "Montaggio delle strutture", "infrastructure": "Scale tubi e cavi", "utilities": "Acqua gas ed energia", "agriculture": "Coltivazione", "upgrade": "Potenziamenti", "repair": "Riparazioni", "service": "Servizi provvisori della nave"}
@@ -40,6 +41,8 @@ func build() -> void:
 	# as production orders in the classic campaign.
 	data.arcade = {
 		"currency":"blue_diamond", "icon":Icons.path("blue_diamond").trim_prefix("res://"),
+		"tutorial":{"planet":"Ocra","required_banked_blue":OcraTutorial.BLUE_GOAL,
+			"spends_gems":false,"next_planet":"Viridia","can_return_after_departure":false},
 		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
 		"station":"Laboratorio di bordo", "tools":{}, "gem_economy":Rush.Gems.catalogue(),
 		"ingredients":{"action_only":true,"bank_at_hatch":true,"items":Rush.INGREDIENTS,
@@ -268,7 +271,8 @@ func markdown() -> String:
 	var section: Array[String] = [
 		"## Spedizioni arcade", "",
 		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
-		"Ogni mappa nasconde tre animali. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile in pausa. Se Luccivola fugge, segui la scia luminosa.", "",
+		"Nel tutorial di Ocra, Robbie guida la raccolta di %d diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Viridia senza scalare i diamanti dal saldo. Dopo il decollo il pianeta tutorial non è più visitabile nella spedizione." % arcade.tutorial.required_banked_blue, "",
+		"Ogni mappa di spedizione libera nasconde tre animali. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile in pausa. Se Luccivola fugge, segui la scia luminosa.", "",
 		"Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i %d diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
 		"### Ingredienti raccoglibili", "",
 		"Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, separati dal saldo e dalle bolle. Alla morte si perdono quelli in viaggio. Le ricette che li consumano restano da definire.", "",
