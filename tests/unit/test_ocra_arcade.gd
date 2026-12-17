@@ -1092,6 +1092,32 @@ func test_early_side_exit_finishes_climbing_on_ship_and_built_ladders() -> void:
 			assert_float((run.pos.x-x)*side).is_greater(.6)
 			assert_float(run.pos.y).is_equal_approx(Rush.HALF.y,.001)
 
+func test_full_last_metre_supports_repeated_turns_and_stick_drift() -> void:
+	for depth in [.5,.7,.98,1.]:
+		for side in [-1.,1.]:
+			var run := Rush.new()
+			run.enemies.clear()
+			run.pos.y -= depth
+			run.climbing = true
+			run.grounded = false
+			for i in 36:
+				var previous := run.pos.y
+				var x: float = side if i%6<3 else -side
+				advance(run,1,Vector2(x,-.32))
+				assert_bool(run.pos.y>=previous-.0001).is_true()
+				if run.pos.y<previous-.0001:
+					break
+			assert_bool(run.grounded).is_true()
+			assert_float(run.pos.y).is_equal_approx(Rush.HALF.y,.001)
+			# Some turns end on the adjacent pad. Walk back over the opening.
+			for i in 12:
+				if run.at_ladder_top():
+					break
+				advance(run,1,Vector2(signf(Rush.START.x-run.pos.x),0))
+			assert_bool(run.at_ladder_top()).is_true()
+			advance(run,5,Vector2(0,-1))
+			assert_bool(run.climbing and run.vel.y<0.).is_true()
+
 func test_turn_on_the_last_climb_frame_does_not_launch_or_drop_the_player() -> void:
 	var run := Rush.new()
 	run.pos.y -= .02
@@ -1112,7 +1138,7 @@ func test_ladder_exit_assist_allows_jump_descent_and_midway_release() -> void:
 	advance(run,1,Vector2.RIGHT,Vector2.ZERO,false,true)
 	assert_float(run.vel.y).is_greater(9.)
 	run = Rush.new()
-	run.pos.y -= .7
+	run.pos.y -= 1.25
 	advance(run,1,Vector2(0,1))
 	advance(run,1,Vector2.RIGHT)
 	assert_bool(run.climbing).is_false()

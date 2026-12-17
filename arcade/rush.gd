@@ -11,7 +11,7 @@ const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
 const CLIMB_SPEED := 2.55
-const LADDER_EXIT_MARGIN := .45
+const LADDER_EXIT_MARGIN := 1.0
 const HALF := Vector2(0.375,0.87)*HERO_SCALE
 const Spider = preload("res://arcade/spider.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -743,11 +743,16 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	buffer = 0.12 if jump else maxf(0,buffer-dt)
 	coyote = maxf(0,coyote-dt)
 	var on_ladder := has_ladder()
-	var sideways := absf(move.x)>.25
-	var top := Vector2i(floori(pos.x),floori(pos.y-HALF.y-.04)+1)
-	var remaining := top.y+HALF.y-pos.y
-	# Keep the grip while turning off the last rung. A jump or down input wins.
-	var finish := climbing and sideways and move.y>=-.2 and vel.y>=0. and remaining>.001 \
+	# A mostly horizontal stick turn is not a request to descend.
+	var down := move.y<-.2 and -move.y>absf(move.x)
+	var sideways := absf(move.x)>.25 and not down
+	var feet := pos.y-HALF.y
+	var top := Vector2i(floori(pos.x),floori(feet)+1)
+	if at_ladder_top():
+		top.y = roundi(feet)
+	var remaining := top.y-feet
+	# Keep the grip over the entire last metre, including the rung boundary.
+	var finish := climbing and sideways and vel.y>=0. and remaining>.001 \
 		and remaining<=LADDER_EXIT_MARGIN and not world.rung(top) \
 		and not world.blocked(pos+Vector2(0,remaining),HALF)
 	if not on_ladder or (sideways and not finish) or hold_jump or jump:
@@ -769,7 +774,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 		# Stop with both boots on the last rung, also in mid-shaft.
 		if vel.y>0. and not world.rung(top) and vel.y*dt>=remaining:
 			vel.y = remaining/dt
-	elif at_ladder_top() and move.y>=-.2 and absf(vel.y)<.01:
+	elif at_ladder_top() and not down and absf(vel.y)<.01:
 		vel.y = 0.0
 	elif hold_jump and not grounded and not jet_restarting and fuel>0.:
 		thrust = true
