@@ -225,8 +225,11 @@ func advance_passage(dt: float) -> void:
 	if landing_left>0.:
 		landing_left = maxf(0.,landing_left-dt)
 		var descent := 1.-landing_left/LANDING_SECONDS
-		vista.cabin.lander.position.y = 9.*(1.-descent)*(1.-descent)
-		vista.cabin.deploy(smoothstep(.27,.84,descent))
+		var height := 9.*(1.-descent)*(1.-descent)
+		vista.cabin.lander.position.y = height
+		# Once the pads touch, the body uses the remaining travel to settle.
+		var deployed := smoothstep(.27,.84,descent)
+		vista.cabin.deploy(deployed,minf(height,.22)*deployed)
 		hero.visible = landing_left==0.
 		buddy.visible = hero.visible
 		if landing_left>0.:

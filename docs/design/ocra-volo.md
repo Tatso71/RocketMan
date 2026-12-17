@@ -14,9 +14,22 @@
 
 **Giocabile.** La [regia](../../arcade/story/director.gd) apre nello spazio profondo. La didascalia appare in basso a destra, poi si apre il wormhole. Solo dopo l’uscita della nave la camera scopre Ocra e il piccolo pianeta blu. Segue il portello del primo livello. Spazio, Invio, Esc, A o Start saltano la scena. Ricominciare una spedizione non ripete l’apertura.
 
-**F2 durante il prologo** ferma la scena. Regola spazio profondo (11 s), panoramica (17 s) e sosta (3 s). Trascina il cursore per vedere un fotogramma, premi F2 per continuare oppure salva e riproduci per memorizzare le durate in `user://prologue.cfg`. L’uscita dal wormhole resta rapida.
+**F2 durante il prologo** apre l’editor. La timeline rimane visibile sopra le sei take numerate. Clicca sul nome di una sequenza per aprire la relativa scheda e portare il cursore all’inizio. Clicca su una barra per scegliere la scheda e il fotogramma. Trascina il corpo di una barra per spostare la sequenza, oppure tira uno dei bordi per cambiarne la durata. Il secondo di arrivo della Sfera coincide con la fine dell’apertura del wormhole. La panoramica può essere ritardata dopo l’ingresso della Sfera.
 
-La Sfera è una monoposto con portello a filo del terreno e piedi laterali retrattili. Per la ripresa di Ocra usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². Ocra ha raggio 6.000 km e periodo di rotazione di 24 ore. Per il corpo blu assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
+| Scheda | Controlli |
+| --- | --- |
+| Scritta in basso a destra | Inizio e durata della scritta, camera nello spazio prima del wormhole |
+| Wormhole | Inizio, durata totale, durata e curva di apertura e chiusura |
+| Ingresso della Sfera | Momento di arrivo, durata dell’uscita e numero di giri completi. La Sfera esce già in rotazione, rallenta fino all’orientamento di arrivo e si assesta. La rotazione lenta riparte molto gradualmente sullo stesso asse e nello stesso verso dell’uscita, e prosegue durante l’inquadratura. |
+| Testo dopo la Sfera | Didascalia facoltativa, voce, ritardo dopo l’assestamento e durata. La barra ha due bordi trascinabili. |
+| Panoramica | Durata della rotazione della camera, angolo e sosta finale |
+| Verso Ocra | Attesa, durata del volo e inclinazione della camera verso il basso. La Sfera si allontana lungo un arco con una lieve spirale verso Ocra. |
+
+Il wormhole rimane aperto per il tempo che avanza tra apertura e chiusura. La Sfera esce quando il portale è completamente aperto. **+ Battuta** aggiunge un sottotitolo indipendente al fotogramma corrente. Le battute sono numerate B01, B02 e così via. Clicca sulla barra per scegliere chi parla e scrivere il testo. Trascina il centro per spostarla o un bordo per cambiarne la durata. In scena la voce di Robbie è in azzurro e quella del Pilota in avorio. Se due battute si sovrappongono, appare la più recente. **Ripeti sequenza** riproduce in ciclo la take o la battuta selezionata. **Ripeti prologo** riproduce tutto. La **barra spaziatrice** fa Play/Pausa dal fotogramma corrente.
+
+Il montaggio iniziale include sei take, la didascalia dopo la Sfera e le sei battute italiane. **Salva** memorizza le modifiche locali in `user://prologue.cfg` e lascia aperto l’editor. **Avvia gioco** passa all’atterraggio. Avvia il gioco con `-- --edit-intro` per aprire direttamente l’editor.
+
+La Sfera è una monoposto con piedi laterali retrattili. Dopo il contatto dei piedini lo scafo si abbassa lungo gli ammortizzatori, finché il portello dà direttamente sulla piattaforma. Per la ripresa di Ocra usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². Ocra ha raggio 6.000 km e periodo di rotazione di 24 ore. Per il corpo blu assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
 
 La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, registrarla in SCENES e chiamare request_story con il suo identificativo. La regia accoda ogni scena una volta, aspetta la fine delle transizioni e sospende la partita fino al segnale finished o al salto. Conserva la stessa istanza della spedizione.
 

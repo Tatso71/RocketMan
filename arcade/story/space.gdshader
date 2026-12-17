@@ -2,7 +2,11 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform float seconds;
 uniform float cue;
+uniform float portal_cue;
+uniform float portal_power;
 uniform float yaw;
+uniform float pitch;
+uniform float focal = 1.302545;
 
 float hash(vec2 p) {
 	vec3 v = fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -128,14 +132,15 @@ void fragment() {
 	float t=cue;
 	vec2 p=UV*vec2(1.7777778,1.);
 	float flight=max(0.,t-7.);
-	vec2 hole=vec2(1.15-.045*(t-6.5),.44);
+	vec2 hole=vec2(1.15-.045*(clamp(t,4.9,9.1)-6.5),.44);
 	vec2 d=p-hole;
-	float power=smoothstep(4.95,6.65,t)*(1.-smoothstep(7.85,9.1,t));
+	float power=portal_power;
 	float impulse=exp(-flight*6.)*step(7.,t);
 	float ripple=length(d)-flight*1.2;
 	vec2 ray=d/max(length(d),.001);
 	vec2 q=p+ray*(power*.034*exp(-abs(length(d)-.26*power)*13.)+impulse*.12*exp(-abs(ripple)*48.));
-	vec3 view=normalize(vec3(q-vec2(.888889,.5),1.302545));
+	vec3 view=normalize(vec3(q-vec2(.888889,.5),focal));
+	view.yz=mat2(vec2(cos(pitch),-sin(pitch)),vec2(sin(pitch),cos(pitch)))*view.yz;
 	view.xz=mat2(vec2(cos(yaw),sin(yaw)),vec2(-sin(yaw),cos(yaw)))*view.xz;
 	vec2 sky_uv=vec2(atan(view.x,view.z),asin(view.y))*1.302545+vec2(.888889,.5);
 	vec3 bg=sky(sky_uv)+stars(sky_uv,6.,1.8)*.55;
@@ -153,9 +158,9 @@ void fragment() {
 	}
 	bg=planet(bg,disc_coords(view,ocra,6000.),1.,seconds);
 	if(power>.001) {
-		bg=vortex(bg,d,power,t);
+		bg=vortex(bg,d,power,seconds);
 	}
-	float spark=exp(-abs(t-5.22)*6.)+.9*exp(-abs(t-7.)*12.)+exp(-abs(t-8.94)*11.);
+	float spark=exp(-abs(portal_cue-5.22)*6.)+.9*exp(-abs(t-7.)*12.)+exp(-abs(portal_cue-8.94)*11.);
 	bg+=vec3(.55,.88,1.)*spark*(exp(-abs(d.y)*340.-abs(d.x)*2.5)+3.*exp(-length(d)*21.));
 	bg+=vec3(.36,.59,1.)*impulse*(exp(-abs(ripple)*68.)+.32);
 	bg*=1.-.52*dot(UV-.5,UV-.5);

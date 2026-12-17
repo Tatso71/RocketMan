@@ -13,6 +13,8 @@ const CYAN := Color("19ffff")
 const Map = preload("res://arcade/burrow.gd")
 const SHIP := Vector3(Map.SHAFT,0,-2.62)
 const HATCH_HEIGHT := 1.78
+const HULL_RADIUS := 1.65
+const HULL_CENTER := 1.65
 
 var lander := Node3D.new()
 var gear := Node3D.new()
@@ -84,36 +86,49 @@ func _glow(p: Vector3,size: float) -> MeshInstance3D:
 	return sprite
 
 
-func deploy(amount: float) -> void:
+func deploy(amount: float, suspension_travel := 0.) -> void:
 	gear.visible = amount>0.
-	gear.position.y = .96*(1.-amount)
-	gear.scale = Vector3(.69+.31*amount,maxf(.001,amount),1.)
+	gear.position.y = .96*(1.-amount)-suspension_travel
+	gear.scale = Vector3(.69+.31*amount,maxf(.001,amount)+suspension_travel/1.13,1.)
 
 
 func _shell() -> void:
 	var hull := MeshInstance3D.new()
 	var globe := SphereMesh.new()
-	globe.radius = 1.65
-	globe.height = 3.3
+	globe.radius = HULL_RADIUS
+	globe.height = 2.*HULL_RADIUS
 	globe.radial_segments = 80
 	globe.rings = 44
 	hull.mesh = globe
-	hull.position.y = 1.78
+	hull.position.y = HULL_CENTER
 	hull.material_override = ShaderMaterial.new()
 	hull.material_override.shader = preload("res://arcade/vista/sphere.gdshader")
+	hull.material_override.set_shader_parameter("hatch_top",1.92-HULL_CENTER)
 	lander.add_child(hull)
-	g.tube(Vector3.UP*3.32,Vector3.UP*3.44,.59,.39,WARM,36)
-	_beacon = _glow(Vector3(0,3.44,.14),.41)
+	var crown := HULL_CENTER+HULL_RADIUS
+	g.tube(Vector3.UP*(crown-.11),Vector3.UP*(crown+.01),.59,.39,WARM,36)
+	g.tube(Vector3.UP*(crown-.013),Vector3.UP*(crown+.018),.38,.35,IRON,36)
+	g.tube(Vector3.UP*(crown+.018),Vector3.UP*(crown+.05),.27,.23,METAL,32)
+	_beacon = _glow(Vector3(0,crown+.05,.14),.41)
+	_service_modules()
 	# Recessed airlock extends to deck level, clear of the two lateral engines.
 	g.box(0,1.,-.92,1.34,2.,.09,DARK)
-	g.box(0,.035,.61,1.32,.07,2.24,IRON)
+	# The pressure cabin has an internal floor. The landing deck is the outside step.
+	g.box(0,.016,-.36,1.12,.032,1.23,IRON)
 	for side: float in [-1.,1.]:
-		g.box(.593*side,1.,.42,.13,2.,2.56,IRON,.05)
-		g.box(.615*side,1.04,1.69,.06,1.42,.07,WARM)
-		var port := Vector3(side*1.29,1.73,.98)
+		var jamb_start := g.points.size()
+		g.box(.593*side,1.,.39,.13,2.,2.68,IRON,.05)
+		g.box(.608*side,1.06,1.74,.045,1.55,.052,WARM)
+		_curve_portal(jamb_start)
+		var port := Vector3(side*1.29,HULL_CENTER-.05,.98)
 		var axis := Vector3(side*.74,0,.67)
 		g.tube(port-axis*.13,port+axis*.08,.37,.31,METAL,32)
 		g.tube(port+axis*.08,port+axis*.12,.3,.26,DARK,32)
+		var tangent := Vector3(.67,0,-side*.74)
+		for j in 6:
+			var angle := TAU*j/6.
+			var bolt := port+axis*.11+.281*(cos(angle)*tangent+sin(angle)*Vector3.UP)
+			g.tube(bolt,bolt+axis*.027,.028,.021,CERAMIC,6)
 		for j in range(-1,2):
 			var led := port+axis*.13+Vector3.UP*j*.1
 			var edge := Vector3(.1,0,-side*.11)
@@ -122,6 +137,27 @@ func _shell() -> void:
 		g.tube(base,base+Vector3.UP*.49,.25,.32,IRON,20)
 		g.tube(base,base+Vector3.UP*.1,.26,.26,WARM,20)
 
+
+func _service_modules() -> void:
+	for side: float in [-1.,1.]:
+		var normal := Vector3(side*.73,-.17,-.66).normalized()
+		var tangent := normal.cross(Vector3.UP).normalized()
+		var up := tangent.cross(normal)
+		var center := Vector3(0,HULL_CENTER,0)+normal*(HULL_RADIUS-.02)
+		g.tube(center-normal*.12,center+normal*.072,.35,.3,IRON,32)
+		g.tube(center+normal*.072,center+normal*.10,.285,.255,METAL,32)
+		g.tube(center+normal*.10,center+normal*.113,.244,.24,DARK,32)
+		for slat in range(-2,3):
+			var bar := center+normal*.124+up*(slat*.072)
+			var extent := .205-absf(slat)*.021
+			g.tube(bar-tangent*extent,bar+tangent*extent,.021,.021,METAL,6)
+		for i in 4:
+			var angle := TAU*(i+.5)/4.
+			var bolt := center+normal*.113+.267*(cos(angle)*tangent+sin(angle)*up)
+			g.tube(bolt,bolt+normal*.025,.026,.021,CERAMIC,6)
+		var socket := Vector3(side*.92,.28,0.)
+		g.tube(socket-Vector3.UP*.021,socket+Vector3.UP*.041,.201,.217,DARK,32)
+		g.tube(socket-Vector3.UP*.036,socket-Vector3.UP*.021,.147,.165,CYAN,24)
 
 func _legs() -> void:
 	for side: float in [-1.,1.]:
@@ -135,9 +171,41 @@ func _legs() -> void:
 			g.tube(foot+Vector3.UP*.07,foot+Vector3.UP*.19,.31,.21,ORANGE,20)
 
 
+func _curve_portal(first: int) -> void:
+	var flat := g.points.slice(first)
+	var colors := g.colors.slice(first)
+	g.points.resize(first)
+	g.colors.resize(first)
+	for i in range(0,flat.size(),3):
+		_curve_triangle(flat[i],flat[i+1],flat[i+2],colors[i])
+
+func _curve_triangle(a: Vector3,b: Vector3,c: Vector3,color: Color) -> void:
+	if maxf(a.y,maxf(b.y,c.y))-minf(a.y,minf(b.y,c.y))>.13:
+		var ab := (a+b)*.5
+		var bc := (b+c)*.5
+		var ca := (c+a)*.5
+		_curve_triangle(a,ab,ca,color)
+		_curve_triangle(ab,b,bc,color)
+		_curve_triangle(ca,bc,c,color)
+		_curve_triangle(ab,bc,ca,color)
+		return
+	for p: Vector3 in [a,b,c]:
+		var height := p.y-HULL_CENTER
+		var surface := sqrt(maxf(.02,HULL_RADIUS*HULL_RADIUS-height*height-p.x*p.x))
+		# Preserve the interior edge and wrap the front trim onto the shell.
+		p.z -= (1.69-surface)*smoothstep(-.7,1.63,p.z)
+		g.points.append(p)
+		g.colors.append(color)
+
 func _hatch() -> void:
+	var hatch_start := g.points.size()
 	g.box(0,.96,1.69,1.19,1.92,.17,DARK,.08)
 	g.box(0,.96,1.77,1.04,1.8,.14,METAL,.069)
+	for side: float in [-1.,1.]:
+		g.box(.46*side,.96,1.851,.039,1.44,.027,IRON,.008)
+		for y in [.22,.50,1.53,1.72]:
+			var bolt := Vector3(.41*side,y,1.848)
+			g.tube(bolt,bolt+Vector3.BACK*.024,.027,.02,CERAMIC,6)
 	for y in [.42,1.48]:
 		g.box(-.52,y,1.85,.21,.17,.13,IRON,.045)
 	g.box(.4,.79,1.86,.11,.34,.11,DARK)
@@ -146,9 +214,14 @@ func _hatch() -> void:
 	g.tube(p,p+Vector3.BACK*.06,.39,.39,DARK,40)
 	g.tube(p+Vector3.BACK*.06,p+Vector3.BACK*.11,.37,.34,WARM,40)
 	g.orb(p+Vector3.BACK*.1,Vector3(.289,.289,.085),GLASS,28)
-	g.orb(p+Vector3(-.097,.12,.18),Vector3(.088,.046,.017),CYAN)
+	for j in 8:
+		var angle := TAU*j/8.
+		var bolt := p + Vector3(.326*cos(angle),.326*sin(angle),.112)
+		g.tube(bolt,bolt+Vector3.BACK*.024,.022,.018,IRON,6)
+	g.orb(p+Vector3(-.097,.12,.172),Vector3(.073,.036,.012),Color("b1edf3"))
 	for i in range(-1,2):
 		g.box(i*.13,.37,1.85,.072,.036,.03,CYAN,.01)
+	_curve_portal(hatch_start)
 
 
 func _ladder() -> void:

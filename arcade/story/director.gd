@@ -17,6 +17,8 @@ func _ready() -> void:
 	add_child(game_root)
 	request_story(&"prologue")
 	_process(0.)
+	if "--edit-intro" in OS.get_cmdline_user_args():
+		clip.toggle_editor()
 
 func request_story(id: StringName) -> bool:
 	if not SCENES.has(id) or completed.has(id) or pending.has(id):
@@ -74,6 +76,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if clip.editor.visible:
+		if event is InputEventKey and event.keycode==KEY_SPACE:
+			var focused := get_viewport().gui_get_focus_owner()
+			if not (focused is LineEdit and focused.is_editing()) and not focused is TextEdit:
+				clip.toggle_preview_playback()
+				get_viewport().set_input_as_handled()
 		return
 	if (event is InputEventKey and event.keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER]) \
 			or (event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_START]):

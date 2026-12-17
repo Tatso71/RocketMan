@@ -1,0 +1,74 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://arcade/story/prologue_cut.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+shots = {
+"opening": 8.969999999999999,
+"panorama": 13.409997329711913,
+"hold": 3.0,
+"opening_view": Vector4(0, -3, 42, 42),
+"title_start": 1.0,
+"title_length": 6.82,
+"portal_rise": 0.5,
+"launch_length": 0.7,
+"portal_close": 0.25,
+"portal_length": 2.0,
+"rise_curve": 1,
+"close_curve": 2,
+"ship_turns": 1.0,
+"pan_angle": 48.13,
+"pan_delay": 9.08000099182129,
+"ship_caption_length": 4.0,
+"ship_caption_delay": 0.0,
+"ship_caption_speaker": 1,
+"departure_delay": 0.0,
+"departure_length": 3.9799969482421877,
+"departure_pitch": 6.0
+}
+dialogue = {
+"it": Array[Dictionary]([{
+"id": 1,
+"length": 3.0,
+"speaker": 0,
+"start": 14.809999732971193,
+"text": "Lamentela numero 456 registrata. Sto esaurendo la memoria."
+}, {
+"id": 2,
+"length": 3.0,
+"speaker": 1,
+"start": 18.28,
+"text": "Non sei simpatico. Come siamo messi?"
+}, {
+"id": 3,
+"length": 3.0,
+"speaker": 0,
+"start": 21.789999084472655,
+"text": "Siamo persi nello spazio. Batterie cosmiche scariche."
+}, {
+"id": 4,
+"length": 3.0,
+"speaker": 1,
+"start": 25.299998626708984,
+"text": "Perfetto! Cos'altro potrebbe andare storto oggi?"
+}, {
+"id": 5,
+"length": 3.0,
+"speaker": 0,
+"start": 28.679999542236327,
+"text": "Siamo nell'orbita di un pianeta sconosciuto, verremo risucchiati. "
+}, {
+"id": 6,
+"length": 3.0,
+"speaker": 1,
+"start": 31.85,
+"text": "Perfetto!"
+}])
+}
+ship_caption = {
+"it": "Perfetto, ora il mio mal di testa è a livelli record... "
+}
+dialogue_counter = {
+"it": 7
+}
