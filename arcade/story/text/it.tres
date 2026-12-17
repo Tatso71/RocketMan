@@ -3,6 +3,9 @@
 [resource]
 locale = "it"
 messages = {
+&"CUTSCENE_EDITOR_SHORTCUT": &"K apre l’editor, anche durante una spedizione",
+&"CUTSCENES_OPEN": &"Cutscene",
+&"CUTSCENE_PROLOGUE": &"Prologo",
 &"DEPARTURE_EVENT": &"Verso Ocra",
 &"DEPARTURE_DELAY": &"Attesa prima di partire (s)",
 &"DEPARTURE_PITCH": &"Inclinazione verso il basso (°)",

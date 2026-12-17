@@ -115,6 +115,7 @@ var location: Label
 var galaxy: Label
 var fade := ColorRect.new()
 signal finished
+signal game_requested
 
 func _ready() -> void:
 	layer = 50
@@ -224,7 +225,7 @@ func _controls() -> void:
 					"length": _read_number(entry,"length",3.,.5,60.),
 					"text": entry.text.left(140)
 				})
-	editor.position = Vector2(26,22)
+	editor.position = Vector2(26,61)
 	editor.custom_minimum_size.x = 1228.
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color("101a3280")
@@ -389,7 +390,7 @@ func _controls() -> void:
 	_button(actions,"PREVIEW_ALL",func(): _preview_range(0.,duration))
 	_button(actions,"STOP_PREVIEW",_stop_preview)
 	_button(actions,"SAVE_PLAY",_save)
-	_button(actions,"PLAY_GAME",func(): _stop_preview(); finished.emit())
+	_button(actions,"PLAY_GAME",func(): _stop_preview(); game_requested.emit())
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.add_theme_color_override("font_color",Color("ffcc80"))
 	actions.add_child(status)

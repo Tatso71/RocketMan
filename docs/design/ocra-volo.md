@@ -14,7 +14,7 @@
 
 **Giocabile.** La [regia](../../arcade/story/director.gd) apre nello spazio profondo. La didascalia appare in basso a destra, poi si apre il wormhole. Solo dopo l’uscita della nave la camera scopre Ocra e il piccolo pianeta blu. Segue il portello del primo livello. Spazio, Invio, Esc, A o Start saltano la scena. Ricominciare una spedizione non ripete l’apertura.
 
-**F2 durante il prologo** apre l’editor. La timeline rimane visibile sopra le sei take numerate. Clicca sul nome di una sequenza per aprire la relativa scheda e portare il cursore all’inizio. Clicca su una barra per scegliere la scheda e il fotogramma. Trascina il corpo di una barra per spostare la sequenza, oppure tira uno dei bordi per cambiarne la durata. Il secondo di arrivo della Sfera coincide con la fine dell’apertura del wormhole. La panoramica può essere ritardata dopo l’ingresso della Sfera.
+**K** apre l’editor durante il prologo o sul pianeta. Da una spedizione, **Esc** chiude l’editor e riprende la stessa partita. La timeline rimane visibile sopra le sei take numerate. Clicca sul nome di una sequenza per aprire la relativa scheda e portare il cursore all’inizio. Clicca su una barra per scegliere la scheda e il fotogramma. Trascina il corpo di una barra per spostare la sequenza, oppure tira uno dei bordi per cambiarne la durata. Il secondo di arrivo della Sfera coincide con la fine dell’apertura del wormhole. La panoramica può essere ritardata dopo l’ingresso della Sfera.
 
 | Scheda | Controlli |
 | --- | --- |
@@ -31,7 +31,9 @@ Il montaggio iniziale include sei take, la didascalia dopo la Sfera e le sei bat
 
 La Sfera è una monoposto con piedi laterali retrattili. Dopo il contatto dei piedini lo scafo si abbassa lungo gli ammortizzatori, finché il portello dà direttamente sulla piattaforma. Per la ripresa di Ocra usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². Ocra ha raggio 6.000 km e periodo di rotazione di 24 ore. Per il corpo blu assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
 
-La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, registrarla in SCENES e chiamare request_story con il suo identificativo. La regia accoda ogni scena una volta, aspetta la fine delle transizioni e sospende la partita fino al segnale finished o al salto. Conserva la stessa istanza della spedizione.
+**Esc** salta la cutscene e passa direttamente al gioco. Nell’editor, il pulsante **Cutscene** apre il catalogo. Per ora è disponibile il prologo. Cambiando scena nell’editor mantieni le modifiche della sessione e la posizione del cursore.
+
+La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, registrala in `scenes` con una chiave per il titolo tradotto e lo script della scena. Lo script estende `CanvasLayer` ed emette `finished` al termine. La scena entra automaticamente nell’elenco. Per inserirla anche nella trama, chiama `request_story` con il suo identificativo. La regia accoda ogni scena una volta, aspetta la fine delle transizioni e sospende la partita fino al segnale finished o al salto. Conserva la stessa istanza della spedizione.
 
 **Traduzione.** I nuovi testi usano chiavi comuni in [italiano](../../arcade/story/text/it.tres) e [inglese](../../arcade/story/text/en.tres). Per aggiungere una lingua, duplicare la tabella italiana, cambiare locale, tradurre solo i valori conservando i segnaposto e registrarla in [TABLES](../../arcade/story/text.gd). Per provare l’inglese aggiungere -- --lang=en al comando di avvio. Il resto di Arcade è ancora in italiano.
 

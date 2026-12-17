@@ -2,26 +2,83 @@ extends Node
 ## One running expedition, interrupted only at safe story cues.
 const Text = preload("res://arcade/story/text.gd")
 const PLAY := preload("res://arcade/ocra.tscn")
-const SCENES := {&"prologue":preload("res://arcade/story/prologue.gd")}
+# Ordered catalogue for story cues and the editor's scene picker.
+var scenes := {
+	&"prologue": {"title": &"CUTSCENE_PROLOGUE","script": preload("res://arcade/story/prologue.gd")}
+}
 enum Track { STORY, GAME }
 var track := Track.GAME
 var clip: CanvasLayer
+var active_scene: StringName
 var completed := {}
 var pending: Array[StringName] = []
 var game_root := Node.new()
+var editing := false
+var editor_clips := {}
+var editor_toolbar := CanvasLayer.new()
+var scene_picker := MenuButton.new()
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			Text.select(arg.trim_prefix("--lang="))
 	add_child(game_root)
+	_build_scene_picker()
 	request_story(&"prologue")
 	_process(0.)
 	if "--edit-intro" in OS.get_cmdline_user_args():
+		_open_editor()
+
+func _build_scene_picker() -> void:
+	editor_toolbar.layer = 51
+	editor_toolbar.hide()
+	add_child(editor_toolbar)
+	scene_picker.position = Vector2(26.,18.)
+	scene_picker.custom_minimum_size = Vector2(220.,31.)
+	editor_toolbar.add_child(scene_picker)
+	var list := scene_picker.get_popup()
+	for id in scenes:
+		list.add_radio_check_item(Text.line(scenes[id].title))
+	var ids := scenes.keys()
+	list.index_pressed.connect(func(index): _select_scene.call_deferred(ids[index]))
+
+func _open_editor() -> void:
+	editing = true
+	editor_clips[active_scene] = clip
+	if clip.has_method("toggle_editor"):
 		clip.toggle_editor()
+	_update_scene_picker()
+	editor_toolbar.show()
+
+func _update_scene_picker() -> void:
+	scene_picker.text = "%s  ·  %s  ▾"%[Text.line("CUTSCENES_OPEN"),Text.line(scenes[active_scene].title)]
+	scene_picker.tooltip_text = Text.line("CUTSCENE_EDITOR_SHORTCUT")
+	var index := scenes.keys().find(active_scene)
+	var list := scene_picker.get_popup()
+	for i in list.item_count:
+		list.set_item_checked(i,i==index)
+
+func _select_scene(id: StringName) -> void:
+	if not editing or not scenes.has(id):
+		return
+	if id==active_scene:
+		return
+	# Keep edits and playhead when switching between scenes in this editor session.
+	if clip.has_method("toggle_editor"):
+		clip.toggle_editor()
+	clip.hide()
+	clip.process_mode = PROCESS_MODE_DISABLED
+	if editor_clips.has(id):
+		active_scene = id
+		clip = editor_clips[id]
+		clip.process_mode = PROCESS_MODE_INHERIT
+		clip.show()
+	else:
+		_open_scene(id)
+	_open_editor()
 
 func request_story(id: StringName) -> bool:
-	if not SCENES.has(id) or completed.has(id) or pending.has(id):
+	if not scenes.has(id) or completed.has(id) or pending.has(id):
 		return false
 	pending.append(id)
 	return true
@@ -33,27 +90,59 @@ func _process(_dt: float) -> void:
 		var game = game_root.get_child(0)
 		if game.input_disabled or game.hud.in_transit or game.hud.paused or game.s.ended:
 			return
-		game_root.process_mode = PROCESS_MODE_DISABLED
-		game.input_disabled = true
-		game.hide()
-		game.hud.hide()
-		game.audio.pause_music(true)
-		game.audio.intake(false,0.)
-		game.queued.clear()
-		game.wait_fire_release = true
+		_suspend_game(game)
 	var id := pending.pop_front() as StringName
 	completed[id] = true
+	_open_scene(id)
+
+func _open_editor_from_game() -> void:
+	if track!=Track.GAME or not game_root.get_child_count():
+		return
+	var game = game_root.get_child(0)
+	if game.input_disabled or not game.active:
+		return
+	_suspend_game(game)
+	_open_scene(&"prologue")
+	_open_editor()
+
+func _suspend_game(game) -> void:
+	game_root.process_mode = PROCESS_MODE_DISABLED
+	game.input_disabled = true
+	game.hide()
+	game.hud.hide()
+	game.audio.pause_music(true)
+	game.audio.intake(false,0.)
+	game.queued.clear()
+	game.wait_fire_release = true
+
+func _open_scene(id: StringName) -> void:
 	track = Track.STORY
-	clip = SCENES[id].new()
-	clip.finished.connect(resume_game,CONNECT_ONE_SHOT)
-	add_child(clip)
+	active_scene = id
+	var opened: CanvasLayer = scenes[id].script.new()
+	clip = opened
+	opened.finished.connect(func():
+		if opened==clip and not editing:
+			resume_game())
+	if opened.has_signal("game_requested"):
+		opened.game_requested.connect(func():
+			if opened==clip:
+				resume_game())
+	add_child(opened)
 
 func resume_game(skipped := false) -> void:
 	if track!=Track.STORY:
 		return
 	track = Track.GAME
-	clip.hide()
-	clip.queue_free()
+	editor_toolbar.hide()
+	scene_picker.get_popup().hide()
+	if not editor_clips.has(active_scene):
+		clip.hide()
+		clip.queue_free()
+	for opened: CanvasLayer in editor_clips.values():
+		opened.hide()
+		opened.queue_free()
+	editor_clips.clear()
+	editing = false
 	clip = null
 	if not game_root.get_child_count():
 		var first = PLAY.instantiate()
@@ -65,24 +154,36 @@ func resume_game(skipped := false) -> void:
 		game.input_disabled = false
 		game.show()
 		game.hud.show()
-		game.audio.pause_music(false)
+		game.audio.pause_music(game.hud.paused or game.s.ended)
 		game_root.process_mode = PROCESS_MODE_INHERIT
 
 func _input(event: InputEvent) -> void:
-	if track!=Track.STORY or not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo():
 		return
-	if event is InputEventKey and event.keycode==KEY_F2:
-		clip.toggle_editor()
+	if event is InputEventKey and event.keycode==KEY_K and not editing:
+		if track==Track.STORY:
+			_open_editor()
+		else:
+			_open_editor_from_game.call_deferred()
 		get_viewport().set_input_as_handled()
 		return
-	if clip.editor.visible:
-		if event is InputEventKey and event.keycode==KEY_SPACE:
+	if track!=Track.STORY:
+		return
+	if event is InputEventKey and event.keycode==KEY_ESCAPE:
+		if scene_picker.get_popup().visible:
+			scene_picker.get_popup().hide()
+		else:
+			resume_game.call_deferred(true)
+		get_viewport().set_input_as_handled()
+		return
+	if editing:
+		if event is InputEventKey and event.keycode==KEY_SPACE and clip.has_method("toggle_preview_playback"):
 			var focused := get_viewport().gui_get_focus_owner()
 			if not (focused is LineEdit and focused.is_editing()) and not focused is TextEdit:
 				clip.toggle_preview_playback()
 				get_viewport().set_input_as_handled()
 		return
-	if (event is InputEventKey and event.keycode in [KEY_ESCAPE,KEY_SPACE,KEY_ENTER]) \
+	if (event is InputEventKey and event.keycode in [KEY_SPACE,KEY_ENTER]) \
 			or (event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_A,JOY_BUTTON_START]):
 		get_viewport().set_input_as_handled()
 		resume_game.call_deferred(true)

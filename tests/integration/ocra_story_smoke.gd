@@ -25,13 +25,17 @@ func run() -> void:
 	var d = Director.instantiate()
 	root.add_child(d)
 	check(d.track==d.Track.STORY and not d.game_root.get_child_count(),"Story starts before simulation")
-	var f2 := InputEventKey.new()
-	f2.keycode = KEY_F2
-	f2.pressed = true
-	d._input(f2)
+	var editor_key := InputEventKey.new()
+	editor_key.keycode = KEY_K
+	editor_key.pressed = true
+	d._input(editor_key)
+	check(d.editor_toolbar.visible and d.scene_picker.text.begins_with("Cutscene ") and
+		d.scene_picker.get_popup().item_count==1 and
+		d.scene_picker.get_popup().get_item_text(0)=="Prologo",
+		"The editor picker lists the prologue")
 	d.clip.scrub.value = 3.
 	d.clip._process(.5)
-	check(d.clip.editor.visible and d.clip.clock==3.,"F2 pauses and scrubs")
+	check(d.clip.editor.visible and d.clip.clock==3.,"K pauses and scrubs")
 	var space := InputEventKey.new()
 	space.keycode = KEY_SPACE
 	space.pressed = true
@@ -66,7 +70,6 @@ func run() -> void:
 	check(d.clip.clock==0. and d.clip.editor.visible,"Opening loops without leaving the editor")
 	d.clip._stop_preview()
 	d.clip.seek(3.)
-	d._input(f2)
 	check(not d.clip.pivot.visible and d.clip.location.modulate.a==1.,"Caption before ship")
 	d.clip.portal_length = 6.
 	d.clip.portal_rise = 2.
@@ -217,7 +220,7 @@ func run() -> void:
 		check(d.clip.pivot.basis.is_equal_approx(settled),"Rocking ends on the common orientation")
 	d.clip._process(d.clip.duration)
 	check(d.track==d.Track.STORY and d.clip.editor.visible,"The editor keeps control past the end")
-	d.clip.finished.emit()
+	d.clip.game_requested.emit()
 	var game = d.game_root.get_child(0)
 	check(d.track==d.Track.GAME and game.destination=="Ocra","Opening hands off to Ocra")
 	check(not d.request_story(&"prologue"),"The intro cannot interrupt the current run twice")
@@ -237,13 +240,28 @@ func run() -> void:
 	await process_frame
 	check(not game.can_process() and d.track==d.Track.STORY,"Simulation suspended")
 	check(game.s.pos==pos and game.s.time==time,"No timer or position drift")
+	d._input(editor_key)
+	check(d.editing and d.editor_toolbar.visible,"The catalogue can open on a later scene")
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
 	d._input(escape)
 	await process_frame
-	check(game.can_process() and d.game_root.get_child(0)==game,"Skip resumes the same game")
+	check(game.can_process() and d.game_root.get_child(0)==game and not d.editor_toolbar.visible,
+		"Esc from the editor returns directly to the same game")
 	check(game.s.diamond_balance==13 and not game.hud.paused,"No reset or extra pause")
+	var position_on_planet: Vector2 = game.s.pos
+	var time_on_planet: float = game.s.time
+	d._input(editor_key)
+	await process_frame
+	await process_frame
+	check(d.editing and d.track==d.Track.STORY and not game.can_process()
+		and game.s.pos==position_on_planet and is_equal_approx(game.s.time,time_on_planet),
+		"K opens the editor from the planet and suspends the expedition")
+	d._input(escape)
+	await process_frame
+	check(d.track==d.Track.GAME and d.game_root.get_child(0)==game and game.s.diamond_balance==13,
+		"Esc returns to the same expedition after opening the editor from the planet")
 	game.pause_run(true)
 	game.select(3)
 	game.select(4)

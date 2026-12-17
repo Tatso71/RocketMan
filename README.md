@@ -4,7 +4,9 @@
 
 F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads into Ocra. Space, Esc, Enter or A/Start on the controller skip the scene. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the lander. The new captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
 
-Press **F2** during the prologue to edit the opening shot. Set the duration, camera angles, field of view and timed dialogue, then loop the shot or scrub the full scene. Save stores changes locally and keeps the editor open. Start game leaves the editor. Launch with `godot --path . -- --edit-intro` to open the editor directly.
+Press **Esc** during a cutscene to skip straight to the game. The **Cutscene** button in the editor lists the registered scenes.
+
+Press **K** during the prologue or an arcade expedition to open the editor. If you enter from the planet, Esc returns to the same expedition. Set the duration, camera angles, field of view and timed dialogue, then loop the shot or scrub the full scene. Save stores changes locally and keeps the editor open. Start game leaves the editor. Launch with `godot --path . -- --edit-intro` to open the editor directly.
 
 Open **Esc → Cambia pianeta → Carta stellare** to simulate repeatable jumps. A level 1 galactic battery can cover up to three light-days per leg. The [route preview](docs/design/ocra-volo.md) does not change saves, spend diamonds or move the player.
 

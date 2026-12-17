@@ -3,6 +3,9 @@
 [resource]
 locale = "en"
 messages = {
+&"CUTSCENE_EDITOR_SHORTCUT": &"K opens the editor, including during an expedition",
+&"CUTSCENES_OPEN": &"Cutscenes",
+&"CUTSCENE_PROLOGUE": &"Prologue",
 &"DEPARTURE_EVENT": &"Toward Ocra",
 &"DEPARTURE_DELAY": &"Delay before departure (s)",
 &"DEPARTURE_PITCH": &"Downward camera tilt (°)",
