@@ -6,6 +6,7 @@ uniform float portal_cue;
 uniform float portal_power;
 uniform float yaw;
 uniform float pitch;
+uniform vec3 sun_direction;
 uniform float focal = 1.302545;
 
 float hash(vec2 p) {
@@ -63,10 +64,9 @@ vec3 sky(vec2 p) {
 	return col;
 }
 
-vec3 planet(vec3 bg,vec2 v,float radius, float t) {
+vec3 planet(vec3 bg,vec2 v,float radius,float t,vec3 sun) {
 	vec2 p=v/radius;
 	float r=length(p);
-	vec3 sun=normalize(vec3(.83,-.65,-.25));
 	vec3 n=vec3(p,sqrt(max(0.,1.-r*r)));
 	float light=dot(n,sun);
 	float lit=smoothstep(-.35,.8,light);
@@ -128,6 +128,13 @@ vec2 disc_coords(vec3 view,vec3 center,float radius){
 	return vec2(dot(view,right),dot(view,up))*length(center)/radius;
 }
 
+vec3 sun_on_disc(vec3 light,vec3 center){
+	vec3 axis=normalize(center);
+	vec3 right=normalize(cross(vec3(0.,1.,0.),axis));
+	vec3 up=cross(axis,right);
+	return vec3(dot(light,right),dot(light,up),-dot(light,axis));
+}
+
 void fragment() {
 	float t=cue;
 	vec2 p=UV*vec2(1.7777778,1.);
@@ -152,11 +159,11 @@ void fragment() {
 	vec2 moon=disc_coords(view,distant,3200.);
 	if(length(moon)<1.) {
 		vec3 n=vec3(moon,sqrt(1.-dot(moon,moon)));
-		float light=max(0.,dot(n,normalize(vec3(.8,-.7,.1))));
+		float light=max(0.,dot(n,sun_on_disc(sun_direction,distant)));
 		bg=vec3(.009,.025,.09)+vec3(.015,.13,.32)*light;
 		bg+=vec3(.035,.18,.38)*pow(1.-n.z,2.)*light;
 	}
-	bg=planet(bg,disc_coords(view,ocra,6000.),1.,seconds);
+	bg=planet(bg,disc_coords(view,ocra,6000.),1.,seconds,sun_on_disc(sun_direction,ocra));
 	if(power>.001) {
 		bg=vortex(bg,d,power,seconds);
 	}

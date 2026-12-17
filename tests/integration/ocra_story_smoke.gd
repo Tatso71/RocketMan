@@ -42,9 +42,17 @@ func run() -> void:
 	d._input(space)
 	d.clip._process(.5)
 	check(d.clip.previewing and d.clip.clock==3.5,"Space plays from the selected frame")
+	d.editor_arrow.pressed.emit()
+	check(not d.scene_picker.visible and not d.clip.editor.visible and d.editor_arrow.visible,
+		"The arrow hides the interface and remains available")
+	d.clip._process(.5)
+	check(d.clip.previewing and d.clip.clock==4.,"The preview continues with the editor minimized")
+	d._input(editor_key)
+	check(d.scene_picker.visible and d.clip.editor.visible and d.clip.previewing,
+		"K restores the interface without stopping playback")
 	d._input(space)
 	d.clip._process(.5)
-	check(not d.clip.previewing and d.clip.clock==3.5,"Space pauses on the current frame")
+	check(not d.clip.previewing and d.clip.clock==4.,"Space pauses on the current frame")
 	d.clip.seek(d.clip.duration-.05)
 	d._input(space)
 	d.clip._process(.1)
@@ -137,8 +145,27 @@ func run() -> void:
 	var held_position: Vector3 = d.clip.pivot.position
 	d.clip.seek(d.clip.pan_start+d.clip.panorama*.5)
 	check(d.clip.pivot.position.is_equal_approx(held_position),"Sfera stays at the arrival point during the panorama")
+	d.clip.seek(d.clip.departure_motion_start)
+	check(d.clip.pivot.position.is_equal_approx(held_position),"The lead-in starts without a position jump")
+	d.clip.seek(d.clip.departure_motion_start+2.)
+	var first_flight: Vector3 = d.clip.pivot.position
+	check(first_flight.z<held_position.z*1.12
+		and first_flight.x/absf(first_flight.z)<held_position.x/absf(held_position.z)-.02
+		and is_zero_approx(d.clip.space.get_shader_parameter("pitch")),
+		"The ship visibly advances toward Ocra and recedes during the lead-in")
+	var motion_start: float = d.clip.departure_motion_start
+	var motion_end: float = d.clip.departure_start+d.clip.departure_length
+	var early_travel: float = d.clip._departure_progress(motion_start+.5,motion_end)
+	var following_travel: float = d.clip._departure_progress(motion_start+1.,motion_end)-early_travel
+	check(following_travel>early_travel,"The departure starts softly and accelerates")
+	d.clip.seek(d.clip.departure_start-.01)
+	var before_cut: Vector3 = d.clip.pivot.position
 	d.clip.seek(d.clip.departure_start)
-	check(d.clip.pivot.position.is_equal_approx(held_position),"The departure begins without a position jump")
+	var at_cut: Vector3 = d.clip.pivot.position
+	d.clip.seek(d.clip.departure_start+.01)
+	var after_cut: Vector3 = d.clip.pivot.position
+	check((after_cut-2.*at_cut+before_cut).length()<.02,
+		"The ship's motion continues through the cut without a velocity jump")
 	var departure: Vector2 = d.clip._event_times()[d.clip.DEPARTURE_TRACK]
 	check(is_equal_approx(departure.y-departure.x,d.clip.departure_length),
 		"The departure has its own track and duration")

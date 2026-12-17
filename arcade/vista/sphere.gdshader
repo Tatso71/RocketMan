@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled;
 uniform float hatch_top = .27;
+#include "res://arcade/vista/cinematic_light.gdshaderinc"
 varying vec3 p;
 
 void vertex() {
@@ -30,20 +31,25 @@ void fragment() {
 	float bevel=belt*groove(abs(panel_seam-.013),.0025);
 	float seal=groove(abs(band-.189),.0025);
 	float marking=(1.-smoothstep(.009,.013,abs(band-.141)))*step(.38,longitude)*step(longitude,1.15);
-	paint*=1.-.24*joints-.19*seal;
+	float ribs=belt*groove(abs(latitude+.235),.0035);
+	float plate_finish=sin(longitude*49.)*sin(latitude*63.);
+	paint*=1.-.33*joints-.22*seal-.16*ribs+.009*plate_finish;
 	paint+=.095*bevel+marking*vec3(.02,.17,.22);
 	float stud=length(vec2((meridian-.033)*.82,latitude-.414));
 	float fastener=belt*groove(stud,.011);
 	paint=mix(paint,vec3(.39,.42,.46),fastener*.77);
 	vec3 sun=normalize(vec3(-.44,.72,.56));
 	float light=smoothstep(-.48,.78,dot(n,sun));
-	vec3 c=paint*mix(vec3(.25,.28,.37),vec3(1.12,1.08,1.02),light);
-	c+=vec3(.44,.55,.72)*pow(1.-max(0.,dot(n,VIEW)),3.);
+	vec3 c=paint*mix(vec3(.25,.28,.37),vec3(1.01,.99,.96),light);
+	c+=vec3(.30,.39,.53)*pow(1.-max(0.,dot(n,VIEW)),3.);
 	float reflection=max(0.,dot(n,normalize(sun+VIEW)));
 	float gloss=mix(.19,.37,1.-belt);
 	c+=vec3(1.,.86,.68)*pow(reflection,28.)*gloss;
 	c+=vec3(.24,.35,.47)*smoothstep(.13,.74,n.x)*smoothstep(-.4,.4,n.y)*.45;
 	c+=vec3(.17,.21,.25)*pow(reflection,88.)*fastener;
 	c+=vec3(.23,.092,.03)*max(0.,-n.y);
-	ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
+	if(cinematic_light){
+		c=shade_in_space(paint,n,VIEW,mix(.16,.33,1.-belt));
+	}
+	ALBEDO=OUTPUT_IS_SRGB?c:pow(max(c,vec3(0.)),vec3(2.2));
 }

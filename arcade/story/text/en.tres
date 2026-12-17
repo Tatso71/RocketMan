@@ -3,6 +3,8 @@
 [resource]
 locale = "en"
 messages = {
+&"EDITOR_MINIMIZE": &"Minimize editor (K)",
+&"EDITOR_RESTORE": &"Show editor (K)",
 &"CUTSCENE_EDITOR_SHORTCUT": &"K opens the editor, including during an expedition",
 &"CUTSCENES_OPEN": &"Cutscenes",
 &"CUTSCENE_PROLOGUE": &"Prologue",

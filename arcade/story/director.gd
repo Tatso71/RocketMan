@@ -14,9 +14,11 @@ var completed := {}
 var pending: Array[StringName] = []
 var game_root := Node.new()
 var editing := false
+var editor_minimized := false
 var editor_clips := {}
 var editor_toolbar := CanvasLayer.new()
 var scene_picker := MenuButton.new()
+var editor_arrow := Button.new()
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -36,6 +38,14 @@ func _build_scene_picker() -> void:
 	scene_picker.position = Vector2(26.,18.)
 	scene_picker.custom_minimum_size = Vector2(220.,31.)
 	editor_toolbar.add_child(scene_picker)
+	editor_toolbar.add_child(editor_arrow)
+	editor_arrow.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	editor_arrow.offset_left = -62.
+	editor_arrow.offset_right = -26.
+	editor_arrow.offset_top = 18.
+	editor_arrow.offset_bottom = 49.
+	editor_arrow.focus_mode = Control.FOCUS_NONE
+	editor_arrow.pressed.connect(func(): _set_editor_minimized(not editor_minimized))
 	var list := scene_picker.get_popup()
 	for id in scenes:
 		list.add_radio_check_item(Text.line(scenes[id].title))
@@ -48,7 +58,21 @@ func _open_editor() -> void:
 	if clip.has_method("toggle_editor"):
 		clip.toggle_editor()
 	_update_scene_picker()
+	_set_editor_minimized(false)
 	editor_toolbar.show()
+
+func _set_editor_minimized(value: bool) -> void:
+	editor_minimized = value
+	scene_picker.visible = not value
+	scene_picker.get_popup().hide()
+	editor_arrow.text = "▾" if value else "▴"
+	editor_arrow.tooltip_text = Text.line("EDITOR_RESTORE" if value else "EDITOR_MINIMIZE")
+	if clip.has_method("set_editor_interface_visible"):
+		clip.set_editor_interface_visible(not value)
+
+func _is_editing_text() -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	return (focused is LineEdit and focused.is_editing()) or focused is TextEdit
 
 func _update_scene_picker() -> void:
 	scene_picker.text = "%s  ·  %s  ▾"%[Text.line("CUTSCENES_OPEN"),Text.line(scenes[active_scene].title)]
@@ -160,8 +184,12 @@ func resume_game(skipped := false) -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
-	if event is InputEventKey and event.keycode==KEY_K and not editing:
-		if track==Track.STORY:
+	if event is InputEventKey and event.keycode==KEY_K:
+		if editing:
+			if _is_editing_text():
+				return
+			_set_editor_minimized(not editor_minimized)
+		elif track==Track.STORY:
 			_open_editor()
 		else:
 			_open_editor_from_game.call_deferred()
@@ -178,8 +206,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if editing:
 		if event is InputEventKey and event.keycode==KEY_SPACE and clip.has_method("toggle_preview_playback"):
-			var focused := get_viewport().gui_get_focus_owner()
-			if not (focused is LineEdit and focused.is_editing()) and not focused is TextEdit:
+			if not _is_editing_text():
 				clip.toggle_preview_playback()
 				get_viewport().set_input_as_handled()
 		return

@@ -6,7 +6,7 @@ F5 starts the [story director](arcade/story/director.tscn). The skippable deep-s
 
 Press **Esc** during a cutscene to skip straight to the game. The **Cutscene** button in the editor lists the registered scenes.
 
-Press **K** during the prologue or an arcade expedition to open the editor. If you enter from the planet, Esc returns to the same expedition. Set the duration, camera angles, field of view and timed dialogue, then loop the shot or scrub the full scene. Save stores changes locally and keeps the editor open. Start game leaves the editor. Launch with `godot --path . -- --edit-intro` to open the editor directly.
+Press **K** during the prologue or an arcade expedition to open the editor. Use **K** again or the arrow in the upper-right to hide and show the editor during playback. If you enter from the planet, Esc returns to the same expedition. Set the duration, camera angles, field of view and timed dialogue, then loop the shot or scrub the full scene. Save stores changes locally and keeps the editor open. Start game leaves the editor. Launch with `godot --path . -- --edit-intro` to open the editor directly.
 
 Open **Esc → Cambia pianeta → Carta stellare** to simulate repeatable jumps. A level 1 galactic battery can cover up to three light-days per leg. The [route preview](docs/design/ocra-volo.md) does not change saves, spend diamonds or move the player.
 

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 shots = {
 "opening": 8.969999999999999,
-"panorama": 13.409997329711913,
+"panorama": 21.12999923706055,
 "hold": 3.0,
 "opening_view": Vector4(0, -3, 42, 42),
 "title_start": 1.0,
@@ -19,12 +19,12 @@ shots = {
 "close_curve": 2,
 "ship_turns": 1.0,
 "pan_angle": 48.13,
-"pan_delay": 9.08000099182129,
+"pan_delay": 0.0,
 "ship_caption_length": 4.0,
 "ship_caption_delay": 0.0,
 "ship_caption_speaker": 1,
 "departure_delay": 0.0,
-"departure_length": 3.9799969482421877,
+"departure_length": 3.979996948242188,
 "departure_pitch": 6.0
 }
 dialogue = {
@@ -60,10 +60,10 @@ dialogue = {
 "text": "Siamo nell'orbita di un pianeta sconosciuto, verremo risucchiati. "
 }, {
 "id": 6,
-"length": 3.0,
+"length": 3.74,
 "speaker": 1,
-"start": 31.85,
-"text": "Perfetto!"
+"start": 32.33000038146972,
+"text": "Ho mal di testa..."
 }])
 }
 ship_caption = {

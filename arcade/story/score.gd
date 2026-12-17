@@ -1,7 +1,8 @@
 extends RefCounted
 ## Original short cue. Render once, then let the audio mixer play it independently.
 const RATE := 22050
-static func build(duration: float, breakout: float, portal_rise: float, departure: float) -> AudioStreamWAV:
+static func build(duration: float, breakout: float, portal_rise: float,
+		closure_start: float, closure_duration: float) -> AudioStreamWAV:
 	var data := PackedByteArray()
 	data.resize(int(duration*RATE)*2)
 	var rng := RandomNumberGenerator.new()
@@ -26,9 +27,10 @@ static func build(duration: float, breakout: float, portal_rise: float, departur
 		var u := maxf(0.,t-breakout)
 		if u>0.:
 			sound += exp(-3.4*u)*(.48*sin(TAU*(39.*u+4.8*(1.-exp(-u*21.))))+.32*air)
-			var jet := exp(-pow((u-.79)*2.8,2.))+.64*exp(-pow((t-departure-.9)*1.25,2.))
-			sound += jet*(rumble*1.55+air*.22+.15*sin(TAU*(125.*u-11.*u*u)))
 			sound += smoothstep(.5,1.8,u)*(.067*sin(TAU*73.42*u)+.04*sin(TAU*220.*u))
+		var closure_age := t-closure_start
+		if closure_age>=0. and closure_age<=closure_duration+.22:
+			sound += _closure(closure_age,closure_duration,air,rumble)
 		sound *= 1.-smoothstep(duration-1.,duration,t)
 		data.encode_s16(i*2,roundi(tanh(sound)*32000.))
 	var stream := AudioStreamWAV.new()
@@ -36,3 +38,13 @@ static func build(duration: float, breakout: float, portal_rise: float, departur
 	stream.mix_rate = RATE
 	stream.data = data
 	return stream
+
+static func _closure(age: float,length: float,air: float,rumble: float) -> float:
+	var pinch := clampf(age/length,0.,1.)
+	var fold := smoothstep(0.,.31,pinch)*(1.-smoothstep(.88,1.,pinch))
+	var pitch_drop := sin(TAU*(188.*age-72.*age*pinch))
+	var tail := age-length
+	var pop := 0.
+	if tail>=0.:
+		pop = smoothstep(0.,.011,tail)*exp(-tail*25.)*(.46*sin(TAU*48.*tail)+.24*air)
+	return (.20*pitch_drop+.31*air+.31*rumble)*fold+pop

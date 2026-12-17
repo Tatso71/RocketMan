@@ -1,5 +1,5 @@
 extends CanvasLayer
-## All animation is sampled from one clock, including the shader and the engine plumes.
+## All animation is sampled from one clock, including the sky and ship.
 const Cabin = preload("res://arcade/vista/cabin.gd")
 const Text = preload("res://arcade/story/text.gd")
 const CONFIG := "user://prologue.cfg"
@@ -29,6 +29,10 @@ const SHIP_ROLL_AXIS := Vector3(.29,-.34,-.89)
 const CAPTION_TRACK := 3
 const PAN_TRACK := 4
 const DEPARTURE_TRACK := 5
+const DEPARTURE_LEAD := 5.
+# The sky shader uses right, down and forward for its world axes.
+const OCRA_BEARING := -.98
+const OCRA_SUN := Vector3(.83,-.65,.25)
 var departure_delay := 0.
 var departure_length := 5.2
 var departure_pitch := 6.
@@ -36,6 +40,8 @@ var departure_ready: float:
 	get: return maxf(maxf(pan_start+panorama+hold,opening+portal_length),ship_caption_start+ship_caption_length)
 var departure_start: float:
 	get: return departure_ready+departure_delay
+var departure_motion_start: float:
+	get: return pan_start+panorama+hold-DEPARTURE_LEAD
 var departure_delay_field: SpinBox
 var departure_length_field: SpinBox
 var ship_caption := ""
@@ -91,6 +97,7 @@ var duration: float:
 			end = maxf(end,float(entry.start)+float(entry.length))
 		return end
 var editor := PanelContainer.new()
+var editor_active := false
 var controls := VBoxContainer.new()
 var tabs := TabContainer.new()
 var lines := VBoxContainer.new()
@@ -107,7 +114,6 @@ var drift := preload("res://arcade/story/drift.gd").new()
 var space := ShaderMaterial.new()
 var cabin := Cabin.new()
 var pivot := Node3D.new()
-var plumes: Array[MeshInstance3D] = []
 var sound := AudioStreamPlayer.new()
 var clock := 0.
 var subtitles := Node2D.new()
@@ -181,14 +187,6 @@ func _build_ship() -> void:
 	stage.add_child(pivot)
 	cabin.build(pivot,false)
 	cabin.lander.position = Vector3(0,-Cabin.HULL_CENTER,0)
-	for side in [-1,1]:
-		var jet := MeshInstance3D.new()
-		jet.mesh = QuadMesh.new()
-		jet.material_override = ShaderMaterial.new()
-		jet.material_override.shader = preload("res://arcade/story/thrust.gdshader")
-		cabin.lander.add_child(jet)
-		jet.position = Vector3(.92*side,0.,0.)
-		plumes.append(jet)
 
 func _load_cut() -> void:
 	for section in ["shots","dialogue","ship_caption","dialogue_counter"]:
@@ -383,10 +381,14 @@ func _controls() -> void:
 		if not selected_line.is_empty():
 			bounds = Vector2(selected_line.start,float(selected_line.start)+float(selected_line.length))
 		if bounds.y>bounds.x:
+			var start := bounds.x
 			var end := bounds.y
-			if tabs.current_tab==2 and selected_line.is_empty():
-				end = minf(duration,ship_settled+SHIP_DRIFT_RAMP)
-			_preview_range(bounds.x,end))
+			if selected_line.is_empty():
+				if tabs.current_tab==2:
+					end = minf(duration,ship_settled+SHIP_DRIFT_RAMP)
+				elif tabs.current_tab==DEPARTURE_TRACK:
+					start = departure_motion_start
+			_preview_range(start,end))
 	_button(actions,"PREVIEW_ALL",func(): _preview_range(0.,duration))
 	_button(actions,"STOP_PREVIEW",_stop_preview)
 	_button(actions,"SAVE_PLAY",_save)
@@ -824,13 +826,20 @@ func _stop_preview() -> void:
 	previewing = false
 	sound.stop()
 
+func set_editor_interface_visible(value: bool) -> void:
+	editor.visible = value
+	if value:
+		_update_events(clock)
+
 func toggle_editor() -> void:
+	editor_active = true
 	editor.show()
 	_stop_preview()
 	_refresh()
 
 func _play_audio() -> void:
-	sound.stream = preload("res://arcade/story/score.gd").build(duration,breakout,portal_rise,departure_start)
+	sound.stream = preload("res://arcade/story/score.gd").build(
+		duration,breakout,portal_rise,opening+portal_length-portal_close,portal_close)
 	sound.play(clock)
 
 func _replay() -> void:
@@ -855,16 +864,20 @@ func seek(t: float) -> void:
 	space.set_shader_parameter("portal_cue",portal_cue)
 	var opening_progress := _portal_progress((t-opening)/portal_rise,rise_curve)
 	var closing_progress := _portal_progress((t-(opening+portal_length-portal_close))/portal_close,close_curve)
-	space.set_shader_parameter("portal_power",opening_progress*(1.-closing_progress))
+	var portal_power := opening_progress*(1.-closing_progress)
+	space.set_shader_parameter("portal_power",portal_power)
 	var progress := smoothstep(0.,opening,t)
 	var settle := smoothstep(opening,opening+portal_rise,t)
 	var yaw := deg_to_rad(lerpf(opening_view.x,opening_view.y,progress))
 	var fov := lerpf(opening_view.z,opening_view.w,progress)
 	var camera_yaw := deg_to_rad(pan_angle)*turn+lerpf(yaw,-.05,settle)
-	var departure_progress := smoothstep(departure_start,departure_start+departure_length,t)
-	var pitch := deg_to_rad(departure_pitch)*departure_progress
+	var departure_end := departure_start+departure_length
+	var departure_progress := _departure_progress(t,departure_end)
+	var pitch := deg_to_rad(departure_pitch)*smoothstep(departure_start,departure_end,t)
 	space.set_shader_parameter("yaw",camera_yaw)
 	space.set_shader_parameter("pitch",pitch)
+	var sky_sun := OCRA_SUN.rotated(Vector3.UP,OCRA_BEARING).normalized()
+	space.set_shader_parameter("sun_direction",sky_sun)
 	space.set_shader_parameter("focal",.5/tan(deg_to_rad(lerpf(fov,42.,settle)*.5)))
 	dialogue.text = ""
 	dialogue.modulate.a = 1.
@@ -895,26 +908,21 @@ func seek(t: float) -> void:
 	if not pivot.visible:
 		return
 	var flight_time := t-breakout
-	var u := minf(1.,flight_time/launch_length)*2.2+maxf(0.,flight_time-launch_length)
-	# Hold the arrival point until the departure. Then fly an elliptical arc
-	# projected toward the lower lit side of Ocra while increasing depth.
+	# Begin the flight during the panorama and keep sampling the same curve
+	# through the start of the departure shot.
 	var roll_progress := clampf(flight_time/launch_length,0.,1.)
 	var approach := 1.-pow(1.-roll_progress,2.25)
 	var z := 1./lerpf(1./27.,1./8.4,approach)
-	var framing := Vector2(lerpf(.239,-.198,approach),lerpf(.06,.018,approach))
+	var framing := Vector2(lerpf(.239,.205,approach),lerpf(.06,.105,approach))
 	var frustum := 2.*tan(deg_to_rad(21.))
 	if departure_progress>0.:
 		var orbit_angle := t*sqrt(398600./22000.)/22000.
-		var ocra_bearing := -.98+orbit_angle+camera_yaw
-		var goal := Vector2(tan(ocra_bearing+.135),-.21)/frustum
-		var phase := departure_progress*PI*.5
-		var progress_on_arc := 1.-cos(phase)
-		framing = framing.lerp(goal,progress_on_arc)+Vector2(.16,.05)*(sin(phase)-progress_on_arc)
-		# A tightening curl in the projected descent, with zero offset at both cuts.
-		var spiral_radius := .19*pow(sin(PI*departure_progress),2.)*pow(1.-departure_progress,1.05)
-		var spiral := Vector2.from_angle(1.13*TAU*departure_progress)
-		framing += Vector2(spiral.x,spiral.y*.73)*spiral_radius
-		z += 102.*departure_progress*departure_progress
+		var ocra_bearing := OCRA_BEARING+orbit_angle+camera_yaw
+		var goal := Vector2(tan(ocra_bearing),0.)/frustum
+		var control := framing.lerp(goal,.48)+Vector2(0.,-.075)
+		framing = framing.lerp(control,departure_progress).lerp(
+			control.lerp(goal,departure_progress),departure_progress)
+		z *= pow(13.,departure_progress)
 	var planar := framing*(z*frustum)
 	var camera_tilt := Basis(Vector3.RIGHT,pitch)
 	pivot.position = camera_tilt*Vector3(planar.x,planar.y,-z)
@@ -931,13 +939,14 @@ func seek(t: float) -> void:
 	spin += _ship_drift_angle(t-ship_settled)
 	var trim := Basis.from_euler(Vector3(-.35*departure_progress,exit_yaw-.62*departure_progress,.20*departure_progress))
 	pivot.basis = camera_tilt*Basis(SHIP_ROLL_AXIS.normalized(),spin)*trim
+	var key := sky_sun.rotated(Vector3.UP,camera_yaw).rotated(Vector3.RIGHT,pitch)
+	cabin.set_space_light(Vector3(key.x,-key.y,-key.z),portal_power,turn)
 	cabin.animate(t)
-	var thrust := .24+smoothstep(.42,.79,u)*1.6*(1.-smoothstep(.86,1.72,u))+1.1*sin(PI*departure_progress)
-	for jet in plumes:
-		var length := thrust*(1.9+.14*sin(t*49.+jet.position.x))
-		jet.scale = Vector3(1.65,length,1.)
-		jet.position.y = .31-length*.5
-		jet.material_override.set_shader_parameter("seconds",t)
+
+func _departure_progress(t: float,end: float) -> float:
+	var progress := clampf((t-departure_motion_start)/(end-departure_motion_start),0.,1.)
+	# Start at zero speed and keep accelerating through the change of shot.
+	return pow(progress,1.58)
 
 func _ship_drift_angle(age: float) -> float:
 	# Integral of smoothstep velocity, followed by steady rotation.
@@ -946,7 +955,7 @@ func _ship_drift_angle(age: float) -> float:
 	return deg_to_rad(SHIP_DRIFT_SPEED)*(angle_during_ramp+maxf(0.,age-SHIP_DRIFT_RAMP))
 
 func _process(dt: float) -> void:
-	if editor.visible:
+	if editor_active:
 		if previewing:
 			if clock+dt>=preview_end:
 				if preview_loop:

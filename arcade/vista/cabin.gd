@@ -6,7 +6,6 @@ const CERAMIC := Color("ffead5")
 const IRON := Color("635060")
 const METAL := Color("bba397")
 const ORANGE := Color("ff680e")
-const GLASS := Color("047aaf")
 const DARK := Color("332234")
 const BULB := Color("fff7a4")
 const CYAN := Color("19ffff")
@@ -15,14 +14,18 @@ const SHIP := Vector3(Map.SHAFT,0,-2.62)
 const HATCH_HEIGHT := 1.78
 const HULL_RADIUS := 1.65
 const HULL_CENTER := 1.65
+const PORTHOLE_ORIGIN := Vector3(0.,1.28,1.84)
 
 var lander := Node3D.new()
 var gear := Node3D.new()
 var hatch: MeshInstance3D
+var porthole: MeshInstance3D
 var g := Facets.new()
 var _halo := StandardMaterial3D.new()
 var _beacon: Node3D
 var _host: Node3D
+var _shell_material: ShaderMaterial
+var _fittings_material: ShaderMaterial
 
 
 func build(host: Node3D, grounded := true) -> void:
@@ -46,6 +49,7 @@ func build(host: Node3D, grounded := true) -> void:
 
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://arcade/vista/cabin.gdshader")
+	_fittings_material = material
 	g.finish(lander,"Hull",material)
 	lander.add_child(gear)
 	_legs()
@@ -53,6 +57,7 @@ func build(host: Node3D, grounded := true) -> void:
 	deploy(1. if grounded else 0.)
 	_hatch()
 	hatch = g.finish(lander,"Hatch",material.duplicate())
+	_build_porthole()
 	if not grounded:
 		return
 	# The ladder and its lamp belong to the shaft, independent of the suspension.
@@ -63,11 +68,19 @@ func build(host: Node3D, grounded := true) -> void:
 	g.finish(host,"Boarding ladder",rail_material)
 
 
+func set_space_light(key: Vector3,portal: float,planet: float) -> void:
+	for material: ShaderMaterial in [_shell_material,_fittings_material,hatch.material_override,porthole.material_override]:
+		material.set_shader_parameter("cinematic_light",true)
+		material.set_shader_parameter("cinematic_sun",key)
+		material.set_shader_parameter("portal_fill",portal)
+		material.set_shader_parameter("planet_fill",planet)
+
 func passage(open: float, lean: float, squeeze: float) -> void:
 	# Sway around the feet, keeping all four pads on the ground.
 	lander.basis = Basis(Vector3.RIGHT,Vector3(lean,1.-squeeze,0.),Vector3.BACK)
 	hatch.position.y = open*HATCH_HEIGHT
 	hatch.material_override.set_shader_parameter("lift",hatch.position.y)
+	porthole.material_override.set_shader_parameter("lift",hatch.position.y)
 
 
 func animate(t: float) -> void:
@@ -101,16 +114,22 @@ func _shell() -> void:
 	globe.rings = 44
 	hull.mesh = globe
 	hull.position.y = HULL_CENTER
-	hull.material_override = ShaderMaterial.new()
-	hull.material_override.shader = preload("res://arcade/vista/sphere.gdshader")
+	_shell_material = ShaderMaterial.new()
+	_shell_material.shader = preload("res://arcade/vista/sphere.gdshader")
+	hull.material_override = _shell_material
 	hull.material_override.set_shader_parameter("hatch_top",1.92-HULL_CENTER)
 	lander.add_child(hull)
 	var crown := HULL_CENTER+HULL_RADIUS
 	g.tube(Vector3.UP*(crown-.11),Vector3.UP*(crown+.01),.59,.39,WARM,36)
 	g.tube(Vector3.UP*(crown-.013),Vector3.UP*(crown+.018),.38,.35,IRON,36)
 	g.tube(Vector3.UP*(crown+.018),Vector3.UP*(crown+.05),.27,.23,METAL,32)
+	for i in 12:
+		var angle := TAU*i/12.
+		var fastener := Vector3(.412*cos(angle),crown+.007,.412*sin(angle))
+		g.tube(fastener,fastener+Vector3.UP*.021,.028,.022,IRON,6)
 	_beacon = _glow(Vector3(0,crown+.05,.14),.41)
 	_service_modules()
+	_attitude_jets()
 	# Recessed airlock extends to deck level, clear of the two lateral engines.
 	g.box(0,1.,-.92,1.34,2.,.09,DARK)
 	# The pressure cabin has an internal floor. The landing deck is the outside step.
@@ -138,6 +157,23 @@ func _shell() -> void:
 		g.tube(base,base+Vector3.UP*.1,.26,.26,WARM,20)
 
 
+func _attitude_jets() -> void:
+	for side: float in [-1.,1.]:
+		var axis := Vector3(.51*side,.52,.685).normalized()
+		var right := Vector3.UP.cross(axis).normalized()
+		var up := axis.cross(right)
+		var center := Vector3(0,HULL_CENTER,0)+axis*(HULL_RADIUS-.009)
+		g.tube(center-axis*.038,center+axis*.018,.245,.224,IRON,28)
+		g.tube(center+axis*.018,center+axis*.048,.222,.193,METAL,28)
+		g.tube(center+axis*.048,center+axis*.058,.186,.181,DARK,28)
+		for i in 3:
+			var angle := (float(i)+.25)*TAU/3.
+			var nozzle := center+axis*.057+.098*(cos(angle)*right+sin(angle)*up)
+			g.tube(nozzle,nozzle+axis*.033,.057,.048,WARM,12)
+			g.tube(nozzle+axis*.033,nozzle+axis*.039,.035,.032,DARK,12)
+		var navigation := center-up*.205+axis*.032
+		g.orb(navigation,Vector3.ONE*.030,CYAN if side==1. else Color("ff6953"))
+
 func _service_modules() -> void:
 	for side: float in [-1.,1.]:
 		var normal := Vector3(side*.73,-.17,-.66).normalized()
@@ -157,7 +193,7 @@ func _service_modules() -> void:
 			g.tube(bolt,bolt+normal*.025,.026,.021,CERAMIC,6)
 		var socket := Vector3(side*.92,.28,0.)
 		g.tube(socket-Vector3.UP*.021,socket+Vector3.UP*.041,.201,.217,DARK,32)
-		g.tube(socket-Vector3.UP*.036,socket-Vector3.UP*.021,.147,.165,CYAN,24)
+		g.tube(socket-Vector3.UP*.036,socket-Vector3.UP*.021,.147,.165,DARK,24)
 
 func _legs() -> void:
 	for side: float in [-1.,1.]:
@@ -210,19 +246,42 @@ func _hatch() -> void:
 		g.box(-.52,y,1.85,.21,.17,.13,IRON,.045)
 	g.box(.4,.79,1.86,.11,.34,.11,DARK)
 	g.box(.36,.79,1.94,.18,.09,.07,WARM)
-	var p := Vector3(0,1.28,1.84)
+	g.box(-.055,.66,1.856,.42,.204,.044,IRON,.042)
+	g.box(-.055,.66,1.882,.345,.141,.029,CERAMIC,.022)
+	for vent in range(-1,2):
+		g.box(-.055+.094*vent,.66,1.899,.027,.077,.009,DARK,.004)
+	for side: float in [-1.,1.]:
+		g.box(.355*side,.16,1.826,.14,.039,.018,WARM,.006)
+	var p := PORTHOLE_ORIGIN
 	g.tube(p,p+Vector3.BACK*.06,.39,.39,DARK,40)
 	g.tube(p+Vector3.BACK*.06,p+Vector3.BACK*.11,.37,.34,WARM,40)
-	g.orb(p+Vector3.BACK*.1,Vector3(.289,.289,.085),GLASS,28)
 	for j in 8:
 		var angle := TAU*j/8.
 		var bolt := p + Vector3(.326*cos(angle),.326*sin(angle),.112)
 		g.tube(bolt,bolt+Vector3.BACK*.024,.022,.018,IRON,6)
-	g.orb(p+Vector3(-.097,.12,.172),Vector3(.073,.036,.012),Color("b1edf3"))
 	for i in range(-1,2):
 		g.box(i*.13,.37,1.85,.072,.036,.03,CYAN,.01)
 	_curve_portal(hatch_start)
 
+
+func _build_porthole() -> void:
+	var lens := SphereMesh.new()
+	lens.radius = .31
+	lens.height = .62
+	lens.radial_segments = 120
+	lens.rings = 64
+	porthole = MeshInstance3D.new()
+	porthole.name = "Curved porthole"
+	porthole.mesh = lens
+	porthole.position = PORTHOLE_ORIGIN+Vector3.BACK*.128
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://arcade/vista/porthole.gdshader")
+	material.set_shader_parameter("glass_center",porthole.position)
+	material.set_shader_parameter("hull_radius",HULL_RADIUS)
+	material.set_shader_parameter("hull_center",HULL_CENTER)
+	porthole.material_override = material
+	porthole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hatch.add_child(porthole)
 
 func _ladder() -> void:
 	g.origin = Vector3(Map.SHAFT,0,-0.85)

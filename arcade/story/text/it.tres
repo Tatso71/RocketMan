@@ -3,6 +3,8 @@
 [resource]
 locale = "it"
 messages = {
+&"EDITOR_MINIMIZE": &"Riduci editor (K)",
+&"EDITOR_RESTORE": &"Mostra editor (K)",
 &"CUTSCENE_EDITOR_SHORTCUT": &"K apre l’editor, anche durante una spedizione",
 &"CUTSCENES_OPEN": &"Cutscene",
 &"CUTSCENE_PROLOGUE": &"Prologo",
