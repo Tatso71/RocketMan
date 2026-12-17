@@ -1,0 +1,95 @@
+extends RefCounted
+## Local progress across Arcade expeditions. Simulations stay in memory unless
+## the game scene explicitly attaches a profile.
+const Hazard = preload("res://arcade/hazard.gd")
+const Blobs = preload("res://arcade/blobs.gd")
+const FILE := "user://arcade-encounters.cfg"
+const REACH := .10
+const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
+const HAZARDS := {
+	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
+}
+const DANGERS := {
+	"electric_fungi":"Fungo elettrico","lava":Hazard.LAVA,"quartz":Hazard.QUARTZ,
+	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
+}
+var names := PETS.duplicate()
+var found := {}
+var announcements: Array[String] = []
+var _path := ""
+var dirty := false
+
+func _init() -> void:
+	for kind in Blobs.NAMES:
+		names[kind] = "Blob "+Blobs.NAMES[kind]
+	names["pepe"] = "Pepe"
+	names.merge(DANGERS)
+
+static func enemy_id(e: Dictionary) -> String:
+	if e.has("birth") or e.get("stage","")=="egg":
+		return ""
+	return "pepe" if e.has("stage") else e.kind
+
+func observe(s, id: String, center: Vector2, half: Vector2) -> void:
+	if not names.has(id) or found.has(id):
+		return
+	var gap: Vector2 = ((center-s.pos).abs()-s.HALF-half).max(Vector2.ZERO)
+	if gap.length_squared()>REACH*REACH or not s.world.clear_path(s.pos,center):
+		return
+	found[id] = s.world.planet
+	announcements.append(id)
+	dirty = true
+
+func obstacles(s) -> void:
+	if not found.has("electric_fungi"):
+		for i in s.fungi.caps.size():
+			if s.fungi.exposed[i]:
+				observe(s,"electric_fungi",s.fungi.caps[i],Vector2(.42,.28))
+	for h in s.hazards:
+		if h.gone or h.hidden:
+			continue
+		var id: String = HAZARDS[h.kind]
+		if found.has(id):
+			continue
+		match h.kind:
+			Hazard.LAVA:
+				# The mouth remains accessible during the safe part of the cycle.
+				observe(s,id,h.origin-Vector2(0,.1),Vector2(Hazard.HALF_STREAM,.1))
+				if h.stream_bottom>h.stream_top:
+					var mid: float = (h.stream_bottom+h.stream_top)*.5
+					observe(s,id,h.origin-Vector2(0,mid),Vector2(Hazard.HALF_STREAM,mid-h.stream_top))
+			Hazard.FUNGUS:
+				observe(s,id,h.origin+Vector2(0,.55),Vector2(.44,.4))
+			_:
+				var half_height := maxf(.06,h.extension()*.48)
+				observe(s,id,h.origin+Vector2(0,half_height),Vector2(.4,half_height))
+
+func open_profile(path: String) -> Error:
+	var cfg := ConfigFile.new()
+	if FileAccess.file_exists(path):
+		var result := cfg.load(path)
+		if result!=OK:
+			return result
+		if cfg.get_value("album","version")!=1:
+			return ERR_INVALID_DATA
+		for id in names:
+			var planet = cfg.get_value("found",id,"")
+			if planet is String and not planet.is_empty():
+				found[id] = planet
+	_path = path
+	return OK
+
+func save() -> Error:
+	if not dirty or _path.is_empty():
+		return OK
+	var cfg := ConfigFile.new()
+	cfg.set_value("album","version",1)
+	for id in found:
+		cfg.set_value("found",id,found[id])
+	var tmp := _path+".tmp"
+	var result := cfg.save(tmp)
+	if result==OK:
+		result = DirAccess.rename_absolute(tmp,_path)
+	if result==OK:
+		dirty = false
+	return result

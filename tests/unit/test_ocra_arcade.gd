@@ -275,6 +275,9 @@ func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 	run.enemies.clear()
 	run.loot.clear()
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
+	assert_bool(run.signals().is_empty()).is_true()
+	for f in run.friends:
+		run.album.found[f.kind] = "Ocra"
 	assert_int(run.signals().size()).is_equal(1)
 	assert_bool(run.upgrade("sonar")).is_false()
 	run.diamond_balance = 49
@@ -1071,6 +1074,49 @@ func test_first_rung_is_a_stable_recharge_stop_and_can_be_descended_or_jumped_fr
 	advance(run,1,Vector2.ZERO,Vector2.ZERO,false,true)
 	assert_float(run.vel.y).is_greater(9.)
 
+func test_early_side_exit_finishes_climbing_on_ship_and_built_ladders() -> void:
+	for x in [Rush.Burrow.SHAFT,-.5]:
+		for side in [-1.,1.]:
+			var run := Rush.new()
+			run.enemies.clear()
+			if x!=Rush.Burrow.SHAFT:
+				run.world.cells.erase(Vector2i(-1,-1))
+				run.world.ladders[Vector2i(-1,-1)] = true
+				run.world.cells[Vector2i(-1+int(side),-1)] = Rush.Burrow.STONE
+			run.pos = Vector2(x,Rush.HALF.y-.48)
+			advance(run,1,Vector2(0,1))
+			advance(run,11,Vector2(side,0))
+			assert_bool(run.at_ladder_top() and run.grounded).is_true()
+			assert_float(run.vel.y).is_zero()
+			advance(run,14,Vector2(side,0))
+			assert_float((run.pos.x-x)*side).is_greater(.6)
+			assert_float(run.pos.y).is_equal_approx(Rush.HALF.y,.001)
+
+func test_turn_on_the_last_climb_frame_does_not_launch_or_drop_the_player() -> void:
+	var run := Rush.new()
+	run.pos.y -= .02
+	advance(run,1,Vector2(0,1))
+	assert_bool(run.grounded and run.at_ladder_top()).is_true()
+	advance(run,4,Vector2.RIGHT)
+	advance(run,4,Vector2.LEFT)
+	assert_bool(run.grounded and run.at_ladder_top()).is_true()
+
+func test_ladder_exit_assist_allows_jump_descent_and_midway_release() -> void:
+	var run := Rush.new()
+	run.pos.y -= .4
+	advance(run,1,Vector2(0,1))
+	advance(run,1,Vector2.RIGHT)
+	assert_bool(run.climbing and run.vel.y>0.).is_true()
+	advance(run,1,Vector2(0,-1))
+	assert_float(run.vel.y).is_less(0.)
+	advance(run,1,Vector2.RIGHT,Vector2.ZERO,false,true)
+	assert_float(run.vel.y).is_greater(9.)
+	run = Rush.new()
+	run.pos.y -= .7
+	advance(run,1,Vector2(0,1))
+	advance(run,1,Vector2.RIGHT)
+	assert_bool(run.climbing).is_false()
+
 func test_pressing_l_in_a_full_shaft_keeps_the_ladder_and_the_climber() -> void:
 	var run := in_gallery()
 	run.levels.ladder = 4
@@ -1267,3 +1313,37 @@ func test_robbie_and_luccivola_cannot_take_a_bonus_for_the_player() -> void:
 	assert_int(run.gems).is_zero()
 	advance(run,22,Vector2.LEFT)
 	assert_int(run.gems).is_equal(1)
+
+func test_upgraded_radar_filters_the_three_nearest_live_caps_in_straight_line() -> void:
+	var run := Rush.new()
+	assert_bool(run.set_sonar_target("electric_fungi")).is_false()
+	assert_str(run.sonar_target).is_equal(Rush.ANIMALS)
+	run.levels.sonar = 2
+	assert_bool(run.set_sonar_target("electric_fungi")).is_false()
+	run.album.found["electric_fungi"] = "Viridia"
+	run.pos = Vector2.ZERO
+	run.fungi = Rush.ElectricFungi.new([Vector2(12,0),Vector2(3,4),Vector2(7,0),Vector2(2,0)])
+	run.fungi.exposed.fill(true)
+	assert_bool(run.set_sonar_target("electric_fungi")).is_true()
+	var distances := func(t): return t.distance
+	assert_array(run.signals().map(distances)).contains_exactly([2.,5.,7.])
+	run.fungi.alive[3] = false
+	assert_array(run.signals().map(distances)).contains_exactly([5.,7.,12.])
+	run.pos = Vector2(11,0)
+	assert_vector(run.signals()[0].p).is_equal(Vector2(12,0))
+	assert_bool(run.set_sonar_target(Rush.ANIMALS)).is_true()
+	assert_bool(run.signals().is_empty()).is_true()
+
+func test_radar_tracks_lava_source_between_eruptions_and_skips_missing_targets() -> void:
+	var run := Rush.new()
+	run.levels.sonar = 2
+	run.album.found = {"lava":"Ocra","quartz":"Ocra","spikes":"Nox"}
+	run.set_sonar_target("lava")
+	var mouth: Vector2 = Rush.Hazard.ENCOUNTERS["Ocra"][Rush.Hazard.LAVA][0]
+	run.pos = mouth+Vector2(6,8)
+	assert_int(run.signals().size()).is_equal(1)
+	assert_float(run.signals()[0].distance).is_equal(10.)
+	run.set_sonar_target("quartz")
+	assert_int(run.signals().size()).is_equal(3)
+	run.set_sonar_target("spikes")
+	assert_bool(run.signals().is_empty()).is_true()

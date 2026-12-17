@@ -387,6 +387,9 @@ func _air_meter() -> void:
 	box(Rect2(23,y-16,210,32),15,INK)
 	draw_texture_rect(air_icon,Rect2(26,y-15,30,30),false)
 	title("Aria",Vector2(76,y),15,CREAM,0,false)
+	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
+		box(Rect2(242,y-16,108,32),14,INK)
+		title("↑ RIEMERGI",Vector2(296,y),14,tint,0,false)
 	box(Rect2(101,y-5,76,10),5,Color("2e4862"))
 	if s.oxygen>0.:
 		box(Rect2(101,y-5,76*s.oxygen,10),minf(5.,38.*s.oxygen),tint)
@@ -397,11 +400,14 @@ func _robbie_warning(heading: String, first: String, second: String) -> void:
 	var hero := screen(s.pos)
 	var side := clampf((bot.x-hero.x)/80.,-1.,1.)
 	var p := bot+Vector2(68.*side,-95.)
-	var covers_hero := absf(p.x-hero.x)<148. and absf(p.y-hero.y)<96.
-	var radio := not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(152,172,976,415).has_point(p) or covers_hero
+	var width := 276.
+	for line in [heading,first,second]:
+		width = maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+26.)
+	var covers_hero := absf(p.x-hero.x)<width*.5+16. and absf(p.y-hero.y)<96.
+	var radio := not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(width*.5+14,172,1252-width,415).has_point(p) or covers_hero
 	if radio:
-		p = Vector2(158,269 if s.oxygen<1. and s.stain>0. else 215)
-	var bounds := Rect2(p-Vector2(138,44),Vector2(276,88))
+		p = Vector2(width*.5+20,269 if s.oxygen<1. and s.stain>0. else 215)
+	var bounds := Rect2(p-Vector2(width*.5,44),Vector2(width,88))
 	var paper := Color("fff7de")
 	box(bounds.grow(3),21,INK)
 	if not radio:
@@ -578,6 +584,9 @@ func guidance() -> void:
 			_marker(screen(target),s.pos.distance_to(target),"Varco",MINT,placed)
 		elif s.near_gate<0:
 			title("Varco",screen(target)-Vector2(0,66),16,MINT,4,false)
+	if s.sonar_target!=Rush.ANIMALS and not Rush.NAMES.has(s.sonar_target):
+		_object_guidance(placed)
+		return
 	for f in s.signals():
 		var at := screen(f.p)
 		var label: String = Rush.NAMES[f.kind] if s.levels.sonar>=3 else ""
@@ -595,6 +604,31 @@ func guidance() -> void:
 		else:
 			var d := s.pos.distance_to(f.p) if s.levels.sonar>=2 else -1.
 			_marker(at,d,label,YELLOW,placed)
+
+const SONAR_LABELS := {"electric_fungi":"Fungo ⚡","lava":"Lava","quartz":"Quarzo",
+	"spikes":"Spuntoni","puffball":"Soffietto"}
+
+func _object_guidance(placed: Array[Vector2]) -> void:
+	var label: String = SONAR_LABELS.get(s.sonar_target,s.album.names[s.sonar_target])
+	var tint := Color("ffac64") if s.sonar_target=="lava" else MINT
+	for target in s.signals():
+		var at := screen(target.p)
+		if not Rect2(74,114,1132,470).has_point(at):
+			_marker(at,target.distance,label,tint,placed)
+			continue
+		var tag := at-Vector2(0,51)
+		for dy in [-51,51,-88,88]:
+			var trial := at+Vector2(0,dy)
+			if not Rect2(75,90,1130,520).has_point(trial) or COLLECTION.grow(50.).has_point(trial):
+				continue
+			if not placed.any(func(q): return absf(q.x-trial.x)<125. and absf(q.y-trial.y)<36.):
+				tag = trial
+				break
+		placed.append(tag)
+		segment(at,tag,Color(tint,.65),1.5)
+		disc(at,3.,tint)
+		box(Rect2(tag-Vector2(61,14),Vector2(122,28)),12,INK)
+		title("%s  %d m"%[label,ceili(target.distance)],tag,14,tint,0,false)
 
 func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: Array[Vector2]) -> void:
 	var dir := (at-CENTER).normalized()
@@ -690,6 +724,26 @@ func _defeat() -> void:
 	title(items,Vector2(640,326),16,YELLOW,0,false)
 	title("%d punti    ·    %d blocchi    ·    Record %d"%[s.score,s.dug,hi_score],Vector2(640,552),17,MINT,0,false)
 
+func _album() -> void:
+	var book := s.album
+	panel(Rect2(20,96,290,528),26)
+	title("Album",Vector2(80,125),23,YELLOW)
+	title("%d / %d"%[book.found.size(),book.names.size()],Vector2(245,125),18,MINT)
+	var y := 153.
+	for id in book.names:
+		if id in ["sporello","thief","electric_fungi"]:
+			var group: String = {"sporello":"ANIMALI","thief":"AVVERSARI","electric_fungi":"OSTACOLI"}[id]
+			title(group,Vector2(165,y),12,MINT,0,false)
+			y += 21.
+		var known := book.found.has(id)
+		disc(Vector2(43,y),4.,MINT if known else Color("50647f"))
+		title(book.names[id] if known else "???",Vector2(144,y),14,CREAM if known else Color("879cb4"),0,false)
+		if known:
+			title(book.found[id],Vector2(262,y),12,MINT,0,false)
+		y += 21.
+	segment(Vector2(40,578),Vector2(290,578),Color("375774"),1.5)
+	title("Il radar riconosce le voci scoperte.",Vector2(165,600),14,MINT,0,false)
+
 func _gem_prices() -> void:
 	panel(Rect2(970,146,288,334),23)
 	title("Valore in diamanti blu",Vector2(1114,176),20,MINT)
@@ -734,6 +788,7 @@ func menu() -> void:
 		else:
 			_defeat()
 	else:
+		_album()
 		_gem_prices()
 		title("Saldo sulla nave     ·     %s"%Rush.Gems.amount(s.diamond_balance-s.risk_value()),Vector2(640,272),17,MINT,0,false)
 		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)

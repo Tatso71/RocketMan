@@ -46,6 +46,8 @@ var shake := 0.0
 var frame_time := 0.0
 var old_aa: int
 var active := true
+var album_loaded := false
+var album_retry_at := 0.
 var input_disabled := false
 var entering := false
 var passage_time := 0.
@@ -659,6 +661,10 @@ func _change_mode(index := -1) -> void:
 func _process(dt: float) -> void:
 	if not active or hud.paused or s.ended or input_disabled:
 		return
+	if not album_loaded:
+		album_loaded = true
+		if s.album.open_profile(Rush.Album.FILE)!=OK:
+			push_warning("Album non leggibile. Il file originale resta intatto.")
 	if hud.in_transit:
 		advance_passage(minf(dt,.06))
 		return
@@ -666,6 +672,9 @@ func _process(dt: float) -> void:
 	while frame_time>=STEP and not s.ended and not hud.in_transit:
 		frame_time -= STEP
 		controls()
+	if s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
+		push_warning("Impossibile salvare le scoperte dell’album.")
+		album_retry_at = s.time+5.
 	if not hud.in_transit:
 		render_run(dt)
 

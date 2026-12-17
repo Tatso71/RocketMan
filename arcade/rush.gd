@@ -11,6 +11,7 @@ const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
 const CLIMB_SPEED := 2.55
+const LADDER_EXIT_MARGIN := .45
 const HALF := Vector2(0.375,0.87)*HERO_SCALE
 const Spider = preload("res://arcade/spider.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -55,12 +56,16 @@ const FUEL_BARS := 5
 const RESTART_FUEL := 1. / FUEL_BARS
 const ECHOFIN_RATE := 1.2
 const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire dry shaft.
+# The future radar menu selects one layer. Animal discovery keeps its own rules.
+const Album = preload("res://arcade/encounter_album.gd")
+const ANIMALS := "animals"
+const SONAR_LIMIT := 3
 const SCANS := ["Direzione","Distanza","Nome della specie","Tutte le creature"]
 const MAGAZINE := 4
 const BUBBLE_RADIUS := 3.18
 const ARC_RANGE := 6.7
 const PULSE := 0.172
-const NAMES := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
+const NAMES := Album.PETS
 const GIFTS := {"sporello":"Filtra gas e spore","luccivola":"Luce e richiamo gemme","mossback":"Bombe maxi","echofin":"Volo lungo · Ricarica +20%"}
 const GEM_HALF := Vector2(.146,.175)
 const MAGNET_RADIUS := 1.55
@@ -72,6 +77,8 @@ const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
 var fungi: ElectricFungi
 var hazards: Array[Hazard] = []
+var album := Album.new()
+var sonar_target := ANIMALS
 var rng := RandomNumberGenerator.new()
 var _gem_rng := RandomNumberGenerator.new()
 var pos := START
@@ -418,9 +425,43 @@ func continue_exploring() -> void:
 	if won:
 		ended = false
 
+func set_sonar_target(target: String) -> bool:
+	if target!=ANIMALS and (levels.sonar<2 or not album.found.has(target)):
+		return false
+	sonar_target = target
+	return true
+
+func _object_signals() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if levels.sonar<2 or not album.found.has(sonar_target):
+		return found
+	if sonar_target=="electric_fungi":
+		for i in fungi.caps.size():
+			if fungi.alive[i] and fungi.exposed[i]:
+				found.append({"p":fungi.caps[i]})
+	elif Album.DANGERS.has(sonar_target):
+		for h in hazards:
+			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
+				found.append({"p":h.origin})
+	else:
+		for e in enemies:
+			if Album.enemy_id(e)==sonar_target:
+				found.append({"p":e.p})
+	for target in found:
+		target.distance = pos.distance_to(target.p)
+	found.sort_custom(func(a,b):
+		return a.p<b.p if a.distance==b.distance else a.distance<b.distance)
+	if found.size()>SONAR_LIMIT:
+		found.resize(SONAR_LIMIT)
+	return found
+
 func signals() -> Array[Dictionary]:
+	if sonar_target!=ANIMALS and not NAMES.has(sonar_target):
+		return _object_signals()
 	var show_lake := known_gates.is_empty() or lake_open()
-	var found := friends.filter(func(f): return not f.has("stolen") and not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
+	var found := friends.filter(func(f):
+		return album.found.has(f.kind) and (sonar_target==ANIMALS or sonar_target==f.kind) \
+			and not f.has("stolen") and not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
 	found.sort_custom(func(a,b): return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
 	if levels.sonar<4 and found.size()>1:
 		found.resize(1)
@@ -542,6 +583,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_immersion()
 	if charge>0.:
 		_clip_arc()
+	# A final partial climb step must not carry upward speed into a sideways exit.
+	if climbing and vel.y>0. and at_ladder_top():
+		vel.y = 0.
 	var landed := not swimming and (world.blocked(pos-Vector2(0,0.015),HALF) or at_ladder_top()) and vel.y <= 0
 	if landed:
 		if not grounded and vel.y < -4:
@@ -578,6 +622,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		hazard.step(self,dt)
 	if fungi:
 		fungi.step(self,dt)
+		album.obstacles(self)
 	_breathe(dt)
 	update_enemies(dt)
 	if hearts <= 0 or (not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
@@ -698,7 +743,14 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	buffer = 0.12 if jump else maxf(0,buffer-dt)
 	coyote = maxf(0,coyote-dt)
 	var on_ladder := has_ladder()
-	if not on_ladder or absf(move.x)>.25 or hold_jump or jump:
+	var sideways := absf(move.x)>.25
+	var top := Vector2i(floori(pos.x),floori(pos.y-HALF.y-.04)+1)
+	var remaining := top.y+HALF.y-pos.y
+	# Keep the grip while turning off the last rung. A jump or down input wins.
+	var finish := climbing and sideways and move.y>=-.2 and vel.y>=0. and remaining>.001 \
+		and remaining<=LADDER_EXIT_MARGIN and not world.rung(top) \
+		and not world.blocked(pos+Vector2(0,remaining),HALF)
+	if not on_ladder or (sideways and not finish) or hold_jump or jump:
 		climbing = false
 	elif absf(move.y)>.2:
 		climbing = true
@@ -713,11 +765,10 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 		var shift := floorf(pos.x)+.5-pos.x
 		pos = world.slide(pos,Vector2(clampf(shift,-dt*5,dt*5),0),HALF)
 		vel.x = 0.0
-		vel.y = move.y*CLIMB_SPEED
+		vel.y = CLIMB_SPEED if finish else move.y*CLIMB_SPEED
 		# Stop with both boots on the last rung, also in mid-shaft.
-		var top := Vector2i(floori(pos.x),floori(pos.y-HALF.y-.04)+1)
-		if vel.y>0. and not world.rung(top) and pos.y+vel.y*dt>=top.y+HALF.y:
-			vel.y = (top.y+HALF.y-pos.y)/dt
+		if vel.y>0. and not world.rung(top) and vel.y*dt>=remaining:
+			vel.y = remaining/dt
 	elif at_ladder_top() and move.y>=-.2 and absf(vel.y)<.01:
 		vel.y = 0.0
 	elif hold_jump and not grounded and not jet_restarting and fuel>0.:
@@ -1388,10 +1439,15 @@ func update_friends(dt: float) -> void:
 			_walk(f,clampf(x-f.p.x,-dt,dt),ECHO_HALF if f.kind=="echofin" else MOSS_HALF,dt)
 			if absf(f.v.x)>.05:
 				f.dir = signf(f.v.x)
+		var body := ECHO_HALF if f.kind=="echofin" else (Vector2(.32,.33) if f.kind=="luccivola" else MOSS_HALF)
+		album.observe(self,f.kind,f.p,body)
 		if pos.distance_to(f.p)<1.35 and world.clear_path(pos,f.p):
 			if not room:
 				_full_hint()
 				continue
+			# The rescue bubble first comes to the astronaut's hands.
+			f.p = pos+(f.p-pos).limit_length(.58)
+			album.observe(self,f.kind,f.p,body)
 			joined[f.kind] = joined.size()
 			f.erase("push")
 			f.erase("returning")
@@ -1453,6 +1509,7 @@ func update_enemies(dt: float) -> void:
 			blobs.step(e,world,pos,time,dt,belt.cloak<=0.)
 		if e.generation>0:
 			blobs.separate(e,enemies,world,dt)
+		album.observe(self,Album.enemy_id(e),e.p,Blobs.half_size(e))
 		if e.kind=="electric" and e.flash==Blobs.FLASH_TIME:
 			emit("discharge",e.p)
 			var hit := Geometry2D.get_closest_point_to_segment(pos,e.p,e.beam_end)

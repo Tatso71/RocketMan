@@ -6,10 +6,10 @@ const Rush = preload("res://arcade/rush.gd")
 const READ_TIME := 4.5
 const LINES := {
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
-	"lava":["Lava letale!","Aspetta che si fermi","o scava sopra la sorgente."],
-	"quartz":["Il quarzo trema!","Aspetta che le punte rientrino","o vola sopra di loro."],
+	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
+	"quartz":["Il quarzo trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
 	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
-	"air":["Manca l’ossigeno!","Nuota verso la superficie","o cerca una sacca d’aria."],
+	"air":["Ossigeno esaurito!","Nuota verso la superficie","o cerca una sacca d’aria."],
 	"cloud":["Tuta sporca, volo ridotto!","Aspira dal bordo della nube.","Lavati alla cascata o alla nave."],
 	"acid":["Questa pozza è acida!","La tuta sporca frena il volo.","Lavati alla cascata o alla nave."],
 	"spit":["Ti ha colpito il Blob Verde!","L’acido ha sporcato la tuta.","Lavati alla cascata o alla nave."],
@@ -18,6 +18,22 @@ const LINES := {
 	"gate":["Ho segnato il varco.","Tornaci con lo strumento","o il compagno giusto."],
 }
 
+const AIR_LINES := [
+	["Mi han detto che per voi umani","respirare è abbastanza importante.","Che ne dici di riemergere?"],
+	["Branchie dimenticate?","Riemergi, prima che mi tocchi","spiegarti la respirazione."],
+	["Aria quasi finita!","Io posso stare qui tutto il giorno.","Tu, invece, risali."],
+]
+var _air_line := -1
+const QUIPS := {
+	"pepe":"Ti ha già adottato.",
+	"electric_fungi":"Li volevi al dente?", "thief":"Controlla le tasche.",
+	"luccivola":"Almeno lei sa parcheggiare.",
+	"spikes":"Bella scelta di spiaggia.", "egg":"Oggi niente frittata.",
+}
+var _last_joke := -INF
+var _discoveries := 0
+var _discovery_time := 0.
+var _quip := ""
 var topic := ""
 var prepared := 0
 var _remaining := {}
@@ -55,6 +71,8 @@ func _choose(s: Rush) -> String:
 		return "full"
 	if s.submerged and _unread("swim"):
 		return "swim"
+	if not s.album.announcements.is_empty():
+		return "discovery"
 	if s.cargo_used()>0 and _unread("cargo"):
 		return "cargo"
 	if prepared and s.gas_ammo[prepared] and s.at_ship() and _unread("prepared"):
@@ -68,13 +86,37 @@ func update(s: Rush, dt: float) -> void:
 		prepared = 0
 	if s.cargo_used()<s.levels.cargo:
 		_blocked = 0.
-	topic = _choose(s)
-	if topic=="full":
+	var next := _choose(s)
+	if next=="air" and topic!="air":
+		_air_line = (_air_line+1)%AIR_LINES.size()
+	topic = next
+	if topic=="discovery":
+		var id := s.album.announcements[0]
+		if _discovery_time<=0.:
+			_discovery_time = 3.
+			_discoveries += 1
+			_quip = ""
+			if _discoveries>=3 and s.time-_last_joke>=90. and QUIPS.has(id):
+				_quip = QUIPS[id]
+				_last_joke = s.time
+				_discoveries = 0
+		_discovery_time -= dt
+		if _discovery_time<=0.:
+			s.album.announcements.pop_front()
+			topic = ""
+	elif topic=="full":
 		_blocked = maxf(0.,_blocked-dt)
 	elif topic not in ["","air"]:
 		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIME)-dt)
 
 func lines(s: Rush, pad: bool) -> Array:
+	if topic=="air" and s.oxygen>0.:
+		return AIR_LINES[_air_line]
+	if topic=="discovery":
+		var id := s.album.announcements[0]
+		var greeting := "Nuovo ostacolo memorizzato!" if Rush.Album.DANGERS.has(id) else "Ehi, nuova specie memorizzata!"
+		var progress := "Album   %d / %d"%[s.album.found.size(),s.album.names.size()]
+		return [s.album.names[id],greeting,_quip if _quip!="" else progress]
 	if topic=="refill":
 		return ["Jetpack in ricarica!", "Tieni %s per decollare"%("A" if pad else "Spazio"), "appena hai una tacca."]
 	if topic=="prepared":

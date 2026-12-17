@@ -258,6 +258,7 @@ func test_a_blast_on_the_roof_reveals_a_side_entrance_but_cannot_breach_the_lake
 					assert_bool(s.world.cells.has(cell)).is_true()
 		assert_bool(s.lake_open()).is_false()
 		assert_bool(s.known_gates.is_empty()).is_false()
+		s.album.found["echofin"] = planet
 		assert_bool(s.signals().has(s.friends[2])).is_false()
 
 func test_spore_filter_opens_both_passages_and_sporello_only_filters_natural_clouds() -> void:

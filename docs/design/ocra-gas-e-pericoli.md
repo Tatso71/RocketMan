@@ -85,7 +85,21 @@ Il colpo sposta diamanti e attacchi dei blob. Gli animali selvatici reagiscono c
 
 **Popup in stile GdR.** Mostrare una sola scheda breve per evento con icona, nome e conseguenza. Esempi di testo in gioco sono «Gas verde · 1/1», «Carico pieno · Torna alla nave», «Bolla viola −1 · diamanti blu −2 · Bomba viola +1» e «Luccivola è tornata alla tana». Lasciare visibili il personaggio, la mira e gli avvisi di ossigeno. Riservare i dettagli alle schede della nave.
 
+## TODO · Pilotare Robbie nei dungeon
+
+- [ ] Dopo un potenziamento di Robbie, permettere al giocatore di passare dall’astronauta al robot e di volare nelle gallerie. Livello e costo da decidere.
+- [ ] Creare aree con un unico accesso tra rocce indistruttibili. Il condotto è troppo stretto per l’astronauta. Provare una sezione alta un blocco, percorribile solo da Robbie.
+- [ ] Nel primo dungeon di prova, lasciare l’astronauta in una nicchia sicura e far raggiungere a Robbie un interruttore che apre una scorciatoia. Prevedere il richiamo anche se il percorso si chiude. Verificare che prima dello sblocco si possa completare la spedizione.
+
+## Album degli incontri e radar
+
+In pausa, l’album mostra i tipi incontrati, il pianeta della prima scoperta e il totale. Le voci ignote restano coperte. Per registrare un incontro occorre arrivare entro 10 cm dal corpo con visuale libera. Vale anche il contatto quando l’animale entra nella bolla. I blob in formazione e l’uovo ancora chiuso non sbloccano Pepe. Per la lava valgono la bocca e la colata, per i funghi elettrici il cappello. Scavare, scansionare o sparare da lontano non basta. L’album resta sul dispositivo tra vite, pianeti e spedizioni.
+
+Il Biosonar indica solo animali già incontrati. **Predisposizione per il menu futuro.** Dal livello 2, il codice permette di selezionare una singola voce scoperta, compresi avversari e ostacoli. Mostra fino ai tre esemplari più vicini, con distanza in metri in linea retta. I funghi si contano singolarmente e per la lava si misura la distanza dalla sorgente. La selezione manuale sarà aggiunta nel menu.
+
 ## Segnali in gioco
+
+Robbie annuncia ogni nuova voce una volta. Si prende gioco dell’astronauta anche in pericolo. Al 30% di aria chiede «Mi han detto che per voi umani respirare è abbastanza importante. Che ne dici di riemergere?». La battuta cambia a ogni immersione critica. A zero passa all’allarme diretto.
 
 Il lanciabombe resta color metallo per la bomba normale, riconoscibile dalla miccia. Con una bomba verde o viola la fascia si illumina di verde o fucsia. La scorta di ciascun tipo è sotto la sua icona.
 
