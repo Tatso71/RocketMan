@@ -85,28 +85,28 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 180
+      "cur_blue_diamond": 180
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 18
+        "blue_diamonds_each": 18
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 18
+        "blue_diamonds_each": 18
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 18
+        "blue_diamonds_each": 18
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 18
+        "blue_diamonds_each": 18
       }
     ],
     "core_sources": [],
@@ -280,29 +280,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 260,
+      "cur_blue_diamond": 260,
       "cur_forge": 12
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 26
+        "blue_diamonds_each": 26
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 26
+        "blue_diamonds_each": 26
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 26
+        "blue_diamonds_each": 26
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 26
+        "blue_diamonds_each": 26
       }
     ],
     "core_sources": [
@@ -521,29 +521,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 360,
+      "cur_blue_diamond": 360,
       "cur_thermal": 10
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       }
     ],
     "core_sources": [
@@ -798,29 +798,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 360,
+      "cur_blue_diamond": 360,
       "cur_tidal": 8
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 36
+        "blue_diamonds_each": 36
       }
     ],
     "core_sources": [
@@ -1075,29 +1075,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 480,
+      "cur_blue_diamond": 480,
       "cur_bio": 12
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       }
     ],
     "core_sources": [
@@ -1349,29 +1349,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 480,
+      "cur_blue_diamond": 480,
       "cur_storm": 8
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 48
+        "blue_diamonds_each": 48
       }
     ],
     "core_sources": [
@@ -1627,29 +1627,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 600,
+      "cur_blue_diamond": 600,
       "cur_magma": 14
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       }
     ],
     "core_sources": [
@@ -1915,29 +1915,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 600,
+      "cur_blue_diamond": 600,
       "cur_dune": 8
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 60
+        "blue_diamonds_each": 60
       }
     ],
     "core_sources": [
@@ -2189,29 +2189,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 800,
+      "cur_blue_diamond": 800,
       "cur_prism": 12
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       }
     ],
     "core_sources": [
@@ -2464,29 +2464,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 800,
+      "cur_blue_diamond": 800,
       "cur_sky": 14
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 80
+        "blue_diamonds_each": 80
       }
     ],
     "core_sources": [
@@ -2741,29 +2741,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 1000,
+      "cur_blue_diamond": 1000,
       "cur_void": 8
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 100
+        "blue_diamonds_each": 100
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 100
+        "blue_diamonds_each": 100
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 100
+        "blue_diamonds_each": 100
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 100
+        "blue_diamonds_each": 100
       }
     ],
     "core_sources": [
@@ -3018,29 +3018,29 @@
       }
     ],
     "currency_budget": {
-      "cur_lumen": 1200,
+      "cur_blue_diamond": 1200,
       "cur_concord": 8
     },
     "reward_sources": [
       {
         "type": "first_landing",
         "count": 1,
-        "lumen_each": 120
+        "blue_diamonds_each": 120
       },
       {
         "type": "survey_objective",
         "count": 3,
-        "lumen_each": 120
+        "blue_diamonds_each": 120
       },
       {
         "type": "authored_geode",
         "count": 4,
-        "lumen_each": 120
+        "blue_diamonds_each": 120
       },
       {
         "type": "ecological_discovery",
         "count": 2,
-        "lumen_each": 120
+        "blue_diamonds_each": 120
       }
     ],
     "core_sources": [

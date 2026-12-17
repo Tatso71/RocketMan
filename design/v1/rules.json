@@ -87,7 +87,7 @@
     "ship_stock": {},
     "carried_stock": {},
     "wallet": {
-      "cur_lumen": 0
+      "cur_blue_diamond": 0
     },
     "tools": [
       "tool_pulse",
@@ -712,7 +712,7 @@
     }
   },
   "currency_economy": {
-    "common": "cur_lumen",
+    "common": "cur_blue_diamond",
     "cores": [
       "cur_forge",
       "cur_thermal",

@@ -4,9 +4,9 @@
 
 ## La scelta al ritorno
 
-Su Ocra, a est della scala, trovi una nube verde. La aspiri per aprirti la strada. Ora hai una bolla, il tuo unico posto è occupato e hai qualche diamante a rischio. Quanto vuoi spingerti oltre prima di metterli al sicuro? Puoi avvicinarti alla nube per completare la bolla o rientrare con una raccolta parziale. Quando hai abbastanza gas puoi investire 2 Lumen in una bomba oppure risparmiare per lo studio del prossimo animale.
+Su Ocra, a est della scala, trovi una nube verde. La aspiri per aprirti la strada. Ora hai una bolla, il tuo unico posto è occupato e hai qualche diamante a rischio. Quanto vuoi spingerti oltre prima di metterli al sicuro? Puoi avvicinarti alla nube per completare la bolla o rientrare con una raccolta parziale. Quando hai abbastanza gas puoi investire 2 diamanti blu in una bomba oppure risparmiare per lo studio del prossimo animale.
 
-**Punto di partenza giocabile.** Le spedizioni hanno già scavo, nubi contaminanti, pozze acide, cascate per lavarsi, blob, tre amici da incontrare e un obiettivo di 50 Lumen. Un animale nuovo viaggia in bolla fino al portello. Lo studio costa 5 Lumen e rivela il potere. Solo i compagni selezionati volano al seguito e conferiscono abilità. Il [README](../../README.md) descrive i comandi e le funzioni disponibili.
+**Punto di partenza giocabile.** Le spedizioni hanno già scavo, nubi contaminanti, pozze acide, cascate per lavarsi, blob, tre amici da incontrare e un obiettivo di 50 diamanti blu. Un animale nuovo viaggia in bolla fino al portello. Lo studio costa 5 diamanti blu e rivela il potere. Solo i compagni selezionati volano al seguito e conferiscono abilità. Il [README](../../README.md) descrive i comandi e le funzioni disponibili.
 
 **Obiettivo della prova.** Rendere il viaggio di ritorno una scelta breve e interessante. Ogni spedizione deve restare completabile con la capacità iniziale, anche dopo aver usato tutte le bombe a gas.
 
@@ -18,7 +18,7 @@ I blob che incontri all’atterraggio sono già usciti dalle tane. Ogni foro tri
 
 Ogni blob ha il **50% di probabilità** di contenere una gemma. Tutte le specie possono custodire qualsiasi colore. Quando un Corallo si divide, l’eventuale gemma passa a un solo figlio. Il diamante viene liberato alla sconfitta del portatore finale. Il vortice indica un nucleo vuoto. Rientrare alla nave o morire lascia invariato il contenuto dei blob vivi.
 
-Ogni nascita ha un proprio sorteggio. Ogni famiglia sconfitta assegna 75 punti. Le gemme valgono da 1 a 5 Lumen e assegnano 10 punti per Lumen. Consulta le [probabilità e le rese](arcade.html#gemme).
+Ogni nascita ha un proprio sorteggio. Ogni famiglia sconfitta assegna 75 punti. Le gemme valgono da 1 a 5 diamanti blu e assegnano 10 punti per diamante blu equivalente. Consulta le [probabilità e le rese](arcade.html#gemme).
 
 La tana riposa per 12 secondi di gioco. Quando l’esploratore è in vista tra 3 e 8 metri e il dislivello resta entro 4,5 metri, si sentono dei rumori e cadono poche schegge. Il blob esce piccolo, si gonfia di colpo e fa due rimbalzi. Durante questi 1,5 secondi resta innocuo. Avvicinarsi troppo o interrompere la visuale annulla la nascita. Il preavviso successivo riparte per intero. Al portello, sulla scala fissa e sotto il getto di una cascata le tane restano inattive. I blob già usciti continuano a muoversi.
 
@@ -36,12 +36,12 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 | Aspirare | Tieni premuto il fuoco e segui la nube. Lo strumento preleva solo gas naturale in vista. Da vicino riempi la bolla più in fretta. La nube sporca la tuta solo se la tocchi col corpo. | Il vortice prende il colore della nube. La percentuale sulla bolla e sull’aspiratore indica quanto hai raccolto. |
 | Trasportare | Una bolla di gas o un animale occupa un posto. Il carico parte da 1 e arriva a 10. Cristalli, compagni già studiati in squadra e bombe pronte hanno contatori propri. | Piccolo riquadro con posti occupati e contenuto. Anche con tutti i posti occupati puoi completare una bolla con gas dello stesso colore. Al 100% la bolla si chiude. Rilascia e premi di nuovo per iniziarne un’altra. Se manca spazio il gas rimane nella nube. |
 | Depositare | Entra nella nave. Alla chiusura del portello, il carico e i cristalli passano a bordo e tutti i posti si liberano. Le quantità dello stesso colore si sommano tra più rientri. | Riepilogo di cristalli, animali e gas depositati. Le abilità da studiare restano nascoste. |
-| Preparare | Nel laboratorio scegli il colore e conferma. **1 bolla al 100% + 2 Lumen → 1 bomba a gas dello stesso colore.** | Il laboratorio indica quanto gas manca. Se il gas o i Lumen sono insufficienti, il saldo resta intatto. Il gas avanzato rimane in deposito. |
+| Preparare | Nel laboratorio scegli il colore e conferma. **1 bolla al 100% + 2 diamanti blu → 1 bomba a gas dello stesso colore.** | Il laboratorio indica quanto gas manca. Se il gas o i diamanti blu sono insufficienti, il saldo resta intatto. Il gas avanzato rimane in deposito. |
 | Usare | Seleziona la bomba preparata e lanciala. La nube si dissolve in 4 s e non si può aspirare. | Il colore della nube mostra quale gas è stato liberato. |
 
 **Esempio su Ocra.** La prima nube verde contiene il 100% di una bolla. Se raccogli il 60%, il 40% residuo si ridistribuisce. Puoi aspirarlo subito o dopo il rientro. Se raccogli invece un altro 60% di verde con un solo posto, completi la bolla e lasci il 20% nella nube. Il verde e il viola restano separati.
 
-**Vittoria.** Al rientro servono tre animali portati a bordo e 50 Lumen confermati dai depositi della spedizione. Il totale depositato misura l’obiettivo. Il saldo disponibile paga le spese. Con 48 Lumen già confermati e un diamante d’oro appena raccolto, hai **1 cristallo a rischio** del valore di **2 Lumen**. Raggiungi 50/50 al rientro. Spendere 2 Lumen in laboratorio dopo il deposito lascia intatto il 50/50.
+**Vittoria.** Al rientro servono tre animali portati a bordo e 50 diamanti blu confermati dai depositi della spedizione. Il totale depositato misura l’obiettivo. Il saldo disponibile paga le spese. Con 48 diamanti blu già confermati e un diamante giallo appena raccolto, hai **1 cristallo a rischio** del valore di **2 diamanti blu**. Raggiungi 50/50 al rientro. Spendere 2 diamanti blu in laboratorio dopo il deposito lascia intatto il 50/50.
 
 **Sconfitta.** Alla perdita dell’ultimo cuore il riepilogo indica la causa. Riparti a bordo sullo stesso pianeta. Perdi le bolle in viaggio e i cristalli temporanei raccolti dall’ultimo deposito. I cristalli persi scompaiono definitivamente. Gli animali in viaggio tornano alle tane. A bordo restano i depositi precedenti, gli studi e i potenziamenti. Durante il gioco la GUI mostra sempre quanti cristalli rischi di perdere.
 
@@ -81,9 +81,9 @@ Il colpo sposta diamanti e attacchi dei blob. Gli animali selvatici reagiscono c
 
 **Fonti finite.** Aspirare solo nubi naturali. Escludere acido liquido, scie dei blob, cortine del lago ed effetti delle bombe già usate. Così ogni bolla ha una provenienza chiara. Il filtro di Sporello protegge il portatore lasciando disponibile la nube.
 
-**Risorse dopo una sconfitta.** Verificare che il Biosonar ritrovi gli animali perduti e che un nuovo incontro eviti di duplicare il premio. Provare più sconfitte consecutive e misurare quanti Lumen restano ottenibili sul pianeta. Se la somma dei depositi e dei cristalli ancora disponibili scende sotto 50, segnalarlo come blocco della spedizione. Verificare anche la spesa di diamanti blu per i cubi, così ogni cristallo ha una sola destinazione.
+**Risorse dopo una sconfitta.** Verificare che il Biosonar ritrovi gli animali perduti e che un nuovo incontro eviti di duplicare il premio. Provare più sconfitte consecutive e misurare quanti diamanti blu restano ottenibili sul pianeta. Se la somma dei depositi e dei cristalli ancora disponibili scende sotto 50, segnalarlo come blocco della spedizione. Verificare anche la spesa di diamanti blu per i cubi, così ogni cristallo ha una sola destinazione.
 
-**Popup in stile GdR.** Mostrare una sola scheda breve per evento con icona, nome e conseguenza. Esempi di testo in gioco sono «Gas verde · 1/1», «Carico pieno · Torna alla nave», «Bolla viola −1 · Lumen −2 · Bomba viola +1» e «Luccivola è tornata alla tana». Lasciare visibili il personaggio, la mira e gli avvisi di ossigeno. Riservare i dettagli alle schede della nave.
+**Popup in stile GdR.** Mostrare una sola scheda breve per evento con icona, nome e conseguenza. Esempi di testo in gioco sono «Gas verde · 1/1», «Carico pieno · Torna alla nave», «Bolla viola −1 · diamanti blu −2 · Bomba viola +1» e «Luccivola è tornata alla tana». Lasciare visibili il personaggio, la mira e gli avvisi di ossigeno. Riservare i dettagli alle schede della nave.
 
 ## Segnali in gioco
 
@@ -148,9 +148,9 @@ Mantenere una nicchia respirabile al termine di ogni corrente anche dopo lo scav
 
 ## Verifiche prima di estendere il sistema
 
-1. **Un posto basta.** Completare ciascun sito con 50 Lumen confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Nox raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
+1. **Un posto basta.** Completare ciascun sito con 50 diamanti blu confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Nox raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
 2. **Il pieno si capisce.** Con un animale nell’unico posto, provare ad aspirare una nube. Verificare che il gas resti nella grotta. Dopo il deposito, tornare, aspirare e interrompere. Verificare che due depositi del 60% e del 40% permettano una sola conversione.
-3. **La perdita è leggibile.** Con due posti o più, perdere l’ultimo cuore trasportando gas, un animale e un diamante d’oro a 48/50. Verificare che il riepilogo corrisponda alle perdite e che la nave conservi il 48/50. Ritrovare l’animale alla tana e raccogliere due nuovi diamanti blu. Verificare la vittoria al deposito.
+3. **La perdita è leggibile.** Con due posti o più, perdere l’ultimo cuore trasportando gas, un animale e un diamante giallo a 48/50. Verificare che il riepilogo corrisponda alle perdite e che la nave conservi il 48/50. Ritrovare l’animale alla tana e raccogliere due nuovi diamanti blu. Verificare la vittoria al deposito.
 4. **I varchi tengono.** Provare i raggi massimi e Mossback accanto al nucleo, alla base e a ciascun ingresso del lago. Verificare che l’aspiratore rispetti i varchi e che lo sbuffo della bomba a gas lasci intatti gli ostacoli e i bersagli vicini.
 5. **Si impara guardando.** Mostrare ciascun primo incontro senza spiegazioni. Chiedere di indicare il prossimo punto pericoloso e una via sicura. Se si capisce solo dopo aver perso un cuore, anticipare il segnale prima di aumentare il danno.
 6. **La mira è affidabile.** Riordinare il ciclo, convertire una bolla e usare l’ultima bomba di quel colore. Provare con mouse e pad un tocco ai piedi, un tiro sotto una volta bassa, una carica annullata e un tuffo a carica piena. Verificare che ogni lancio consumi una sola unità e che l’uscita dall’acqua lasci intatta la scorta.

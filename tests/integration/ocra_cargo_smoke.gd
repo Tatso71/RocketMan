@@ -52,7 +52,7 @@ func check_belt() -> void:
 	var h = game.hud
 	game.board()
 	game.advance_passage(game.PASSAGE_SECONDS)
-	s.lumen = 24
+	s.diamond_balance = 24
 	press(KEY_DOWN)
 	press(KEY_UP)
 	check(h.selected==h.Lab.BELT,"belt accessible from lab with arrows")
@@ -60,10 +60,10 @@ func check_belt() -> void:
 	check(h.page=="belt","open the belt bench")
 	for i in 3:
 		click(h.button(i+1).get_center())
-	check(s.lumen==5 and s.belt.count()==3,"create and attach all supplies")
+	check(s.diamond_balance==5 and s.belt.count()==3,"create and attach all supplies")
 	click(h.button(4).get_center())
 	click(h.button(1).get_center())
-	check(s.lumen==5 and s.belt.slots[0]=="cloak","withdraw the stored copy at no charge")
+	check(s.diamond_balance==5 and s.belt.slots[0]=="cloak","withdraw the stored copy at no charge")
 	await snap("cintura-laboratorio")
 	press(KEY_ESCAPE)
 	await snap("cintura-nave")
@@ -101,7 +101,7 @@ func check_belt() -> void:
 	check(h.page=="lab" and s.gas_bank[2]==bank+75 and s.cargo_used()==0,"hatch banks recalled cargo once")
 	# Remap the order by fitting different copies. RT chords must not fire,
 	# build a ladder or cycle the selected tool, even if X stays held.
-	s.lumen = 24
+	s.diamond_balance = 24
 	game.select(h.Lab.BELT)
 	for id in [3,1,2,0,0]:
 		game.select(id)
@@ -144,7 +144,7 @@ func run() -> void:
 		enemy.hide()
 	s.enemies.clear()
 	s.loot.clear()
-	s.lumen = 25
+	s.diamond_balance = 25
 	s.pos = Vector2(4.5,-4.+s.HALF.y)
 	s.shatter(Vector2(4.,-2.5),1.42)
 	game.center = Vector2(5.,-2.3)
@@ -173,10 +173,10 @@ func run() -> void:
 		await snap("aspiratore-pausa")
 		check(s.cargo_used()==1 and s.gas_cargo[0].color==1 and s.gas_cargo[0].amount==first,"partial sample picked up")
 		var before_count: int = s.risk_count()
-		var before_value: int = s.risk_lumen()
+		var before_value: int = s.risk_value()
 		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold"})
 		step(4)
-		check(s.risk_count()==before_count+1 and s.risk_lumen()==before_value+2,"gold is one crystal worth two Lumen")
+		check(s.risk_count()==before_count+1 and s.risk_value()==before_value+2,"gold is one crystal worth two blue diamond equivalents")
 		await snap("in-viaggio")
 		s._full_hint()
 		game.render_run(STEP)
@@ -187,9 +187,9 @@ func run() -> void:
 		game.advance_passage(game.PASSAGE_SECONDS)
 		check(s.cargo_used()==0 and s.gas_bank[1]==first and s.risk_count()==0,"hatch secures a partial sample")
 		check(game.hud.advice.topic.is_empty(),"no cargo warning after docking")
-		var balance: int = s.lumen-2
+		var balance: int = s.diamond_balance-2
 		game.select(14)
-		check(s.gas_ammo[1]==0 and s.gas_bank[1]==first and s.lumen==balance+2,"no charge for a short vial")
+		check(s.gas_ammo[1]==0 and s.gas_bank[1]==first and s.diamond_balance==balance+2,"no charge for a short vial")
 		await snap("gas-parziale")
 		game.select(0)
 		game.advance_passage(game.PASSAGE_SECONDS)
@@ -228,7 +228,7 @@ func run() -> void:
 		check(s.gas_bank[1]==100,"two visits fill one sphere")
 		await snap("lavaggio-laboratorio")
 		game.select(14)
-		check(s.gas_ammo[1]==1 and s.gas_bank[1]==0 and s.lumen==balance,"pay for gas through the lab")
+		check(s.gas_ammo[1]==1 and s.gas_bank[1]==0 and s.diamond_balance==balance,"pay for gas through the lab")
 		game.hud.selected = 14
 		game.hud.queue_redraw()
 		await snap("carico")
@@ -262,7 +262,7 @@ func run() -> void:
 		press(KEY_ENTER)
 		check(game.hud.in_transit,"respawn through the hatch")
 		game.advance_passage(game.PASSAGE_SECONDS)
-		check(s.hearts==3 and s.at_ship() and s.lumen==balance and s.gas_ammo[1]==1,"secured stock survives")
+		check(s.hearts==3 and s.at_ship() and s.diamond_balance==balance and s.gas_ammo[1]==1,"secured stock survives")
 		await check_belt()
 	game.queue_free()
 	await process_frame

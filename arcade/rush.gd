@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Burrow = preload("res://arcade/burrow.gd")
+const ElectricFungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const Belt = preload("res://arcade/belt.gd")
@@ -65,6 +66,7 @@ const HOVER := .105
 const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
+var fungi: ElectricFungi
 var hazards: Array[Hazard] = []
 var rng := RandomNumberGenerator.new()
 var _gem_rng := RandomNumberGenerator.new()
@@ -102,7 +104,7 @@ var bomb_wait := 0.0
 var sway := Vector2.ZERO
 var sway_speed := Vector2.ZERO
 var gems := 0
-var lumen := 0
+var diamond_balance := 0
 var blue_available := 0
 var studied := {}
 var aboard := {}
@@ -162,6 +164,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi()) -> void
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	world = Burrow.new(Burrow.SEEDS[planet],planet)
+	fungi = ElectricFungi.new(ElectricFungi.positions(planet))
+	fungi.step(self,0.)
 	var encounters: Dictionary = Hazard.ENCOUNTERS[planet]
 	for kind in encounters:
 		for origin in encounters[kind]:
@@ -234,7 +238,7 @@ func risk_count() -> int:
 		total += count
 	return total-pending_spent
 
-func risk_lumen() -> int:
+func risk_value() -> int:
 	return Gems.value(pending_gems)-pending_spent
 
 func banked_progress() -> int:
@@ -243,7 +247,7 @@ func banked_progress() -> int:
 	return gems-Gems.value(pending_gems)
 
 func convert_gas(color: int) -> bool:
-	if not at_ship() or ended or color not in [1,2] or gas_bank[color]<FULL_VIAL or lumen<GAS_COST:
+	if not at_ship() or ended or color not in [1,2] or gas_bank[color]<FULL_VIAL or diamond_balance<GAS_COST:
 		return false
 	_pay_lab(GAS_COST)
 	gas_bank[color] -= FULL_VIAL
@@ -266,7 +270,7 @@ func _lose_cargo() -> void:
 			f.erase("returning")
 			f.flee = 0.
 			f.seen = false
-	lumen -= risk_lumen()
+	diamond_balance -= risk_value()
 	blue_available -= pending_gems.get("blue",0)-pending_spent
 	gems = banked_progress()
 	for kind in pending_gems:
@@ -322,12 +326,12 @@ func toggle_companion(kind: String) -> bool:
 	return true
 
 func _pay_lab(cost: int) -> void:
-	# Spend non-blue Lumen first. The five collection totals are historical.
-	lumen -= cost
-	blue_available = mini(blue_available,lumen)
+	# Spend the value of non-blue diamonds first. The five collection totals are historical.
+	diamond_balance -= cost
+	blue_available = mini(blue_available,diamond_balance)
 
 func study(kind: String) -> bool:
-	if not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or lumen<STUDY_COST:
+	if not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or diamond_balance<STUDY_COST:
 		return false
 	_pay_lab(STUDY_COST)
 	studied[kind] = true
@@ -367,7 +371,7 @@ func upgrade(tool: String) -> bool:
 	if not at_ship() or ended or not levels.has(tool):
 		return false
 	var cost := price(tool)
-	if cost==0 or lumen<cost:
+	if cost==0 or diamond_balance<cost:
 		return false
 	_pay_lab(cost)
 	levels[tool] += 1
@@ -554,6 +558,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_suit(dt)
 	for hazard in hazards:
 		hazard.step(self,dt)
+	if fungi:
+		fungi.step(self,dt)
 	_breathe(dt)
 	update_enemies(dt)
 	if hearts <= 0 or (not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
@@ -768,7 +774,7 @@ func cube_issue(cell: Vector2i) -> String:
 	for piece in loot:
 		if _overlaps_cell(cell,piece.p,GEM_HALF):
 			return "Raccogli il diamante"
-	if blue_available<CUBE_COST or lumen<CUBE_COST:
+	if blue_available<CUBE_COST or diamond_balance<CUBE_COST:
 		return "Ti serve un diamante blu"
 	return ""
 
@@ -780,7 +786,7 @@ func build_cube(cell: Vector2i) -> bool:
 	world.place_cube(cell)
 	changed.append(cell)
 	blue_available -= CUBE_COST
-	lumen -= CUBE_COST
+	diamond_balance -= CUBE_COST
 	if pending_gems.get("blue",0)>pending_spent:
 		pending_spent += CUBE_COST
 	aim = pos.direction_to(endpoint)
@@ -1087,13 +1093,13 @@ func update_loot(dt: float) -> void:
 		if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,piece.p):
 			continue
 		var kind: String = piece.kind
-		var value: int = Gems.TIERS[kind].lumen
+		var value: int = Gems.TIERS[kind].value
 		gem_counts[kind] += 1
 		pending_gems[kind] = pending_gems.get(kind,0)+1
 		if kind=="blue":
 			blue_available += 1
 		gems += value
-		lumen += value
+		diamond_balance += value
 		score += 10*value
 		if not Gems.TIERS[kind].has("pieces"):
 			emit("rare",piece.p,kind)
@@ -1440,15 +1446,10 @@ func update_enemies(dt: float) -> void:
 func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void:
 	if (invulnerable>0. and not lethal) or hearts<=0.:
 		return
-	belt.cancel_recall(self)
+	lose_hearts(damage,cause)
 	climbing = false
 	grounded = false
 	boost = 0.
-	var previous := hearts
-	hearts = maxf(0.,hearts-damage)
-	if hearts==0:
-		death_cause = cause
-		last_hearts = previous
 	invulnerable = 1.8
 	# Keep a hit from throwing the explorer into a nearby lava column.
 	for h in hazards:
@@ -1459,4 +1460,13 @@ func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void
 			and pos.y<h.origin.y+HALF.y and pos.y>h.origin.y-h.floor_depth-HALF.y):
 			kick.x = 0.
 	vel = kick
+
+# Continuous hazards share the damage feedback without applying a knockback.
+func lose_hearts(damage: float, cause: String) -> void:
+	belt.cancel_recall(self)
+	var previous := hearts
+	hearts = maxf(0.,hearts-damage)
+	if hearts==0:
+		death_cause = cause
+		last_hearts = previous
 	emit("hurt",pos,previous)

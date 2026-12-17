@@ -93,11 +93,11 @@ add('biosonar', 'Biosonar', circle(32, 32, 28, '#ffc859') + circle(32, 32, 23, '
   circle(32, 32, 5, '#fffad4') + circle(42, 17, 4, '#fffad4') + circle(21, 39, 5, '#ffd759'));
 
 for (const [id, name, main, light, shade] of [
-  ['lumen', 'Cristallo Lumen', '#09d4ff', '#9afaff', '#0950bc'],
-  ['blob_red', 'Gemma rossa di blob', '#ff3052', '#ff9693', '#b00847'],
-  ['blob_violet', 'Gemma viola di blob', '#c057ff', '#e7acff', '#751dd4'],
-  ['blob_green', 'Gemma verde di blob', '#9cef26', '#daff7d', '#2ca63e'],
-  ['blob_gold', 'Gemma dorata', '#ffbc21', '#fff8ae', '#e67822'],
+  ['blue_diamond', 'Diamante blu', '#09d4ff', '#9afaff', '#0950bc'],
+  ['blob_red', 'Diamante rosso', '#ff3052', '#ff9693', '#b00847'],
+  ['blob_violet', 'Diamante viola', '#c057ff', '#e7acff', '#751dd4'],
+  ['blob_green', 'Diamante verde', '#9cef26', '#daff7d', '#2ca63e'],
+  ['blob_gold', 'Diamante giallo', '#ffbc21', '#fff8ae', '#e67822'],
 ]) {
   const facet = (path, color) => p(path, color, 'stroke="none"');
   add(id, name,

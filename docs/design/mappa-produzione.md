@@ -10,23 +10,23 @@ All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano l
 
 Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvicinati e libera la visuale. Se Luccivola fugge, segui la scia luminosa.
 
-Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il laboratorio spende solo il saldo disponibile. I conteggi per colore e i progressi verso i 50 Lumen restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
+Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i 50 diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
 
-Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in Lumen. Le probabilità in tabella includono anche le nascite senza premio.
+Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in diamanti blu. Le probabilità in tabella includono anche le nascite senza premio.
 
-| Gemma | Rarità | Lumen | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
+| Diamante | Rarità | Valore in blu | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Blu | Comune | 1 | 60 | 21,90% | 8 | 3 |
-| Oro | Non comune | 2 | 30 | 10,95% | 3 | 4 |
-| Viola | Rara | 3 | 20 | 7,30% | — | — |
-| Rossa | Molto rara | 4 | 15 | 5,47% | — | — |
-| Verde | Rarissima | 5 | 12 | 4,38% | — | — |
+| Diamante blu | Comune | 1 | 60 | 21,90% | 8 | 3 |
+| Diamante giallo | Non comune | 2 | 30 | 10,95% | 3 | 4 |
+| Diamante viola | Raro | 3 | 20 | 7,30% | — | — |
+| Diamante rosso | Molto raro | 4 | 15 | 5,47% | — | — |
+| Diamante verde | Rarissimo | 5 | 12 | 4,38% | — | — |
 
-Ogni colore estraibile rende in media 24 Lumen ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
+Ogni colore estraibile rende in media 24 diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
 
 Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
 
-Ogni cubo costa 1 diamante blu, pari a un Lumen del saldo. Il laboratorio usa prima i Lumen degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato.
+Ogni cubo costa 1 diamante blu. Il laboratorio usa prima il valore degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato.
 
 Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
 
@@ -40,7 +40,7 @@ Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
 
 <img src="../../assets/ui/items/blob_thief.svg" width="24" alt=""> **Blob Ladro** · Tre colpi ravvicinati liberano la bolla rubata. Recuperala con un posto libero per conservare la creatura o il gas.
 
-Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 Lumen e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
+Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 diamanti blu e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
 
 Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.
 
@@ -68,24 +68,24 @@ Il cono si amplia da 40° a 44°, 48° e 52°. Da vicino raccogli più in fretta
 
 Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate esplodono all’atterraggio e liberano una nube per quattro secondi. L’aspiratore raccoglie solo gas naturale. Su Viridia una nube viola addormenta il fungo a soffietto fino a tre secondi dopo la sua scomparsa. Le reazioni di creature, materiali e blob restano da scegliere.
 
-Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi cristalli e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 Lumen cumulativi. Se muori riparti dalla nave e perdi le bolle e i cristalli in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
+Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi diamanti e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 diamanti blu cumulativi. Se muori riparti dalla nave e perdi le bolle e i diamanti in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
 
-- <img src="../../assets/ui/items/gas_bubble_green.svg" width="24" alt=""> 1 bolla di gas verde al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_green.svg" width="24" alt=""> 1 bomba a gas verde
-- <img src="../../assets/ui/items/gas_bubble_violet.svg" width="24" alt=""> 1 bolla di gas viola al 100% + 2 Lumen → <img src="../../assets/ui/items/gas_bomb_violet.svg" width="24" alt=""> 1 bomba a gas viola
+- <img src="../../assets/ui/items/gas_bubble_green.svg" width="24" alt=""> 1 bolla di gas verde al 100% + 2 diamanti blu → <img src="../../assets/ui/items/gas_bomb_green.svg" width="24" alt=""> 1 bomba a gas verde
+- <img src="../../assets/ui/items/gas_bubble_violet.svg" width="24" alt=""> 1 bolla di gas viola al 100% + 2 diamanti blu → <img src="../../assets/ui/items/gas_bomb_violet.svg" width="24" alt=""> 1 bomba a gas viola
 
 ### Cintura
 
 Nel laboratorio scegli Cintura. Ogni consumabile occupa il primo dei 3 posti liberi, separati dalle bolle. Puoi riporre un oggetto a bordo e riprenderlo gratis. In missione usa Z, X, C oppure clicca le icone sotto le armi. Sul controller tieni premuto RT e premi X, Y o B. Conservi gli oggetti inutilizzati se muori.
 
-- <img src="../../assets/ui/items/belt_cloak.svg" width="24" alt=""> **Mimetismo** · 4 Lumen. I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.
-- <img src="../../assets/ui/items/belt_recall.svg" width="24" alt=""> **Richiamo** · 7 Lumen. Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.
-- <img src="../../assets/ui/items/belt_heal.svg" width="24" alt=""> **Ricarica totale** · 8 Lumen. Ripristina tutti e tre i cuori. Usala quando sei ferito.
+- <img src="../../assets/ui/items/belt_cloak.svg" width="24" alt=""> **Mimetismo** · 4 diamanti blu. I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.
+- <img src="../../assets/ui/items/belt_recall.svg" width="24" alt=""> **Richiamo** · 7 diamanti blu. Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.
+- <img src="../../assets/ui/items/belt_heal.svg" width="24" alt=""> **Ricarica totale** · 8 diamanti blu. Ripristina tutti e tre i cuori. Usala quando sei ferito.
 
 Sparare o scattare interrompe il mimetismo. Puoi agganciare un solo Richiamo. Movimento e danni interrompono la preparazione senza consumarlo. Al rientro è il portello a confermare il carico.
 
 ### Potenziamenti
 
-Prezzi di prova dei potenziamenti al laboratorio di bordo, in Lumen per livello.
+Prezzi di prova dei potenziamenti al laboratorio di bordo, in diamanti blu per livello.
 
 - <img src="../../assets/ui/items/biosonar.svg" width="24" height="24" alt=""> **Biosonar** · 5 → 10 → 15
 - <img src="../../assets/ui/items/arcade_magnet.svg" width="24" height="24" alt=""> **Magnete** · 5 → 10 → 15
@@ -108,7 +108,7 @@ Materie prime -> Componenti -> Strutture, consumabili e potenziamenti
         +-> Semilavorati (facoltativi) --+
 ```
 
-**Materie prime:** ferro, rame, cristalli, quarzo e cobalto. **Semilavorati intermedi:** lingotti di rame e vetro. I componenti strutturali ed elettronici sono i semilavorati versatili per il montaggio, impilabili (4 pezzi per unita' di carico). Terra e pietra comuni non entrano nel carico o nelle ricette.
+**Materie prime:** ferro, rame, diamanti, quarzo e cobalto. **Semilavorati intermedi:** lingotti di rame e vetro. I componenti strutturali ed elettronici sono i semilavorati versatili per il montaggio, impilabili (4 pezzi per unita' di carico). Terra e pietra comuni non entrano nel carico o nelle ricette.
 
 Il laboratorio di bordo e' gia' funzionante e parte senza scorte minerali. Dal 13 novembre nella modalita umano posare una sagoma e' un ordine completo: Robbie raccoglie e scarica alla nave, fa preparare i componenti mancanti del primo progetto, consegna e monta. Nella variante Robbie pilotabile ordini, ritiro e montaggio restano manuali. Il requisito di ordinare prima i semilavorati del 12 novembre e' superato per l'umano. Non si trasportano cubi di stanze gia' scelte. Le scale sono gratuite e immediate.
 
@@ -132,7 +132,7 @@ Nella modalita umano Robbie raccoglie i frammenti e torna fisicamente alla nave 
 
 I depositi dispersi producono pezzi dello stesso minerale: **1 pezzo nel 65%**, **2 pezzi nel 25%**, **3 pezzi nel 10%** dei casi. I nuovi filoni puri sono regioni irregolari solide e finite: ogni blocco richiede **10 punti di scavo** e rende **12 unita**, rappresentate da un massimo di tre frammenti fisici. La raccolta parziale conserva la quantita restante al suolo e nei salvataggi. Terra e pietra non producono carico.
 
-Su Ocra rame e ferro si trovano subito a sinistra della scala della nave; tre blocchi di cristallo sono presenti poco oltre sullo stesso percorso, oltre ai cristalli a destra. Non serve attraversare una falda o raggiungere il sottosuolo profondo per il primo laboratorio. Questi depositi iniziali restano piu' teneri dei filoni puri.
+Su Ocra rame e ferro si trovano subito a sinistra della scala della nave; tre blocchi di cristallo sono presenti poco oltre sullo stesso percorso, oltre ai diamanti a destra. Non serve attraversare una falda o raggiungere il sottosuolo profondo per il primo laboratorio. Questi depositi iniziali restano piu' teneri dei filoni puri.
 
 **Playtest: sacche di gas sospese.** Nei nuovi mondi non c'e' gas naturale, quindi convertitori e fornaci attendono alimentazione. Le serre usano invece la batteria nave tramite il laboratorio operativo locale, con addebito reale; il convertitore collegato resta una fonte alternativa. Le pompe usano la rete del laboratorio; valvole blu e tubi acqua sono gratuiti e non consumano energia.
 

@@ -31,7 +31,7 @@
   },
   "currency": {
     "income": {
-      "cur_lumen": 7120,
+      "cur_blue_diamond": 7120,
       "cur_forge": 12,
       "cur_thermal": 10,
       "cur_tidal": 8,
@@ -45,7 +45,7 @@
       "cur_concord": 8
     },
     "cost": {
-      "cur_lumen": 3840,
+      "cur_blue_diamond": 3840,
       "cur_tidal": 4,
       "cur_sky": 11,
       "cur_bio": 10,

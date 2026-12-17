@@ -7,6 +7,8 @@ uniform sampler2D deposits : filter_linear, repeat_disable;
 uniform vec2 map_origin;
 uniform bool night;
 uniform bool nox;
+uniform int live_count = 0;
+uniform vec3 live_caps[16];
 varying vec3 p;
 
 // Material IDs from Burrow. UV.y varies the finish between neighbouring faces.
@@ -163,6 +165,17 @@ void fragment() {
 			color += halo * 0.22;
 			ALBEDO = color * 0.22;
 		}
+	}
+	if (live_count > 0) {
+		float power = 0.;
+		for (int i = 0; i < live_count; i++) {
+			vec2 delta = live_caps[i].xy - p.xy;
+			float falloff = max(0., 1.-dot(delta,delta)/8.);
+			vec3 dir = normalize(vec3(delta,p.z < -1. ? 1.4 : -.65));
+			float facet = .35+.65*max(dot(n,dir),0.);
+			power += live_caps[i].z*facet*falloff*falloff;
+		}
+		color += vec3(.045,.31,.64)*power/(1.+.62*power);
 	}
 	EMISSION = OUTPUT_IS_SRGB ? color : pow(max(vec3(0.),color),vec3(2.2));
 }

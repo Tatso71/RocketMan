@@ -3,6 +3,7 @@ extends Node3D
 ## surface. Shared nodes on the lattice keep the cracks watertight even
 ## when a new tunnel opens right on the boundary of two chunks.
 
+const ElectricFungi = preload("res://arcade/electric_fungi.gd")
 const CHUNK := 4
 const Map = preload("res://arcade/burrow.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
@@ -24,6 +25,27 @@ var _spores := ShaderMaterial.new()
 var _glows: Array[Vector3] = []
 var _billboard := QuadMesh.new()
 
+
+# Back-wall illumination follows the slow cap pulse, independent of bolt jitter.
+var _emitters := PackedVector3Array()
+
+func sync_lightning(network: ElectricFungi) -> void:
+	_emitters.resize(16)
+	var count := 0
+	for i in network.caps.size():
+		if not network.discharging(i):
+			continue
+		var p := network.caps[i]
+		var age := network.circuit_at[i].age
+		var envelope := smoothstep(0.,.09,age)*smoothstep(0.,.18,ElectricFungi.ON-age)
+		var pulse := .76+.24*sin(age*TAU*1.6)
+		_emitters[count] = Vector3(p.x,p.y,envelope*pulse)
+		count += 1
+		if count==_emitters.size():
+			break
+	_material.set_shader_parameter("live_count",count)
+	if count>0:
+		_material.set_shader_parameter("live_caps",_emitters)
 
 func setup(cells: Dictionary, planet := "Ocra") -> void:
 	_planet = planet
@@ -74,12 +96,25 @@ func _stamp(pos: Vector2i) -> void:
 
 
 func _garden(pos: Vector2i) -> bool:
+	for vault: Rect2i in ElectricFungi.VAULTS[_planet]:
+		if vault.has_point(pos+Vector2i.DOWN):
+			return false
 	if _cells.get(pos)==Map.BLUE_CUBE:
 		return false
 	if _planet!="Ocra":
 		if _cells.get(pos)==Map.LANDING_PAD:
 			return false
-		return posmod(pos.x+pos.y,3 if _planet=="Viridia" else 4)==0
+		if posmod(pos.x+pos.y,3 if _planet=="Viridia" else 4)!=0:
+			return false
+		if _planet=="Viridia":
+			# Keep ornamental caps out of the electric circuit.
+			var base := Vector2(pos)+Vector2(.5,1.6)
+			for cap: Vector2 in ElectricFungi.CAVE_CAPS:
+				if base.distance_to(cap)<1.4:
+					return false
+			if base.distance_to(Geometry2D.get_closest_point_to_segment(base,ElectricFungi.CAVE_CAPS.front(),ElectricFungi.CAVE_CAPS.back()))<1.:
+				return false
+		return true
 	return pos.y < -1 and hash(pos) % 7 == 0
 
 

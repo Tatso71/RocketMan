@@ -44,7 +44,7 @@ func test_a_single_heart_per_planet_waits_for_contact_and_missing_health() -> vo
 		s.update_loot(STEP)
 		s.update_loot(STEP)
 		assert_float(s.hearts).is_equal(2.75)
-		assert_int(s.cargo_used()+s.gems+s.score+s.lumen).is_zero()
+		assert_int(s.cargo_used()+s.gems+s.score+s.diamond_balance).is_zero()
 		assert_int(s.events.filter(func(e): return e.kind=="heal").size()).is_equal(1)
 		s.pos = s.START
 		s.dock()
@@ -231,7 +231,7 @@ func test_gates_keep_their_seal_until_the_right_visit() -> void:
 		assert_int(s.near_gate).is_equal(seal)
 		s.pos = Rush.START
 		s.joined[key] = 0
-		s.lumen = Rush.STUDY_COST
+		s.diamond_balance = Rush.STUDY_COST
 		assert_bool(s.dock()).is_true()
 		assert_bool(s.study(key)).is_true()
 		assert_bool(s.toggle_companion(key)).is_true()
@@ -262,7 +262,7 @@ func test_a_blast_on_the_roof_reveals_a_side_entrance_but_cannot_breach_the_lake
 
 func test_spore_filter_opens_both_passages_and_sporello_only_filters_natural_clouds() -> void:
 	var s := Rush.new("Viridia")
-	s.lumen = s.price("filter")
+	s.diamond_balance = s.price("filter")
 	assert_bool(s.upgrade("filter")).is_true()
 	for i in 2:
 		var cell: Vector2i = s.world.gates[i]

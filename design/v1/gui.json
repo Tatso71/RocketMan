@@ -164,7 +164,7 @@
         "current_tier",
         "next_two_unlocks",
         "materials",
-        "lumen_reserve"
+        "blue_diamonds_reserve"
       ],
       "primary": "research",
       "secondary": "pin_missing_items",

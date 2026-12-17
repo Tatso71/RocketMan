@@ -70,7 +70,7 @@ Le ricerche locali non richiedono il proprio rilievo completo: per esempio, visi
 
 ## Coerenza dei materiali
 
-Le ricette sono trasformazioni di unità di inventario, non equazioni chimiche o masse reali. La fabbricazione deve rispettare ingredienti e risultati dichiarati, senza introdurre sottoprodotti impliciti. Le colture richiedono acqua, materiale di avvio, tempo ed energia. Le specie non generano metalli rari o cristalli dal nulla. I cristalli geologici tecnici e la valuta Lumen hanno ID diversi.
+Le ricette sono trasformazioni di unità di inventario, non equazioni chimiche o masse reali. La fabbricazione deve rispettare ingredienti e risultati dichiarati, senza introdurre sottoprodotti impliciti. Le colture richiedono acqua, materiale di avvio, tempo ed energia. Le specie non generano metalli rari o cristalli dal nulla. I cristalli geologici tecnici e i diamanti blu hanno ID diversi.
 
 ## Compatibilità con il prototipo
 

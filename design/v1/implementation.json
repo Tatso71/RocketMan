@@ -6,7 +6,7 @@
       "soil": "res_soil",
       "stone": "res_stone",
       "copper": "res_copper",
-      "crystal": "cur_lumen"
+      "crystal": "cur_blue_diamond"
     },
     "planets": {
       "ochre": "planet_ocra",

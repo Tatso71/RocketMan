@@ -36,9 +36,9 @@ func test_each_species_uses_the_same_inverse_rarity_draw() -> void:
 	counts.erase("")
 	for kind in expected:
 		assert_float(counts[kind]/100000.).is_equal_approx(.5*expected[kind]/137.,.005)
-		assert_int(expected[kind]*Rush.Gems.TIERS[kind].lumen).is_equal(60)
+		assert_int(expected[kind]*Rush.Gems.TIERS[kind].value).is_equal(60)
 	var revenue := Rush.Gems.value(counts)/100000.
-	print("100000 births, gems ",counts," Lumen per family ",revenue)
+	print("100000 births, gems ",counts," blue diamond equivalents per family ",revenue)
 	assert_float(revenue).is_equal_approx(150./137.,.025)
 
 func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
@@ -66,24 +66,31 @@ func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
 	for i in 100:
 		s.update_loot(STEP)
 	assert_int(s.risk_count()).is_equal(4)
-	assert_int(s.risk_lumen()).is_equal(14)
+	assert_int(s.risk_value()).is_equal(14)
 	assert_int(s.banked_progress()).is_zero()
 	assert_bool(s.dock()).is_true()
 	assert_int(s.banked_progress()).is_equal(14)
 	assert_bool(s.upgrade("jetpack")).is_true()
-	assert_int(s.lumen).is_equal(9)
+	assert_int(s.diamond_balance).is_equal(9)
 	assert_int(s.gem_counts.green).is_equal(1)
 	for kind in Rush.Gems.TIERS:
 		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":1.,"kind":kind})
 	s.update_loot(STEP)
-	assert_int(s.risk_lumen()).is_equal(15)
+	assert_int(s.risk_value()).is_equal(15)
 	assert_bool(s.build_cube(Vector2i(-11,1))).is_true()
-	assert_int(s.risk_lumen()).is_equal(14)
+	assert_int(s.risk_value()).is_equal(14)
 	assert_int(s.risk_count()).is_equal(4)
 	s.hearts = 0.
 	s.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false)
 	assert_bool(s.ended).is_true()
 	assert_int(s.banked_progress()).is_equal(14)
-	assert_int(s.lumen).is_equal(9)
+	assert_int(s.diamond_balance).is_equal(9)
 	assert_int(s.gem_counts.green).is_equal(1)
 	assert_int(s.blue_available).is_zero()
+
+func test_coloured_diamonds_and_purchase_messages() -> void:
+	var colors := {"blue":"blu","gold":"giallo","violet":"viola","red":"rosso","green":"verde"}
+	for kind in colors:
+		assert_str(Rush.Gems.TIERS[kind].name).is_equal("Diamante "+colors[kind])
+	assert_str(Rush.Gems.missing(1)).is_equal("Ti manca 1 diamante blu")
+	assert_str(Rush.Gems.missing(2)).is_equal("Ti mancano 2 diamanti blu")

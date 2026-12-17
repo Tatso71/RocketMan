@@ -12,7 +12,7 @@ Al computer di bordo, accanto a laboratorio e attrezzatura, apri **Rotta**. La c
 | Viridia | Foreste luminose e funghi a soffietto | Medio. Le spore anticipano una breve corrente laterale. |
 | Nox | Acque profonde e spuntoni bioluminescenti | Medio. I fari rivelano la piattaforma nel buio. |
 
-**Conferma di partenza.** Mostra il nome del sito di arrivo, il serbatoio e cosa lasci indietro. Con le regole attuali, iniziare una nuova spedizione azzera il saldo, gli studi e i potenziamenti. Offri “Resta a bordo” prima del decollo. Se hai depositato tre animali e raggiunto i 50 Lumen cumulativi puoi anche continuare a esplorare il pianeta.
+**Conferma di partenza.** Mostra il nome del sito di arrivo, il serbatoio e cosa lasci indietro. Con le regole attuali, iniziare una nuova spedizione azzera il saldo, gli studi e i potenziamenti. Offri “Resta a bordo” prima del decollo. Se hai depositato tre animali e raggiunto i 50 diamanti blu cumulativi puoi anche continuare a esplorare il pianeta.
 
 ## Decolla in 3–4 secondi
 
@@ -42,7 +42,7 @@ In ogni caso conservi cuori e carico. Il portello si apre con la sequenza già p
 
 **Prima prova con il pieno gratuito.** Oggi il cambio di pianeta azzera il saldo. Addebitare un viaggio subito prima dell’azzeramento rende la scelta poco significativa e rischia di obbligare chi ha già speso tutto a tornare in miniera.
 
-**Quando i progressi viaggeranno con la nave**, provare un serbatoio da tre tacche, ciascuna da 2 Lumen. Un viaggio costa **6 Lumen**. I cristalli di ogni colore contribuiscono per il loro valore e si usa solo il saldo depositato. Il rifornimento lascia invariato il progresso verso i 50 Lumen. Il primo viaggio ha il pieno, Robbie conserva una riserva di emergenza per un trasferimento assistito a saldo vuoto. La scelta da verificare è se investire gli ultimi cristalli in uno strumento o nel viaggio verso materiali più preziosi.
+**Quando i progressi viaggeranno con la nave**, provare un serbatoio da tre tacche, ciascuna da 2 diamanti blu. Un viaggio costa **6 diamanti blu**. I cristalli di ogni colore contribuiscono per il loro valore e si usa solo il saldo depositato. Il rifornimento lascia invariato il progresso verso i 50 diamanti blu. Il primo viaggio ha il pieno, Robbie conserva una riserva di emergenza per un trasferimento assistito a saldo vuoto. La scelta da verificare è se investire gli ultimi cristalli in uno strumento o nel viaggio verso materiali più preziosi.
 
 ## Prove da fare
 

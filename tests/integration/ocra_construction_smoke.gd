@@ -98,7 +98,7 @@ func run() -> void:
 	await snap("cristalli-ponte")
 	click()
 	step()
-	check(s.blue_available==3 and s.lumen==3 and s.gems==8,"one payment per cube")
+	check(s.blue_available==3 and s.diamond_balance==3 and s.gems==8,"one payment per cube")
 	point(Vector2(2.5,-.5))
 	click()
 	step()

@@ -6,22 +6,22 @@ Catalogo generato da [research.json](../../design/v1/research.json). Modificare 
 | --- | --- | --- | --- | --- | --- | --- |
 | tech_start | Dotazione iniziale |  |  |  | — | — |
 | tech_field_science | Ricerca sul campo | Dotazione iniziale |  |  | — | — |
-| tech_metallurgy | Metallurgia | Ricerca sul campo | Ferrum |  | 4 Ferro + 2 Carbone | 15 Cristalli Lumen |
-| tech_sealing | Caverne attrezzate | Metallurgia | Ferrum |  | 2 Piastra di ferro + 1 Vetro | 15 Cristalli Lumen |
-| tech_cold | Protezione termica | Caverne attrezzate | Ferrum |  | 2 Isolante + 2 Filo di rame | 20 Cristalli Lumen |
-| tech_hydraulics | Idraulica | Caverne attrezzate | Ferrum |  | 2 Acciaio + 2 Filo di rame | 20 Cristalli Lumen |
-| tech_bond | Legame con le creature | Idraulica | Ocra |  | 2 Mangime vegetale + 1 Vetro | 15 Cristalli Lumen |
-| tech_biology | Biotecnologia | Idraulica | Pelagia |  | 2 Alghe + 2 Sale | 25 Cristalli Lumen |
-| tech_electrics | Reti ad alta densità | Protezione termica | Brina |  | 2 Litio + 1 Cobalto | 25 Cristalli Lumen |
-| tech_logistics | Trasporto assistito | Protezione termica, Idraulica | Brina |  | 1 Cella energetica + 2 Circuito | 20 Cristalli Lumen |
-| tech_ecology | Habitat specialistici | Biotecnologia, Legame con le creature | Viridia |  | 2 Biogel + 1 Polimero vegetale | 25 Cristalli Lumen |
-| tech_heat | Tecnologia termica | Biotecnologia, Reti ad alta densità | Viridia, Fulmen |  | 2 Ceramica + 2 Resina | 30 Cristalli Lumen |
-| tech_desert | Sistemi aridi | Biotecnologia | Viridia |  | 2 Polimero vegetale + 2 Acqua | 25 Cristalli Lumen |
-| tech_resonance | Risonanza e ottiche | Tecnologia termica, Sistemi aridi | Vulcania, Duna |  | 2 Nichel + 1 Oro | 40 Cristalli Lumen |
-| tech_sky | Esplorazione atmosferica | Tecnologia termica, Reti ad alta densità | Vulcania, Fulmen |  | 2 Lega di titanio + 1 Bobina magnetica | 40 Cristalli Lumen |
-| tech_symbiosis | Simbiosi multispecie | Habitat specialistici, Risonanza e ottiche | Prismara |  | 2 Nutrienti + 1 Quarzo prismatico | 40 Cristalli Lumen |
-| tech_void | Esplorazione profonda | Risonanza e ottiche, Esplorazione atmosferica | Prismara, Nimbo |  | 1 Lente prismatica + 1 Fluido criogenico | 50 Cristalli Lumen |
-| tech_concord | Atlante concorde | Esplorazione profonda, Simbiosi multispecie |  | Ocra, Ferrum, Brina, Pelagia, Viridia, Fulmen, Vulcania, Duna, Prismara, Nimbo, Nox | 1 Matrice cartografica + 1 Lente notturna | 60 Cristalli Lumen |
+| tech_metallurgy | Metallurgia | Ricerca sul campo | Ferrum |  | 4 Ferro + 2 Carbone | 15 Diamanti blu |
+| tech_sealing | Caverne attrezzate | Metallurgia | Ferrum |  | 2 Piastra di ferro + 1 Vetro | 15 Diamanti blu |
+| tech_cold | Protezione termica | Caverne attrezzate | Ferrum |  | 2 Isolante + 2 Filo di rame | 20 Diamanti blu |
+| tech_hydraulics | Idraulica | Caverne attrezzate | Ferrum |  | 2 Acciaio + 2 Filo di rame | 20 Diamanti blu |
+| tech_bond | Legame con le creature | Idraulica | Ocra |  | 2 Mangime vegetale + 1 Vetro | 15 Diamanti blu |
+| tech_biology | Biotecnologia | Idraulica | Pelagia |  | 2 Alghe + 2 Sale | 25 Diamanti blu |
+| tech_electrics | Reti ad alta densità | Protezione termica | Brina |  | 2 Litio + 1 Cobalto | 25 Diamanti blu |
+| tech_logistics | Trasporto assistito | Protezione termica, Idraulica | Brina |  | 1 Cella energetica + 2 Circuito | 20 Diamanti blu |
+| tech_ecology | Habitat specialistici | Biotecnologia, Legame con le creature | Viridia |  | 2 Biogel + 1 Polimero vegetale | 25 Diamanti blu |
+| tech_heat | Tecnologia termica | Biotecnologia, Reti ad alta densità | Viridia, Fulmen |  | 2 Ceramica + 2 Resina | 30 Diamanti blu |
+| tech_desert | Sistemi aridi | Biotecnologia | Viridia |  | 2 Polimero vegetale + 2 Acqua | 25 Diamanti blu |
+| tech_resonance | Risonanza e ottiche | Tecnologia termica, Sistemi aridi | Vulcania, Duna |  | 2 Nichel + 1 Oro | 40 Diamanti blu |
+| tech_sky | Esplorazione atmosferica | Tecnologia termica, Reti ad alta densità | Vulcania, Fulmen |  | 2 Lega di titanio + 1 Bobina magnetica | 40 Diamanti blu |
+| tech_symbiosis | Simbiosi multispecie | Habitat specialistici, Risonanza e ottiche | Prismara |  | 2 Nutrienti + 1 Quarzo prismatico | 40 Diamanti blu |
+| tech_void | Esplorazione profonda | Risonanza e ottiche, Esplorazione atmosferica | Prismara, Nimbo |  | 1 Lente prismatica + 1 Fluido criogenico | 50 Diamanti blu |
+| tech_concord | Atlante concorde | Esplorazione profonda, Simbiosi multispecie |  | Ocra, Ferrum, Brina, Pelagia, Viridia, Fulmen, Vulcania, Duna, Prismara, Nimbo, Nox | 1 Matrice cartografica + 1 Lente notturna | 60 Diamanti blu |
 
 ## Prime azioni
 

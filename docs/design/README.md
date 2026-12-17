@@ -2,7 +2,7 @@
 
 Apri la [guida interattiva al game design Arcade](arcade.html) direttamente dal progetto. Raccoglie atlante, creature, blob, [simulatore delle gemme](arcade.html#gemme), potenziamenti, pericoli e proposte. Funziona offline. Per riallineare la pagina al gioco esegui `godot --headless --path . -s res://tools/design/build-arcade-guide.gd` e ripeti con `-- --check` per verificare i dati.
 
-Per le spedizioni arcade consulta [Tipi di blob e attacchi](ocra-blob.md), [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Nell’[atlante](arcade.html#atlante) puoi svelare la lastra, il fungo e le punte già giocabili. Il gas viola calma il fungo. I sei incontri aggiuntivi, gli altri effetti del gas e le [ricette locali per la cintura](arcade.html#pozioni) sono proposte. La [prova di volo](arcade.html#volo) illustra il [progetto del Designer](ocra-volo.md) ed è separata dalle spedizioni. La simulazione dei costi nella guida lascia invariati i prezzi di gioco.
+Per le spedizioni arcade consulta [Tipi di blob e attacchi](ocra-blob.md), [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Il [catalogo di gas e miscele](arcade-miscele.md) distingue gli effetti giocabili da 12 gas e 24 combinazioni da sperimentare. Consulta anche l’[atlante](arcade.html#atlante) e le [ricette proposte per la cintura](arcade.html#pozioni). La [prova di volo](arcade.html#volo) illustra il [progetto del Designer](ocra-volo.md) ed è separata dalle spedizioni. La simulazione dei costi nella guida lascia invariati i prezzi di gioco.
 
 Per sapere **cosa si costruisce con cosa nel prototipo attuale**, consulta la [mappa di produzione](mappa-produzione.md): ingredienti, risultati, postazioni, tempi, energia, sblocchi e indice inverso. E' generata dalle ricette runtime; le idee future sono separate. I [dati strutturati](../../design/generated/production-map.json) preparano la futura guida del computer di bordo, non ancora implementata.
 
@@ -54,7 +54,7 @@ node tools/design/validate.mjs
 | [planets.json](../../design/v1/planets.json) | 12 pianeti, risorse, pericoli, budget e obiettivi di rilievo | [Pianeti](planets.md) |
 | [research.json](../../design/v1/research.json) | 18 nodi di ricerca, visite e rilievi distinti | [Progressione](research.md) |
 | [upgrades.json](../../design/v1/upgrades.json) | 52 percorsi, 137 acquisti di livello; personaggio, nave, Robbie e strutture | [Upgrade](upgrades.md) |
-| [currencies.json](../../design/v1/currencies.json) | Lumen comuni e 11 nuclei accordati | [Economia](upgrades.md) |
+| [currencies.json](../../design/v1/currencies.json) | Diamanti blu e 11 nuclei accordati | [Economia](upgrades.md) |
 | [creatures.json](../../design/v1/creatures.json) | 36 specie, fiducia, habitat, cure, compatibilità e aiuti | [Creature](creatures.md) |
 | [hazards.json](../../design/v1/hazards.json) | 26 pericoli con segnali, effetti, contromisure e recupero | [Pericoli](hazards.md) |
 | [services.json](../../design/v1/services.json) | 11 operazioni di cura, manutenzione e rifornimento | [Cura](care-and-caves.md) |
@@ -81,7 +81,7 @@ Integrazione runtime: il tutorial fino al laboratorio su Ocra legge `progression
 
 ## Risultati di verifica e limiti
 
-Il validatore controlla che pianeti, ricerche, risorse, stazioni e rilievi siano raggiungibili considerando prerequisiti e disponibilità degli ingredienti. Controlla inoltre quantità, riferimenti, menu di costruzione, file degli asset e bilancio delle valute. I 7.120 Lumen garantiti coprono i 3.840 richiesti da tutte le ricerche e tutti i livelli di upgrade del catalogo.
+Il validatore controlla che pianeti, ricerche, risorse, stazioni e rilievi siano raggiungibili considerando prerequisiti e disponibilità degli ingredienti. Controlla inoltre quantità, riferimenti, menu di costruzione, file degli asset e bilancio delle valute. I 7.120 diamanti blu garantiti coprono i 3.840 richiesti da tutte le ricerche e tutti i livelli di upgrade del catalogo.
 
 La verifica di raggiungibilità è qualitativa: non simula una partita, il tempo di scavo, i consumi di ossigeno o la resa numerica di ogni giacimento. Questi aspetti hanno obiettivi espliciti nei cataloghi e richiedono prove del gioco. L’anteprima GUI non è una scena Godot e non modifica salvataggi.
 

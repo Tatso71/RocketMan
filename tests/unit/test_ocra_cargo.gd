@@ -45,26 +45,26 @@ func test_only_a_successful_return_washes_the_suit_without_healing_or_spending()
 		assert_int(s.acid+s.chemical+s.cloud_id).is_zero()
 		assert_bool(s.intake.held).is_false()
 		assert_float(s.hearts).is_equal(1.)
-		assert_int(s.lumen).is_zero()
+		assert_int(s.diamond_balance).is_zero()
 		assert_int(s.gas_bank[color]).is_equal(42)
 
-func test_each_colour_combines_across_visits_and_costs_two_lumen() -> void:
+func test_each_colour_combines_across_visits_and_costs_two_diamond_balance() -> void:
 	for color in [1,2]:
 		var s := _run()
-		s.lumen = 10
+		s.diamond_balance = 10
 		s.gas_cargo.append({"color":color,"amount":60})
 		assert_bool(s.dock()).is_true()
 		assert_bool(s.convert_gas(color)).is_false()
-		assert_int(s.lumen).is_equal(10)
+		assert_int(s.diamond_balance).is_equal(10)
 		assert_int(s.gas_bank[color]).is_equal(60)
 		s.gas_cargo.append({"color":color,"amount":60})
 		assert_bool(s.dock()).is_true()
-		s.lumen = 1
+		s.diamond_balance = 1
 		assert_bool(s.convert_gas(color)).is_false()
 		assert_int(s.gas_bank[color]).is_equal(120)
-		s.lumen = 2
+		s.diamond_balance = 2
 		assert_bool(s.convert_gas(color)).is_true()
-		assert_int(s.lumen).is_zero()
+		assert_int(s.diamond_balance).is_zero()
 		assert_int(s.gas_ammo[color]).is_equal(1)
 		assert_int(s.gas_bank[color]).is_equal(20)
 		assert_int(s.gas_bank[3-color]).is_zero()
@@ -168,7 +168,7 @@ func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	_take(s,"gold")
 	_take(s,"blue")
 	assert_int(s.risk_count()).is_equal(2)
-	assert_int(s.risk_lumen()).is_equal(3)
+	assert_int(s.risk_value()).is_equal(3)
 	s.pos = Vector2(-1.5, Rush.HALF.y)
 	s.gas_cargo.append({"color":1,"amount":100})
 	s.joined.luccivola = 1
@@ -177,7 +177,7 @@ func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	assert_bool(s.ended and not s.won).is_true()
 	assert_int(s.cargo_used()).is_zero()
 	assert_int(s.gas_ammo[2]).is_equal(1)
-	assert_int(s.lumen).is_equal(1)
+	assert_int(s.diamond_balance).is_equal(1)
 	assert_int(s.gems).is_equal(3)
 	assert_int(s.blue_available).is_equal(1)
 	assert_int(s.gem_counts.gold).is_equal(1)
@@ -201,12 +201,12 @@ func test_blue_spent_on_cubes_is_not_debited_again_on_loss() -> void:
 	s.hearts = 0
 	_frame(s)
 	assert_int(s.blue_available).is_equal(1)
-	assert_int(s.lumen).is_equal(1)
+	assert_int(s.diamond_balance).is_equal(1)
 	assert_int(s.gems).is_equal(1)
 
 func test_independent_radius_upgrades_and_ten_slots_max() -> void:
 	var s := _run()
-	s.lumen = 500
+	s.diamond_balance = 500
 	var original: float = s.bomb_radius()
 	var intake: float = s.vacuum_reach()
 	assert_bool(s.upgrade("bomb")).is_true()
@@ -301,7 +301,7 @@ func test_aim_charge_changes_landing_and_caps_at_full_power() -> void:
 func test_gas_and_diamonds_only_become_secure_at_dock() -> void:
 	var s := _run()
 	s.gems = 48
-	s.lumen = 48
+	s.diamond_balance = 48
 	s.aboard = {"luccivola":true,"mossback":true,"echofin":true}
 	s.joined = s.aboard.duplicate()
 	_take(s,"gold")
@@ -312,6 +312,6 @@ func test_gas_and_diamonds_only_become_secure_at_dock() -> void:
 	assert_bool(s.dock()).is_true()
 	assert_bool(s.convert_gas(1)).is_true()
 	_frame(s)
-	assert_int(s.lumen).is_equal(48)
+	assert_int(s.diamond_balance).is_equal(48)
 	assert_int(s.banked_progress()).is_equal(50)
 	assert_bool(s.won).is_true()

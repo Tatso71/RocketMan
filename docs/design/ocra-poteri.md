@@ -6,7 +6,7 @@
 
 Ogni spedizione nasconde tre animali. Il Biosonar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
 
-Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 Lumen e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
+Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 diamanti blu e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
 
 | Compagno | Dove vive | Effetto in squadra |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Si possono portare tutti e tre gli amici del sito. I poteri agiscono ognuno sul 
 
 ## Il ritorno alla nave
 
-Il lago è racchiuso da un guscio di nucleo indistruttibile. Quando scopri un varco, la guida ti aiuta a ritrovarlo. Puoi prepararti alla nave anche prima di visitarlo. Il primo potenziamento dello strumento e lo studio del compagno costano entrambi 5 Lumen. Un varco aperto rimane percorribile per tutta la spedizione.
+Il lago è racchiuso da un guscio di nucleo indistruttibile. Quando scopri un varco, la guida ti aiuta a ritrovarlo. Puoi prepararti alla nave anche prima di visitarlo. Il primo potenziamento dello strumento e lo studio del compagno costano entrambi 5 diamanti blu. Un varco aperto rimane percorribile per tutta la spedizione.
 
 | Sito | Percorso con strumento | Percorso con compagno |
 | --- | --- | --- |

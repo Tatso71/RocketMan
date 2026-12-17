@@ -66,9 +66,9 @@ La nascita richiede visuale libera, distanza fra 3 e 8 m e dislivello entro 4,5 
 
 Ogni blob ha il **50% di probabilità** di portare una gemma. Il vortice indica un nucleo vuoto. Nel Corallo il sorteggio vale per tutta la famiglia. A ogni divisione un solo figlio eredita l’eventuale gemma. Il portatore finale la libera alla sconfitta, anche se altri piccoli sono ancora vivi.
 
-Ogni specie può portare qualsiasi colore. Il nucleo mostra il premio già estratto. Una gemma da 5 Lumen è cinque volte meno frequente di una da 1. Ogni colore contribuisce in media allo stesso valore complessivo. [Probabilità e simulatore delle gemme](arcade.html#gemme).
+Ogni specie può portare qualsiasi colore. Il nucleo mostra il premio già estratto. Una gemma da 5 diamanti blu è cinque volte meno frequente di una da 1. Ogni colore contribuisce in media allo stesso valore complessivo. [Probabilità e simulatore delle gemme](arcade.html#gemme).
 
-Ogni famiglia sconfitta vale 75 punti. Per il Corallo arrivano quando cade l’ultimo membro. Raccogliere una gemma assegna 10 punti per Lumen. Riporta le gemme al portello per metterle al sicuro.
+Ogni famiglia sconfitta vale 75 punti. Per il Corallo arrivano quando cade l’ultimo membro. Raccogliere una gemma assegna 10 punti per diamante blu equivalente. Riporta le gemme al portello per metterle al sicuro.
 
 ## Prove in partita
 

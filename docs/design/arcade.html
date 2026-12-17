@@ -37,7 +37,7 @@
       <div>
         <span class="kicker">Guida al game design</span>
         <h1>Il ritorno <br>alla nave<span>.</span></h1>
-        <p>Porta a bordo tutti e <strong>tre gli animali</strong> del pianeta e deposita in totale <strong><span data-field="goal"></span> Lumen</strong>. Puoi fare più viaggi. Scegli quando rischiare un’altra galleria e quando rientrare con Robbie.</p>
+        <p>Porta a bordo tutti e <strong>tre gli animali</strong> del pianeta e deposita in totale <strong><span data-field="goal"></span> diamanti blu</strong>. Puoi fare più viaggi. Scegli quando rischiare un’altra galleria e quando rientrare con Robbie.</p>
         <a class="cta" href="#atlante">Esplora l’atlante <span>↓</span></a>
       </div>
     </div>
@@ -55,7 +55,7 @@
       <article>
         <img alt="" class="icon" src="../../assets/ui/items/ship_workshop.svg">
         <h3>Prepara il ritorno</h3>
-        <p>Alla nave puoi spendere i Lumen senza perdere i progressi dell’obiettivo. Studia un compagno o migliora gli strumenti per aprire un ingresso del lago.</p>
+        <p>Alla nave puoi spendere i diamanti blu senza perdere i progressi dell’obiettivo. Studia un compagno o migliora gli strumenti per aprire un ingresso del lago.</p>
       </article>
     </div>
     <details>
@@ -101,7 +101,7 @@
     <p>La griglia mostra il pianeta all’atterraggio. Ogni cella misura un metro. Rimuovere il terreno fa cadere animali terrestri, blob a terra e diamanti, sposta gli spruzzi delle cascate e ridistribuisce i liquidi.</p>
     <details>
       <summary>Come aprire il lago e raggiungere Echofin</summary>
-      <p>Il guscio nero attorno al lago è indistruttibile. Per superarlo scegli se acquistare un potenziamento o studiare un compagno e portarlo in missione. Entrambi i percorsi costano <span data-field="study"></span> Lumen. Un varco aperto resta accessibile per tutta la spedizione.</p>
+      <p>Il guscio nero attorno al lago è indistruttibile. Per superarlo scegli se acquistare un potenziamento o studiare un compagno e portarlo in missione. Entrambi i percorsi costano <span data-field="study"></span> diamanti blu. Un varco aperto resta accessibile per tutta la spedizione.</p>
       <div class="scroll"><table>
         <thead><tr><th>Pianeta</th><th>Ingresso sinistro</th><th>Ingresso destro</th></tr></thead>
         <tbody id="gates"></tbody>
@@ -169,7 +169,7 @@
   <section id="creature">
     <span class="kicker">Quattro specie giocabili · Tre per sito</span>
     <h2>Creature e abilità</h2>
-    <p>Raggiungi la creatura con un posto libero per farla entrare in bolla. Dopo il deposito, lo studio costa <strong><span data-field="study"></span> Lumen</strong>. Scegli <strong>Porta in missione</strong> per attivare il potere e far volare il compagno al tuo fianco. I tre compagni possono seguirti insieme. Le loro abilità si sommano e non occupano bolle.</p>
+    <p>Raggiungi la creatura con un posto libero per farla entrare in bolla. Dopo il deposito, lo studio costa <strong><span data-field="study"></span> diamanti blu</strong>. Scegli <strong>Porta in missione</strong> per attivare il potere e far volare il compagno al tuo fianco. I tre compagni possono seguirti insieme. Le loro abilità si sommano e non occupano bolle.</p>
     <div class="cards pets" id="pets"></div>
     <details><summary>Catalogo illustrato delle 36 specie</summary>
       <p>La tavola mostra i concept e i pianeti d’origine del progetto esteso. Solo le quattro specie qui sopra sono presenti nelle spedizioni Arcade. Le loro destinazioni e abilità possono differire dal catalogo.</p>
@@ -179,8 +179,8 @@
   </section>
   <section id="gemme">
     <span class="kicker">Economia della spedizione</span>
-    <h2>Gemme e Lumen</h2>
-    <p>Premi <kbd>Esc</kbd> per controllare i valori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i Lumen che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
+    <h2>Diamanti e valori per colore</h2>
+    <p>Premi <kbd>Esc</kbd> per controllare i valori. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i diamanti blu che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
     <p>Alla nascita, ogni famiglia ha il <strong><span data-field="chance"></span>%</strong> di probabilità di portare una gemma. Il gioco estrae il colore con un peso inversamente proporzionale al valore. Un blu è cinque volte più probabile di un verde. A ogni divisione del Corallo un solo figlio eredita il premio.</p>
     <div class="scroll panel" tabindex="0" aria-label="Probabilità delle gemme">
       <table class="rates">
@@ -207,7 +207,7 @@
       <summary>Riserve iniziali dei tre pianeti</summary>
       <p id="vein-rule"></p>
       <div class="scroll"><table>
-        <thead><tr><th>Pianeta</th><th>Blu liberi</th><th>Vene blu</th><th>Vene d’oro</th><th>Lumen da scavo</th><th>Famiglie iniziali</th><th>Lumen attesi dai primi blob</th></tr></thead>
+        <thead><tr><th>Pianeta</th><th>Blu liberi</th><th>Vene blu</th><th>Vene gialle</th><th>Valore da scavo</th><th>Famiglie iniziali</th><th>Valore atteso dai primi blob</th></tr></thead>
         <tbody id="gem-planets"></tbody>
       </table></div>
       <p class="note">Le quantità iniziali descrivono l’intera mappa. Le vene vicine alla nave rientrano nella quota. I premi dei blob che rinascono si sommano durante il gioco.</p>
@@ -216,12 +216,12 @@
   <section id="laboratorio">
     <span class="kicker">A bordo</span>
     <h2>Laboratorio e attrezzatura</h2>
-    <p>Il laboratorio spende prima i Lumen degli altri colori per conservare i blu da costruzione. Gli acquisti lasciano invariati i progressi della missione e i conteggi delle <a href="#gemme">gemme raccolte</a>.</p>
+    <p>Il laboratorio spende prima il valore degli altri colori per conservare i blu da costruzione. Gli acquisti lasciano invariati i progressi della missione e i conteggi delle <a href="#gemme">gemme raccolte</a>.</p>
     <div class="cards">
       <article><img alt="" class="icon" src="../../assets/ui/items/gas_intake.svg"><h3>Aspira il gas</h3>
         <p>Premi <kbd>3</kbd> e tieni premuto il clic sinistro. Segui il bordo della nube mentre si ritira. Puoi aspirare in sicurezza finché resti fuori e rabboccare la bolla con lo stesso colore anche a carico pieno.</p></article>
       <article><img alt="" class="icon" src="../../assets/ui/items/gas_bubble_violet.svg"><h3>Converti in laboratorio</h3>
-        <p>Il gas dello stesso colore si somma tra i viaggi. Ogni <strong>100% di gas + <span data-field="gas"></span> Lumen</strong> produce una bomba di quel colore. Il gas avanzato resta in deposito.</p></article>
+        <p>Il gas dello stesso colore si somma tra i viaggi. Ogni <strong>100% di gas + <span data-field="gas"></span> diamanti blu</strong> produce una bomba di quel colore. Il gas avanzato resta in deposito.</p></article>
       <article><img alt="" class="icon" src="../../assets/ui/items/gas_bomb_violet.svg"><h3>Trova la bomba viola</h3>
         <p>Esci dalla nave e premi <kbd>5</kbd> o clicca sull’icona <strong id="violet-mode"></strong>. Tieni premuto il clic sinistro o <kbd>X</kbd> sul controller, mira e rilascia. Le scorte sono separate dalle quattro cariche normali.</p></article>
     </div>
@@ -230,7 +230,7 @@
     <p>Puoi anche cliccare sull’icona dello strumento. <kbd>B</kbd> segue l’ordine impostato in laboratorio. I numeri restano fissi.</p>
     <p>Il lanciatore resta color metallo per la bomba normale con la miccia. Premi <kbd>Q</kbd> per farla esplodere. Con il gas la fascia si illumina di <strong>verde</strong> o di <strong>fucsia</strong> secondo il colore scelto.</p>
     <p>Le bombe a gas rilasciano all’atterraggio una nube che dura <strong>4 secondi</strong>. Non puoi aspirarla. Il viola addormenta il <a href="#pericoli">fungo di Viridia</a> se la roccia lascia passare il gas. Terreno, animali e blob restano intatti. Gli <a href="#idee">altri effetti</a> sono proposte del Designer.</p>
-    <h3>Potenziamenti in Lumen</h3>
+    <h3>Potenziamenti in diamanti blu</h3>
     <p>Ogni prezzo vale per il passaggio dal livello precedente. I valori mostrano l’equipaggiamento senza compagni.</p>
     <div class="scroll panel" tabindex="0" aria-label="Tabella dei potenziamenti">
       <table><thead id="levels"></thead><tbody id="tools"></tbody></table>
@@ -306,7 +306,7 @@
     <p><strong>Punta al centro.</strong> Entro 1 m dal centro e sotto 2 m/s ottieni un atterraggio perfetto. Sotto 4 m/s con i piedi sulla base va bene. Negli altri casi Robbie ti aiuta. Il volo è una prova nella guida e lascia intatte le partite.</p>
     <details><summary>Rotte, serbatoio e ritorno alla nave</summary>
       <p>Nel gioco attuale, quando cambi pianeta inizi una nuova spedizione e perdi saldo, studi e potenziamenti. Il Designer propone una carta stellare sul computer di bordo, con previsione dei pericoli e conferma prima della partenza.</p>
-      <p>Per le prime prove parti col pieno. Quando il saldo potrà viaggiare con te, proveremo <strong>3 tacche da 2 Lumen</strong> usando gemme di qualsiasi colore già depositate. La riserva di Robbie garantirebbe un trasferimento assistito anche a saldo zero. Rifornire la nave lascerebbe intatto il progresso verso i 50 Lumen.</p>
+      <p>Per le prime prove parti col pieno. Quando il saldo potrà viaggiare con te, proveremo <strong>3 tacche da 2 diamanti blu</strong> usando gemme di qualsiasi colore già depositate. La riserva di Robbie garantirebbe un trasferimento assistito anche a saldo zero. Rifornire la nave lascerebbe intatto il progresso verso i 50 diamanti blu.</p>
       <p>All’arrivo il razzo si assesta sulle zampe e l’astronauta esce dal portello. I blob aspettano la prima azione. <a href="ocra-volo.md">Leggi la proposta completa</a>.</p>
     </details>
   </section>
@@ -332,7 +332,7 @@
       <span class="kicker">Proposta del Designer · Ricette da provare</span>
       <h2>Una perla, due preparazioni</h2>
       <p>Sei riemerso da un pozzo di Nox con una sola perla mnemonica. Puoi usarla per tornare alla nave con il prossimo carico oppure per recuperare tre cuori nel momento peggiore. Quale dose prepari?</p>
-      <p>Qui puoi confrontare le nuove ricette e i cinque oggetti proposti. <a href="#cintura">I tre consumabili in gioco</a> costano ancora solo Lumen. I materiali provengono dal <a href="resources.md">catalogo di design</a> e le modalità di raccolta sono ipotesi per Arcade.</p>
+      <p>Qui puoi confrontare le nuove ricette e i cinque oggetti proposti. <a href="#cintura">I tre consumabili in gioco</a> costano ancora solo diamanti blu. I materiali provengono dal <a href="resources.md">catalogo di design</a> e le modalità di raccolta sono ipotesi per Arcade.</p>
       <div id="recipe-planets" class="switch" role="group" aria-label="Pianeta delle ricette"></div>
       <div id="recipe-sources" class="cards two" aria-live="polite"></div>
       <p id="recipe-gas"></p>
@@ -344,7 +344,7 @@
       </div>
       <article class="budget">
         <h3>Quanto costa riempire la cintura?</h3>
-        <p>Simula una spesa sui primi 50 Lumen raccolti. Un potenziamento iniziale o lo studio di una specie costano 5 Lumen ciascuno.</p>
+        <p>Simula una spesa sui primi 50 diamanti blu raccolti. Un potenziamento iniziale o lo studio di una specie costano 5 diamanti blu ciascuno.</p>
         <div class="cards" id="dose-picker">
           <label>Posto 1<select id="dose-1"></select></label>
           <label>Posto 2<select id="dose-2"></select></label>
@@ -354,7 +354,7 @@
       </article>
       <details>
         <summary>Come provare la raccolta con una sola bolla</summary>
-        <p><strong>Prima prova su Ocra.</strong> Scava la prima vena chiara, aspira almeno il 25% di una nube viola e torna alla nave. Con 8 Lumen puoi preparare una dose di Mimetismo. Decidi se usarla per raggiungere il cactus in fiore o conservarla per il ritorno con un animale.</p>
+        <p><strong>Prima prova su Ocra.</strong> Scava la prima vena chiara, aspira almeno il 25% di una nube viola e torna alla nave. Con 8 diamanti blu puoi preparare una dose di Mimetismo. Decidi se usarla per raggiungere il cactus in fiore o conservarla per il ritorno con un animale.</p>
         <p>I campioni solidi viaggerebbero insieme ai cristalli a rischio. Il gas occuperebbe una bolla. Al portello potresti depositare gli ingredienti in viaggi diversi e al laboratorio spenderesti soltanto la quantità richiesta per ogni dose. Le nubi delle bombe resterebbero inutilizzabili.</p>
         <p>Prevediamo due fonti rare per mappa, una accessibile prima del varco del lago. Ogni fonte offre un campione garantito. Se muori prima del deposito, il campione torna alla fonte. Dopo il deposito la fonte si esaurisce per la spedizione. Nessuna creatura viene consumata e ogni percorso resta completabile senza pozioni.</p>
       </details>

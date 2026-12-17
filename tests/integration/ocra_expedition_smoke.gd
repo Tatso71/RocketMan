@@ -72,7 +72,7 @@ func passage(entering: bool) -> void:
 		if game.hud.in_transit and (game.s.aboard!=cargo or not game.hud.page.is_empty()):
 			check(false,"boarding only completes after the hatch shuts")
 			break
-		if i==31 and game.s.lumen==0:
+		if i==31 and game.s.diamond_balance==0:
 			await snap("imbarco" if entering else "sbarco")
 	check(not game.hud.in_transit and game.s.time==clock,"passage finishes with hazards frozen")
 	check(opened and bounced and crossed,"astronaut crosses open hatch and ship bounces")
@@ -125,7 +125,7 @@ func run() -> void:
 	step(16)
 	check(s.transporting("luccivola"),"passing the door does not deposit the animal")
 	await snap("trasporto")
-	s.lumen = 0
+	s.diamond_balance = 0
 	await passage(true)
 	check(game.hud.toast_time==0.,"boarding clears transport instructions")
 	game.select(1)
@@ -143,7 +143,7 @@ func run() -> void:
 		s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold" if i<4 else "blue"})
 	step(80)
 	var collected := {"blue":12,"gold":4,"red":2,"violet":1,"green":1}
-	check(s.gem_counts==collected and s.gems==36,"20 diamonds by colour are worth 36 Lumen")
+	check(s.gem_counts==collected and s.gems==36,"20 diamonds by colour are worth 36 blue diamond equivalents")
 	await snap("diamanti")
 	game.pause_run(true)
 	await snap("valori-gemme")
@@ -151,17 +151,17 @@ func run() -> void:
 	await passage(true)
 	await snap("laboratorio")
 	game.select(1)
-	check(s.lumen==36-s.STUDY_COST and s.squad.is_empty(),"study reveals skill without equipping")
+	check(s.diamond_balance==36-s.STUDY_COST and s.squad.is_empty(),"study reveals skill without equipping")
 	await snap("studio")
 	game.select(1)
-	check(s.squad.has("luccivola") and s.lumen==36-s.STUDY_COST,"free squad choice")
+	check(s.squad.has("luccivola") and s.diamond_balance==36-s.STUDY_COST,"free squad choice")
 	game.select(4)
 	check(s.levels.sonar==2 and s.gems==36,"upgrade uses wallet only")
 	check(s.gem_counts==collected,"lab spending preserves every colour count")
 	await snap("squadra")
 	game.select(9)
 	game.select(10)
-	check(s.levels.jetpack==2 and s.levels.ladder==2 and s.lumen==16,"buy both movement upgrades from the lab")
+	check(s.levels.jetpack==2 and s.levels.ladder==2 and s.diamond_balance==16,"buy both movement upgrades from the lab")
 	game.hud.selected = 10
 	game.hud.queue_redraw()
 	await snap("mobilita")

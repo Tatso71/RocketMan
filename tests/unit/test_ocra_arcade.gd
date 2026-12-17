@@ -209,7 +209,7 @@ func test_rare_gems_use_the_magnet_and_are_credited_only_on_pickup() -> void:
 	assert_array(run.loot).is_empty()
 	assert_int(run.gems).is_equal(4)
 	assert_int(run.gem_counts.red).is_equal(1)
-	assert_int(run.lumen).is_equal(4)
+	assert_int(run.diamond_balance).is_equal(4)
 
 func test_colour_totals_count_each_pickup_once_and_ignore_spending() -> void:
 	var run := Rush.new()
@@ -232,7 +232,7 @@ func test_colour_totals_count_each_pickup_once_and_ignore_spending() -> void:
 	assert_dict(run.gem_counts).is_equal(collected)
 	assert_int(run.gems).is_equal(18)
 	assert_bool(run.upgrade("magnet")).is_true()
-	assert_int(run.lumen).is_equal(13)
+	assert_int(run.diamond_balance).is_equal(13)
 	assert_dict(run.gem_counts).is_equal(collected)
 
 func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
@@ -244,7 +244,7 @@ func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
 	advance(run,3)
 	assert_bool(run.joined.has("luccivola")).is_true()
 	assert_str(run.ability("luccivola")).is_empty()
-	run.lumen = Rush.STUDY_COST
+	run.diamond_balance = Rush.STUDY_COST
 	assert_bool(run.study("luccivola")).is_false()
 	assert_bool(run.dock()).is_false()
 	assert_bool(run.transporting("luccivola")).is_true()
@@ -253,22 +253,22 @@ func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
 	assert_bool(run.transporting("luccivola")).is_false()
 	assert_bool(run.toggle_companion("luccivola")).is_false()
 	assert_bool(run.study("mossback")).is_false()
-	assert_int(run.lumen).is_equal(Rush.STUDY_COST)
-	run.lumen -= 1
+	assert_int(run.diamond_balance).is_equal(Rush.STUDY_COST)
+	run.diamond_balance -= 1
 	assert_bool(run.study("luccivola")).is_false()
 	assert_str(run.ability("luccivola")).is_empty()
-	run.lumen += 1
+	run.diamond_balance += 1
 	assert_bool(run.study("luccivola")).is_true()
-	assert_int(run.lumen).is_zero()
+	assert_int(run.diamond_balance).is_zero()
 	assert_str(run.ability("luccivola")).is_equal(Rush.GIFTS.luccivola)
 	assert_array(run.squad).is_empty()
 	assert_bool(run.toggle_companion("luccivola")).is_true()
 	assert_array(run.squad).contains(["luccivola"])
 	assert_bool(run.toggle_companion("luccivola")).is_true()
 	assert_array(run.squad).is_empty()
-	run.lumen = 50
+	run.diamond_balance = 50
 	assert_bool(run.study("luccivola")).is_false()
-	assert_int(run.lumen).is_equal(50)
+	assert_int(run.diamond_balance).is_equal(50)
 
 func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 	var run := Rush.new()
@@ -277,20 +277,20 @@ func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	assert_int(run.signals().size()).is_equal(1)
 	assert_bool(run.upgrade("sonar")).is_false()
-	run.lumen = 49
+	run.diamond_balance = 49
 	run.gems = 49
 	for i in 3:
 		assert_bool(run.upgrade("sonar")).is_true()
 	assert_int(run.signals().size()).is_equal(3)
-	var before := run.lumen
+	var before := run.diamond_balance
 	assert_bool(run.upgrade("sonar")).is_false()
-	assert_int(run.lumen).is_equal(before)
+	assert_int(run.diamond_balance).is_equal(before)
 	assert_int(run.gems).is_equal(49)
 	for f in run.friends:
 		run.joined[f.kind] = run.joined.size()
 	run.loot.append({"p":run.pos,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
 	advance(run,1)
-	assert_int(run.lumen).is_equal(before+1)
+	assert_int(run.diamond_balance).is_equal(before+1)
 	assert_bool(run.won).is_false()
 	assert_bool(run.dock()).is_true()
 	advance(run,1)
@@ -321,7 +321,7 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 	var run := Rush.new()
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
-	run.lumen = Rush.STUDY_COST*3
+	run.diamond_balance = Rush.STUDY_COST*3
 	for f in run.friends:
 		run.joined[f.kind] = run.joined.size()
 	assert_bool(run.dock()).is_true()
@@ -345,18 +345,18 @@ func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 		run.fuel = 1.
 		run.motion(.1,Vector2.ZERO,false,true)
 		assert_float(run.fuel).is_equal_approx(1.-.1/(3.15 if active else 2.25),.001)
-		assert_int(run.lumen).is_zero()
+		assert_int(run.diamond_balance).is_zero()
 		assert_int(run.joined.size()).is_equal(3)
 
 func test_filter_and_workshop_change_exposure_and_recharge_after_purchase() -> void:
 	var run := in_gallery()
 	run.enemies.clear()
-	run.lumen = 10
+	run.diamond_balance = 10
 	assert_bool(run.upgrade("filter")).is_false()
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	assert_bool(run.upgrade("filter")).is_true()
 	assert_bool(run.upgrade("workshop")).is_true()
-	assert_int(run.lumen).is_zero()
+	assert_int(run.diamond_balance).is_zero()
 	run.pos = Vector2(6.7,-3.3)
 	run.bombs -= 1
 	advance(run,30)
@@ -394,7 +394,7 @@ func test_materials_require_the_correct_tool_and_soft_rock_keeps_damage() -> voi
 		assert_bool(grid.cells.has(cell)).is_true()
 		run.shatter(center,.6,Vector2.ZERO,grid.Tool.BOMB)
 		assert_bool(grid.cells.has(cell)).is_equal(kind!=grid.BRECCIA)
-	run.lumen = 5
+	run.diamond_balance = 5
 	run.pos = Vector2(grid.SHAFT,Rush.HALF.y)
 	assert_bool(run.upgrade("ray")).is_true()
 	run.pos = GALLERY
@@ -635,7 +635,7 @@ func test_held_jump_launches_from_a_pool_with_empty_fuel_and_clogged_suit() -> v
 func test_jetpack_refill_improves_in_lab_and_only_with_active_echofin() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
-	run.lumen = 35
+	run.diamond_balance = 35
 	run.joined.echofin = true
 	assert_bool(run.dock() and run.study("echofin")).is_true()
 	for seconds: float in [3.2,2.6,2.1,1.7]:
@@ -649,8 +649,8 @@ func test_jetpack_refill_improves_in_lab_and_only_with_active_echofin() -> void:
 		assert_bool(run.toggle_companion("echofin")).is_true()
 		if seconds>1.7:
 			assert_bool(run.upgrade("jetpack")).is_true()
-	assert_int(run.lumen).is_zero()
-	run.lumen = 50
+	assert_int(run.diamond_balance).is_zero()
+	run.diamond_balance = 50
 	assert_bool(run.upgrade("jetpack")).is_false()
 
 func test_damage_has_a_grace_period_and_loss_stops_the_run() -> void:
@@ -829,14 +829,14 @@ func _complete_route(run: Rush) -> void:
 	advance(run,60 if left else 71,dir)
 	advance(run,52,Vector2(0,-1))
 	assert_bool(run.joined.has("echofin")).is_true()
-	assert_int(run.lumen).is_equal(run.gems-Rush.STUDY_COST if planet=="Viridia" else run.gems-Rush.COSTS[0])
+	assert_int(run.diamond_balance).is_equal(run.gems-Rush.STUDY_COST if planet=="Viridia" else run.gems-Rush.COSTS[0])
 	assert_bool(run.won).is_false()
 	_return_from_lake(run,x)
 	assert_int(run.aboard.size()).is_equal(3)
 	if run.banked_progress()<Rush.GOAL:
 		assert_bool(run.won).is_false()
 		_mine_and_bank(run,3)
-	assert_int(run.banked_progress()).is_greater_equal(Rush.GOAL)
+	assert_int(run.banked_progress()).override_failure_message("%s total %d"%[planet,run.banked_progress()]).is_greater_equal(Rush.GOAL)
 	assert_bool(run.won).is_true()
 
 func _return_from_lake(run: Rush, x: int) -> void:
@@ -1024,7 +1024,7 @@ func _press_l(run: Rush) -> void:
 func test_ladder_levels_add_a_section_per_press_and_leave_ship_rungs_alone() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
-	run.lumen = 30
+	run.diamond_balance = 30
 	run.world.liquid = Rush.Burrow.Liquid.new(run.world.cells,[],[])
 	run.world.cells[Vector2i(-7,-36)] = Rush.Burrow.STONE
 	run.world.cells[Vector2i(-7,-35)] = Rush.Burrow.STONE
@@ -1035,9 +1035,9 @@ func test_ladder_levels_add_a_section_per_press_and_leave_ship_rungs_alone() -> 
 		assert_int(run.world.ladders.size()).is_equal(count)
 		assert_bool(run.world.rung(Vector2i(-7,-34))).is_true()
 		assert_bool(run.at_ladder_top()).is_true()
-		if run.lumen>0:
+		if run.diamond_balance>0:
 			assert_bool(run.upgrade("ladder")).is_true()
-	assert_int(run.lumen).is_zero()
+	assert_int(run.diamond_balance).is_zero()
 	run.world.cells.erase(Vector2i(-7,-35))
 	_press_l(run)
 	assert_int(run.world.ladders.size()).is_equal(31)

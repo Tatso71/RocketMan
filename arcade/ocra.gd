@@ -3,6 +3,7 @@ extends Node3D
 const Rush = preload("res://arcade/rush.gd")
 const Blob = preload("res://arcade/cast/blob.gd")
 const Cast = preload("res://arcade/cast/actors.gd")
+const FungiModel = preload("res://arcade/cast/electric_fungi.gd")
 const HazardModel = preload("res://arcade/cast/hazard_model.gd")
 const Terrain = preload("res://arcade/rock/terrain.gd")
 const Grass = preload("res://arcade/rock/grass.gd")
@@ -24,8 +25,10 @@ var terrain := Terrain.new()
 var grass := Grass.new()
 var vista := Vista.new()
 var cast := Cast.new()
+var fungi: FungiModel
 var encounters: Array[HazardModel] = []
 var hero: Node3D
+var shock := preload("res://arcade/cast/shock.gd").new()
 var buddy: Node3D
 var hud := Instruments.new()
 var audio := Earcons.new()
@@ -89,12 +92,17 @@ func _ready() -> void:
 		add_child(model)
 		model.setup(h,cast)
 		encounters.append(model)
+	if s.fungi:
+		fungi = FungiModel.new()
+		add_child(fungi)
+		fungi.setup(s.fungi)
 	add_child(audio)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud.s = s
 	layer.add_child(hud)
 	hero = actor("hero")
+	hero.add_child(shock)
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
 	buddy = actor("robbie")
 	for f in s.friends:
@@ -293,7 +301,7 @@ func _finish_passage() -> void:
 	s.grounded = true
 	if entering:
 		var cargo := s.cargo_used()
-		var value := s.risk_lumen()
+		var value := s.risk_value()
 		var washed := s.stain>0.
 		var before := s.hearts
 		s.dock()
@@ -301,7 +309,7 @@ func _finish_passage() -> void:
 		pause_run(true)
 		hud.page = "lab"
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
-		hud.notice = "Al sicuro   ·   %s   ·   %d Lumen"%[bubbles,value] if cargo or value else ""
+		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
 		if washed:
 			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
 		if s.hearts>before:
@@ -331,7 +339,7 @@ func select(index: int) -> void:
 			var stocked: bool = s.belt.stock[kind]>0
 			if s.belt.equip(s,kind):
 				var key: String = "RT + "+Rush.Belt.PAD[slot] if hud.pad else Rush.Belt.KEYS[slot]
-				var cost := "Dalla scorta" if stocked else "−%d Lumen"%Rush.Belt.RECIPES[kind].cost
+				var cost := "Dalla scorta" if stocked else "−%d diamanti blu"%Rush.Belt.RECIPES[kind].cost
 				hud.notice = "%s in cintura   ·   %s   ·   Usa con %s"%[Rush.Belt.RECIPES[kind].name,cost,key]
 				audio.play("upgrade")
 			else:
@@ -363,7 +371,7 @@ func select(index: int) -> void:
 			elif s.study(kind):
 				hud.notice = Rush.NAMES[kind]+"   ·   "+s.ability(kind)+"   ·   Seleziona per aggiungere alla squadra"
 			else:
-				hud.notice = "Ti mancano %d Lumen per lo studio" % (Rush.STUDY_COST-s.lumen)
+				hud.notice = Rush.Gems.missing(Rush.STUDY_COST-s.diamond_balance)+" per lo studio"
 		elif index==Instruments.Lab.BELT:
 			hud.page = "belt"
 			hud.selected = 1
@@ -376,18 +384,18 @@ func select(index: int) -> void:
 			if s.convert_gas(color):
 				hud.advice.prepared = color
 				var shortcut := "B" if hud.pad else str(Rush.GAS+color)
-				hud.notice = "%s ×%d    ·    −%d Lumen    ·    In missione seleziona con %s"%[Rush.MODES[Rush.GAS+color-1],s.gas_ammo[color],Rush.GAS_COST,shortcut]
+				hud.notice = "%s ×%d    ·    −%d diamanti blu    ·    In missione seleziona con %s"%[Rush.MODES[Rush.GAS+color-1],s.gas_ammo[color],Rush.GAS_COST,shortcut]
 				audio.play("upgrade")
 			elif s.gas_bank[color]<Rush.FULL_VIAL:
 				hud.notice = "Gas %s   ·   Manca il %d%% per una bomba"%["verde" if color==1 else "viola",Rush.FULL_VIAL-s.gas_bank[color]]
 			else:
-				hud.notice = "Servono %d Lumen"%Rush.GAS_COST
+				hud.notice = "Servono %d diamanti blu"%Rush.GAS_COST
 		else:
 			var tool: String = Rush.TOOLS.keys()[index-1-s.friends.size()]
 			if s.upgrade(tool):
 				hud.notice = Rush.TOOLS[tool]+"   ·   Livello %d"%s.levels[tool]
 			else:
-				hud.notice = "Livello massimo" if s.price(tool)==0 else "Ti mancano %d Lumen"%(s.price(tool)-s.lumen)
+				hud.notice = "Livello massimo" if s.price(tool)==0 else Rush.Gems.missing(s.price(tool)-s.diamond_balance)
 		consume()
 		hud.queue_redraw()
 		return
@@ -721,6 +729,9 @@ func consume() -> void:
 				if s.placed.size() == Rush.MAGAZINE:
 					hud.toast = "Premi LB per farle esplodere" if hud.pad else "Premi Q per farle esplodere"
 				hud.toast_time = 1.0
+			"shock":
+				shock.start(s.time)
+				shake = .045
 			"hurt","burst":
 				shake = 0.17
 				if e.kind=="hurt":
@@ -740,6 +751,8 @@ func consume() -> void:
 	s.events.clear()
 
 func render_run(dt: float) -> void:
+	if shock.visible:
+		shock.restore()
 	consume()
 	var target := Vector2(clampf(s.pos.x+0.65*s.facing,Map.LEFT+11.2,Map.RIGHT-11.2),clampf(s.pos.y+1.10,Map.BOTTOM+6.3,2.1))
 	center = center.lerp(target,1-exp(-8*dt))
@@ -749,6 +762,9 @@ func render_run(dt: float) -> void:
 	vista.follow(focus,s.time)
 	grass.sync(s)
 	springs.sync(s.time,focus,s.world.liquid.revision)
+	if fungi:
+		fungi.sync(s.time)
+		terrain.sync_lightning(s.fungi)
 	for model in encounters:
 		model.sync(s.time)
 	set_position_xy(hero,s.pos)
@@ -772,6 +788,8 @@ func render_run(dt: float) -> void:
 	var span: float = .68+.38*hero.intake_open
 	hero.turbine.scale = Vector3(1.,span,span)
 	hero.turbine.rotation.x += dt*(1.+hero.intake_open*14.)
+	if not s.ended:
+		shock.sync(hero,s.time)
 	audio.intake(s.intake.collecting and not s.ended and not hud.paused,float(s.intake.fill)/Rush.FULL_VIAL)
 	hud.exhaust(dt,hero.jets)
 	arc_light.visible = s.charge>0.0

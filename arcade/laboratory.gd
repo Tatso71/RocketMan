@@ -79,7 +79,8 @@ static func draw(h) -> void:
 	_label(h,"Carico   %d / %d"%[h.s.cargo_used(),h.s.levels.cargo],Vector2(839,51),19,ICE)
 	h.segment(Vector2(995,35),Vector2(995,69),STEEL,2.)
 	h.jewel(Vector2(1035,52),17.,1.)
-	_label(h,"%d Lumen"%h.s.lumen,Vector2(1064,50),23,CYAN,true)
+	_label(h,"Saldo · %d blu"%h.s.diamond_balance,Vector2(1064,42),18,CYAN,true)
+	_label(h,"Paghi con tutti i colori",Vector2(1064,64),13,ICE)
 	for y in [81,465,614]:
 		h.segment(Vector2(64,y),Vector2(1216,y),STEEL,1.5)
 	_astronaut(h)
@@ -91,7 +92,7 @@ static func draw(h) -> void:
 			_link(h,start,SOCKETS[row][side],index==h.selected)
 			_tool(h,index,rect)
 	_label(h,"COMPAGNI    ·    %d in missione"%h.s.squad.size(),Vector2(66,480),16,CYAN)
-	_label(h,"LABORATORIO GAS    ·    100%% + %d Lumen → 1 bomba"%Rush.GAS_COST,Vector2(770,480),15,CYAN)
+	_label(h,"LABORATORIO GAS    ·    100%% + %d diamanti blu → 1 bomba"%Rush.GAS_COST,Vector2(770,480),15,CYAN)
 	for index in BENCH:
 		if index<=3:
 			_companion(h,index)
@@ -159,7 +160,7 @@ static func draw_belt(h) -> void:
 	_label(h,"Cintura",Vector2(229,78),32,SUN,true)
 	_label(h,"%d / 3 posti occupati"%belt.count(),Vector2(408,80),18,ICE)
 	h.jewel(Vector2(883,79),17.,1.)
-	_label(h,"%d Lumen"%h.s.lumen,Vector2(912,78),22,CYAN,true)
+	_label(h,"Saldo · %d blu"%h.s.diamond_balance,Vector2(912,78),19,CYAN,true)
 	for i in Rush.Belt.SIZE:
 		var rect := belt_button(4+i)
 		var focus: bool = h.selected==4+i
@@ -188,14 +189,14 @@ static func draw_belt(h) -> void:
 		_label(h,recipe.name,p+Vector2(96,26),21,SHADE if focus else h.CREAM,true)
 		_label(h,recipe.effect,p+Vector2(96,60),16,SHADE if focus else ICE,false,523)
 		h.segment(p+Vector2(635,12),p+Vector2(635,78),Color("cd902e") if focus else STEEL,1.5)
-		var cost := "%d a bordo"%qty if qty else "%d Lumen"%recipe.cost
+		var cost := "%d a bordo"%qty if qty else "%d blu"%recipe.cost
 		var action := "Aggancia" if qty else "Crea e aggancia"
 		if kind=="recall" and belt.slots.has(kind):
 			action = "Già in cintura"
 		elif belt.count()==Rush.Belt.SIZE:
 			action = "Cintura piena"
-		elif not qty and h.s.lumen<recipe.cost:
-			action = "Lumen insufficienti"
+		elif not qty and h.s.diamond_balance<recipe.cost:
+			action = "Saldo insufficiente"
 		h.title(cost,p+Vector2(729,27),18,SHADE if focus else h.CREAM)
 		h.title(action,p+Vector2(729,59),15,SHADE if focus else CYAN,0,false)
 	h.segment(Vector2(228,551),Vector2(1052,551),STEEL,1.5)
@@ -225,7 +226,7 @@ static func _tool(h, index: int, rect: Rect2) -> void:
 	h.segment(p+Vector2(283,12),p+Vector2(283,53),Color("d79b3b") if focus else STEEL,1.5)
 	if cost:
 		h.jewel(p+Vector2(302,32),11.,1.)
-		var price_color: Color = Color("ffac9e") if h.s.lumen<cost else h.CREAM
+		var price_color: Color = Color("ffac9e") if h.s.diamond_balance<cost else h.CREAM
 		h.title(str(cost),p+Vector2(332,31),18,SHADE if focus else price_color)
 	else:
 		h.title("MAX",p+Vector2(320,31),16,SHADE if focus else CYAN)
@@ -256,7 +257,7 @@ static func _companion(h, index: int) -> void:
 	var action := "Lascia a bordo" if kind in h.s.squad else "Porta in missione"
 	var info: String = h.s.ability(kind) if studied else "Abilità sconosciuta"
 	h.title(info,p,14,SHADE if focus else ICE,0,false)
-	h.title(action if studied else "Studia  ·  %d Lumen"%Rush.STUDY_COST,p+Vector2(0,28),16,SHADE if focus else CYAN,0,false)
+	h.title(action if studied else "Studia  ·  %d blu"%Rush.STUDY_COST,p+Vector2(0,28),16,SHADE if focus else CYAN,0,false)
 
 static func _gas(h, index: int) -> void:
 	var color := index-13
@@ -286,7 +287,7 @@ static func _gas(h, index: int) -> void:
 	var action := "Crea bomba" if full>0 else "Manca il %d%%"%(Rush.FULL_VIAL-extra)
 	if stock==0:
 		action = "%s  ·  Usa in missione"%("B" if h.pad else str(Rush.GAS+color)) if ammo else "Raccogli gas"
-	h.title(action,p+Vector2(0,28),16,SHADE if focus else (CYAN if full>0 and h.s.lumen>=Rush.GAS_COST else ICE),0,false)
+	h.title(action,p+Vector2(0,28),16,SHADE if focus else (CYAN if full>0 and h.s.diamond_balance>=Rush.GAS_COST else ICE),0,false)
 
 static func _link(h, start: Vector2, end: Vector2, focus: bool) -> void:
 	var elbow := Vector2(start.x+(end.x-start.x)*.42,start.y)

@@ -187,7 +187,7 @@ func _forest() -> void:
 	basin(2,45,6,1)
 	basin(34,44,6,2)
 	basin(-46,16,5,0,2.5)
-	diamonds = [Vector2(-14,-3),Vector2(9,-2),Vector2(3,-9),Vector2(-12,-19),Vector2(27,-8.5),Vector2(20,-31),Vector2(-35,-21),Vector2(-7,-41)]
+	diamonds = [Vector2(-14,-3),Vector2(9,-2),Vector2(3,-9),Vector2(-12,-19),Vector2(27,-8.5),Vector2(20,-31),Vector2(-35,-21),Vector2(-29,-43.85)]
 
 func _trench() -> void:
 	heart = Vector2(33.5,-13.5)

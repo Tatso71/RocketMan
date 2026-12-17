@@ -1,9 +1,9 @@
 [
   {
-    "id": "cur_lumen",
-    "name_it": "Cristalli Lumen",
+    "id": "cur_blue_diamond",
+    "name_it": "Diamanti blu",
     "kind": "common_upgrade_currency",
-    "icon": "assets/design/icons/cur_lumen.svg",
+    "icon": "assets/design/icons/cur_blue_diamond.svg",
     "visual": {
       "color": "#79d9e3",
       "shape": "crystal"

@@ -2,7 +2,7 @@
 
 Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il JSON e rieseguire `node tools/design/build.mjs`. Numeri di bilanciamento iniziali, da provare nel gioco.
 
-| ID | Pianeta | Fase | Accesso | Risorse principali | Carburante rotta | Lumen garantiti |
+| ID | Pianeta | Fase | Accesso | Risorse principali | Carburante rotta | Diamanti blu garantiti |
 | --- | --- | --- | --- | --- | --- | --- |
 | planet_ocra | Ocra | 0 | Dotazione iniziale | Terriccio, Pietra, Rame, Silice, Acqua, Biomassa vegetale | 10 | 180 |
 | planet_ferrum | Ferrum | 1 | Ricerca sul campo | Ferro, Carbone, Argilla | 12 | 260 |
@@ -22,7 +22,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Collina calma; raggio sicuro 12 m.
 - Pericoli: Oscurità.
 - Rilievo: Primo laboratorio; primo tunnel illuminato; primo campione analizzato.
-- Valute garantite: 180 Cristalli Lumen. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 180 Diamanti blu. Ricompense assegnate una volta per sorgente.
 - Specie: Luccivola, Mossback, Echofin.
 
 ## Ferrum
@@ -30,7 +30,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Canyon ferroso; raggio sicuro 12 m.
 - Pericoli: Detriti, Soffitto instabile.
 - Rilievo: Campione di ferro; fabbricatore; camera con sostegni.
-- Valute garantite: 260 Cristalli Lumen + 12 Nucleo Ferrum. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 260 Diamanti blu + 12 Nucleo Ferrum. Ricompense assegnate una volta per sorgente.
 - Specie: Ferriccio, Carbonello, Argillotto.
 
 ## Brina
@@ -38,7 +38,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Pianura di brina; raggio sicuro 12 m.
 - Pericoli: Gelo, Ghiaccio scivoloso.
 - Rilievo: Vena di litio; rifugio riscaldato; sacca glaciale osservata.
-- Valute garantite: 360 Cristalli Lumen + 10 Nucleo Brina. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 360 Diamanti blu + 10 Nucleo Brina. Ricompense assegnate una volta per sorgente.
 - Specie: Brinotto, Cobalina, Nevaglio.
 
 ## Pelagia
@@ -46,7 +46,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Atollo cavo; raggio sicuro 12 m.
 - Pericoli: Allagamento, Immersione, Pressione.
 - Rilievo: Campione di alghe; drenaggio finito; serra irrigata.
-- Valute garantite: 360 Cristalli Lumen + 8 Nucleo Pelagia. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 360 Diamanti blu + 8 Nucleo Pelagia. Ricompense assegnate una volta per sorgente.
 - Specie: Algolino, Calciopode, Salifin.
 
 ## Viridia
@@ -54,7 +54,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Foresta di micelio; raggio sicuro 12 m.
 - Pericoli: Spore irritanti, Gas tossico, Stress territoriale.
 - Rilievo: Resina; filtraggio locale; habitat salubre.
-- Valute garantite: 480 Cristalli Lumen + 12 Nucleo Viridia. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 480 Diamanti blu + 12 Nucleo Viridia. Ricompense assegnate una volta per sorgente.
 - Specie: Sporello, Resinella, Micorino.
 
 ## Fulmen
@@ -62,7 +62,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Valle schermata; raggio sicuro 12 m.
 - Pericoli: Scariche, Tempesta magnetica.
 - Rilievo: Magnetite; rete protetta; finestra atmosferica registrata.
-- Valute garantite: 480 Cristalli Lumen + 8 Nucleo Fulmen. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 480 Diamanti blu + 8 Nucleo Fulmen. Ricompense assegnate una volta per sorgente.
 - Specie: Scintillo, Grafotto, Voltala.
 
 ## Vulcania
@@ -70,7 +70,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Caldera tiepida; raggio sicuro 12 m.
 - Pericoli: Calore, Magma, Sfiato ciclico.
 - Rilievo: Titanio in crosta fredda; condotta isolata; fonte geotermica.
-- Valute garantite: 600 Cristalli Lumen + 14 Nucleo Vulcania. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 600 Diamanti blu + 14 Nucleo Vulcania. Ricompense assegnate una volta per sorgente.
 - Specie: Lavillo, Titanello, Sulfina.
 
 ## Duna
@@ -78,7 +78,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Conca rocciosa; raggio sicuro 12 m.
 - Pericoli: Tempesta di sabbia, Abrasione, Stress da aridità.
 - Rilievo: Oro; riserva idrica; riparo dalla sabbia.
-- Valute garantite: 600 Cristalli Lumen + 8 Nucleo Duna. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 600 Diamanti blu + 8 Nucleo Duna. Ricompense assegnate una volta per sorgente.
 - Specie: Sabbuffo, Dorimio, Fosfolino.
 
 ## Prismara
@@ -86,7 +86,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Bosco minerale; raggio sicuro 12 m.
 - Pericoli: Risonanza instabile, Schegge minerali.
 - Rilievo: Quarzo; riflesso calibrato; geode risonante.
-- Valute garantite: 800 Cristalli Lumen + 12 Nucleo Prismara. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 800 Diamanti blu + 12 Nucleo Prismara. Ricompense assegnate una volta per sorgente.
 - Specie: Prismella, Borotto, Geodino.
 
 ## Nimbo
@@ -94,7 +94,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Isola di roccia sospesa; raggio sicuro 12 m.
 - Pericoli: Corrente ascensionale, Atmosfera rarefatta, Pressione.
 - Rilievo: Sacca di xeno; voliera sicura; corridoio di vento mappato.
-- Valute garantite: 800 Cristalli Lumen + 14 Nucleo Nimbo. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 800 Diamanti blu + 14 Nucleo Nimbo. Ricompense assegnate una volta per sorgente.
 - Specie: Nembolo, Eliopuff, Xenella.
 
 ## Nox
@@ -102,7 +102,7 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Cratere d'ombra; raggio sicuro 12 m.
 - Pericoli: Oscurità, Radiazioni, Disturbo di segnale.
 - Rilievo: Iridio; archivio mnemonico; percorso profondo illuminato.
-- Valute garantite: 1000 Cristalli Lumen + 8 Nucleo Nox. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 1000 Diamanti blu + 8 Nucleo Nox. Ricompense assegnate una volta per sorgente.
 - Specie: Iridonte, Ombrolino, Mnemonide.
 
 ## Concordia
@@ -110,5 +110,5 @@ Catalogo generato da [planets.json](../../design/v1/planets.json). Modificare il
 - Primo sito: Bacino concorde; raggio sicuro 12 m.
 - Pericoli: Campi combinati, Pressione, Risonanza instabile.
 - Rilievo: Tre reti integrate; santuario compatibile; archivio concorde attivo.
-- Valute garantite: 1200 Cristalli Lumen + 8 Nucleo Concordia. Ricompense assegnate una volta per sorgente.
+- Valute garantite: 1200 Diamanti blu + 8 Nucleo Concordia. Ricompense assegnate una volta per sorgente.
 - Specie: Accordino, Reticolino, Astralume.

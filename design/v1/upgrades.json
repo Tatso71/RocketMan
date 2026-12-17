@@ -23,7 +23,7 @@
           "res_filter": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 10
@@ -38,7 +38,7 @@
           "res_battery": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_tidal": 1
         },
         "station": "mod_lab",
@@ -54,7 +54,7 @@
           "res_pressure_frame": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_lab",
@@ -87,7 +87,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 10
@@ -102,7 +102,7 @@
           "res_steel": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_lab",
@@ -118,7 +118,7 @@
           "res_sealant": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_magma": 1
         },
         "station": "mod_lab",
@@ -151,7 +151,7 @@
           "res_insulation": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 10
@@ -166,7 +166,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_lab",
@@ -182,7 +182,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_void": 1
         },
         "station": "mod_lab",
@@ -215,7 +215,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_lab",
@@ -231,7 +231,7 @@
           "res_coolant": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_lab",
@@ -247,7 +247,7 @@
           "res_cryo_fluid": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_lab",
@@ -280,7 +280,7 @@
           "res_glass": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 10
@@ -295,7 +295,7 @@
           "res_polymer": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_lab",
@@ -311,7 +311,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_lab",
@@ -344,7 +344,7 @@
           "res_plate": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_tidal": 1
         },
         "station": "mod_lab",
@@ -360,7 +360,7 @@
           "res_sealant": 2
         },
         "cost_currency": {
-          "cur_lumen": 25
+          "cur_blue_diamond": 25
         },
         "station": "mod_lab",
         "seconds": 20
@@ -375,7 +375,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_lab",
@@ -408,7 +408,7 @@
           "res_plate": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_lab",
@@ -424,7 +424,7 @@
           "res_advanced_ceramic": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_dune": 1
         },
         "station": "mod_lab",
@@ -440,7 +440,7 @@
           "res_sealant": 1
         },
         "cost_currency": {
-          "cur_lumen": 50
+          "cur_blue_diamond": 50
         },
         "station": "mod_lab",
         "seconds": 30
@@ -472,7 +472,7 @@
           "res_silica": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 10
@@ -487,7 +487,7 @@
           "res_magnetic_coil": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_lab",
@@ -503,7 +503,7 @@
           "res_gold_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_lab",
@@ -536,7 +536,7 @@
           "res_steel": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_lab",
@@ -552,7 +552,7 @@
           "res_coolant": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_lab",
@@ -568,7 +568,7 @@
           "res_dark_lens": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_void": 1
         },
         "station": "mod_lab",
@@ -601,7 +601,7 @@
           "res_heat_shield": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_magma": 1
         },
         "station": "mod_lab",
@@ -617,7 +617,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_sky": 1
         },
         "station": "mod_lab",
@@ -633,7 +633,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_void": 1
         },
         "station": "mod_lab",
@@ -666,7 +666,7 @@
           "res_wire": 2
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -682,7 +682,7 @@
           "res_sealant": 2
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -698,7 +698,7 @@
           "res_advanced_ceramic": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_void": 1
         },
         "station": "mod_workshop",
@@ -731,7 +731,7 @@
           "res_wire": 2
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -747,7 +747,7 @@
           "res_polymer": 2
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -763,7 +763,7 @@
           "res_aerogel": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -796,7 +796,7 @@
           "res_wire": 2
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -812,7 +812,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_workshop",
@@ -828,7 +828,7 @@
           "res_advanced_battery": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -861,7 +861,7 @@
           "res_steel": 2
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -877,7 +877,7 @@
           "res_heat_shield": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -893,7 +893,7 @@
           "res_helium_fuel": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -926,7 +926,7 @@
           "res_ceramic": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -942,7 +942,7 @@
           "res_polymer": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -958,7 +958,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50
+          "cur_blue_diamond": 50
         },
         "station": "mod_workshop",
         "seconds": 30
@@ -990,7 +990,7 @@
           "res_wire": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_workshop",
         "seconds": 10
@@ -1005,7 +1005,7 @@
           "res_pressure_frame": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -1021,7 +1021,7 @@
           "res_superconductor": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -1054,7 +1054,7 @@
           "res_silica": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_workshop",
         "seconds": 10
@@ -1069,7 +1069,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_workshop",
@@ -1085,7 +1085,7 @@
           "res_gold_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1118,7 +1118,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -1134,7 +1134,7 @@
           "res_heat_shield": 1
         },
         "cost_currency": {
-          "cur_lumen": 25
+          "cur_blue_diamond": 25
         },
         "station": "mod_workshop",
         "seconds": 20
@@ -1149,7 +1149,7 @@
           "res_gold_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1182,7 +1182,7 @@
           "res_battery": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -1198,7 +1198,7 @@
           "res_coolant": 2
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -1214,7 +1214,7 @@
           "res_cryo_fluid": 1
         },
         "cost_currency": {
-          "cur_lumen": 50
+          "cur_blue_diamond": 50
         },
         "station": "mod_workshop",
         "seconds": 30
@@ -1246,7 +1246,7 @@
           "res_steel": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_tidal": 1
         },
         "station": "mod_workshop",
@@ -1262,7 +1262,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -1278,7 +1278,7 @@
           "res_advanced_ceramic": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1311,7 +1311,7 @@
           "res_aether_lattice": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_concord": 1
         },
         "station": "mod_workshop",
@@ -1327,7 +1327,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_concord": 1
         },
         "station": "mod_workshop",
@@ -1343,7 +1343,7 @@
           "res_iridium_frame": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_concord": 1
         },
         "station": "mod_workshop",
@@ -1376,7 +1376,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_workshop",
         "seconds": 10
@@ -1391,7 +1391,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -1407,7 +1407,7 @@
           "res_polymer": 2
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -1440,7 +1440,7 @@
           "res_silica": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_workshop",
         "seconds": 10
@@ -1455,7 +1455,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_workshop",
@@ -1471,7 +1471,7 @@
           "res_gold_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1504,7 +1504,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -1520,7 +1520,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_workshop",
@@ -1536,7 +1536,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -1569,7 +1569,7 @@
           "res_glass": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -1585,7 +1585,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -1601,7 +1601,7 @@
           "res_resonant_core": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1634,7 +1634,7 @@
           "res_silica": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_workshop",
         "seconds": 10
@@ -1649,7 +1649,7 @@
           "res_glass": 1
         },
         "cost_currency": {
-          "cur_lumen": 25
+          "cur_blue_diamond": 25
         },
         "station": "mod_workshop",
         "seconds": 20
@@ -1664,7 +1664,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1697,7 +1697,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -1713,7 +1713,7 @@
           "res_sealant": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -1729,7 +1729,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_void": 1
         },
         "station": "mod_workshop",
@@ -1762,7 +1762,7 @@
           "res_battery": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -1778,7 +1778,7 @@
           "res_coolant": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -1794,7 +1794,7 @@
           "res_cryo_fluid": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -1827,7 +1827,7 @@
           "res_plate": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_tidal": 1
         },
         "station": "mod_workshop",
@@ -1843,7 +1843,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -1859,7 +1859,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50
+          "cur_blue_diamond": 50
         },
         "station": "mod_workshop",
         "seconds": 30
@@ -1891,7 +1891,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -1907,7 +1907,7 @@
           "res_steel": 1
         },
         "cost_currency": {
-          "cur_lumen": 25
+          "cur_blue_diamond": 25
         },
         "station": "mod_workshop",
         "seconds": 20
@@ -1922,7 +1922,7 @@
           "res_titanium_alloy": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_prism": 1
         },
         "station": "mod_workshop",
@@ -1955,7 +1955,7 @@
           "res_battery": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_thermal": 1
         },
         "station": "mod_workshop",
@@ -1971,7 +1971,7 @@
           "res_advanced_battery": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -1987,7 +1987,7 @@
           "res_superconductor": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -2020,7 +2020,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_bio": 1
         },
         "station": "mod_workshop",
@@ -2036,7 +2036,7 @@
           "res_membrane": 1
         },
         "cost_currency": {
-          "cur_lumen": 25
+          "cur_blue_diamond": 25
         },
         "station": "mod_workshop",
         "seconds": 20
@@ -2051,7 +2051,7 @@
           "res_aerogel": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_sky": 1
         },
         "station": "mod_workshop",
@@ -2084,7 +2084,7 @@
           "res_wire": 1
         },
         "cost_currency": {
-          "cur_lumen": 10,
+          "cur_blue_diamond": 10,
           "cur_forge": 1
         },
         "station": "mod_workshop",
@@ -2100,7 +2100,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 25,
+          "cur_blue_diamond": 25,
           "cur_storm": 1
         },
         "station": "mod_workshop",
@@ -2116,7 +2116,7 @@
           "res_lubricant": 1
         },
         "cost_currency": {
-          "cur_lumen": 50,
+          "cur_blue_diamond": 50,
           "cur_magma": 1
         },
         "station": "mod_workshop",
@@ -2156,7 +2156,7 @@
           "res_copper": 3
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_lab",
         "seconds": 15,
@@ -2175,7 +2175,7 @@
           "res_copper": 6
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_lab",
         "seconds": 30,
@@ -2215,7 +2215,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_light",
         "seconds": 15,
@@ -2233,7 +2233,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_light",
         "seconds": 30,
@@ -2273,7 +2273,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_crate",
         "seconds": 15,
@@ -2291,7 +2291,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_crate",
         "seconds": 30,
@@ -2331,7 +2331,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_fabricator",
         "seconds": 15,
@@ -2349,7 +2349,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_fabricator",
         "seconds": 30,
@@ -2391,7 +2391,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_life_support",
         "seconds": 15,
@@ -2410,7 +2410,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_life_support",
         "seconds": 30,
@@ -2450,7 +2450,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_solar",
         "seconds": 15,
@@ -2468,7 +2468,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_solar",
         "seconds": 30,
@@ -2508,7 +2508,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_battery_bank",
         "seconds": 15,
@@ -2526,7 +2526,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_battery_bank",
         "seconds": 30,
@@ -2566,7 +2566,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_pump",
         "seconds": 15,
@@ -2584,7 +2584,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_pump",
         "seconds": 30,
@@ -2624,7 +2624,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_relay",
         "seconds": 15,
@@ -2642,7 +2642,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_relay",
         "seconds": 30,
@@ -2682,7 +2682,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_greenhouse",
         "seconds": 15,
@@ -2700,7 +2700,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_greenhouse",
         "seconds": 30,
@@ -2740,7 +2740,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_habitat",
         "seconds": 15,
@@ -2758,7 +2758,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_habitat",
         "seconds": 30,
@@ -2798,7 +2798,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_infirmary",
         "seconds": 15,
@@ -2816,7 +2816,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_infirmary",
         "seconds": 30,
@@ -2858,7 +2858,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_gas_filter",
         "seconds": 15,
@@ -2877,7 +2877,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_gas_filter",
         "seconds": 30,
@@ -2919,7 +2919,7 @@
           "res_copper": 2
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_route_dock",
         "seconds": 15,
@@ -2938,7 +2938,7 @@
           "res_copper": 4
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_route_dock",
         "seconds": 30,
@@ -2978,7 +2978,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_habitat_aquatic",
         "seconds": 15,
@@ -2996,7 +2996,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_habitat_aquatic",
         "seconds": 30,
@@ -3036,7 +3036,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_habitat_climate",
         "seconds": 15,
@@ -3054,7 +3054,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_habitat_climate",
         "seconds": 30,
@@ -3094,7 +3094,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_photonics",
         "seconds": 15,
@@ -3112,7 +3112,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_photonics",
         "seconds": 30,
@@ -3152,7 +3152,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_habitat_aviary",
         "seconds": 15,
@@ -3170,7 +3170,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_habitat_aviary",
         "seconds": 30,
@@ -3210,7 +3210,7 @@
           "res_circuit": 1
         },
         "cost_currency": {
-          "cur_lumen": 10
+          "cur_blue_diamond": 10
         },
         "station": "mod_sanctuary",
         "seconds": 15,
@@ -3228,7 +3228,7 @@
           "res_circuit": 2
         },
         "cost_currency": {
-          "cur_lumen": 20
+          "cur_blue_diamond": 20
         },
         "station": "mod_sanctuary",
         "seconds": 30,

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cf22buvt6sgjo"
-path="res://.godot/imported/lumen.svg-39c23d5f10bfec2da48294e87d92bb0f.ctex"
+uid="uid://cdra1t4m5ben3"
+path="res://.godot/imported/cur_blue_diamond.svg-fbad259a81a336845d4e5e31225eb33b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/items/lumen.svg"
-dest_files=["res://.godot/imported/lumen.svg-39c23d5f10bfec2da48294e87d92bb0f.ctex"]
+source_file="res://assets/design/icons/cur_blue_diamond.svg"
+dest_files=["res://.godot/imported/cur_blue_diamond.svg-fbad259a81a336845d4e5e31225eb33b.ctex"]
 
 [params]
 

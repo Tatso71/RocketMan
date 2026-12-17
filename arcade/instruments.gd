@@ -153,7 +153,7 @@ func helmet(p: Vector2) -> void:
 func _collection() -> void:
 	panel(COLLECTION,24)
 	title("A BORDO",Vector2(1001,33),12,MINT,0,false)
-	title("LUMEN",Vector2(1001,49),13,CREAM,0,false)
+	title("VALORE",Vector2(1001,49),12,CREAM,0,false)
 	var confirmed := s.banked_progress()
 	title(str(confirmed).pad_zeros(2),Vector2(1072,41),27 if confirmed<100 else 20)
 	title("/%d"%Rush.GOAL,Vector2(1120,43),17,MINT,0,false)
@@ -179,8 +179,8 @@ func _collection() -> void:
 		title("IN VIAGGIO",Vector2(1002,131),12,YELLOW,0,false)
 		title("Bolle  %d/%d"%[s.cargo_used(),s.levels.cargo],Vector2(1002,150),14,CREAM,0,false)
 		segment(Vector2(1060,125),Vector2(1060,157),Color("375774"),1.5)
-		title("%d cristall%s a rischio"%[risk,"o" if risk==1 else "i"],Vector2(1159,131),15,YELLOW if risk else MINT,0,false)
-		title("%d Lumen"%s.risk_lumen(),Vector2(1159,150),14,CREAM)
+		title("%d diamant%s a rischio"%[risk,"e" if risk==1 else "i"],Vector2(1159,131),15,YELLOW if risk else MINT,0,false)
+		title("Valore · %d blu"%s.risk_value(),Vector2(1159,150),14,CREAM)
 
 func world_pointer() -> Vector2:
 	return center+(pointer-CENTER)*FLIP/SCALE
@@ -339,7 +339,7 @@ func _draw() -> void:
 		elif not started or hint_time<5:
 			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
 		elif hint_time < 10:
-			hint("Porta a bordo 3 amici e %d Lumen"%Rush.GOAL,YELLOW)
+			hint("Porta a bordo 3 amici e %d diamanti blu"%Rush.GOAL,YELLOW)
 		elif s.has_ladder():
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
@@ -665,24 +665,24 @@ func _defeat() -> void:
 	title(before[quarters],Vector2(640,236),22,Color("ffb29f"),0,false)
 	title(s.death_cause,Vector2(640,266),20,CREAM,0,false)
 	title("e hai perso "+loss[quarters]+".",Vector2(640,290),20,CREAM,0,false)
-	var crystals := "1 cristallo" if s.lost_crystals==1 else "%d cristalli"%s.lost_crystals
+	var crystals := "1 diamante" if s.lost_crystals==1 else "%d diamanti"%s.lost_crystals
 	var bubbles := "1 bolla" if s.lost_bubbles==1 else "%d bolle"%s.lost_bubbles
 	title("Persi in viaggio     ·     "+crystals+"     ·     "+bubbles,Vector2(640,326),17,YELLOW,0,false)
 	title("%d punti    ·    %d blocchi    ·    Record %d"%[s.score,s.dug,hi_score],Vector2(640,552),17,MINT,0,false)
 
 func _gem_prices() -> void:
 	panel(Rect2(970,146,288,334),23)
-	title("Valore per gemma",Vector2(1114,176),20,MINT)
+	title("Valore in diamanti blu",Vector2(1114,176),20,MINT)
 	var y := 219.
 	for kind in Rush.Gems.TIERS:
 		var tier: Dictionary = Rush.Gems.TIERS[kind]
 		jewel(Vector2(1002,y),14.,1.1,kind)
-		title(tier.name,Vector2(1068,y-8),17,CREAM)
-		title(tier.rarity,Vector2(1068,y+10),13,Color("b4d7ee"),0,false)
-		title("%d Lumen"%tier.lumen,Vector2(1192,y),16,YELLOW)
+		title(tier.name,Vector2(1087,y-8),15,CREAM)
+		title(tier.rarity,Vector2(1087,y+10),13,Color("b4d7ee"),0,false)
+		title("%d blu"%tier.value,Vector2(1205,y),16,YELLOW)
 		y += 45.
 	segment(Vector2(990,425),Vector2(1238,425),Color("375774"),1.5)
-	title("%d Lumen a rischio"%s.risk_lumen(),Vector2(1114,450),16,MINT,0,false)
+	title("Valore a rischio · %d blu"%s.risk_value(),Vector2(1114,450),16,MINT,0,false)
 
 func menu() -> void:
 	if page=="belt":
@@ -705,16 +705,16 @@ func menu() -> void:
 		title("%d punti    •    %d blocchi" % [s.score,s.dug],Vector2(640,242),18,CREAM,0,false)
 	if page=="planets":
 		title("Scegli dove iniziare una nuova spedizione.",Vector2(640,279),19,MINT,0,false)
-		title("Ripartirai senza cristalli, studi o potenziamenti.",Vector2(640,313),16,CREAM,0,false)
+		title("Ripartirai senza diamanti, studi o potenziamenti.",Vector2(640,313),16,CREAM,0,false)
 	elif s.ended:
 		if s.won:
-			title("%d Lumen     /     %d amici     /     %d blob" % [s.gems,s.joined.size(),s.popped],Vector2(640,287),22)
+			title("%s     /     %d amici     /     %d blob" % [Rush.Gems.amount(s.gems),s.joined.size(),s.popped],Vector2(640,287),22)
 			title("Record della sessione    %d"%hi_score,Vector2(640,332),19,MINT,0,false)
 		else:
 			_defeat()
 	else:
 		_gem_prices()
-		title("Saldo sulla nave     ·     %d Lumen"%[s.lumen-s.risk_lumen()],Vector2(640,272),17,MINT,0,false)
+		title("Saldo sulla nave     ·     %s"%Rush.Gems.amount(s.diamond_balance-s.risk_value()),Vector2(640,272),17,MINT,0,false)
 		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
 		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "1–5  Seleziona     Clic  Usa     Q  Esplodi bombe normali",Vector2(640,322),16,CREAM,0,false)
 		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic  Cubo blu    •    B  Cambia",Vector2(640,343),16,MINT,0,false)

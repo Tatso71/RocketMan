@@ -37,6 +37,8 @@ func _ready() -> void:
 	patch("splash",210,75,0.28,0.76)
 	patch("swell",160,668,.63,.1)
 	patch("spores",430,96,.31,.66)
+	patch("fungus_pulse",710,1450,.19,.018)
+	patch("fungus_pop",1100,115,.24,.14)
 	patch("chime",540,1100,.51,.03)
 	patch("lava_warn",112,380,1.3,.51)
 	patch("lava_flow",148,38,2.95,.87)

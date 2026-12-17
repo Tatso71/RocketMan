@@ -8,25 +8,25 @@
 			"recall_seconds": 2.5,
 			"recipes": [
 				{
+					"cost": 4,
 					"effect": "I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.",
 					"icon": "assets/ui/items/belt_cloak.svg",
-					"lumen": 4,
 					"name": "Mimetismo",
 					"output": "belt_cloak",
 					"quantity": 1
 				},
 				{
+					"cost": 7,
 					"effect": "Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.",
 					"icon": "assets/ui/items/belt_recall.svg",
-					"lumen": 7,
 					"name": "Richiamo",
 					"output": "belt_recall",
 					"quantity": 1
 				},
 				{
+					"cost": 8,
 					"effect": "Ripristina tutti e tre i cuori. Usala quando sei ferito.",
 					"icon": "assets/ui/items/belt_heal.svg",
-					"lumen": 8,
 					"name": "Ricarica totale",
 					"output": "belt_heal",
 					"quantity": 1
@@ -145,23 +145,23 @@
 			12,
 			13
 		],
-		"currency": "lumen",
+		"currency": "blue_diamond",
 		"echofin_rate": 1.2,
 		"full_shaft_level": 4,
 		"gas_conversion_cost": 2,
 		"gas_recipes": [
 			{
+				"cost": 2,
 				"input": "gas_bubble_green",
 				"input_percent": 100,
-				"lumen": 2,
 				"output": "gas_bomb_green",
 				"quantity": 1,
 				"tool": "gas_intake"
 			},
 			{
+				"cost": 2,
 				"input": "gas_bubble_violet",
 				"input_percent": 100,
-				"lumen": 2,
 				"output": "gas_bomb_violet",
 				"quantity": 1,
 				"tool": "gas_intake"
@@ -171,55 +171,55 @@
 		"gas_vial_capacity": 100,
 		"gem_economy": {
 			"gem_chance": 0.5,
-			"lumen_per_100_per_ore": 24,
 			"starter": 4,
 			"tiers": [
 				{
 					"chance": 0.218978102189781,
 					"kind": "blue",
-					"lumen": 1,
-					"name": "Blu",
+					"name": "Diamante blu",
 					"pieces": 3,
 					"rarity": "Comune",
+					"value": 1,
 					"veins_per_100": 8,
 					"weight": 60
 				},
 				{
 					"chance": 0.109489051094891,
 					"kind": "gold",
-					"lumen": 2,
-					"name": "Oro",
+					"name": "Diamante giallo",
 					"pieces": 4,
 					"rarity": "Non comune",
+					"value": 2,
 					"veins_per_100": 3,
 					"weight": 30
 				},
 				{
 					"chance": 0.072992700729927,
 					"kind": "violet",
-					"lumen": 3,
-					"name": "Viola",
-					"rarity": "Rara",
+					"name": "Diamante viola",
+					"rarity": "Raro",
+					"value": 3,
 					"weight": 20
 				},
 				{
 					"chance": 0.0547445255474453,
 					"kind": "red",
-					"lumen": 4,
-					"name": "Rossa",
-					"rarity": "Molto rara",
+					"name": "Diamante rosso",
+					"rarity": "Molto raro",
+					"value": 4,
 					"weight": 15
 				},
 				{
 					"chance": 0.0437956204379562,
 					"kind": "green",
-					"lumen": 5,
-					"name": "Verde",
-					"rarity": "Rarissima",
+					"name": "Diamante verde",
+					"rarity": "Rarissimo",
+					"value": 5,
 					"weight": 12
 				}
 			],
 			"trail": 2,
+			"value_per_100_per_ore": 24,
 			"weight_sum": 137
 		},
 		"goal": 50,
@@ -229,7 +229,7 @@
 			"per_expedition": 1,
 			"restore": 1.0
 		},
-		"icon": "assets/ui/items/lumen.svg",
+		"icon": "assets/ui/items/blue_diamond.svg",
 		"intake_cone_deg": [
 			40.0,
 			44.0,

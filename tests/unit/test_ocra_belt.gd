@@ -7,7 +7,7 @@ func run_with(items: Array) -> Rush:
 	var s := Rush.new("Ocra",77)
 	s.enemies.clear()
 	s.loot.clear()
-	s.lumen = 24
+	s.diamond_balance = 24
 	s.blue_available = 21
 	for kind in items:
 		assert_bool(s.belt.equip(s,kind)).is_true()
@@ -19,23 +19,23 @@ func advance(s: Rush, frames: int, move := Vector2.ZERO, fire := false) -> void:
 
 func test_three_independent_slots_and_free_storage_at_lab() -> void:
 	var s := run_with(["cloak","recall","heal"])
-	assert_int(s.lumen).is_equal(5)
+	assert_int(s.diamond_balance).is_equal(5)
 	assert_int(s.blue_available).is_equal(5)
 	assert_int(s.cargo_used()).is_zero()
 	assert_bool(s.belt.equip(s,"cloak")).is_false()
 	assert_bool(s.belt.store(s,0)).is_true()
-	s.lumen = 12
+	s.diamond_balance = 12
 	assert_bool(s.belt.equip(s,"recall")).is_false()
 	assert_bool(s.belt.equip(s,"cloak")).is_true()
-	assert_int(s.lumen).is_equal(12)
+	assert_int(s.diamond_balance).is_equal(12)
 	s.pos.x += 5.
 	assert_bool(s.belt.store(s,1)).is_false()
 	s.belt.use(s,0)
 	assert_bool(s.belt.equip(s,"cloak")).is_false()
 	s.pos = s.START
-	s.lumen = 3
+	s.diamond_balance = 3
 	assert_bool(s.belt.equip(s,"cloak")).is_false()
-	assert_int(s.lumen).is_equal(3)
+	assert_int(s.diamond_balance).is_equal(3)
 
 func test_recharge_only_fills_missing_hearts_and_unused_items_survive_loss() -> void:
 	var s := run_with(["heal","heal","cloak"])

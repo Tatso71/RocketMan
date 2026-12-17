@@ -10,20 +10,20 @@ const economy = guide.economy;
 const gemColors = {blue:"#42dfff",gold:"#ffbd36",violet:"#be76ff",red:"#ff4868",green:"#aff631"};
 const percent = n => it((100*n).toFixed(2))+"%";
 const amount = n => n.toLocaleString("it-IT",{maximumFractionDigits:2});
-const perFamily = economy.tiers.reduce((sum,g) => sum + g.lumen*g.chance,0);
+const perFamily = economy.tiers.reduce((sum,g) => sum + g.value*g.chance,0);
 const ores = economy.tiers.filter(g => g.pieces);
-const perCell = ores.reduce((sum,g) => sum + g.veins_per_100*g.pieces*g.lumen,0)/100;
+const perCell = ores.reduce((sum,g) => sum + g.veins_per_100*g.pieces*g.value,0)/100;
 el("gem-rates").innerHTML = economy.tiers.map(g =>
   '<tr><th scope="row"><i aria-hidden="true" style="--gem:'+gemColors[g.kind]+'"></i>'+safe(g.name)+'</th>'+
-  cells([g.rarity,g.lumen+" Lumen",g.weight+" / "+economy.weight_sum,percent(g.weight/economy.weight_sum),percent(g.chance)])+'</tr>'
+  cells([g.rarity,g.value+" blu",g.weight+" / "+economy.weight_sum,percent(g.weight/economy.weight_sum),percent(g.chance)])+'</tr>'
 ).join("");
 el("gem-average").textContent = "Il "+percent(1-economy.gem_chance)+" dei nuclei è vuoto. Ogni colore genera in media il "+
-  amount(100/economy.tiers.length)+"% dei Lumen dei blob. Resa media per famiglia, nuclei vuoti inclusi, "+it(perFamily.toFixed(3))+" Lumen.";
+  amount(100/economy.tiers.length)+"% del valore dei diamanti dei blob. Resa media per famiglia, nuclei vuoti inclusi, "+it(perFamily.toFixed(3))+" diamanti blu.";
 el("vein-rule").textContent = "Ogni 100 celle ordinarie del sottosuolo sono previste "+
-  ores.map(g => g.veins_per_100+" vene di "+g.name.toLowerCase()+" da "+g.pieces+" gemme").join(" e ")+
-  ". Le quote sono arrotondate sul totale del pianeta. Ogni colore estraibile rende in media "+economy.lumen_per_100_per_ore+" Lumen per 100 celle.";
+  ores.map(g => g.veins_per_100+" vene di "+g.name.toLowerCase()+" da "+g.pieces+" pezzi").join(" e ")+
+  ". Le quote sono arrotondate sul totale del pianeta. Ogni colore estraibile rende in media "+economy.value_per_100_per_ore+" diamanti blu per 100 celle.";
 el("gem-planets").innerHTML = guide.maps.map(m => {
-  const mined = ores.reduce((sum,g) => sum + m.veins[g.kind]*g.pieces*g.lumen,0);
+  const mined = ores.reduce((sum,g) => sum + m.veins[g.kind]*g.pieces*g.value,0);
   return '<tr><th scope="row">'+safe(m.name)+'</th>'+cells([m.loose,m.veins.blue,m.veins.gold,mined,m.actors.length,amount(m.actors.length*perFamily)])+'</tr>';
 }).join("");
 function estimateIncome() {
@@ -31,7 +31,7 @@ function estimateIncome() {
   const mining = blocks*perCell, combat = families*perFamily;
   el("mined-count").textContent = blocks;
   el("family-count").textContent = families;
-  el("expected-income").textContent = amount(mining+combat)+" Lumen attesi";
+  el("expected-income").textContent = amount(mining+combat)+" diamanti blu attesi";
   el("income-parts").textContent = amount(mining)+" da scavo · "+amount(combat)+" dai blob";
 }
 for(const id of ["mined","families"]) el(id).addEventListener("input",estimateIncome);
@@ -51,7 +51,7 @@ const beltNotes = {
 el("belt-recipes").innerHTML = Object.entries(beltNotes).map(([id,note]) => {
   const {name, icon, cost, effect} = guide.belt[id];
   return `<article>
-    <div class="row"><img alt="" src="../../assets/ui/items/${icon}.svg"><strong>${safe(cost)} Lumen</strong></div>
+    <div class="row"><img alt="" src="../../assets/ui/items/${icon}.svg"><strong>${safe(cost)} diamanti blu</strong></div>
     <h3>${safe(name)}</h3><p>${safe(effect)}</p><p>${safe(note)}</p>
   </article>`;
 }).join("");
@@ -102,7 +102,7 @@ function compareDoses() {
     option.disabled = chosen.some(d=>d.id==="recall") && pick.value!==option.value;
   }
   const rareCount = chosen.filter(d=>d.rare).length;
-  const cost = price+" Lumen spesi · "+(guide.goal-price)+" disponibili";
+  const cost = price+" diamanti blu spesi · "+(guide.goal-price)+" disponibili";
   el("dose-total").innerHTML = "<strong>"+safe(cost)+"</strong>"+safe(doseIngredients(chosen) || "Cintura vuota")+
     (rareCount>2 ? "<p>Hai scelto tre dosi rare. Le due fonti sulla mappa ne consentono solo due.</p>" : "");
 }
@@ -119,8 +119,8 @@ function showRecipes(site) {
     "Su "+site.name+" trovi solo gas viola. Qui sostituisce il verde nel Richiamo e nel TurboJet.")+
     " Le percentuali indicano la frazione di una bolla piena.";
   el("dose-rows").innerHTML = doses.map(d=>{
-    const current = d.id ? guide.belt[d.id].cost+" Lumen" : "Da provare";
-    return '<tr><th scope="row">'+safe(doseName(d))+'</th>'+cells([current,d.price+" Lumen"])+
+    const current = d.id ? guide.belt[d.id].cost+" diamanti blu" : "Da provare";
+    return '<tr><th scope="row">'+safe(doseName(d))+'</th>'+cells([current,d.price+" diamanti blu"])+
       '<td>'+safe(doseIngredients([d]))+(d.step ? '<br><small>'+safe(d.step)+'</small>' : "")+'</td>'+cells([d.effect])+'</tr>';
   }).join("");
   compareDoses();
@@ -194,11 +194,11 @@ el("generations").innerHTML = rows(guide.coral);
 const cargo = guide.tools.find(t => t.id==="cargo");
 const equipment = guide.tools.filter(t => t!==cargo);
 el("levels").innerHTML = "<tr><th>Strumento</th>"+equipment[0].levels.map((_, i) =>
-  "<th>Livello "+(i+1)+(i?" · "+equipment[0].prices[i-1]+" Lumen":"")+"</th>").join("")+"</tr>";
+  "<th>Livello "+(i+1)+(i?" · "+equipment[0].prices[i-1]+" diamanti blu":"")+"</th>").join("")+"</tr>";
 el("tools").innerHTML = equipment.map(t =>
   '<tr><th scope="row"><img alt="" src="../../assets/ui/items/'+t.icon+'.svg">'+safe(t.name)+'</th>'+cells(t.levels)+'</tr>').join("");
 el("slots").innerHTML = '<tbody><tr><th scope="row">Posti</th>'+cells(cargo.levels.map((_,i)=>i+1))+
-  '</tr><tr><th scope="row">Costo in Lumen</th>'+cells(["Base",...cargo.prices])+'</tr></tbody>';
+  '</tr><tr><th scope="row">Costo in diamanti blu</th>'+cells(["Base",...cargo.prices])+'</tr></tbody>';
 
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");

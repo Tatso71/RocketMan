@@ -12,6 +12,7 @@ const ROOTS := 8
 const SPORES := 9
 const LANDING_PAD := 10
 const BLUE_CUBE := 11
+const ElectricFungi = preload("res://arcade/electric_fungi.gd")
 const Site = preload("res://arcade/sites.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const ORES := {GOLD:"gold",CYAN:"blue"}
@@ -81,10 +82,15 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 		cells[Vector2i(3,-4)] = GOLD
 	_strata(seed_value,seams)
 	_enclose_lake()
+	for vault: Rect2i in ElectricFungi.VAULTS[planet]:
+		_electric_vault(vault)
 	# The outer feet extend 2.635 m from the centre of the one-metre shaft.
 	for side in [-1,1]:
 		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
 			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
+	# Reserve a yellow vein on the approach to the forest roost within the quota.
+	if planet=="Viridia" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
+		cells[Vector2i(23,-12)] = GOLD
 	_place_veins(rng,seams)
 	var volumes := pools.duplicate()
 	var kinds := pool_kinds.duplicate()
@@ -95,6 +101,18 @@ func _init(seed_value := 71, destination := "Ocra") -> void:
 	liquid = Liquid.new(cells,volumes,kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
+
+# Cut before distributing ore. A low opening on either side keeps the
+# floor walkable, with basalt above the live barriers and a central refuge.
+func _electric_vault(room: Rect2i) -> void:
+	for x in range(room.position.x-1,room.end.x+1):
+		for y in range(room.position.y-1,room.end.y+1):
+			var c := Vector2i(x,y)
+			var height: int = ElectricFungi.VAULT_PROFILE[room.size.x][x-room.position.x+1]
+			if y>=room.position.y and y<room.position.y+height:
+				cells.erase(c)
+			else:
+				cells[c] = CORE
 
 func _place_veins(rng: RandomNumberGenerator, seams: Dictionary) -> void:
 	# Count ordinary underground cells only after the caves, gates and

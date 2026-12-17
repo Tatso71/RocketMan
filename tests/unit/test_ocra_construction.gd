@@ -29,7 +29,7 @@ func test_a_cube_spends_one_blue_and_never_earns_back_points_or_loot() -> void:
 		assert_bool(s.build_cube(cell)).is_false()
 		balance -= 1
 		assert_int(s.blue_available).is_equal(balance)
-		assert_int(s.lumen).is_equal(balance)
+		assert_int(s.diamond_balance).is_equal(balance)
 		s.shatter(center,.58,Vector2.ZERO if tool==Map.Tool.BOMB else Vector2.RIGHT,tool)
 		assert_bool(s.world.solid(center)).is_false()
 		assert_array(s.loot).is_empty()
@@ -38,7 +38,7 @@ func test_a_cube_spends_one_blue_and_never_earns_back_points_or_loot() -> void:
 		assert_int(s.gem_counts.blue).is_equal(4)
 		assert_int(s.gems).is_equal(4)
 
-func test_lab_uses_other_lumen_first_and_gold_cannot_buy_blue_cubes() -> void:
+func test_lab_uses_other_diamond_balance_first_and_gold_cannot_buy_blue_cubes() -> void:
 	var s := _start(5)
 	s.pos = Rush.START
 	s.drop(s.pos,1,"gold")
@@ -50,7 +50,7 @@ func test_lab_uses_other_lumen_first_and_gold_cannot_buy_blue_cubes() -> void:
 	assert_bool(s.build_cube(Vector2i(-3,0))).is_true()
 	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold"})
 	s.update_loot(STEP)
-	assert_int(s.lumen).is_equal(2)
+	assert_int(s.diamond_balance).is_equal(2)
 	assert_bool(s.build_cube(Vector2i(-11,0))).is_false()
 	assert_int(s.gems).is_equal(9)
 

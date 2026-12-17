@@ -29,8 +29,8 @@ func issue(s, kind: String) -> String:
 		return "Puoi portare un solo Richiamo"
 	if count()==SIZE:
 		return "Cintura piena. Seleziona un oggetto per riporlo a bordo."
-	if stock[kind]==0 and s.lumen<RECIPES[kind].cost:
-		return "Ti mancano %d Lumen"%(RECIPES[kind].cost-s.lumen)
+	if stock[kind]==0 and s.diamond_balance<RECIPES[kind].cost:
+		return s.Gems.missing(RECIPES[kind].cost-s.diamond_balance)
 	return ""
 
 func equip(s, kind: String) -> bool:

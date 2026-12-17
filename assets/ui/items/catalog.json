@@ -230,24 +230,24 @@
       "name": "Biosonar",
       "path": "assets/ui/items/biosonar.svg"
     },
-    "lumen": {
-      "name": "Cristallo Lumen",
-      "path": "assets/ui/items/lumen.svg"
+    "blue_diamond": {
+      "name": "Diamante blu",
+      "path": "assets/ui/items/blue_diamond.svg"
     },
     "blob_red": {
-      "name": "Gemma rossa di blob",
+      "name": "Diamante rosso",
       "path": "assets/ui/items/blob_red.svg"
     },
     "blob_violet": {
-      "name": "Gemma viola di blob",
+      "name": "Diamante viola",
       "path": "assets/ui/items/blob_violet.svg"
     },
     "blob_green": {
-      "name": "Gemma verde di blob",
+      "name": "Diamante verde",
       "path": "assets/ui/items/blob_green.svg"
     },
     "blob_gold": {
-      "name": "Gemma dorata",
+      "name": "Diamante giallo",
       "path": "assets/ui/items/blob_gold.svg"
     },
     "sporello": {
