@@ -34,12 +34,16 @@ const FULL_VIAL := Burrow.GasPocket.FULL
 const BOMB_STEP := .38
 const PRESSURE_MARGIN := 1.5 # Half a metre of damage and one more metre of push.
 const LAUNCH_DELAY := .14
-const MODES := ["Raggio","Bomba normale","Aspiratore","Bomba verde","Bomba viola"]
-const MODE_ICONS := ["arc_ray","arcade_bomb","gas_intake","gas_bomb_green","gas_bomb_violet"]
+const MODES := ["Raggio","Bomba normale","Aspiratore","Bomba verde","Bomba viola","Sovraccarico"]
+const MODE_ICONS := ["arc_ray","arcade_bomb","gas_intake","gas_bomb_green","gas_bomb_violet","overload_bomb"]
 const RAY := 0
 const NORMAL := 1
 const SUCTION := 2
 const GAS := 3
+const OVERLOAD := 5
+# Ingredients only drop as a result of a player action. Never seed them with map loot.
+const FUNGUS_PIECE := "cursed_fungus"
+const INGREDIENTS := {FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","jetpack":"Jetpack","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -120,10 +124,13 @@ var intake := Intake.new()
 var belt := Belt.new()
 var cargo_hint := 0.
 var pending_gems := {}
+var pending_ingredients := {}
+var stored_ingredients := {}
+var lost_ingredients := 0
 var pending_spent := 0
 var lost_bubbles := 0
 var lost_crystals := 0
-var order := [RAY,NORMAL,SUCTION,GAS,GAS+1]
+var order := [RAY,NORMAL,SUCTION,GAS,GAS+1,OVERLOAD]
 var mode := RAY
 var winding := 0.
 var flights: Array[Dictionary] = []
@@ -216,6 +223,9 @@ func dock() -> bool:
 	for vial in gas_cargo:
 		gas_bank[vial.color] += vial.amount
 	gas_cargo.clear()
+	for kind in pending_ingredients:
+		stored_ingredients[kind] = stored_ingredients.get(kind,0)+pending_ingredients[kind]
+	pending_ingredients.clear()
 	pending_gems.clear()
 	pending_spent = 0
 	return true
@@ -231,6 +241,12 @@ func partial_vial(color: int) -> Dictionary:
 
 func can_carry_gas(color: int) -> bool:
 	return cargo_used()<levels.cargo or not partial_vial(color).is_empty()
+
+func ingredient_count(stock: Dictionary) -> int:
+	var total := 0
+	for count: int in stock.values():
+		total += count
+	return total
 
 func risk_count() -> int:
 	var total := 0
@@ -259,6 +275,8 @@ func _lose_cargo() -> void:
 	thief.lose(self)
 	lost_bubbles = cargo_used()+int(lost_gas)
 	lost_crystals = risk_count()
+	lost_ingredients = ingredient_count(pending_ingredients)
+	pending_ingredients.clear()
 	gas_cargo.clear()
 	for f in friends:
 		if transporting(f.kind):
@@ -495,7 +513,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		elif fire and mode==SUCTION:
 			charge = 0.
 		elif fire and mode!=RAY:
-			if mode>=GAS and not gas_ammo[mode-GAS+1]:
+			if is_gas_bomb(mode) and not gas_ammo[mode-GAS+1]:
 				if bomb_wait<=0.:
 					emit("no_ammo",pos)
 					bomb_wait = LAUNCH_DELAY
@@ -773,7 +791,7 @@ func cube_issue(cell: Vector2i) -> String:
 		return "Cella occupata dal cuore"
 	for piece in loot:
 		if _overlaps_cell(cell,piece.p,GEM_HALF):
-			return "Raccogli il diamante"
+			return "Raccogli l’ingrediente" if INGREDIENTS.has(piece.kind) else "Raccogli il diamante"
 	if blue_available<CUBE_COST or diamond_balance<CUBE_COST:
 		return "Ti serve un diamante blu"
 	return ""
@@ -931,6 +949,9 @@ func smash(p: Vector2, radius: float) -> void:
 		if p.distance_to(e.p) < radius and world.clear_path(p,e.p):
 			destroy(e)
 
+static func is_gas_bomb(kind: int) -> bool:
+	return kind==GAS or kind==GAS+1
+
 func select_mode(next: int) -> void:
 	intake.stop()
 	winding = 0.
@@ -947,7 +968,9 @@ func cycle_mode() -> void:
 		var candidate: int = order[index]
 		if swimming and candidate in [RAY,SUCTION]:
 			continue
-		if candidate>=GAS and not gas_ammo[candidate-GAS+1]:
+		if candidate==OVERLOAD and not fungi.nearby(pos):
+			continue
+		if is_gas_bomb(candidate) and not gas_ammo[candidate-GAS+1]:
 			continue
 		select_mode(candidate)
 		break
@@ -963,14 +986,14 @@ func move_mode(index: int, step: int) -> void:
 func active_bombs() -> int:
 	var total := placed.size()
 	for ball in flights:
-		if ball.mode==NORMAL:
+		if ball.mode in [NORMAL,OVERLOAD]:
 			total += 1
 	return total
 
 func launch_bomb(kind: int, power: float) -> void:
 	if bomb_wait>0. or chain_wait>=0. or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
 		return
-	if kind>=GAS:
+	if is_gas_bomb(kind):
 		var color := kind-GAS+1
 		if not gas_ammo[color]:
 			emit("no_ammo",pos)
@@ -982,7 +1005,10 @@ func launch_bomb(kind: int, power: float) -> void:
 		emit("empty",pos)
 		return
 	bomb_wait = LAUNCH_DELAY
-	flights.append(Throw.launch(world,pos,aim,power,kind))
+	var ball := Throw.launch(world,pos,aim,power,kind)
+	if kind==OVERLOAD:
+		ball.targets = fungi.live_targets()
+	flights.append(ball)
 	emit("place",pos)
 
 func _land_capsule(ball: Dictionary) -> void:
@@ -990,7 +1016,14 @@ func _land_capsule(ball: Dictionary) -> void:
 	if ball.mode==NORMAL:
 		placed.append(p)
 		return
-	if ball.mode>=GAS:
+	if ball.mode==OVERLOAD:
+		var radius := bomb_radius()
+		emit("overload",p,radius)
+		for point in fungi.overload(world,p,radius,ball.targets):
+			emit("fungus_pop",point)
+			drop(point,ElectricFungi.YIELD_PER_CAP,FUNGUS_PIECE)
+		return
+	if is_gas_bomb(ball.mode):
 		gas_bursts.append(GasBurst.new(p,ball.mode-GAS+1,bomb_radius()))
 		emit("gas_release",p,ball.mode-GAS+1)
 
@@ -1093,6 +1126,11 @@ func update_loot(dt: float) -> void:
 		if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,piece.p):
 			continue
 		var kind: String = piece.kind
+		if INGREDIENTS.has(kind):
+			pending_ingredients[kind] = pending_ingredients.get(kind,0)+1
+			emit("ingredient",piece.p,kind)
+			loot.remove_at(i)
+			continue
 		var value: int = Gems.TIERS[kind].value
 		gem_counts[kind] += 1
 		pending_gems[kind] = pending_gems.get(kind,0)+1

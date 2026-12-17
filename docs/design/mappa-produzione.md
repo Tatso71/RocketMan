@@ -12,6 +12,14 @@ Ogni mappa nasconde tre animali. Il Biosonar segnala una zona da esplorare. Avvi
 
 Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i 50 diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
 
+### Ingredienti raccoglibili
+
+Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, separati dal saldo e dalle bolle. Alla morte si perdono quelli in viaggio. Le ricette che li consumano restano da definire.
+
+<img src="../../assets/ui/items/overload_bomb.svg" width="24" alt=""> **Sovraccarico** (6, caricatore condiviso con le bombe normali). Lancia durante la scarica. All’atterraggio ogni fungo colpito entro il raggio e senza ostacoli produce <img src="../../assets/ui/items/cursed_fungus.svg" width="24" alt=""> **3 pezzetti di funghi elettrici maledetti**.
+
+### Diamanti dei blob
+
 Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in diamanti blu. Le probabilità in tabella includono anche le nascite senza premio.
 
 | Diamante | Rarità | Valore in blu | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |

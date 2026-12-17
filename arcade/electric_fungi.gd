@@ -27,6 +27,7 @@ const NOX_CAPS := [
 	Vector2(39.1,-13.21),Vector2(40.57,-12.67),Vector2(42.8,-13.14)]
 const MEDIUM_LAYOUT := [Vector2(1.2,.86),Vector2(2.37,3.05),Vector2(4.35,1.45),
 	Vector2(6.39,3.17),Vector2(7.46,.79)]
+const YIELD_PER_CAP := 3
 const RANGE := 4.5
 const SEGMENTS := 16
 const FLICKER := 22.
@@ -103,6 +104,30 @@ func _flash_pattern(p: Vector2) -> PackedByteArray:
 
 func in_range(i: int, j: int) -> bool:
 	return caps[i].distance_squared_to(caps[j])<=RANGE*RANGE
+
+func nearby(pos: Vector2, live_only := false) -> bool:
+	for i in caps.size():
+		if exposed[i] and pos.distance_squared_to(caps[i])<=100. and (not live_only or discharging(i)):
+			return true
+	return false
+
+# Capture the timing at release. The landing point determines reach and cover.
+func live_targets() -> PackedInt32Array:
+	var targets := PackedInt32Array()
+	for i in caps.size():
+		if alive[i] and exposed[i] and discharging(i):
+			targets.append(i)
+	return targets
+
+func overload(world, p: Vector2, radius: float, targets: PackedInt32Array) -> Array[Vector2]:
+	var popped: Array[Vector2] = []
+	for i in targets:
+		var point := caps[i]
+		if alive[i] and p.distance_to(point)<=radius and not world.solid(point) and world.clear_path(p,point):
+			alive[i] = false
+			exposed[i] = false
+			popped.append(point)
+	return popped
 
 func discharging(i: int) -> bool:
 	return circuit_at[i]!=null and circuit_at[i].phase==Phase.ACTIVE

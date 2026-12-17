@@ -180,3 +180,72 @@ func test_all_planets_start_with_connected_exposed_caps() -> void:
 		for i in s.fungi.caps.size():
 			assert_bool(s.fungi.exposed[i]).is_true()
 			assert_bool(s.fungi.circuit_at[i]!=null).is_true()
+
+func test_no_ingredients_are_placed_by_the_map() -> void:
+	for planet in ["Ocra","Viridia","Nox"]:
+		var s := Rush.new(planet)
+		assert_bool(s.loot.all(func(piece): return Rush.Gems.TIERS.has(piece.kind))).is_true()
+		assert_bool(s.pending_ingredients.is_empty() and s.stored_ingredients.is_empty()).is_true()
+
+func test_overload_checks_release_time_then_explodes_locally_only_once() -> void:
+	var s := Rush.new("Viridia")
+	s.loot.clear()
+	s.fungi = Network.new(Network.CAVE_CAPS)
+	s.pos = Network.CAVE_CAPS[0]
+	advance(s,86)
+	s.mode = Rush.SUCTION
+	s.cycle_mode()
+	assert_int(s.mode).is_equal(Rush.OVERLOAD)
+	s.launch_bomb(s.mode,.05)
+	assert_int(s.bombs).is_equal(Rush.MAGAZINE-1)
+	assert_int(s.active_bombs()).is_equal(1)
+	advance(s,5)
+	assert_bool(s.fungi.discharging(0)).is_true()
+	s._land_capsule(s.flights.pop_back())
+	assert_bool(s.loot.is_empty()).is_true()
+	s.bomb_wait = 0.
+	s.launch_bomb(s.mode,.05)
+	var ball: Dictionary = s.flights.pop_back()
+	advance(s,180)
+	assert_bool(s.fungi.discharging(0)).is_false()
+	s._land_capsule(ball)
+	s._land_capsule(ball)
+	advance(s,1)
+	assert_array(s.fungi.alive).contains_exactly([false,false,true])
+	assert_int(s.fungi.links.size()).is_zero()
+	assert_int(s.loot.size()).is_equal(6)
+	assert_bool(s.loot.all(func(piece): return piece.kind==Rush.FUNGUS_PIECE)).is_true()
+
+func test_overload_respects_rock_at_impact() -> void:
+	var s := Rush.new("Viridia")
+	s.fungi = Network.new(Network.CAVE_CAPS)
+	s.pos = Network.CAVE_CAPS[0]
+	advance(s,90)
+	s.launch_bomb(Rush.OVERLOAD,.05)
+	s.world.cells[Vector2i(25,-19)] = s.world.BLUE_CUBE
+	s._land_capsule(s.flights.pop_back())
+	assert_array(s.fungi.alive).contains_exactly([false,true,true])
+
+func test_overload_flight_hover_pickup_and_deposit_are_independent_of_diamonds() -> void:
+	var s := Rush.new("Viridia")
+	s.loot.clear()
+	s.enemies.clear()
+	s.pos = Vector2(-29.,-45.+Rush.HALF.y)
+	s.select_mode(Rush.OVERLOAD)
+	for i in 230:
+		s.tick(STEP,Vector2.ZERO,Vector2(1.,-.51),false,false,i>=85 and i<102,false,false)
+	assert_bool(s.loot.any(func(piece): return piece.has("floor_y"))).is_true()
+	for i in 60:
+		s.tick(STEP,Vector2.RIGHT,Vector2.RIGHT,false,false,false,false,false)
+	assert_int(s.pending_ingredients.get(Rush.FUNGUS_PIECE,0)).is_equal(6)
+	assert_int(s.diamond_balance).is_zero()
+	assert_int(s.gems).is_zero()
+	assert_int(s.cargo_used()).is_zero()
+	s.pos = Rush.START
+	assert_bool(s.dock()).is_true()
+	assert_bool(s.pending_ingredients.is_empty()).is_true()
+	s.pending_ingredients[Rush.FUNGUS_PIECE] = 2
+	s._lose_cargo()
+	assert_int(s.lost_ingredients).is_equal(2)
+	assert_bool(s.pending_ingredients.is_empty()).is_true()
+	assert_int(s.stored_ingredients.get(Rush.FUNGUS_PIECE,0)).is_equal(6)

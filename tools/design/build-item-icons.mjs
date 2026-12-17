@@ -129,6 +129,15 @@ add('arcade_heart', 'Cuore bonus',
   p('M12 32Q28 43 50 31L57 23Q54 34 32 53Z', '#db2947', 'stroke="none"') +
   p('M12 22Q13 13 22 15', 'none', 'stroke="#fff5df" stroke-width="5.4"') +
   p('M41 14Q50 11 53 19', 'none', 'stroke="#ffac94" stroke-width="3"'));
+add('overload_bomb', 'Bomba sovraccarico',
+  rect(21,3,22,14,'#5478ad') + circle(32,35,26,'#61faff') + circle(32,35,22,'#20264e') +
+  p('M14 30Q17 16 32 17', 'none', 'stroke="#e9ffff" stroke-width="4"') +
+  p('M36 13 19 39h11l-4 18 20-28H35z', '#eaffff', 'stroke="#53deff" stroke-width="2"'));
+add('cursed_fungus', 'Pezzetti di funghi elettrici maledetti',
+  p('M5 38Q7 7 36 6L58 34 44 31 48 43 33 39 28 54 11 47Z', '#171336', 'stroke="#67faff" stroke-width="4"') +
+  p('M9 38Q17 29 32 36L26 49 14 45Z', '#7568f4') +
+  p('M15 27Q17 15 32 12', 'none', 'stroke="#f3ffff" stroke-width="4"') +
+  p('M38 18 26 33h9l-3 13 13-19h-9zM48 46l10 4-6 8-7-6Z', '#aeffff', 'stroke="none"'));
 add('arcade_bomb', 'Bomba normale',
   p('M35 21Q37 6 49 12', 'none', 'stroke="#ffe3a2" stroke-width="5"') +
   p('M27 21 31 12 44 17 40 27Z', '#655678', 'stroke="#fff1d2" stroke-width="3"') +

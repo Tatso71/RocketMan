@@ -24,6 +24,21 @@ Due funghi possono collegarsi entro 4,5 metri se il tratto è libero da rocce o 
 
 Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedizione](../../arcade/rush.gd) e nella [nube della bomba](../../arcade/gas_burst.gd). Le combinazioni qui sotto sono **proposte da provare**. Il laboratorio attuale prepara bombe di un solo colore.
 
+## Ingredienti raccoglibili
+
+**Regola generale.** Le mappe non contengono mai ingredienti già pronti, nemmeno nascosti nella roccia. Ogni ingrediente nasce da un’azione del giocatore. La mappa può contenere la fonte, per esempio un fungo elettrico. La lista completa e le ricette che consumano gli ingredienti sono da definire.
+
+### Pezzetti di funghi elettrici maledetti
+
+**Giocabile su Ocra, Viridia e Nox.** Seleziona la bomba **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali. Il gas dedicato resta da scegliere separatamente.
+
+1. Aspetta le tre pulsazioni. Puoi cominciare a caricare il tiro in anticipo. Rilascia mentre i fulmini sono visibili.
+2. All’atterraggio esplodono solo i funghi in scarica al momento del lancio, ancora presenti, nel raggio della bomba e senza roccia di mezzo. Il tiro resta valido se la scarica finisce durante il volo. Un lancio anticipato consuma la carica senza produrre pezzetti. La corrente non propaga l’esplosione lungo la rete.
+3. Ogni fungo esploso libera **3 pezzetti**. Rimbalzano, poi fluttuano sopra il terreno. Si raccolgono per vicinanza o con l’aspiratore, come i diamanti.
+4. Il contatore distingue i pezzi in viaggio da quelli a bordo. Entrare nella nave li deposita per la spedizione corrente. Alla morte si perdono solo quelli in viaggio. Non occupano posti per bolle, non valgono diamanti e non fanno avanzare l’obiettivo economico.
+
+**Prova su Viridia.** Nella sala profonda lancia su due funghi vicini e lascia il terzo fuori dal raggio. Raccogli sei pezzi e depositali. Ripeti il tiro durante il preavviso in un’altra rete e verifica che non cada nulla. Il deposito deve restare a sei anche dopo la morte.
+
 ## Ingredienti e costi in diamanti
 
 Il [valore dei diamanti](../../arcade/gem_economy.gd) permette di confrontare le ricette. **Un diamante giallo vale due diamanti blu.** I prezzi sono espressi in diamanti blu equivalenti. Si può pagare anche con il ricavato di diamanti di altri colori.

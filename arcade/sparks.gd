@@ -2,6 +2,7 @@ extends Node2D
 # World-space billboard layer. Drawn with the same orthographic projection
 # as the actor rig so the small effects stay sharp at any window size.
 const Rush = preload("res://arcade/rush.gd")
+const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const NormalBomb = preload("res://assets/ui/items/arcade_bomb.svg")
 const HeartBonus = preload("res://assets/ui/items/arcade_heart.svg")
 const SCALE := 720.0/12.6
@@ -184,7 +185,13 @@ func effect(e: Dictionary) -> void:
 				flashes.append({"p":e.p,"r":rad+Rush.PRESSURE_MARGIN,"u":0.,"color":Color("ffe1ad"),"speed":3.8,"wave":true})
 			flashes.append({"p":e.p,"r":rad,"u":0.0,"color":c,"speed":2.4 if e.kind=="burst" else 3.65})
 			spray(e.p,36 if e.kind=="burst" else 13,c,rad*5.2,10,false)
-		"collect":
+		"overload":
+			flashes.append({"p":e.p,"r":e.value,"u":0.,"color":MINT,"speed":3.8,"wave":true})
+		"fungus_pop":
+			flashes.append({"p":e.p,"r":1.15,"u":0.,"color":Color("74eaff"),"speed":3.2})
+			spray(e.p,18,Color("584399"),5.,8.,true)
+			spray(e.p,16,Color("c4ffff"),7.,6.,false)
+		"ingredient","collect":
 			spray(e.p,3,MINT,1.9,6,false)
 		"heal":
 			spray(e.p,12,Color("ff5674"),3.2,8.,false)
@@ -600,14 +607,20 @@ func _capsules() -> void:
 		if bubble_scale>.9:
 			_fill_label(at-Vector2(0,26),vial.amount,vial.color)
 	for ball in s.flights:
-		if ball.mode==Rush.NORMAL:
+		if ball.mode==Rush.OVERLOAD:
+			var at := screen(ball.p)
+			halo(at,29.,Color(MINT,.6))
+			draw_texture_rect(Icons.texture(Rush.MODE_ICONS[ball.mode]),Rect2(at-Vector2(15,15),Vector2(30,30)),false)
+		elif ball.mode==Rush.NORMAL:
 			orb(screen(ball.p),12,.5)
 		else:
 			_sample(screen(ball.p),ball.mode-Rush.GAS+1,11.)
 	if s.winding<=0.:
 		return
 	var ghost := Rush.Throw.launch(s.world,s.pos,s.aim,s.winding,s.mode)
-	var tint: Color = HONEY if s.mode==Rush.NORMAL else Rush.GAS_TINT[s.mode-Rush.GAS+1]
+	var tint: Color = HONEY if s.mode==Rush.NORMAL else MINT
+	if Rush.is_gas_bomb(s.mode):
+		tint = Rush.GAS_TINT[s.mode-Rush.GAS+1]
 	for i in 210:
 		var settled := Rush.Throw.step(s.world,ghost,1./60.)
 		if settled:
@@ -686,7 +699,8 @@ func _draw() -> void:
 			continue
 		var a := s.time*3+float(g.p.x)
 		var kind: String = g.kind
-		var tint := gem_tint(kind)
+		var ingredient := Rush.INGREDIENTS.has(kind)
+		var tint := MINT if ingredient else gem_tint(kind)
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
 			var tail: Vector2 = g.v*FLIP*2.35
@@ -706,7 +720,14 @@ func _draw() -> void:
 				sparkle(p+Vector2(-6,-6),6.*glint,Color(.82,1.,1.,glint))
 		elif not g.has("launch") and not g.has("pull"):
 			p.y += 3*sin(a)
-		jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
+		if ingredient:
+			var r := 15.+launch*4.
+			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))
+			draw_set_transform(p,launch*TAU+.14*sin(a+g.phase))
+			draw_texture_rect(Icons.texture(kind),Rect2(-r,-r,r*2,r*2),false)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
 	_draw_heart_bonus()
 	for b: Vector2 in s.placed:
 		var p := screen(b)

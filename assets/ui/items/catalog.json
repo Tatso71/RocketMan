@@ -270,6 +270,14 @@
       "name": "Cuore bonus",
       "path": "assets/ui/items/arcade_heart.svg"
     },
+    "overload_bomb": {
+      "name": "Bomba sovraccarico",
+      "path": "assets/ui/items/overload_bomb.svg"
+    },
+    "cursed_fungus": {
+      "name": "Pezzetti di funghi elettrici maledetti",
+      "path": "assets/ui/items/cursed_fungus.svg"
+    },
     "arcade_bomb": {
       "name": "Bomba normale",
       "path": "assets/ui/items/arcade_bomb.svg"

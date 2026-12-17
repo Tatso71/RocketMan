@@ -141,10 +141,10 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.play()
 
 func cue(kind: String, t: float) -> void:
-	if kind == "collect":
+	if kind in ["collect","ingredient"]:
 		if t - last_chime < 0.056:
 			return
 		last_chime = t
-		play(kind,1.,-16)
+		play("collect",1.3 if kind=="ingredient" else 1.,-16)
 	elif kind != "chips":
 		play(kind,1.0, -13.0 if kind == "zap" else -7.0)

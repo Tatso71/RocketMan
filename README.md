@@ -82,7 +82,7 @@ The helmet holds 12 seconds of air in water or acid. Robbie warns you at 30%. At
 | Jump, then fly | Hold Space, land to refill | A |
 | Place a crystal cube | Hold Shift and left-click | Hold LT, aim with the right stick and press X |
 | Dash | Ctrl | RB |
-| Select a tool | Click a slot or press 1 ray, 2 normal bomb, 3 intake, 4 green bomb, 5 violet bomb | B |
+| Select a tool | Click a slot or press 1 ray, 2 normal bomb, 3 intake, 4 green bomb, 5 violet bomb, 6 overload bomb | B |
 | Cycle tools | B or right click | B |
 | Collect green or violet gas | Hold left click and track the moving cloud | Hold X, aim with the right stick |
 | Charge a throw and release, tap to drop | Hold left click | Hold X |
@@ -95,6 +95,8 @@ Select **Ordine armi** in the lab to reorder the cycle. Use up/down to select a 
 Use **B** to switch to **Aspiratore**. It draws natural gas directly into a carried sphere without spending charges. Its initial 2 m, 40° cone widens and reaches farther with upgrades. Stay back to skim the edge or move closer for a faster fill. You can hold the trigger safely as long as your body stays outside the cloud. The rising pitch and percentage track the fill level. Sporello protects you from natural gas and the filter slows contamination. The current can also draw in nearby gems and flying violet blobs.
 
 Normal bombs jostle nearby objects on impact. A detonation scatters diamonds and loose bubbles, stirs clouds and pushes wildlife and surviving blobs. The wave reaches one metre beyond the damage zone. Rock shields targets at the instant of detonation.
+
+**Collectible ingredients** are created by player actions and never placed by the map. Select **6** (or cycle with **B** within 10 m of a mushroom) and release the overload bomb while the electric arcs are visible. It uses the rechargeable normal magazine. When it lands, each mushroom that was discharging at release, within blast range and clear of rock, bursts into three floating fragments. Walk up to them or use the intake. The hatch banks ingredients separately for this expedition. Death loses only the ingredients still in transit. They do not occupy bubble slots, count as diamonds or have a recipe yet.
 
 The glass level and percentage show how much gas you captured. You can top up a partial sphere of the same colour even with all slots occupied. At 100%, release and press again to start another sphere if there is space. Excess stays in the cloud. The lab combines deposits across trips and charges **100% of one colour and 2 blue diamond equivalents** per gas bomb, keeping any remainder. Prepared gas bombs burst on landing. The four-second cloud stops at rock, cannot be collected and leaves the terrain intact. Violet gas calms Viridia’s puffing mushroom until three seconds after the cloud clears. On Ocra, three quartz spikes rise in sequence on the eastern terrace at 4 m depth. Wait for them to retract or fly over them. A wave costs one heart. In the western cave at 31 m depth, a lethal lava fall pulses for 1.35 seconds before pouring from the wall. Wait for the last drop to land, then cross during the 2.6-second pause. Nox has retractable underwater spikes that cost half a heart. See [playable encounters](docs/design/arcade.html#pericoli) and [four further proposals](docs/design/ocra-gas-e-pericoli.md).
 

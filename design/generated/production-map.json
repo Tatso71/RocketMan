@@ -230,6 +230,21 @@
 			"restore": 1.0
 		},
 		"icon": "assets/ui/items/blue_diamond.svg",
+		"ingredients": {
+			"action_only": true,
+			"bank_at_hatch": true,
+			"items": {
+				"cursed_fungus": "Pezzetti di funghi elettrici maledetti"
+			},
+			"overload": {
+				"count": 3,
+				"icon": "assets/ui/items/overload_bomb.svg",
+				"output": "cursed_fungus",
+				"output_icon": "assets/ui/items/cursed_fungus.svg",
+				"shared_magazine": true,
+				"source": "discharging_fungus"
+			}
+		},
 		"intake_cone_deg": [
 			40.0,
 			44.0,

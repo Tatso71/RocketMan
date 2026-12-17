@@ -302,6 +302,7 @@ func _finish_passage() -> void:
 	if entering:
 		var cargo := s.cargo_used()
 		var value := s.risk_value()
+		var ingredients := s.ingredient_count(s.pending_ingredients)
 		var washed := s.stain>0.
 		var before := s.hearts
 		s.dock()
@@ -310,6 +311,8 @@ func _finish_passage() -> void:
 		hud.page = "lab"
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
+		if ingredients:
+			hud.notice += ("   ·   " if hud.notice else "Al sicuro   ·   ")+("1 ingrediente" if ingredients==1 else "%d ingredienti"%ingredients)
 		if washed:
 			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
 		if s.hearts>before:
@@ -558,7 +561,7 @@ func _input(event: InputEvent) -> void:
 		board()
 	elif k == KEY_SPACE or b == JOY_BUTTON_A:
 		queued.jump = true
-	elif k>=KEY_1 and k<=KEY_5:
+	elif k>=KEY_1 and k<=KEY_6:
 		_change_mode(k-KEY_1)
 	elif k in [KEY_Z,KEY_X,KEY_C]:
 		_use_slot([KEY_Z,KEY_X,KEY_C].find(k))
@@ -688,9 +691,14 @@ func consume() -> void:
 					hud.toast += "   ·   Tieni premuto %s e segui la nube"%("X" if hud.pad else "il clic sinistro")
 				elif e.value==Rush.NORMAL:
 					hud.toast += "   ·   %s per farla esplodere"%("LB" if hud.pad else "Q")
-				elif e.value>=Rush.GAS:
+				elif e.value==Rush.OVERLOAD:
+					hud.toast = ""
+				elif Rush.is_gas_bomb(e.value):
 					hud.toast += "   ·   Nube all’atterraggio" if s.gas_ammo[e.value-Rush.GAS+1] else "   ·   Creala nel laboratorio"
-				hud.toast_time = 2.
+				hud.toast_time = 0. if hud.toast.is_empty() else 2.
+			"ingredient":
+				hud.toast = "%s   ×%d"%[Rush.INGREDIENTS[e.value],s.pending_ingredients[e.value]]
+				hud.toast_time = 1.65
 			"sample":
 				hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%("verde" if e.value==1 else "viola")
 				hud.toast_time = 2.4
@@ -783,7 +791,7 @@ func render_run(dt: float) -> void:
 		ring.visible = tool==Rush.RAY
 	hero.tip.visible = tool==Rush.RAY
 	for i in hero.launchers.size():
-		hero.launchers[i].visible = tool==(Rush.NORMAL if i==0 else Rush.GAS+i-1)
+		hero.launchers[i].visible = (tool in [Rush.NORMAL,Rush.OVERLOAD]) if i==0 else tool==Rush.GAS+i-1
 	hero.intake_open = move_toward(hero.intake_open,1. if s.intake.held and not s.intake.sealed else 0.,dt*6.5)
 	var span: float = .68+.38*hero.intake_open
 	hero.turbine.scale = Vector3(1.,span,span)
