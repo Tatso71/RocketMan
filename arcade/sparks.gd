@@ -633,6 +633,16 @@ func _capsules() -> void:
 	segment(bar-Vector2(36,0),bar+Vector2(36,0),Color("0b1934"),11.)
 	segment(bar-Vector2(34,0),bar+Vector2(-34+68*s.winding,0),tint,6.)
 
+func _draw_jetpack_pickup() -> void:
+	if not s.jetpack_pickup.is_finite():
+		return
+	var p := screen(s.jetpack_pickup)+Vector2(0,4.*sin(s.time*3.))
+	if not Rect2(-48,-48,1376,816).has_point(p):
+		return
+	halo(p,38.+3.*sin(s.time*4.),Color("55e4ff88"))
+	draw_texture_rect(preload("res://assets/ui/items/jetpack.svg"),Rect2(p-Vector2(23,23),Vector2(46,46)),false)
+	sparkle(p+Vector2(18,-16),4.,Color("bfffff"))
+
 func _draw_heart_bonus() -> void:
 	var bonus := s.heart_bonus
 	if bonus.is_empty():
@@ -729,6 +739,7 @@ func _draw() -> void:
 		else:
 			jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
 	_draw_heart_bonus()
+	_draw_jetpack_pickup()
 	for b: Vector2 in s.placed:
 		var p := screen(b)
 		var pulse := .5+.5*sin(s.time*8.0+b.x)

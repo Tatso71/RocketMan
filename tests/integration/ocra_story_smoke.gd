@@ -32,7 +32,7 @@ func run() -> void:
 	check(d.editor_toolbar.visible and d.scene_picker.text.begins_with("Cutscene ") and
 		d.scene_picker.get_popup().item_count==2 and
 		d.scene_picker.get_popup().get_item_text(0)=="Prologo" and
-		d.scene_picker.get_popup().get_item_text(1)=="Decollo da Ocra",
+		d.scene_picker.get_popup().get_item_text(1)=="Decollo dalla Luna",
 		"The editor picker lists both story scenes")
 	d._select_scene(&"ocra_takeoff")
 	var preview = d.clip
@@ -307,10 +307,18 @@ func run() -> void:
 	check(d.track==d.Track.GAME and d.game_root.get_child(0)==game and game.s.diamond_balance==13,
 		"Esc returns to the same expedition after opening the editor from the planet")
 	check(game.hud.tutorial!=null and game.s.world.practice_world,"The story lands on the compact tutorial map")
+	var previous_task: Array = game.hud.task_message.duplicate()
 	game.hud.tutorial.descended = true
+	game.hud.update_task_feedback(0.)
+	check(game.hud.showing_task_completion() and game.hud.robbie_message()==previous_task,
+		"The completed task remains visible with Robbie's celebration before the next instruction")
+	game.hud.update_task_feedback(game.hud.CELEBRATION_SECONDS)
+	check(not game.hud.showing_task_completion() and game.hud.robbie_message()!=previous_task,
+		"The next task appears when the celebration ends")
 	game.hud.tutorial.dug = true
 	game.hud.tutorial.built_ladder = true
-	game.hud.tutorial.reached_lower_gallery = true
+	game.hud.tutorial.ladder_ready = true
+	game.hud.tutorial.climbed_ladder = true
 	game.hud.tutorial.met_blob = true
 	game.hud.tutorial.hit_blob = true
 	game.hud.tutorial.threw_bomb = true

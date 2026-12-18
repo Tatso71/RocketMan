@@ -9,6 +9,15 @@ const COLLECTION := Rect2(945,17,316,93)
 const Advice = preload("res://arcade/robbie_advice.gd")
 const Tutorial = preload("res://arcade/ocra_tutorial.gd")
 var tutorial: Tutorial
+var tutorial_projection := preload("res://arcade/tutorial_projection.gd").new()
+var comms := preload("res://arcade/robbie_comms.gd").new()
+const CELEBRATION_SECONDS := 1.4
+const TASK_ENTER_SECONDS := .34
+const TASK_TRANSITION_SECONDS := CELEBRATION_SECONDS+TASK_ENTER_SECONDS
+var last_lesson := -1
+var task_message: Array = []
+var completed_task: Array = []
+var celebration_age := TASK_TRANSITION_SECONDS
 var ocra_departed := false
 var font := SystemFont.new()
 var heavy := SystemFont.new()
@@ -270,6 +279,9 @@ func _draw() -> void:
 	if not s:
 		return
 	super()
+	if tutorial:
+		var clear := not in_transit and not paused and not s.ended and advice.topic.is_empty() and tutorial.health_hint_until<=s.time and not showing_task_completion()
+		tutorial_projection.draw(self,s,tutorial,clear)
 	if in_transit:
 		if healing_progress>=0.:
 			_boarding_heal()
@@ -287,15 +299,16 @@ func _draw() -> void:
 	helmet(Vector2(54,50))
 	for i in Rush.MAX_HEARTS:
 		heart(Vector2(117+i*42,41),i)
-	for i in Rush.FUEL_BARS:
-		var r := Rect2(102+i*24,64,21,9)
-		box(r,3,Color("2e4862"))
-		var pct := clampf(Rush.FUEL_BARS*s.fuel-i,0,1)
-		if pct > 0.08:
-			r.size.x *= pct
-			box(r,minf(3,r.size.x*.4),YELLOW if s.jet_restarting else MINT)
-			if not s.thrust and pct<1.:
-				box(Rect2(r.end.x-2,r.position.y,2,r.size.y),1,Color.WHITE)
+	if s.jetpack_available:
+		for i in Rush.FUEL_BARS:
+			var r := Rect2(102+i*24,64,21,9)
+			box(r,3,Color("2e4862"))
+			var pct := clampf(Rush.FUEL_BARS*s.fuel-i,0,1)
+			if pct > 0.08:
+				r.size.x *= pct
+				box(r,minf(3,r.size.x*.4),YELLOW if s.jet_restarting else MINT)
+				if not s.thrust and pct<1.:
+					box(Rect2(r.end.x-2,r.position.y,2,r.size.y),1,Color.WHITE)
 	_collection()
 	if not s.ended and not paused:
 		guidance()
@@ -310,14 +323,13 @@ func _draw() -> void:
 			_stain_meter()
 		if s.oxygen<1. or s.submerged:
 			_air_meter()
-		var order := tutorial.health_instructions(s,pad) if tutorial else []
-		if tutorial and order.is_empty():
-			order = tutorial.instructions(s,pad)
-		if not advice.topic.is_empty():
-			var lines := advice.lines(s,pad)
-			_robbie_warning(lines[0],lines[1],lines[2])
-		elif not order.is_empty():
-			_robbie_warning(order[0],order[1],order[2])
+		var message := robbie_message()
+		if message.is_empty():
+			comms.dismiss()
+		else:
+			var completion := celebration_progress() if showing_task_completion() else -1.
+			var entrance := task_entrance() if tutorial and advice.topic.is_empty() else -1.
+			comms.draw(self,s,message,completion,entrance,tutorial!=null)
 		_tool_bar()
 		if not tutorial:
 			_belt_bar()
@@ -379,7 +391,12 @@ func _draw() -> void:
 		elif not s.placed.is_empty():
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
 		elif not started or hint_time<5:
-			hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
+			if not s.jetpack_available:
+				hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
+			elif tutorial:
+				hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
+			else:
+				hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
 		elif hint_time < 10:
 			var objective := "Riporta alla nave %d diamanti blu"%Tutorial.BLUE_GOAL if tutorial else "Porta a bordo 3 amici e %d diamanti blu"%Rush.GOAL
 			hint(objective,YELLOW)
@@ -421,32 +438,43 @@ func _air_meter() -> void:
 		box(Rect2(101,y-5,76*s.oxygen,10),minf(5.,38.*s.oxygen),tint)
 	title("%d%%"%maxi(1 if s.oxygen>0. else 0,roundi(s.oxygen*100)),Vector2(204,y),15,tint,0,false)
 
-func _robbie_warning(heading: String, first: String, second: String) -> void:
-	var bot := screen(s.buddy)
-	var hero := screen(s.pos)
-	var side := clampf((bot.x-hero.x)/80.,-1.,1.)
-	var p := bot+Vector2(68.*side,-95.)
-	var width := 276.
-	for line in [heading,first,second]:
-		width = maxf(width,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+26.)
-	var covers_hero := absf(p.x-hero.x)<width*.5+16. and absf(p.y-hero.y)<96.
-	var radio := tutorial!=null or s.buddy_single_file or not s.gas_cargo.is_empty() or s.world.solid(s.buddy) or not Rect2(width*.5+14,172,1252-width,415).has_point(p) or covers_hero
-	if radio:
-		p = Vector2(width*.5+20,269 if s.oxygen<1. and s.stain>0. else 215)
-	var bounds := Rect2(p-Vector2(width*.5,44),Vector2(width,88))
-	var paper := Color("fff7de")
-	box(bounds.grow(3),21,INK)
-	if not radio:
-		var tail := Vector2(bot.x,bounds.end.y)
-		fill_shape([tail+Vector2(-16,0),tail+Vector2(16,0),tail+Vector2(0,27)],INK)
-		fill_shape([tail+Vector2(-13,-3),tail+Vector2(13,-3),tail+Vector2(0,21)],paper)
-	box(bounds,18,paper)
-	var label := p-Vector2(76,44)
-	box(Rect2(label-Vector2(44,12),Vector2(88,24)),12,INK)
-	title("ROBBIE",label,14,MINT,0,false)
-	title(heading,p-Vector2(0,20),18,INK,0,false)
-	title(first,p+Vector2(0,2),16,INK,0,false)
-	title(second,p+Vector2(0,24),16,Color("075466"),0,false)
+func update_task_feedback(dt: float) -> void:
+	if not tutorial:
+		return
+	var current := tutorial.lesson(s)
+	if last_lesson>=0 and current>last_lesson and not task_message.is_empty():
+		completed_task = task_message.duplicate()
+		celebration_age = 0.
+	elif current<last_lesson:
+		celebration_age = TASK_TRANSITION_SECONDS
+	elif advice.topic.is_empty():
+		celebration_age = minf(TASK_TRANSITION_SECONDS,celebration_age+dt)
+	last_lesson = current
+	var health := tutorial.health_instructions(s,pad)
+	task_message = health if current==Tutorial.Lesson.DESCEND and not health.is_empty() else tutorial.instructions(s,pad)
+
+func celebration_progress() -> float:
+	return celebration_age/CELEBRATION_SECONDS if celebration_age<CELEBRATION_SECONDS else -1.
+
+func task_entrance() -> float:
+	if celebration_age>=CELEBRATION_SECONDS and celebration_age<TASK_TRANSITION_SECONDS:
+		return (celebration_age-CELEBRATION_SECONDS)/TASK_ENTER_SECONDS
+	return -1.
+
+func showing_task_completion() -> bool:
+	return celebration_progress()>=0. and not completed_task.is_empty() and advice.topic.is_empty()
+
+func robbie_message() -> Array:
+	if not s or in_transit or paused or s.ended:
+		return []
+	if not advice.topic.is_empty():
+		return advice.lines(s,pad)
+	if not tutorial:
+		return []
+	if showing_task_completion():
+		return completed_task
+	var health := tutorial.health_instructions(s,pad)
+	return tutorial.instructions(s,pad) if health.is_empty() else health
 
 func _wash_feedback() -> void:
 	var p := screen(s.pos)
@@ -815,8 +843,9 @@ func _training_ship() -> void:
 	title("ROBBIE  ·  NAVE",Vector2(640,163),20,MINT)
 	if tutorial.battery_charged:
 		title("Batteria cosmica ricaricata",Vector2(640,223),33,YELLOW)
+		comms.check_mark(self,Vector2(640,193),maxf(0.,celebration_progress()),13.)
 		title("Possiamo partire per Viridia.",Vector2(640,276),21,CREAM)
-		title("Dopo il decollo non potremo tornare su Ocra.",Vector2(640,311),18,CREAM,0,false)
+		title("Dopo il decollo non potremo tornare sulla Luna.",Vector2(640,311),18,CREAM,0,false)
 	else:
 		title("Ricarica cosmica",Vector2(640,223),33,YELLOW)
 		title("%d / %d diamanti blu a bordo"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(640,274),21,CREAM)
@@ -848,7 +877,8 @@ func menu() -> void:
 		return
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
-	title(s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper(),Vector2(640,141),19,MINT,0,false)
+	var location: String = "LUNA    /    CAMPO PROVA" if tutorial else s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper()
+	title(location,Vector2(640,141),19,MINT,0,false)
 	var caption := ("Squadra al completo!" if s.won else "Energia esaurita") if s.ended else "Pausa"
 	if page=="planets":
 		caption = "Scegli il pianeta"
@@ -868,7 +898,10 @@ func menu() -> void:
 		_album()
 		_gem_prices()
 		title("Saldo sulla nave     ·     %s"%Rush.Gems.amount(s.diamond_balance-s.risk_value()),Vector2(640,272),17,MINT,0,false)
-		title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
+		if s.jetpack_available:
+			title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
+		else:
+			title("Leva sinistra  ·  Muovi      A  ·  Salta" if pad else "WASD  ·  Muovi      Spazio  ·  Salta",Vector2(640,300),16,CREAM,0,false)
 		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "1–6  Seleziona     Clic  Usa     Q  Esplodi bombe normali",Vector2(640,322),16,CREAM,0,false)
 		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic  Cubo blu    •    B  Cambia",Vector2(640,343),16,MINT,0,false)
 	var options := labels()

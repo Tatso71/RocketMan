@@ -117,11 +117,11 @@ func _shadow(h, p: Vector2, r: float, ring: bool) -> void:
 			points.append(p+Vector2(cos(a)*1.44,sin(a)*.3).rotated(-.36)*r)
 		h.draw_polyline(points,Color("485987"),7.,true)
 
-func _planet(h, i: int, selected: bool) -> void:
+func _planet(h, i: int, selected: bool, training := false) -> void:
 	var p: Vector2 = centres[i]
 	var r: float = [71.,64.,71.][i]
 	var ink := Color("080f2b")
-	var c: Color = TINT[i]
+	var c: Color = Color("d6dedf") if training else TINT[i]
 	h.halo(p,r*2.35,Color(c,.35))
 	if selected:
 		h.stroke_arc(p,r+14.,0.,TAU,92,h.YELLOW,3.)
@@ -131,20 +131,24 @@ func _planet(h, i: int, selected: bool) -> void:
 		return
 	h.disc(p,r+5.,ink)
 	h.disc(p,r+2.,c.lightened(.37))
-	h.disc(p,r,[Color("bd452c"),Color("14606b"),Color("3645a3")][i])
+	h.disc(p,r,Color("828e9b") if training else [Color("bd452c"),Color("14606b"),Color("3645a3")][i])
 	# Curved bands clipped to the silhouette of each planet.
 	for line in range(-int(r)+1,int(r)):
 		var y := float(line)
 		var dx := sqrt(r*r-y*y)
 		var phase := y/r
-		var shade: Color = [Color("f57632"),Color("20b291"),Color("387de0")][i]
+		var shade: Color = Color("b9c3c4") if training else [Color("f57632"),Color("20b291"),Color("387de0")][i]
 		if sin(phase*11.+i*2.)>.34:
 			shade = shade.lightened(.14)
 		h.draw_line(p+Vector2(-dx,y),p+Vector2(dx*.74,y),shade,1.3)
 	for j in 8:
 		var a := j*2.4+i
 		var z := p+Vector2(cos(a)*.69,sin(a)*.63)*r*(.5+.45*absf(sin(a*2.)))
-		if i==0:
+		if training:
+			h.disc(z+Vector2(0,2),5.+j*.72,Color("d9d9cf"))
+			h.disc(z,5.+j*.72,Color("778592"))
+			h.disc(z+Vector2(0,2),3.+j*.72,Color("a9b0b3"))
+		elif i==0:
 			h.disc(z+Vector2(0,2),5.+j*.72,Color("ffb354"))
 			h.disc(z,5.+j*.72,Color("bd482b"))
 			h.disc(z+Vector2(0,2),3.+j*.72,Color("dc5c27"))
@@ -164,7 +168,7 @@ func _planet(h, i: int, selected: bool) -> void:
 		h.draw_polyline(ring,Color("aea8ff"),9.,true)
 		h.draw_polyline(ring,Color("faf4ff"),3.,true)
 	h.stroke_arc(p,r-5.,3.55,4.59,26,Color(1.,1.,1.,.72),4.)
-	h.title(PLANETS[i],p+Vector2(0,101),24,h.YELLOW if selected else h.CREAM,4)
+	h.title(Text.line("TRAINING_MOON") if training else PLANETS[i],p+Vector2(0,101),24,h.YELLOW if selected else h.CREAM,4)
 	if i==path.back():
 		h.box(Rect2(p-Vector2(42,14),Vector2(84,28)),14,ink)
 		h.title(Text.line("MAP_HERE"),p,13,h.MINT,0,false)
@@ -195,7 +199,7 @@ func _draw_atlas(h, destination: int, selected: int) -> void:
 	if destination>=0:
 		_route(h,start,destination)
 		for i in [start,destination]:
-			_planet(h,i,selected==i)
+			_planet(h,i,selected==i,i==start)
 	else:
 		for i in OUTER.size():
 			var p: Vector2 = OUTER[i]
@@ -221,7 +225,7 @@ func draw_departure(h, destination: int, selected: bool) -> void:
 	_draw_atlas(h,destination,destination if selected else -1)
 	_draw_battery(h)
 	h.title(Text.line("MAP_DEPARTURE"),Vector2(1065,278),25,h.CREAM)
-	h.title("%s  →  %s"%[PLANETS[start],PLANETS[destination]],Vector2(1065,340),25,TINT[destination])
+	h.title("%s  →  %s"%[Text.line("TRAINING_MOON"),PLANETS[destination]],Vector2(1065,340),25,TINT[destination])
 	h.title(Text.line("MAP_ROUTE_DISTANCE")%cost(destination),Vector2(1065,388),18,h.CREAM,0,false)
 	h.title(Text.line("MAP_ROUTE_SELECTED" if selected else "MAP_PICK"),Vector2(1065,472),18,h.MINT,0,false)
 

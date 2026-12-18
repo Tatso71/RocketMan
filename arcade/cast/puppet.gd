@@ -43,6 +43,9 @@ var clog := 0.
 var bubbles: Array[Node3D] = []
 var swimming := false
 var climbing := false
+var projecting := false
+var celebration := -1.
+var _eye_aperture := .46
 var _suit: Array[ShaderMaterial] = []
 var _stain := Vector4.ZERO
 var _flash: StandardMaterial3D
@@ -103,7 +106,15 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 			body.rotation.z = .073*hop - speed*.115
 		"robbie":
 			body.rotation.z -= speed*.2
-			head.scale.y = maxf(.09,minf(1.,(1.-cos(t*1.93+1.))*180.))
+			if celebration>=0.:
+				# Two turns around the local vertical axis, easing to a stop.
+				var turn := 1.-pow(1.-clampf(celebration,0.,1.),3.)
+				mirror.basis = Basis(Vector3.UP,TAU*2.*turn)*mirror.basis
+				body.position.y = 0.
+				body.rotation.z = 0.
+			var blink := clampf((1.-cos(t*1.93+1.))*180.,.09,1.)
+			_eye_aperture = lerpf(_eye_aperture,1. if projecting else .46,.28)
+			head.scale.y = _eye_aperture if projecting else _eye_aperture*blink
 			wings[0].rotation.z = sin(t*21.)*.28
 			wings[1].rotation.z = -sin(t*21.)*.28
 

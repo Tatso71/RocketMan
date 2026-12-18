@@ -25,11 +25,13 @@ const CEILING := 8
 const SHAFT := -6.5
 const PRACTICE_LEFT := -11
 const PRACTICE_RIGHT := 7
-const PRACTICE_WALL := Vector2(-3.5,-3.48)
-const PRACTICE_LADDER := Vector2(-1.5,-4.)
-const PRACTICE_BLOB := Vector2(1.95,-6.47)
-const PRACTICE_BRECCIA := Vector2(3.5,-6.45)
-const PRACTICE_BLUE := Vector2(4.65,-6.55)
+const PRACTICE_WALL := Vector2(-3.5,-6.48)
+const PRACTICE_DIG_CELLS := [Vector2i(-4,-7),Vector2i(-4,-6)]
+const PRACTICE_RUNG_CELLS := [Vector2i(-2,-7),Vector2i(-2,-6),Vector2i(-2,-5)]
+const PRACTICE_LADDER := Vector2(-1.5,-5.5)
+const PRACTICE_BLOB := Vector2(1.95,-3.47)
+const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
+const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
 const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
 const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
@@ -122,17 +124,13 @@ func _setup_practice() -> void:
 	site.nests.clear()
 	site.diamonds.clear()
 	site.lake = Rect2i(-200,-200,0,0)
-	site.heart = Vector2(4.82,-5.74)
+	site.heart = Vector2(4.82,-2.74)
 	for x in range(PRACTICE_LEFT,PRACTICE_RIGHT+1):
 		for y in range(-9,0):
 			cells[Vector2i(x,y)] = CORE if y==-9 else DIRT
 	for edge in [PRACTICE_LEFT,PRACTICE_RIGHT]:
 		for y in range(-8,CEILING):
 			cells[Vector2i(edge,y)] = CORE
-	for x in range(-8,-4):
-		for y in range(-4,-1):
-			cells.erase(Vector2i(x,y))
-	cells.erase(Vector2i(floori(SHAFT),-1))
 	for side in [-1,1]:
 		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
 			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
@@ -140,26 +138,37 @@ func _setup_practice() -> void:
 	liquid = Liquid.new(cells,[],[])
 
 func _cut_practice_gallery() -> void:
-	# Two dry chambers beneath the first gallery, joined by a one-cell shaft.
-	for x in range(-4,-1):
-		for y in range(-4,-1):
-			cells.erase(Vector2i(x,y))
-	for y in [-4,-3,-2]:
-		cells[Vector2i(-4,y)] = DIRT
-	for x in range(-2,6):
-		cells[Vector2i(x,-8)] = CORE
+	# The lower landing gallery leads to a higher gallery through a vertical shaft.
+	var air := {}
+	for y in range(-7,0):
+		air[Vector2i(floori(SHAFT),y)] = true
+	for x in range(-8,-4):
 		for y in range(-7,-4):
-			cells.erase(Vector2i(x,y))
-		cells[Vector2i(x,-4)] = CORE if x>=3 else DIRT
-	cells.erase(Vector2i(-2,-4))
-	cells.erase(Vector2i(-2,-5))
-	for y in range(-7,-4):
+			air[Vector2i(x,y)] = true
+	for x in [-3,-2]:
+		for y in range(-7,-4):
+			air[Vector2i(x,y)] = true
+	for y in range(-7,-1):
+		air[Vector2i(-2,y)] = true
+	for x in range(-1,6):
+		for y in range(-4,-1):
+			air[Vector2i(x,y)] = true
+	# Protect the perimeter of the route from vertical shortcuts.
+	for cell: Vector2i in air:
+		for direction: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var neighbor := cell+direction
+			if not air.has(neighbor) and cells.has(neighbor) and cells[neighbor]!=LANDING_PAD:
+				cells[neighbor] = CORE
+	for cell: Vector2i in air:
+		cells.erase(cell)
+	for cell: Vector2i in PRACTICE_DIG_CELLS:
+		cells[cell] = DIRT
+	for y in range(-4,-1):
 		cells[Vector2i(3,y)] = BRECCIA
-	# A surplus of ordinary blue pickups lets the player miss a few.
-	for point in [Vector2(-5.75,-3.55),Vector2(-5.05,-3.55),
-			Vector2(-3.14,-3.47),Vector2(-2.61,-3.47),Vector2(-1.8,-6.65),
-			Vector2(2.6,-6.65),Vector2(4.22,-6.62),PRACTICE_BLUE,
-			Vector2(5.2,-6.63),Vector2(5.5,-6.03)]:
+	for point in [Vector2(-5.75,-6.55),Vector2(-5.05,-6.55),
+			Vector2(-3.14,-6.47),Vector2(-2.61,-6.47),
+			Vector2(2.6,-3.65),Vector2(4.22,-3.62),PRACTICE_BLUE,
+			Vector2(5.2,-3.63),Vector2(5.5,-3.03)]:
 		site.diamonds.append(point)
 
 # Cut before distributing ore. A low opening on either side keeps the
@@ -295,7 +304,7 @@ func step_gas(dt: float) -> void:
 		pocket.step(dt)
 
 func fixed_ladder(c: Vector2i) -> bool:
-	return c.x == floori(SHAFT) and c.y>=-4 and c.y<0
+	return c.x == floori(SHAFT) and c.y>=(-7 if practice_world else -4) and c.y<0
 
 func rung(c: Vector2i) -> bool:
 	return fixed_ladder(c) or ladders.has(c)
@@ -335,6 +344,16 @@ func ladder_drop_plan(entry: Vector2i,limit: int) -> Array[Vector2i]:
 # Construction inside a gallery keeps the standard placement behavior.
 func extend_ladder(p: Vector2, limit := 1) -> int:
 	var c := Vector2i(p.floor())
+	if practice_world and c.x==-2 and c.y>=-7 and c.y<=-5:
+		var count := 0
+		for rung_cell: Vector2i in PRACTICE_RUNG_CELLS:
+			if not rung(rung_cell):
+				ladders[rung_cell] = true
+				count += 1
+				if limit>0 and count>=limit:
+					break
+		return count
+
 	if c.y>=0 and p.y<1.1:
 		c.y = -1
 	if not ladder_cell(c):

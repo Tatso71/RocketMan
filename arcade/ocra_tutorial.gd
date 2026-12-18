@@ -10,7 +10,9 @@ var built_ladder := false
 var met_blob := false
 var hit_blob := false
 var practice_blob_gone := false
-var reached_lower_gallery := false
+var ladder_ready := false
+var climb_started := false
+var climbed_ladder := false
 var threw_bomb := false
 var detonated := false
 var battery_charged := false
@@ -19,8 +21,23 @@ var boarded_hearts := 0.
 var restored_hearts := 0.
 
 func observe(s: Rush) -> void:
-	descended = descended or s.pos.y<-2.85
-	reached_lower_gallery = reached_lower_gallery or s.pos.y<-5.65
+	# Only the two cells forming the passage count, even if dug early.
+	dug = true
+	for cell: Vector2i in Map.PRACTICE_DIG_CELLS:
+		if s.world.cells.has(cell):
+			dug = false
+			break
+	descended = descended or s.pos.y<-5.65
+	var count := 0
+	for cell: Vector2i in Map.PRACTICE_RUNG_CELLS:
+		if s.world.rung(cell):
+			count += 1
+	built_ladder = count>0
+	ladder_ready = count==Map.PRACTICE_RUNG_CELLS.size()
+	if ladder_ready and s.climbing and s.vel.y>0.:
+		climb_started = true
+	if climb_started and s.pos.y-Rush.HALF.y>=-4.05:
+		climbed_ladder = true
 	if health_hint_until<0. and s.hearts<Rush.MAX_HEARTS:
 		health_hint_until = s.time+5.
 	for enemy in s.enemies:
@@ -30,8 +47,6 @@ func observe(s: Rush) -> void:
 
 func record(event: Dictionary) -> void:
 	match event.kind:
-		"impact": dug = true
-		"ladder": built_ladder = built_ladder or event.value>0
 		"practice_ray_hit":
 			met_blob = true
 			hit_blob = true
@@ -47,7 +62,7 @@ func record(event: Dictionary) -> void:
 func lesson(s: Rush) -> int:
 	if battery_charged:
 		return Lesson.DONE
-	var milestones := [descended,dug,built_ladder and reached_lower_gallery,met_blob,hit_blob,threw_bomb,detonated]
+	var milestones := [descended,dug,ladder_ready and climbed_ladder,met_blob,hit_blob,threw_bomb,detonated]
 	for i in milestones.size():
 		if not milestones[i]:
 			return i
@@ -87,13 +102,19 @@ func instructions(s: Rush,pad: bool) -> Array:
 		Lesson.DESCEND:
 			return ["Ci servono 8 diamanti blu.","Scendi nella galleria sotto la nave.","Leva in basso sulla scala." if pad else "Premi ↓ o S sulla scala."]
 		Lesson.DIG:
-			return ["Apri un passaggio.","Mira alla parete a destra.","Tieni premuto %s con il raggio."%fire]
+			var cleared := 0
+			for cell: Vector2i in Map.PRACTICE_DIG_CELLS:
+				if not s.world.cells.has(cell):
+					cleared += 1
+			return ["Apri il passaggio  ·  %d/2"%cleared,
+				"Scava i due blocchi segnati vicino al pozzo.",
+				"Tieni premuto %s con il raggio."%fire]
 		Lesson.LADDER:
-			if not built_ladder:
-				return ["Cala la scala nel pozzo.","Allineati all’apertura a destra.",
-					"Premi %s. Il tratto scivola fino in fondo."%ladder]
-			return ["Allunga la scala e scendi.","Premi ancora %s per calare altri pezzi."%ladder,
-				"Quando la scala ti raggiunge, premi ↓." if not pad else "Poi porta la leva in basso."]
+			if not ladder_ready:
+				return ["Costruisci la scala nel pozzo.","Posizionati sul fondo, a destra.",
+					"Premi %s per aggiungere i tratti."%ladder]
+			return ["Sali alla galleria superiore.","Usa %s sulla scala."%up,
+				"Alla cima spostati a destra."]
 		Lesson.BLOB:
 			return ["Occhio al Blob Rosso.","È più avanti, sulla destra.","Prendi la mira dal fondo della scala."]
 		Lesson.FIRE:
@@ -118,7 +139,11 @@ func instructions(s: Rush,pad: bool) -> Array:
 func target(s: Rush) -> Vector2:
 	match lesson(s):
 		Lesson.DESCEND, Lesson.DOCK: return Rush.START
-		Lesson.DIG: return Map.PRACTICE_WALL
+		Lesson.DIG:
+			for cell: Vector2i in Map.PRACTICE_DIG_CELLS:
+				if s.world.cells.has(cell):
+					return Vector2(cell)+Vector2(.5,.5)
+			return Map.PRACTICE_WALL
 		Lesson.LADDER: return Map.PRACTICE_LADDER
 		Lesson.BLOB, Lesson.FIRE:
 			for enemy in s.enemies:
@@ -126,6 +151,8 @@ func target(s: Rush) -> Vector2:
 					return enemy.p
 			return Map.PRACTICE_BLOB
 		Lesson.THROW: return Map.PRACTICE_BRECCIA
+		Lesson.DETONATE:
+			return s.placed[0] if not s.placed.is_empty() else Map.PRACTICE_BRECCIA
 		Lesson.BLUE:
 			var closest := INF
 			var point := Map.PRACTICE_BLUE
@@ -137,4 +164,22 @@ func target(s: Rush) -> Vector2:
 					closest = distance
 					point = gem.p
 			return point
+	return Vector2.INF
+
+
+func guide_station(s: Rush, current: int, target_point: Vector2) -> Vector2:
+	# Leave the shaft and the intended approach clear.
+	match current:
+		Lesson.DESCEND: return Vector2(Map.SHAFT-1.1,.5)
+		Lesson.DIG: return Vector2(-4.65,-5.5)
+		Lesson.LADDER: return Vector2(-1.5,-6.35)
+		Lesson.BLOB, Lesson.FIRE: return Vector2(-1.25,-3.3)
+		Lesson.THROW: return Vector2(1.6,-2.6)
+		Lesson.DETONATE:
+			if not s.placed.is_empty():
+				var direction := Vector2(-1,0) if s.pos.x<=target_point.x else Vector2.RIGHT
+				return target_point+direction*(s.bomb_radius()+.9)+Vector2(0,.6)
+			return Vector2.INF
+		Lesson.BLUE: return target_point+Vector2(-1,.65)
+		Lesson.DOCK: return Vector2(Map.SHAFT-1.,.5) if s.pos.y>-.6 else Vector2(Map.SHAFT,-5.5)
 	return Vector2.INF

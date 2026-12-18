@@ -2,6 +2,7 @@ extends CanvasLayer
 ## All animation is sampled from one clock, including the sky and ship.
 const Cabin = preload("res://arcade/vista/cabin.gd")
 const Text = preload("res://arcade/story/text.gd")
+const Comms = preload("res://arcade/robbie_comms.gd")
 const CONFIG := "user://prologue.cfg"
 const DEFAULT_CUT = preload("res://arcade/story/prologue_cut.tres")
 var settings_path := CONFIG
@@ -46,7 +47,7 @@ var departure_delay_field: SpinBox
 var departure_length_field: SpinBox
 var ship_caption := ""
 var ship_caption_speaker := 1
-const ROBBIE_TEXT_COLOR := Color("9eeeff")
+const ROBBIE_TEXT_COLOR := Comms.TEXT_COLOR
 const PILOT_TEXT_COLOR := Color("ffe6bd")
 var ship_caption_length := 4.
 var ship_caption_delay := 0.
@@ -128,6 +129,7 @@ func _ready() -> void:
 	var sky := ColorRect.new()
 	sky.size = SIZE
 	space.shader = preload("res://arcade/story/space.gdshader")
+	space.set_shader_parameter("training_planet",true)
 	sky.material = space
 	add_child(sky)
 	_build_ship()
@@ -148,13 +150,7 @@ func _ready() -> void:
 	_replay()
 
 func _caption(key: StringName, px: int, tracking: int, y: float, ink: Color, weight: int) -> Label:
-	var face := SystemFont.new()
-	face.font_names = PackedStringArray(["Avenir Next","Century Gothic","DejaVu Sans"])
-	face.font_weight = weight
-	var spaced := FontVariation.new()
-	spaced.base_font = face
-	spaced.spacing_glyph = tracking
-	spaced.variation_transform = Transform2D(Vector2(1.09,0),Vector2.DOWN,Vector2.ZERO)
+	var spaced := Comms.typeface(weight,tracking)
 	var label := Label.new()
 	label.text = Text.line(key).to_upper()
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

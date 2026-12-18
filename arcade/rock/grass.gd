@@ -16,7 +16,7 @@ func setup(s: Rush) -> void:
 	var world := s.world
 	var rng := RandomNumberGenerator.new()
 	for cell: Vector2i in world.cells:
-		if world.cells[cell] not in [Map.DIRT,Map.STONE] or world.cells.has(cell+ABOVE):
+		if world.practice_world or world.cells[cell] not in [Map.DIRT,Map.STONE] or world.cells.has(cell+ABOVE):
 			continue
 		rng.seed = hash(Vector3i(cell.x,cell.y,Map.SEEDS[world.planet]))
 		if rng.randf() > (.45 if cell.y==-1 else .19) or _reserved(s,cell):

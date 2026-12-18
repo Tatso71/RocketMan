@@ -193,6 +193,7 @@ func resume_game(skipped := false) -> void:
 	if not game_root.get_child_count():
 		var first = PLAY.instantiate()
 		first.training_requested = true
+		first.story_route = true
 		first.depart_ocra = _depart_ocra
 		if not skipped:
 			first.landing_left = first.LANDING_SECONDS

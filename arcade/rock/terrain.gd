@@ -21,6 +21,7 @@ var _vertices := PackedVector3Array()
 var _colors := PackedColorArray()
 var _rock_data := PackedVector2Array()
 var _planet := "Ocra"
+var _training := false
 var _spores := ShaderMaterial.new()
 var _glows: Array[Vector3] = []
 var _billboard := QuadMesh.new()
@@ -47,14 +48,16 @@ func sync_lightning(network: ElectricFungi) -> void:
 	if count>0:
 		_material.set_shader_parameter("live_caps",_emitters)
 
-func setup(cells: Dictionary, planet := "Ocra") -> void:
+func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
 	_planet = planet
+	_training = training
 	if planet!="Ocra":
 		_spores.shader = preload("res://arcade/rock/spores.gdshader")
 		_spores.set_shader_parameter("nox",planet=="Nox")
 	_cells = cells
 	_material.shader = preload("res://arcade/rock/sandstone.gdshader")
 	_material.set_shader_parameter("map_origin", Vector2(MASK_ORIGIN))
+	_material.set_shader_parameter("training",training)
 	_material.set_shader_parameter("night",planet!="Ocra")
 	_material.set_shader_parameter("nox",planet=="Nox")
 	_mask.fill(Color(0.,0.,0.,0.))
@@ -96,6 +99,8 @@ func _stamp(pos: Vector2i) -> void:
 
 
 func _garden(pos: Vector2i) -> bool:
+	if _training:
+		return false
 	for vault: Rect2i in ElectricFungi.VAULTS[_planet]:
 		if vault.has_point(pos+Vector2i.DOWN):
 			return false
@@ -345,6 +350,17 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = Color("8297ae" if _planet=="Ocra" else "5c779b")
 	elif kind==Map.BRECCIA:
 		body = Color("75302b" if _planet=="Ocra" else "512439")
+	if _training:
+		if wall:
+			body = Color("454e60").lerp(Color("616875"),_rng.randf())
+		elif kind==Map.CORE:
+			body = Color("242f3c")
+		elif kind==Map.STONE:
+			body = Color("848d96")
+		elif kind==Map.BRECCIA:
+			body = Color("a1816e")
+		else:
+			body = Color("b0b0aa").lerp(Color("d4d0c3"),_rng.randf())
 	var top := not wall and not _cells.has(pos + Vector2i.DOWN)
 	var length := _rng.randf_range(0.27,0.45)
 	var rim := PackedVector3Array()
@@ -378,6 +394,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 			tint = Color("eb853f").lerp(Color("8481df"),depth)
 			if _planet!="Ocra":
 				tint = Color("8062c7" if _planet=="Nox" else "339dbe")
+			if _training:
+				tint = Color("d9d8ca")
 		_quad(rim[i],rim[j],face[j],face[i],tint)
 		_tri(face[i],face[j],peak,body*_rng.randf_range(0.96,1.04))
 		if not wall:
@@ -394,6 +412,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 			_rock_data[vertex] = tag
 	# Thin glints and tapered hairline fractures follow individual planes.
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
+	if _training:
+		highlight = Color("dddcd2")
 	if _planet!="Ocra":
 		highlight = Color("bcacff" if _planet=="Nox" else "92f4ff")
 	var lip := face[4].lerp(face[5],_rng.randf_range(.27,.94))
@@ -424,6 +444,8 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 	var tangent := Vector3(axis.y,-axis.x,0.)
 	var p := Vector3(pos.x+.5,pos.y+.5,-2.77) + axis*.45
 	var color := Color("573053").lerp(Color("273362"),depth)
+	if _training:
+		color = Color("555d6c")
 	if _planet!="Ocra":
 		color = Color("201747" if _planet=="Nox" else "102148")
 	for j in 2:

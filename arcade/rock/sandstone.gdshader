@@ -7,6 +7,7 @@ uniform sampler2D deposits : filter_linear, repeat_disable;
 uniform vec2 map_origin;
 uniform bool night;
 uniform bool nox;
+uniform bool training;
 uniform int live_count = 0;
 uniform vec3 live_caps[16];
 varying vec3 p;
@@ -130,7 +131,11 @@ void fragment() {
 			color += vec3(.24,.35,.55)*(sheen*.66+rim*1.45);
 			color += vec3(.38,.51,.73)*(1.-smoothstep(.0,.034,abs(reflection-.72)));
 		}
-		color *= 0.72+coarse*.12+grit*.17+dust*.17+band*.10;
+		if (training) {
+			color *= .91+coarse*.10+grit*.07;
+		} else {
+			color *= 0.72+coarse*.12+grit*.17+dust*.17+band*.10;
+		}
 		float glow = max(0.0,sun-0.64);
 		color *= 0.67 + sun * 0.5;
 		if (p.z < -1.) {
@@ -140,10 +145,12 @@ void fragment() {
 			float wall = texture(deposits,uv+vec2(0.46,0.)*step_uv).r
 					+ texture(deposits,uv-vec2(0.46,0.)*step_uv).r;
 			if (p.z < -2.95) {
-				color = color*.56 + (night ? vec3(.009,.015,.04) : vec3(.086,.054,.084));
+				color = color*.56 + (training ? vec3(.045,.054,.067) : (night ? vec3(.009,.015,.04) : vec3(.086,.054,.084)));
 				color *= 1.02 - 0.47*roof - 0.29*floor_ao - 0.21*wall;
-				color += vec3(.022,.005,.051)*sin(p.x*1.86 + p.y*.9);
-				color += floor_ao * (night ? vec3(.01,.042,.08) : vec3(.17,.063,.022));
+				if (!training) {
+					color += vec3(.022,.005,.051)*sin(p.x*1.86 + p.y*.9);
+					color += floor_ao * (night ? vec3(.01,.042,.08) : vec3(.17,.063,.022));
+				}
 			}
 			vec3 bloom = mix(vec3(0.,.38,.55),vec3(.39,.12,.43),smoothstep(8.,13.,-p.y));
 			if (night) {
@@ -151,7 +158,9 @@ void fragment() {
 				garden = .6*garden+.44*texture(deposits,uv-vec2(0.,1.4)*step_uv).a;
 				garden *= .82+.18*sin(TIME*2.7+.97*p.x);
 			}
-			color += bloom * (garden+.04) * (.8+.36*sun);
+			if (!training) {
+				color += bloom * (garden+.04) * (.8+.36*sun);
+			}
 			color += halo*.44;
 			ALBEDO = color * 0.35;
 		} else {
@@ -160,6 +169,7 @@ void fragment() {
 				tint = nox ? vec3(.48,.36,.91) : vec3(.12,.67,1.);
 				color += texture(deposits,uv+vec2(0.,.17)*step_uv).a*tint*.16;
 			}
+			if (training) { tint = vec3(.83,.88,.95)*.32; }
 			color += tint * glow * max(color.r,color.b)*0.68;
 			color += tint * max(0.,dust+grit-1.6)*.52;
 			color += halo * 0.22;

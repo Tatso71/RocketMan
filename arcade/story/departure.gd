@@ -31,6 +31,7 @@ func _ready() -> void:
 	sky.size = SIZE
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	space.shader = preload("res://arcade/story/space.gdshader")
+	space.set_shader_parameter("training_planet",true)
 	space.set_shader_parameter("cue",-12.)
 	space.set_shader_parameter("portal_cue",-12.)
 	sky.material = space

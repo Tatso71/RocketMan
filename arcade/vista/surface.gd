@@ -14,24 +14,31 @@ var cabin := Cabin.new()
 
 
 var _planet := "Ocra"
+var _training := false
 
-func setup(planet := "Ocra") -> void:
+func setup(planet := "Ocra",training := false) -> void:
 	_planet = planet
+	_training = training
 	_rng.seed = 7331482
 	var window := QuadMesh.new()
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
-	if planet!="Ocra":
+	if training:
+		_atmosphere.shader = preload("res://arcade/vista/training_sky.gdshader")
+	elif planet!="Ocra":
 		_atmosphere.shader = preload("res://arcade/vista/night.gdshader")
 		_atmosphere.set_shader_parameter("nox",planet=="Nox")
 	_sky.mesh = window
 	_sky.material_override = _atmosphere
 	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_sky)
-	_canyon()
-	if planet=="Ocra":
-		_scrub()
-	cabin.build(self)
+	if training:
+		_training_hills()
+	else:
+		_canyon()
+		if planet=="Ocra":
+			_scrub()
+	cabin.build(self,true,training)
 	follow(Vector2.ZERO,0)
 
 
@@ -39,7 +46,7 @@ func follow(camera_center: Vector2, t: float) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
 	_atmosphere.set_shader_parameter("clock",t)
-	if _planet=="Ocra":
+	if _planet=="Ocra" and not _training:
 		_wind.set_shader_parameter("clock",t)
 	_layers[0].position.x = x*0.87
 	_layers[1].position.x = x*0.73
@@ -54,6 +61,30 @@ func _formation(g: Facets,label: String,haze: float) -> MeshInstance3D:
 	material.set_shader_parameter("night",_planet!="Ocra")
 	material.set_shader_parameter("nox",_planet=="Nox")
 	return g.finish(self,label,material)
+
+
+func _training_hills() -> void:
+	# Quiet, broad horizons and a sparse field of stone among the landing pad.
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for layer in 3:
+		var g := Facets.new()
+		g.shade = .28+.1*layer
+		var tint: Color = [Color("adbac5"),Color("899daa"),Color("adb1b0")][layer]
+		for i in range(-8,9):
+			var x := i*4.4+_rng.randf_range(-.8,.8)
+			var radius := _rng.randf_range(3.,5.)
+			var height := _rng.randf_range(.42,1.24)*(1.3-.34*layer)
+			g.orb(Vector3(x,-.25,-28.+layer*8.),Vector3(radius,height,2.4),tint,9)
+		if layer==2:
+			for i in 32:
+				var x := _rng.randf_range(-35.,35.)
+				var radius := _rng.randf_range(.09,.42)
+				g.orb(Vector3(x,.015,-5.),Vector3(radius,radius*.48,radius*.65),Color("8b939c"),6)
+		_layers.append(g.finish(self,"Training hills %d"%layer,material))
 
 
 func _canyon() -> void:

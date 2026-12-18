@@ -9,6 +9,7 @@ uniform float pitch;
 uniform vec3 sun_direction;
 uniform float focal = 1.302545;
 uniform float ocra_range = 22000.;
+uniform bool training_planet = false;
 
 
 float hash(vec2 p) {
@@ -66,6 +67,63 @@ vec3 sky(vec2 p) {
 	return col;
 }
 
+// Impact relief is sampled on the sphere and differentiated in two tangent
+// directions. The crater walls therefore respond to the same sun as the hull.
+const vec3 CRATERS[16] = {
+	vec3(.55,.22,.17), vec3(.90,-.43,.145), vec3(.21,-.37,.11),
+	vec3(-.25,.48,.20), vec3(.48,.65,.085), vec3(.81,.17,.052),
+	vec3(.36,.03,.063), vec3(1.32,.42,.125), vec3(-.68,-.10,.16),
+	vec3(-.99,.53,.105), vec3(.14,.81,.062), vec3(.65,-.67,.074),
+	vec3(1.09,-.13,.052), vec3(.39,-.55,.041), vec3(-.10,.08,.113),
+	vec3(-.68,-.65,.115)
+};
+
+float lunar_height(vec3 point) {
+	float h = 0.;
+	for (int i=0;i<16;i++) {
+		vec3 crater = CRATERS[i];
+		vec3 center = vec3(sin(crater.x)*cos(crater.y),sin(crater.y),cos(crater.x)*cos(crater.y));
+		float r = length(point-center)/crater.z;
+		if (r<1.38) {
+			float variation = noise(point.xy*22.+float(i)*7.);
+			r *= .982+.038*variation;
+			float bowl = -.125*(1.-smoothstep(.20,.94,r));
+			float rim = (r-.94)/.14;
+			float ejecta = .012*(1.-smoothstep(1.01,1.35,r));
+			h += crater.z*(bowl+.034*exp(-rim*rim)+ejecta);
+		}
+	}
+	return h;
+}
+
+vec3 rotate_lunar(vec3 point,float angle) {
+	float c = cos(angle);
+	float s = sin(angle);
+	return vec3(c*point.x+s*point.z,point.y,-s*point.x+c*point.z);
+}
+
+vec3 training_surface(vec3 n, float t, vec3 sun) {
+	float spin = 6.283185*t/86400.;
+	vec3 point = rotate_lunar(normalize(n),spin);
+	vec3 light_dir = rotate_lunar(sun,spin);
+	vec3 right = normalize(cross(abs(point.y)<.98 ? vec3(0.,1.,0.) : vec3(1.,0.,0.),point));
+	vec3 up = cross(point,right);
+	float h = lunar_height(point);
+	float e = .0015;
+	float dx = (lunar_height(normalize(point+right*e))-h)/e;
+	float dy = (lunar_height(normalize(point+up*e))-h)/e;
+	vec3 normal = normalize(point-right*dx-up*dy);
+	float horizon = smoothstep(-.025,.045,dot(point,light_dir));
+	float direct = max(0.,dot(normal,light_dir))*horizon;
+	vec2 uv = vec2(atan(point.x,point.z),asin(clamp(point.y,-1.,1.)));
+	float mare = dust(uv*4.6);
+	vec3 gray = mix(vec3(.43,.47,.51),vec3(.83,.82,.77),smoothstep(.27,.71,mare));
+	float grit = noise(uv*96.);
+	gray *= .92+.13*grit;
+	float ambient = clamp(1.+h*6.,.76,1.);
+	return gray*(pow(direct,.73)*1.21+.035*ambient)+vec3(.014,.02,.031);
+}
+
 vec3 planet(vec3 bg,vec2 v,float radius,float t,vec3 sun) {
 	vec2 p=v/radius;
 	float r=length(p);
@@ -73,6 +131,9 @@ vec3 planet(vec3 bg,vec2 v,float radius,float t,vec3 sun) {
 	float light=dot(n,sun);
 	float lit=smoothstep(-.35,.8,light);
 	vec3 atm=mix(vec3(.035,.25,.67),vec3(.56,.92,1.),lit);
+	if (training_planet) {
+		atm = mix(vec3(.09,.15,.23),vec3(.56,.72,.81),lit)*.64;
+	}
 	bg+=atm*exp(-abs(r-1.)*20.)*(.09+.75*lit);
 	if(r<1.002) {
 		vec2 uv=vec2(atan(n.x,max(.0001,n.z)),asin(clamp(n.y,-1.,1.)));
@@ -90,6 +151,9 @@ vec3 planet(vec3 bg,vec2 v,float radius,float t,vec3 sun) {
 		body+=atm*pow(1.-n.z,3.)*(.23+lit);
 		body+=vec3(.18,.36,.63)*lit*pow(1.-n.z,1.24);
 		body+=vec3(1.,.78,.53)*exp(-abs(r-1.)*110.)*lit;
+		if (training_planet) {
+			body = training_surface(n,t,sun)+atm*pow(1.-n.z,2.)*.46;
+		}
 		bg=mix(bg,body,1.-smoothstep(.997,1.002,r));
 	}
 	return bg;

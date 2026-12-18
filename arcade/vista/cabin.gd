@@ -28,7 +28,7 @@ var _shell_material: ShaderMaterial
 var _fittings_material: ShaderMaterial
 
 
-func build(host: Node3D, grounded := true) -> void:
+func build(host: Node3D, grounded := true, training := false) -> void:
 	lander.name = "Single deck lander"
 	lander.position = SHIP
 	host.add_child(lander)
@@ -62,7 +62,7 @@ func build(host: Node3D, grounded := true) -> void:
 		return
 	# The ladder and its lamp belong to the shaft, independent of the suspension.
 	_host = host
-	_ladder()
+	_ladder(7 if training else 4)
 	var rail_material := material.duplicate() as ShaderMaterial
 	rail_material.set_shader_parameter("center",SHIP)
 	g.finish(host,"Boarding ladder",rail_material)
@@ -283,13 +283,13 @@ func _build_porthole() -> void:
 	porthole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hatch.add_child(porthole)
 
-func _ladder() -> void:
+func _ladder(depth: int) -> void:
 	g.origin = Vector3(Map.SHAFT,0,-0.85)
 	for s in [-1,1]:
-		g.tube(Vector3(s*0.354,-4.0,0),Vector3(s*0.354,0.211,0),0.046,0.046,WARM)
-		for j in 5:
+		g.tube(Vector3(s*0.354,-float(depth),0),Vector3(s*0.354,0.211,0),0.046,0.046,WARM)
+		for j in depth+1:
 			g.box(0.357*s,-j*0.982,0.02,0.126,0.125,0.118,IRON)
-	for i in 13:
+	for i in depth*3+1:
 		var y := (.5-i)*Map.RUNG
 		g.tube(Vector3(-0.364,y,0.023),Vector3(0.364,y,0.023),0.035,0.035,WARM)
 	# Caged lamp attached to the rail, clear of the actual climbing path.

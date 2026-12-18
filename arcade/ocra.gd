@@ -19,6 +19,8 @@ const PASSAGE_SECONDS := 1.36
 const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
 var destination := "Ocra"
 var training_requested := false
+var story_route := false
+var jetpack_discovery := false
 var ocra_departed := false
 var depart_ocra: Callable
 var s: Rush
@@ -54,6 +56,7 @@ var active := true
 var album_loaded := false
 var album_retry_at := 0.
 var input_disabled := false
+var tutorial_pilot := preload("res://arcade/tutorial_pilot.gd").new()
 var entering := false
 const LANDING_SECONDS := 2.2
 var landing_left := 0.
@@ -63,9 +66,11 @@ var passenger_starts: Array[Vector2] = []
 func _ready() -> void:
 	hud.ocra_departed = ocra_departed
 	var training := training_requested and destination=="Ocra"
-	s = Rush.new(destination,randi(),randi(),training)
+	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery)
 	if training:
 		hud.tutorial = hud.Tutorial.new()
+		s.tutorial_guiding = true
+		hud.tutorial_projection.pilot = tutorial_pilot
 	old_aa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)
@@ -93,9 +98,9 @@ func _ready() -> void:
 	lamp.omni_range = 5.2
 	lamp.light_energy = 2.7
 	add_child(vista)
-	vista.setup(destination)
+	vista.setup(destination,training)
 	add_child(terrain)
-	terrain.setup(s.world.cells,destination)
+	terrain.setup(s.world.cells,destination,training)
 	add_child(grass)
 	grass.setup(s)
 	add_child(springs)
@@ -118,6 +123,13 @@ func _ready() -> void:
 	hero.add_child(shock)
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
 	buddy = actor("robbie")
+	var portrait := preload("res://arcade/cast/portrait.gd").new()
+	hud.add_child(portrait)
+	var model = cast.make("robbie")
+	model.body.rotation = Vector3.ZERO
+	model.head.scale.y = 1.
+	portrait.portrait_ready.connect(func(texture: Texture2D): hud.comms.portraits[&"ROBBIE"] = texture)
+	portrait.setup(model)
 	for f in s.friends:
 		pets.append(actor(f.kind))
 	for i in s.blobs.slot_count:
@@ -528,6 +540,8 @@ func restart(planet := destination) -> void:
 	next.depart_ocra = depart_ocra
 	next.ocra_departed = ocra_departed or (hud.tutorial!=null and planet!="Ocra")
 	next.training_requested = training_requested and not next.ocra_departed
+	next.story_route = story_route or training_requested
+	next.jetpack_discovery = next.story_route and planet=="Viridia" and (destination!=planet or not s.jetpack_available)
 	if hud.tutorial and planet!="Ocra":
 		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
@@ -755,6 +769,11 @@ func _change_mode(index := -1) -> void:
 	hud.started = true
 
 func _process(dt: float) -> void:
+	if active and not input_disabled and hud.paused and hud.page=="training_ship" and hud.celebration_progress()>=0.:
+		hud.update_task_feedback(dt)
+		buddy.celebration = hud.celebration_progress()
+		buddy.pose(s.time+hud.celebration_age,Vector2.ZERO,s.facing,false,false,s.aim,0.,0.,0.)
+		hud.queue_redraw()
 	if not active or hud.paused or s.ended or input_disabled:
 		return
 	if not album_loaded:
@@ -814,6 +833,9 @@ func consume() -> void:
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.
+			"jetpack_found":
+				hud.toast = "Jetpack recuperato! Tieni premuto %s per volare."%("A" if hud.pad else "Spazio")
+				hud.toast_time = 3.5
 			"ladder_drop":
 				hud.toast = "Sto calando la scala…"
 				hud.toast_time = .65
@@ -918,7 +940,6 @@ func render_run(dt: float) -> void:
 	set_position_xy(buddy,s.buddy)
 	buddy.visible = not s.world.solid(s.buddy)
 	buddy.position.z = -1.02 if s.buddy_single_file or s.buddy.distance_to(s.pos)<1.02 else .2
-	buddy.pose(s.time,s.vel,s.facing,false,false,s.aim,0,0,0)
 	for i in pets.size():
 		var f := s.friends[i]
 		var pet := pets[i]
@@ -945,6 +966,19 @@ func render_run(dt: float) -> void:
 		if hud.tutorial:
 			hud.tutorial.observe(s)
 		hud.advice.update(s,dt)
+	hud.update_task_feedback(dt)
+	if hud.tutorial and not hud.in_transit and not hud.paused and not s.ended:
+		if not hud.showing_task_completion():
+			var lesson: int = hud.tutorial.lesson(s)
+			var guide_target: Vector2 = hud.tutorial.target(s)
+			var preferred: Vector2 = hud.tutorial.guide_station(s,lesson,guide_target)
+			var flight_target: Vector2 = Map.PRACTICE_BLOB if lesson in [hud.Tutorial.Lesson.BLOB,hud.Tutorial.Lesson.FIRE] else guide_target
+			tutorial_pilot.step(s,lesson,flight_target,preferred,dt)
+		else:
+			tutorial_pilot.reset()
+	buddy.celebration = hud.celebration_progress() if hud.showing_task_completion() else -1.
+	buddy.projecting = not hud.robbie_message().is_empty()
+	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial else s.facing,false,false,s.aim,0,0,0)
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)

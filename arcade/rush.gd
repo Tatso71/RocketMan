@@ -89,6 +89,7 @@ var buddy := START + Vector2(-1.65,.46)
 const BUDDY_HALF := Vector2(.24,.23)
 var buddy_ladder_direction := -1.
 var buddy_single_file := false
+var tutorial_guiding := false
 var facing := 1.0
 var aim := Vector2.RIGHT
 var grounded := true
@@ -179,11 +180,17 @@ var thief := Blobs.Thief.new()
 var popped := 0
 var gem_counts := {}
 var practice_enabled := false
+var jetpack_available := true
+var jetpack_pickup := Vector2.INF
+const VIRIDIA_JETPACK := Vector2(-1.5,.65)
 
-func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
+	jetpack_available = not practice_enabled and not discover_jetpack
+	if discover_jetpack and not practice_enabled:
+		jetpack_pickup = VIRIDIA_JETPACK
 	if practice_enabled:
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled)
@@ -564,7 +571,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 				facing = signf(aim.x)
 		else:
 			aim = Vector2(facing,0)
-		if dash and boost_wait <= 0:
+		if dash and boost_wait <= 0 and not practice_enabled:
 			climbing = false
 			boost_dir = aim
 			boost = 0.155
@@ -621,10 +628,15 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		facing = signf(vel.x)
 	grounded = landed
 	_refill_jetpack(dt,hold_jump)
+	if jetpack_pickup.is_finite() and pos.distance_to(jetpack_pickup)<.9:
+		jetpack_available = true
+		emit("jetpack_found",jetpack_pickup)
+		jetpack_pickup = Vector2.INF
 	# Companions and carried samples swing back without detaching from the suit.
 	sway_speed -= (sway*176.+sway_speed*12.)*dt
 	sway += sway_speed*dt
-	_follow_buddy(dt)
+	if not tutorial_guiding:
+		_follow_buddy(dt)
 	update_bombs(dt)
 	var drawing := mode==SUCTION and fire and not swimming and boost<=0. and not dash and not cube_target.is_finite()
 	intake.step(self,dt,drawing)
@@ -868,7 +880,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 			vel.y = remaining/dt
 	elif at_ladder_top() and not down and absf(vel.y)<.01:
 		vel.y = 0.0
-	elif hold_jump and not grounded and not jet_restarting and fuel>0.:
+	elif hold_jump and jetpack_available and not grounded and not jet_restarting and fuel>0.:
 		thrust = true
 		fuel = maxf(0,fuel - dt * (1.0+0.65*stain) / (3.15 if squad.has("echofin") else 2.25))
 		# Clogging slows the climb but keeps full braking during a fall.
