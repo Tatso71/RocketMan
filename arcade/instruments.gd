@@ -19,6 +19,7 @@ var task_message: Array = []
 var completed_task: Array = []
 var celebration_age := TASK_TRANSITION_SECONDS
 var ocra_departed := false
+var chart_from_pause := false
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
@@ -725,7 +726,7 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 		title(label,p+Vector2(0,39 if dir.y<.85 else -36),15,CREAM,4,false)
 
 func destinations() -> Array:
-	return [s.world.planet] if ocra_departed else Rush.Burrow.SITES.keys()
+	return [s.world.planet] if ocra_departed else Rush.Burrow.FREE_SITES
 
 func labels() -> Array:
 	if page=="expedition_ship":
@@ -750,13 +751,14 @@ func labels() -> Array:
 		options.append(chart.Text.line("MAP_OPEN"))
 		return options
 	if tutorial or s.expedition_enabled:
-		return ["Riparti dalla nave","Ricomincia","Campagna classica"] if s.ended else [
-			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Campagna classica"]
+		return ["Riparti dalla nave","Ricomincia","Campagna classica","Torna alla carta stellare"] if s.ended else [
+			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Campagna classica","Torna alla carta stellare"]
 	if s.ended:
 		var options := ["Rigioca","Cambia pianeta","Campagna classica"]
 		options.push_front("Continua a esplorare" if s.won else "Riparti dalla nave")
+		options.append("Torna alla carta stellare")
 		return options
-	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica"]
+	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica","Torna alla carta stellare"]
 
 func button(index: int) -> Rect2:
 	if page=="chart":
@@ -767,6 +769,8 @@ func button(index: int) -> Rect2:
 		return Lab.button(index)
 	if page=="order":
 		return Rect2(417,581,446,46) if index==0 else Rect2(365,170+(index-1)*66,550,54)
+	if labels().size()>5:
+		return Rect2(431,355+index*37,418,33)
 	return Rect2(431,355+index*44,418,38)
 
 func _order_menu() -> void:
@@ -851,7 +855,7 @@ func _training_ship() -> void:
 		title("Batteria cosmica ricaricata",Vector2(640,223),33,YELLOW)
 		comms.check_mark(self,Vector2(640,193),maxf(0.,celebration_progress()),13.)
 		title("Possiamo partire per Ocra.",Vector2(640,276),21,CREAM)
-		title("Dopo il decollo non potremo tornare sulla Luna.",Vector2(640,311),18,CREAM,0,false)
+		title("Troppo caldo per un secondo atterraggio.",Vector2(640,311),18,CREAM,0,false)
 	else:
 		title("Ricarica cosmica",Vector2(640,223),33,YELLOW)
 		title("%d / %d diamanti blu a bordo"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(640,274),21,CREAM)
@@ -882,7 +886,7 @@ func menu() -> void:
 		_training_ship()
 		return
 	if page=="chart":
-		chart.draw(self)
+		chart.draw(self,true)
 		return
 	if page=="belt":
 		Lab.draw_belt(self)
@@ -895,7 +899,7 @@ func menu() -> void:
 		return
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
-	var location: String = "LUNA    /    CAMPO PROVA" if tutorial else s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper()
+	var location: String = "CENERE    /    PIANETA MORTO" if tutorial else s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper()
 	title(location,Vector2(640,141),19,MINT,0,false)
 	var caption := ("Squadra al completo!" if s.won else "Energia esaurita") if s.ended else "Pausa"
 	if page=="planets":

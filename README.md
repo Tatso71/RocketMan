@@ -1,8 +1,10 @@
 # RocketMan
 
+Prima di aprire Godot, inizializza Git LFS nel repository e scarica le risorse con `git lfs install --local` e `git lfs pull`. Per avviare il gioco con controllo automatico delle immagini usa `sh tools/godot.sh`. Per aprire l’editor usa `sh tools/godot.sh --editor`. Se Godot non è nel percorso, imposta `GODOT_BIN` sul suo eseguibile.
+
 ## RocketMan arcade · Tempesta elettrica
 
-F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads to the Moon, where Robbie guides the first training expedition. Space, Esc, Enter or A/Start on the controller skip the prologue. After charging the battery on the Moon, choose **Decolla dalla Luna** aboard the ship. The ascent opens the stellar map. Select and confirm Ocra to travel there. Its large story map uses the level-one ray, normal grenades and ladders without jetpack or gas collector. Return with 50 blue diamonds to recharge. Esc during the ascent opens the map immediately. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the sandbox lander. The captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
+F5 starts the [story director](arcade/story/director.tscn). The skippable deep-space opening leads to Cenere, where Robbie guides the first training expedition. Space, Esc, Enter or A/Start on the controller skip the prologue. After charging the battery on Cenere, choose **Decolla da Cenere** aboard the ship. The ascent opens the stellar map. Select and confirm Ocra to travel there. Its large story map uses the level-one ray, normal grenades and ladders without jetpack or gas collector. Return with 50 blue diamonds to recharge. Esc during the ascent opens the map immediately. Run [the arcade scene](arcade/ocra.tscn) with F6 to start directly at the sandbox lander. The captions and chart use [Italian](arcade/story/text/it.tres) by default. Launch with `godot --path . -- --lang=en` to preview English.
 
 Press **Esc** during a cutscene to skip straight to the game. The **Cutscene** button in the editor lists the registered scenes.
 

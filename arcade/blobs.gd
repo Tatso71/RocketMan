@@ -53,7 +53,7 @@ class Fissure:
 var spawn_rng := RandomNumberGenerator.new()
 
 func roll_kind(planet: String, flying_only := false) -> String:
-	var weights: Dictionary = PROFILES[planet].weights
+	var weights: Dictionary = PROFILES[Burrow.biome(planet)].weights
 	if flying_only:
 		return "violet" if weights.violet>0 else ""
 	var total := 0
@@ -79,7 +79,7 @@ func needs_flyer(world: Burrow, mouth: Vector2) -> bool:
 	return true
 
 func rest(f: Fissure, world: Burrow) -> void:
-	var interval: Array = PROFILES[world.planet].rest
+	var interval: Array = PROFILES[Burrow.biome(world.planet)].rest
 	f.kind = roll_kind(world.planet,f.suspended and needs_flyer(world,f.origin))
 	f.cooldown = spawn_rng.randf_range(interval[0],interval[1]) if f.kind!="" else -1.
 

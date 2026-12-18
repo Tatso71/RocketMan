@@ -22,7 +22,7 @@ func _init(planet: String) -> void:
 		nests.append({"kind":"egg" if x==11 else "red","p":Vector2(x,.53),"hole":Vector2(x,.53)})
 		nests.append({"kind":"violet","p":Vector2(x+2,2.4),"hole":Vector2(x+2,.65)})
 	match planet:
-		"Ocra": _terraces()
+		"Ocra", "Ferrum": _terraces()
 		"Viridia": _forest()
 		"Nox": _trench()
 	# Both the cave outline and the pickups use the same trails.

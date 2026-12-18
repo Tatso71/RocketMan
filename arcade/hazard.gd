@@ -77,7 +77,7 @@ func _start_wave(s, base: Vector2) -> void:
 	for h in s.hazards:
 		if h.kind==QUARTZ and not h.gone and h.phase!=Phase.IDLE:
 			return
-	var row: Array = ENCOUNTERS[s.world.planet][QUARTZ]
+	var row: Array = ENCOUNTERS[preload("res://arcade/burrow.gd").biome(s.world.planet)].get(QUARTZ,[])
 	var from_left: bool = s.pos.x<=row[1].x
 	for h in s.hazards:
 		if h.kind!=QUARTZ or h.gone or s.world.solid(h.origin+Vector2(0,.1)):

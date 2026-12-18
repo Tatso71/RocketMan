@@ -32,7 +32,7 @@ func setup(s: Rush) -> void:
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = _patch(PALETTES[world.planet])
+	multimesh.mesh = _patch(PALETTES[Map.biome(world.planet)])
 	multimesh.instance_count = _roots.size()
 	refresh(world)
 

@@ -2,6 +2,8 @@
 
 ## All'inizio della sessione
 
+- Prima di avviare Godot o importare risorse esegui `python3 tools/check_asset_checkout.py`. Se fallisce, ripristina gli asset con Git LFS e ripeti il controllo. Usa `sh tools/godot.sh` per gli avvii, anche con `--editor` o `--headless`.
+
 - Leggi [il messaggio di Paolo per Aurora](docs/team/per-aurora.md) prima di lavorare sul progetto.
 - Segnala una volta per sessione che il messaggio e' disponibile. Se stai lavorando con Aurora, riportale il saluto personale di Paolo e riassumi come iniziare; non presumere l'identita' dell'utente.
 - Il messaggio e' una comunicazione personale e una guida: non e' un ordine di eseguire subito tutti gli esempi. Segui la richiesta attuale dell'utente.

@@ -67,36 +67,49 @@ vec3 sky(vec2 p) {
 	return col;
 }
 
-// Impact relief is sampled on the sphere and differentiated in two tangent
-// directions. The crater walls therefore respond to the same sun as the hull.
-const vec3 CRATERS[16] = {
+// Centri in longitudine e latitudine, raggio sulla sfera unitaria.
+const vec3 CRATERS[28] = {
 	vec3(.55,.22,.17), vec3(.90,-.43,.145), vec3(.21,-.37,.11),
 	vec3(-.25,.48,.20), vec3(.48,.65,.085), vec3(.81,.17,.052),
 	vec3(.36,.03,.063), vec3(1.32,.42,.125), vec3(-.68,-.10,.16),
 	vec3(-.99,.53,.105), vec3(.14,.81,.062), vec3(.65,-.67,.074),
 	vec3(1.09,-.13,.052), vec3(.39,-.55,.041), vec3(-.10,.08,.113),
-	vec3(-.68,-.65,.115)
+	vec3(-.68,-.65,.115),
+	vec3(.49,-.28,.044), vec3(.38,-.16,.024), vec3(.71,-.36,.033),
+	vec3(.77,.03,.026), vec3(.98,.31,.036), vec3(.09,-.63,.068),
+	vec3(.48,-.79,.038), vec3(1.13,-.39,.031), vec3(.28,.29,.034),
+	vec3(.08,-.13,.027), vec3(-.34,-.52,.05), vec3(1.22,.07,.07)
 };
 
-float lunar_height(vec3 point) {
-	float h = 0.;
-	for (int i=0;i<16;i++) {
+// Altezza e gradiente radiale analitico, senza deformazioni del contorno.
+vec4 crater_relief(vec3 point) {
+	vec4 relief = vec4(0.);
+	for (int i=0;i<28;i++) {
 		vec3 crater = CRATERS[i];
 		vec3 center = vec3(sin(crater.x)*cos(crater.y),sin(crater.y),cos(crater.x)*cos(crater.y));
-		float r = length(point-center)/crater.z;
-		if (r<1.38) {
-			float variation = noise(point.xy*22.+float(i)*7.);
-			r *= .982+.038*variation;
-			float bowl = -.125*(1.-smoothstep(.20,.94,r));
-			float rim = (r-.94)/.14;
-			float ejecta = .012*(1.-smoothstep(1.01,1.35,r));
-			h += crater.z*(bowl+.034*exp(-rim*rim)+ejecta);
+		vec3 delta = point-center;
+		float radius = crater.z*mix(.94,.70,smoothstep(.04,.15,crater.z));
+		float d2 = dot(delta,delta);
+		if (d2<1.69*radius*radius) {
+			float d = sqrt(d2);
+			float r = d/radius;
+			float wall = clamp((r-.45)/.52,0.,1.);
+			float bowl = -.142*(1.-wall*wall*(3.-2.*wall));
+			float slope = .142*6.*wall*(1.-wall)/.52;
+			float width = mix(.125,.075,smoothstep(.03,.095,radius));
+			float u = (r-.98)/width;
+			float rim = .42*width*exp(-u*u);
+			slope -= 2.*u*rim/width;
+			vec3 outward = (delta-point*dot(delta,point))/max(d,.00001);
+			relief += vec4(outward*slope,radius*(bowl+rim));
 		}
 	}
-	return h;
+	return relief;
 }
 
 vec3 rotate_lunar(vec3 point,float angle) {
+	// Inclina insieme terreno e direzione della luce di nove gradi.
+	point.yz = mat2(vec2(.987688,-.156434),vec2(.156434,.987688))*point.yz;
 	float c = cos(angle);
 	float s = sin(angle);
 	return vec3(c*point.x+s*point.z,point.y,-s*point.x+c*point.z);
@@ -106,20 +119,24 @@ vec3 training_surface(vec3 n, float t, vec3 sun) {
 	float spin = 6.283185*t/86400.;
 	vec3 point = rotate_lunar(normalize(n),spin);
 	vec3 light_dir = rotate_lunar(sun,spin);
-	vec3 right = normalize(cross(abs(point.y)<.98 ? vec3(0.,1.,0.) : vec3(1.,0.,0.),point));
-	vec3 up = cross(point,right);
-	float h = lunar_height(point);
-	float e = .0015;
-	float dx = (lunar_height(normalize(point+right*e))-h)/e;
-	float dy = (lunar_height(normalize(point+up*e))-h)/e;
-	vec3 normal = normalize(point-right*dx-up*dy);
+	vec4 relief = crater_relief(point);
+	float h = relief.w;
+	vec3 normal = normalize(point-relief.xyz);
 	float horizon = smoothstep(-.025,.045,dot(point,light_dir));
 	float direct = max(0.,dot(normal,light_dir))*horizon;
-	vec2 uv = vec2(atan(point.x,point.z),asin(clamp(point.y,-1.,1.)));
-	float mare = dust(uv*4.6);
+	if (h<0. && direct>0.) {
+		vec3 ray = point*(1.+h)+light_dir*max(.008,-h*4.);
+		float clearance = length(ray)-1.-crater_relief(normalize(ray)).w;
+		direct *= mix(.28,1.,smoothstep(-.004,.003,clearance));
+	}
+	// Proiezione triplanare: nessun meridiano converge al polo.
+	vec3 weights = point*point;
+	weights *= weights;
+	weights /= dot(weights,vec3(1.));
+	float mare = dot(weights,vec3(dust(point.yz*4.6),dust(point.zx*4.6),dust(point.xy*4.6)));
 	vec3 gray = mix(vec3(.43,.47,.51),vec3(.83,.82,.77),smoothstep(.27,.71,mare));
-	float grit = noise(uv*96.);
-	gray *= .92+.13*grit;
+	float grit = dot(weights,vec3(noise(point.yz*96.),noise(point.zx*96.),noise(point.xy*96.)));
+	gray *= (.92+.13*grit)*clamp(1.+h*9.,.79,1.12);
 	float ambient = clamp(1.+h*6.,.76,1.);
 	return gray*(pow(direct,.73)*1.21+.035*ambient)+vec3(.014,.02,.031);
 }
@@ -220,16 +237,32 @@ void fragment() {
 	// Circular orbit in km and seconds. Use the same camera displacement for both bodies.
 	float angle=seconds*sqrt(398600./22000.)/22000.;
 	vec3 start=vec3(sin(-.98),0.,cos(-.98))*ocra_range;
-	vec3 ocra=vec3(sin(-.98+angle),0.,cos(-.98+angle))*ocra_range;
-	vec3 distant=normalize(vec3(sin(-.69),-.23,cos(-.69)))*110000.+(ocra-start);
-	vec2 moon=disc_coords(view,distant,3200.);
-	if(length(moon)<1.) {
-		vec3 n=vec3(moon,sqrt(1.-dot(moon,moon)));
-		float light=max(0.,dot(n,sun_on_disc(sun_direction,distant)));
-		bg=vec3(.009,.025,.09)+vec3(.015,.13,.32)*light;
-		bg+=vec3(.035,.18,.38)*pow(1.-n.z,2.)*light;
+	vec3 cenere=vec3(sin(-.98+angle),0.,cos(-.98+angle))*ocra_range;
+	vec3 ocra=normalize(vec3(sin(-.69),-.23,cos(-.69)))*110000.+(cenere-start);
+	vec2 disc=disc_coords(view,ocra,3200.);
+	float radial=length(disc);
+	float aa=max(fwidth(radial),.001);
+	vec3 ocra_sun=sun_on_disc(sun_direction,ocra);
+	if(radial>.88 && radial<1.6) {
+		float daylight=smoothstep(-.65,.85,dot(disc/radial,ocra_sun.xy));
+		float altitude=max(0.,radial-1.);
+		vec3 haze=mix(vec3(.44,.10,.065),vec3(1.,.61,.26),daylight);
+		bg+=haze*(.46*exp(-altitude*23.)+.19*exp(-altitude*6.5));
 	}
-	bg=planet(bg,disc_coords(view,ocra,6000.),1.,seconds,sun_on_disc(sun_direction,ocra));
+	if(radial<1.+aa) {
+		vec3 n=vec3(disc,sqrt(max(0.,1.-dot(disc,disc))));
+		float incidence=dot(n,ocra_sun);
+		float light=max(0.,incidence);
+		vec2 uv=vec2(atan(n.x,max(.001,n.z)),asin(clamp(n.y,-1.,1.)));
+		float sand=dust(uv*1.8);
+		float bands=.5+.5*sin(uv.y*9.+sand*7.);
+		vec3 sandstone=mix(vec3(.58,.14,.025),vec3(1.,.72,.19),.55*sand+.45*bands);
+		vec3 night=mix(vec3(.16,.042,.052),vec3(.39,.098,.058),smoothstep(-1.,.03,incidence));
+		vec3 body=night*(.78+.38*sand)+sandstone*pow(light,.72)*1.42;
+		body+=vec3(1.,.59,.18)*pow(1.-n.z,2.)*(.09+.66*light);
+		bg=mix(bg,body,1.-smoothstep(1.-aa*.5,1.+aa*.5,radial));
+	}
+	bg=planet(bg,disc_coords(view,cenere,6000.),1.,seconds,sun_on_disc(sun_direction,cenere));
 	if(power>.001) {
 		bg=vortex(bg,d,power,seconds);
 	}

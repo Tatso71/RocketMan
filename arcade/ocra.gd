@@ -21,7 +21,7 @@ var destination := "Ocra"
 var training_requested := false
 var story_route := false
 var jetpack_discovery := false
-var expedition_requested := false
+@export var expedition_requested := false
 var ocra_departed := false
 var depart_ocra: Callable
 var s: Rush
@@ -65,6 +65,8 @@ var passage_time := 0.
 var passenger_starts: Array[Vector2] = []
 
 func _ready() -> void:
+	if destination=="Ocra" and not training_requested and not expedition_requested and not story_route:
+		destination = "Ferrum"
 	hud.ocra_departed = ocra_departed
 	var training := training_requested and destination=="Ocra"
 	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery,expedition_requested)
@@ -492,14 +494,16 @@ func select(index: int) -> void:
 		return
 	if hud.page=="chart":
 		if index==hud.chart.BACK:
-			hud.page = "planets"
-			hud.selected = hud.destinations().size()+1
+			hud.page = "" if hud.chart_from_pause else "planets"
+			hud.selected = 0 if hud.chart_from_pause else hud.destinations().size()+1
+			hud.chart_from_pause = false
 		else:
 			hud.chart.choose(index)
 		hud.queue_redraw()
 		return
 	if hud.page=="planets":
 		if index==hud.destinations().size()+1:
+			hud.chart_from_pause = false
 			hud.chart.begin(destination)
 			hud.chart.completion[destination] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
 			hud.page = "chart"
@@ -511,6 +515,15 @@ func select(index: int) -> void:
 			hud.queue_redraw()
 		else:
 			restart(hud.destinations()[index-1])
+		return
+	if hud.page.is_empty() and hud.labels()[index]=="Torna alla carta stellare":
+		var here: String = "Cenere" if hud.tutorial else destination
+		hud.chart.begin(here)
+		hud.chart.completion[here] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+		hud.chart_from_pause = true
+		hud.page = "chart"
+		hud.selected = 1+hud.chart.start
+		hud.queue_redraw()
 		return
 	var action: int = index
 	if hud.tutorial or s.expedition_enabled:
@@ -595,7 +608,14 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
+	if menu and hud.page=="chart" and hud.chart.test_click(event,get_tree()):
+		hud.queue_redraw()
+		return
 	if menu and hud.page=="chart" and hud.chart.handle(event):
+		var clicked: int = hud.chart.take_click()
+		if clicked>=0:
+			hud.selected = clicked+1
+			select(hud.selected)
 		hud.queue_redraw()
 		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
@@ -785,6 +805,8 @@ func _change_mode(index := -1) -> void:
 	hud.started = true
 
 func _process(dt: float) -> void:
+	if active and hud.paused and hud.page=="chart":
+		hud.queue_redraw()
 	if active and not input_disabled and hud.paused and hud.page=="training_ship" and hud.celebration_progress()>=0.:
 		hud.update_task_feedback(dt)
 		buddy.celebration = hud.celebration_progress()

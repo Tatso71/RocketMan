@@ -15,12 +15,16 @@ func run() -> void:
 	shipped.settings_path = ""
 	root.add_child(shipped)
 	shipped.set_process(false)
-	check(shipped.captions.size()==6 and not shipped.ship_caption.is_empty(),
-		"A fresh installation loads the authored caption and all six dialogue bars")
+	check(shipped.captions.size()==8 and not shipped.ship_caption.is_empty(),
+		"A fresh installation loads the authored caption and all eight dialogue bars")
 	check(shipped.TAKE_KEYS.size()==6 and shipped.ship_turns==2. and is_equal_approx(shipped.departure_length,3.98),
 		"A fresh installation loads the six authored takes and the saved departure timing")
 	shipped.seek(float(shipped.captions[0].start)+.1)
 	check(shipped.dialogue.text==shipped.captions[0].text,"Authored dialogue plays during the default cut")
+	for i in range(4,8):
+		var cue = shipped.captions[i]
+		shipped.seek(cue.start+.1)
+		check(shipped.dialogue.text==cue.text and cue.speaker==i%2,"Dialogo su Cenere")
 	shipped.queue_free()
 	var d = Director.instantiate()
 	root.add_child(d)
@@ -32,7 +36,7 @@ func run() -> void:
 	check(d.editor_toolbar.visible and d.scene_picker.text.begins_with("Cutscene ") and
 		d.scene_picker.get_popup().item_count==2 and
 		d.scene_picker.get_popup().get_item_text(0)=="Prologo" and
-		d.scene_picker.get_popup().get_item_text(1)=="Decollo dalla Luna",
+		d.scene_picker.get_popup().get_item_text(1)=="Decollo da Cenere",
 		"The editor picker lists both story scenes")
 	d._select_scene(&"ocra_takeoff")
 	var preview = d.clip
@@ -354,7 +358,9 @@ func run() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = takeoff.map.chart.project(Vector2(607,220))
+	click.position = takeoff.map.chart.project(takeoff.map.chart.centres[0])
+	takeoff._unhandled_input(click)
+	click.pressed = false
 	takeoff._unhandled_input(click)
 	check(takeoff.map.route_selected and d.game_root.get_child(0)==game,
 		"Clicking Ocra selects the route while waiting for confirmation")

@@ -19,11 +19,13 @@ func _initialize() -> void:
 	var s := Rush.new("Ocra",1,2,true)
 	var guide := Guide.new()
 	check(s.practice_enabled and s.enemies.size()==1,"Training has one blob")
+	for gem: Vector2 in s.world.site.diamonds:
+		check(not s.world.blocked(gem,Rush.GEM_HALF),"Tutorial diamonds must clear the rock: %s"%gem)
 	check(Map.SIDE_LADDER_X+.5<Rush.START.x,"The descent is left of the ship")
-	check(not s.build_cube(Vector2i(-7,1)),"Cube construction is disabled on the Moon")
+	check(not s.build_cube(Vector2i(-7,1)),"Cube construction is disabled on Cenere")
 	s.select_mode(Rush.SUCTION)
-	check(s.mode==Rush.RAY,"The gas intake is disabled on the Moon")
-	check(not s.jetpack_available and not s.jetpack_pickup.is_finite(),"The Moon has no jetpack")
+	check(s.mode==Rush.RAY,"The gas intake is disabled on Cenere")
+	check(not s.jetpack_available and not s.jetpack_pickup.is_finite(),"Cenere has no jetpack")
 	check(s.world.fixed_ladder(Vector2i(Map.SIDE_LADDER_X,-7)),"The side ladder reaches the lower gallery")
 	check(not s.world.cells.has(Vector2i(-2,-5)),"The climbing shaft is open")
 	for x in range(-1,6):

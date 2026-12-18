@@ -17,6 +17,7 @@ var _planet := "Ocra"
 var _training := false
 
 func setup(planet := "Ocra",training := false,side_access := false) -> void:
+	planet = "Ocra" if planet=="Ferrum" else planet
 	_planet = planet
 	_training = training
 	_rng.seed = 7331482
@@ -33,7 +34,10 @@ func setup(planet := "Ocra",training := false,side_access := false) -> void:
 	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_sky)
 	if training:
-		_training_hills()
+		var landscape := preload("res://arcade/vista/cenere.gd").new()
+		for layer in 3:
+			_layers.append(landscape.build(self,layer))
+		_ash_rubble()
 	else:
 		_canyon()
 		if planet=="Ocra":
@@ -51,8 +55,6 @@ func follow(camera_center: Vector2, t: float) -> void:
 	_layers[0].position.x = x*0.87
 	_layers[1].position.x = x*0.73
 	_layers[2].position.x = x*0.49
-	if _training and _layers.size()>3:
-		_layers[3].position.x = x*0.49
 	cabin.animate(t)
 
 
@@ -63,68 +65,6 @@ func _formation(g: Facets,label: String,haze: float) -> MeshInstance3D:
 	material.set_shader_parameter("night",_planet!="Ocra")
 	material.set_shader_parameter("nox",_planet=="Nox")
 	return g.finish(self,label,material)
-
-
-func _training_hills() -> void:
-	# Three batched horizons and two fields of shallow, eroded impact bowls.
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for layer in 3:
-		var g := Facets.new()
-		g.shade = .68
-		var tint: Color = [Color("8999ad"),Color("a7aeb7"),Color("b8b7b2")][layer]
-		var z := -29.+layer*9.
-		var prev := PackedVector3Array()
-		for i in range(-160,161):
-			var x := i*.27
-			var h := .50+(.48*sin(x*.53+layer*2.)+.22*sin(x*1.17+layer)+.10*sin(x*2.7))*(1.9-.48*layer)
-			var row := PackedVector3Array([Vector3(x,-.8,z+2.2),Vector3(x,h*.48-.12,z+.6),
-				Vector3(x,h,z-.35),Vector3(x,h*.58-.22,z-2.6)])
-			if not prev.is_empty():
-				for j in 3:
-					g.face(prev[j],row[j],row[j+1],prev[j+1],tint*(.81+.09*j))
-			prev = row
-		_layers.append(g.finish(self,"Lunar horizon %d"%layer,material))
-	var craters := Facets.new()
-	craters.shade = .92
-	for data: Vector3 in [Vector3(-19,1.6,-7.7),Vector3(-13,2.1,-13.6),
-			Vector3(-8.8,1.65,-7.4),Vector3(-3.2,1.25,-13.1),Vector3(2.4,1.85,-7.8),
-			Vector3(8.7,2.2,-13.8),Vector3(14.1,1.55,-7.2),Vector3(21,2.0,-13.1)]:
-		_lunar_crater(craters,Vector3(data.x,.18,data.z),data.y)
-	for i in 110:
-		var x := _rng.randf_range(-40.,40.)
-		var r := _rng.randf_range(.035,.18)
-		craters.orb(Vector3(x,.015,_rng.randf_range(-8.,-3.5)),Vector3(r,r*.53,r*.72),
-			Color("979ca5"),5)
-	_layers.append(craters.finish(self,"Lunar crater rims",material))
-
-
-func _lunar_crater(g: Facets, p: Vector3, radius: float) -> void:
-	# The near and far rims occupy different depths. The exposed inner wall
-	# slopes down to a shadowed floor, with a slightly broken outer ejecta rim.
-	var count := 32
-	var rough := PackedFloat32Array()
-	for j in count:
-		rough.append(_rng.randf_range(.94,1.07))
-	var rings := [Vector2(1.30,-.015),Vector2(1.04,.105),Vector2(.94,.075),
-		Vector2(.68,-.10),Vector2(.32,-.17),Vector2(.01,-.18)]
-	var shades := [Color("a5a6aa"),Color("c5c2b9"),Color("a3a2a3"),
-		Color("777e8a"),Color("747b88"),Color("747b88")]
-	var previous := PackedVector3Array()
-	for i in rings.size():
-		var ring := PackedVector3Array()
-		for j in count:
-			var angle := TAU*j/count
-			var r: float = radius*rings[i].x*rough[j]
-			ring.append(p+Vector3(cos(angle)*r,rings[i].y*radius-sin(angle)*r*.23,sin(angle)*r*.74))
-		if not previous.is_empty():
-			for j in count:
-				var k := (j+1)%count
-				g.face(previous[j],previous[k],ring[k],ring[j],shades[i])
-		previous = ring
 
 
 func _canyon() -> void:
@@ -219,8 +159,29 @@ func _scrub() -> void:
 	_formation(g,"Red stone",0.0)
 
 
+func _ash_rubble() -> void:
+	# Fixed to the surface behind the playable blocks, clear of the pad and ladder.
+	var g := Facets.new()
+	g.sun = Vector3(-1.,.36,.1).normalized()
+	g.shade = .74
+	for span: Vector2 in [Vector2(-28.,-11.1),Vector2(-2.95,21.)]:
+		var x := span.x
+		while x<span.y:
+			var scale := _rng.randf_range(.27,.83)
+			for i in 12:
+				var r := scale*_rng.randf_range(.09,.36) if i else scale
+				var offset := _rng.randf_range(-1.65,1.65)*scale if i else 0.
+				var cx := clampf(x+offset,span.x+r,span.y-r)
+				var h := r*_rng.randf_range(.38,.82)
+				var z := -3.2 if i else -4.4
+				_outcrop(g,Vector3(cx,-.025,z),r,h)
+			x += scale*2.+_rng.randf_range(.32,1.15)
+	_formation(g,"Cenere scree",0.)
+
+
 func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
-	var col := Color("bd4627").lerp(Color("f78335"),_rng.randf())
+	var col := Color("354561").lerp(Color("85859a"),_rng.randf()) if _training else Color("bd4627").lerp(Color("f78335"),_rng.randf())
+	var cap := col.lerp(Color("ffddba"),.52) if _training else Color("ffb455")
 	var count := 9 if r > 0.32 else 4
 	var brim := p + Vector3(_rng.randf_range(-0.19,0.19)*r,h,0.05)
 	var prev := PackedVector3Array()
@@ -234,7 +195,7 @@ func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
 		if j>0:
 			g.face(prev[0],row[0],row[1],prev[1],col*0.92)
 			g.face(prev[1],row[1],row[2],prev[2],col)
-			g.tri(prev[2],row[2],brim,Color("ffb455"))
+			g.tri(prev[2],row[2],brim,cap)
 		prev = row
 
 

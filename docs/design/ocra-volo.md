@@ -12,7 +12,7 @@
 
 ## Apertura e passaggio al gioco
 
-**Giocabile.** La [regia](../../arcade/story/director.gd) apre nello spazio profondo. La didascalia appare in basso a destra, poi si apre il wormhole. Solo dopo l’uscita della nave la camera scopre la Luna e il piccolo pianeta blu. Segue il portello del primo livello. Spazio, Invio, Esc, A o Start saltano la scena. Ricominciare una spedizione non ripete l’apertura.
+**Giocabile.** La [regia](../../arcade/story/director.gd) apre nello spazio profondo. La didascalia appare in basso a destra, poi si apre il wormhole. Solo dopo l’uscita della nave la camera scopre Cenere e, sullo sfondo, il piccolo disco ambrato di Ocra. Segue il portello del primo livello. Spazio, Invio, Esc, A o Start saltano la scena. Ricominciare una spedizione non ripete l’apertura.
 
 **K** apre l’editor durante il prologo o sul pianeta. Da una spedizione, **Esc** chiude l’editor e riprende la stessa partita. La freccia in alto a destra e **K** riducono o riaprono il pannello durante l’anteprima. La timeline rimane visibile sopra le sei take numerate. Clicca sul nome di una sequenza per aprire la relativa scheda e portare il cursore all’inizio. Clicca su una barra per scegliere la scheda e il fotogramma. Trascina il corpo di una barra per spostare la sequenza, oppure tira uno dei bordi per cambiarne la durata. Il secondo di arrivo della Sfera coincide con la fine dell’apertura del wormhole. La panoramica può essere ritardata dopo l’ingresso della Sfera.
 
@@ -23,13 +23,13 @@
 | Ingresso della Sfera | Momento di arrivo, durata dell’uscita e numero di giri completi. La Sfera viene espulsa dal wormhole a destra, raggiunge il terzo sinistro dell’inquadratura e frena. Compie due giri completi in 0,7 s nel montaggio iniziale, poi si assesta nell’orientamento di arrivo. La rotazione lenta riparte molto gradualmente sullo stesso asse e nello stesso verso dell’uscita, e prosegue durante l’inquadratura. |
 | Testo dopo la Sfera | Didascalia facoltativa, voce, ritardo dopo l’assestamento e durata. La barra ha due bordi trascinabili. |
 | Panoramica | Durata della rotazione della camera, angolo e sosta finale |
-| Verso la Luna | Attesa, durata del volo e inclinazione della camera verso il basso. La Sfera parte dal punto d’arresto verso il centro della Luna e si rimpicciolisce già negli ultimi 5 secondi della panoramica. Parte da ferma e accelera lungo la curva. La Sfera e la Luna ricevono la luce dallo stesso sole. I motori della Sfera sono spenti nella cutscene. La camera inizia a inclinarsi nella take 06. |
+| Verso Cenere | Attesa, durata del volo e inclinazione della camera verso il basso. La Sfera parte dal punto d’arresto verso il centro di Cenere e si rimpicciolisce già negli ultimi 5 secondi della panoramica. Parte da ferma e accelera lungo la curva. La Sfera e Cenere ricevono la luce dallo stesso sole. I motori della Sfera sono spenti nella cutscene. La camera inizia a inclinarsi nella take 06. |
 
 Il wormhole rimane aperto per il tempo che avanza tra apertura e chiusura. La chiusura ha un risucchio con un colpo finale. La Sfera esce quando il portale è completamente aperto. **+ Battuta** aggiunge un sottotitolo indipendente al fotogramma corrente. Le battute sono numerate B01, B02 e così via. Clicca sulla barra per scegliere chi parla e scrivere il testo. Trascina il centro per spostarla o un bordo per cambiarne la durata. In scena la voce di Robbie è in azzurro e quella del Pilota in avorio. Se due battute si sovrappongono, appare la più recente. **Ripeti sequenza** riproduce in ciclo la take o la battuta selezionata. **Ripeti prologo** riproduce tutto. La **barra spaziatrice** fa Play/Pausa dal fotogramma corrente.
 
-Il montaggio iniziale include sei take, la didascalia dopo la Sfera e le sei battute italiane. **Salva** memorizza le modifiche locali in `user://prologue.cfg` e lascia aperto l’editor. **Avvia gioco** passa all’atterraggio. Avvia il gioco con `-- --edit-intro` per aprire direttamente l’editor.
+Il montaggio iniziale include sei take, la didascalia dopo la Sfera e le otto battute italiane. **Salva** memorizza le modifiche locali in `user://prologue.cfg` e lascia aperto l’editor. **Avvia gioco** passa all’atterraggio. Avvia il gioco con `-- --edit-intro` per aprire direttamente l’editor.
 
-La Sfera è una monoposto con piedi laterali retrattili. Dopo il contatto dei piedini lo scafo si abbassa lungo gli ammortizzatori, finché il portello dà direttamente sulla piattaforma. Per la ripresa della Luna usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². La Luna ha raggio 6.000 km e periodo di rotazione di 24 ore. Per il corpo blu assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
+La Sfera è una monoposto con piedi laterali retrattili. Dopo il contatto dei piedini lo scafo si abbassa lungo gli ammortizzatori, finché il portello dà direttamente sulla piattaforma. Per la ripresa di Cenere usiamo una camera prospettica a 42° verticali e un’orbita circolare di raggio 22.000 km con parametro gravitazionale ipotetico di 398.600 km³/s². Cenere ha raggio 6.000 km e periodo di rotazione di 24 ore. Per Ocra sullo sfondo assumiamo 3.200 km di raggio e 110.000 km di distanza. La panoramica della camera scopre entrambi.
 
 **Esc** salta la cutscene e passa direttamente al gioco. Nell’editor, il pulsante **Cutscene** apre il catalogo. Per ora è disponibile il prologo. Cambiando scena nell’editor mantieni le modifiche della sessione e la posizione del cursore.
 
@@ -37,17 +37,38 @@ La traccia narrativa e la simulazione si alternano. Per aggiungere una scena, re
 
 **Traduzione.** I nuovi testi usano chiavi comuni in [italiano](../../arcade/story/text/it.tres) e [inglese](../../arcade/story/text/en.tres). Per aggiungere una lingua, duplicare la tabella italiana, cambiare locale, tradurre solo i valori conservando i segnaposto e registrarla in [TABLES](../../arcade/story/text.gd). Per provare l’inglese aggiungere -- --lang=en al comando di avvio. Il resto di Arcade è ancora in italiano.
 
-## Prima spedizione sulla Luna
+## Prima spedizione su Cenere
 
-**Giocabile.** La Luna del prologo è un avamposto di 19 blocchi di larghezza con due gallerie asciutte. Robbie assegna un ordine per volta. Si scende dalla scala della nave, si scavano i due blocchi segnati e si costruiscono tre tratti nel pozzo per salire alla galleria superiore. Il compito richiede anche la salita effettiva. Jetpack e scatto sono disattivati sulla Luna. Nella galleria superiore si incontra un solo Blob Rosso, senza fenditura né rinascita. Si usa il raggio contro di lui e si apre la breccia lanciando e detonando una bomba normale. Dietro la breccia ci sono diamanti blu e un cuore.
+Cenere è il pianeta morto più vicino a RMB 71. La radiazione stellare ha lasciato una superficie arida, senza atmosfera né biosfera. Sotto i crateri rimangono diamanti blu e anomalie energetiche come il Blob Rosso. Durante il primo atterraggio la nave consuma lo scudo termico. Dopo il decollo il computer esclude un secondo atterraggio. Questa è la motivazione narrativa del viaggio di sola andata, senza conto alla rovescia durante il tutorial.
+
+Nel prologo Robbie identifica Cenere durante la panoramica. Parla del Sole senza conoscerne il nome. Ocra si vede in lontananza, senza etichetta. Quando il pilota chiede se sono al sicuro, Robbie risponde «Il pianeta è morto. La gravità sta benissimo.» La Sfera inizia a perdere quota.
+
+### Carta stellare in preparazione
+
+La stella **RMB 71** prende il nome da un catalogo fittizio di bordo. È l’origine delle coordinate locali della carta, con X verso destra e Y verso l’alto. Nell’anteprima sono visibili due possibili wormhole, WH-01 (−258, +195) e WH-02 (+262, +195). In partita appaiono come anomalie deboli. Sono punti di prova senza rotte, costi o interazioni.
+
+**TODO narrativo.** Quando il pilota scoprirà come tornare a casa, rivelare le coordinate della destinazione corretta. La scelta del varco e la sequenza di ritorno restano da definire.
+
+
+La carta 2D usa orbite ellittiche come riferimento visivo del sistema solare. Cenere è il punto di partenza e le rotte si aprono a V verso le destinazioni successive. Il Sole è un riferimento grafico. Le distanze delle rotte sono espresse in giorni luce fra sistemi. Nel simulatore il pannello elenca le destinazioni collegate all’ultima tappa e il costo in batteria. Le tratte disponibili sono verdi. Per quelle fuori portata il pannello indica in grigio il livello minimo. Un clic sulla riga disponibile aggiunge la tappa.
+
+La carta mostra anche i mondi futuri, fra cui Brina ghiacciata, Vulcania lavica e Ombra, nome provvisorio del mondo oscuro al margine. Le nuove distanze sono proposte di bilanciamento in `arcade/story/stellar_atlas.gd`. Il viaggio narrativo iniziale resta diretto da Cenere a Ocra.
+
+**Colori della carta.** La distanza grafica dal Sole determina la luce e la palette di base. I mondi interni sono caldi e aridi, quelli temperati più verdi, quelli esterni tendono al ghiaccio e al buio. Cenere conserva la roccia grigia senza atmosfera. Nox mantiene le acque profonde in penombra e Vulcania conserva le caldere calde grazie al calore interno. Brina resta ghiacciata e Ombra quasi invisibile. Questa scelta riguarda la vista della carta e lascia invariati i biomi giocabili e i pericoli. Le distanze delle rotte restano valori separati.
+
+Ferrum mostra una superficie metallica grigio ferro con ossidazioni brune. Pelagia è rappresentato come un gigante gassoso giallo, con turbini di gas dorati. Le due palette conservano questi caratteri anche quando la distanza suggerisce un clima diverso.
+
+La vecchia mappa libera di Ocra è conservata con il nome Ferrum per una futura spedizione avanzata. Ocra nella storia usa il percorso semplificato senza jetpack e senza aspiratore. La scena `arcade/ocra_story.tscn` permette di provarlo direttamente. La grafica definitiva di Ferrum resta da progettare.
+
+**Giocabile.** Su Cenere il tutorial si svolge in un avamposto di 19 blocchi di larghezza con due gallerie asciutte. Robbie assegna un ordine per volta. Si scende dalla scala della nave, si scavano i due blocchi segnati e si costruiscono tre tratti nel pozzo per salire alla galleria superiore. Il compito richiede anche la salita effettiva. Jetpack e scatto sono disattivati su Cenere. Nella galleria superiore si incontra un solo Blob Rosso, senza fenditura né rinascita. Si usa il raggio contro di lui e si apre la breccia lanciando e detonando una bomba normale. Dietro la breccia ci sono diamanti blu e un cuore.
 
 Gli avvisi di pericolo precedono gli ordini. Gli ordini di Robbie appaiono in un pannello olografico blu con il ritratto a pixel del robot. Font e testo ciano riprendono quelli della voce di Robbie nelle cutscene. Quando comunica o proietta un aiuto visivo, l’occhio si apre in un cerchio; normalmente resta socchiuso. Al completamento il bordo del pannello diventa verde e il pannello esce a sinistra. Il nuovo ordine entra da sinistra e Robbie celebra con due giri sul posto, rallentando. Robbie indica i tre cuori all’arrivo e, al primo danno, spiega che la nave completa solo il cuore parziale. Nella nave il pannello mostra la ricarica effettiva o un esempio come 1,5 → 2. I cuori vuoti restano vuoti e ferirsi non è un requisito del tutorial.
 
-**Campo prova.** La Luna del tutorial ha una propria veste visiva, distinta dai canyon, dalle piante e dalla geologia delle mappe normali. Roccia grigio perla, sfondo ardesia, orizzonte basso con pochi rilievi e cielo essenziale. La stessa superficie pallida con crateri in rilievo appare nel prologo, durante il decollo e nell’icona d’origine della carta stellare. La rotta verso Ocra parte dalla Luna.
+**Campo prova.** Cenere ha una propria veste visiva, distinta dai canyon, dalle piante e dalla geologia delle mappe normali. Tre piani 3D in parallasse formano una distesa di dune basse color blu ardesia. Il sole radente illumina le creste e i pochi massi semisepolti proiettano ombre lunghe sulla cenere increspata. Una fascia irregolare di pietre e detriti raccorda le dune al terreno calpestabile e lascia libere la scala e la piattaforma. Dalla superficie si vede il sole. Ocra torna visibile nello spazio durante il decollo. La stessa superficie pallida con crateri in rilievo appare nel prologo, durante il decollo e nell’icona d’origine della carta stellare. La rotta verso Ocra parte da Cenere.
 
 **Proiezioni di Robbie.** Nel tutorial Robbie vola autonomamente verso una posizione da cui vede il bersaglio. Proietta appena arriva, anche se il giocatore si muove. Le sagome azzurre traslucide mostrano il percorso, i blocchi da scavare e i tre tratti della scala che salgono dal fondo. I tratti reali sostituiscono le sagome. Durante le azioni e gli avvisi prioritari la proiezione si sospende.
 
-L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie conferma la ricarica al rientro e termina il tutorial. I diamanti restano nel saldo. Dalla nave si può scegliere di restare oppure decollare. La Sfera risale dalla Luna con i motori accesi e si ferma prima di aprire la carta stellare 2D. Il giocatore seleziona Ocra e conferma la partenza. Esc porta direttamente alla carta durante la risalita. In caso di sconfitta ricompare sulla piattaforma una riserva di blu pari a quelli persi, fino alla quota del tutorial.
+L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie conferma la ricarica al rientro e termina il tutorial. I diamanti restano nel saldo. Dalla nave si può scegliere di restare oppure decollare. La Sfera risale da Cenere con i motori accesi e si ferma prima di aprire la carta stellare 2D. Il giocatore seleziona Ocra e conferma la partenza. Esc porta direttamente alla carta durante la risalita. In caso di sconfitta ricompare sulla piattaforma una riserva di blu pari a quelli persi, fino alla quota del tutorial.
 
 ## Spedizione di storia su Ocra
 
@@ -67,9 +88,14 @@ La progressione prevista apre tre destinazioni dopo Viridia. Pianeti, condizioni
 | --- | ---: | ---: |
 | Ocra ↔ Viridia | 3 | 1 |
 | Viridia ↔ Nox | 4 | 2 |
-| Ocra ↔ Nox | 5 | 3 |
 
-Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. Al livello 3 puoi saltare direttamente da Ocra. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. Nel sandbox arcade, **Cambia pianeta** consente l’avvio diretto su ciascuna mappa. Il simulatore resta disponibile anche dalla spedizione. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
+Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. La rotta diretta da Ocra a Nox non esiste. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. Nel sandbox arcade, **Cambia pianeta** consente l’avvio diretto su ciascuna mappa. Il simulatore resta disponibile anche dalla spedizione. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
+
+Nella carta aperta durante una spedizione la Sfera indica il pianeta attuale con i piedini aperti. In volo resta in orbita. Brina conserva gli anelli senza satelliti. Ombra ha un alone viola e Cenere è privo di atmosfera. Le piccole lune di Viridia, Ferrum, Nimbo e Pelagia passano davanti e dietro ai rispettivi pianeti senza proiettare ombre.
+
+## TODO · Musica dei pianeti
+
+- [ ] Comporre e integrare un tema musicale diverso per ogni pianeta.
 
 ## Volo pilotato · Proposta futura
 

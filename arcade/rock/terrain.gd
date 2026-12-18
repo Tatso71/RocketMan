@@ -49,6 +49,7 @@ func sync_lightning(network: ElectricFungi) -> void:
 		_material.set_shader_parameter("live_caps",_emitters)
 
 func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
+	planet = "Ocra" if planet=="Ferrum" else planet
 	_planet = planet
 	_training = training
 	if planet!="Ocra":

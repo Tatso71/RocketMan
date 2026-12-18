@@ -34,8 +34,12 @@ const PRACTICE_BLOB := Vector2(1.95,-3.47)
 const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
 const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
-const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
-const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
+const SITES := {"Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
+const FREE_SITES := ["Ferrum","Viridia","Nox"]
+const SEEDS := {"Ocra":71,"Ferrum":71,"Viridia":1531,"Nox":4803}
+
+static func biome(destination: String) -> String:
+	return "Ocra" if destination=="Ferrum" else destination
 var planet: String
 var practice_world := false
 var expedition_world := false
@@ -103,7 +107,7 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 		cells[Vector2i(3,-4)] = GOLD
 	_strata(seed_value,seams)
 	_enclose_lake()
-	for vault: Rect2i in ElectricFungi.VAULTS[planet]:
+	for vault: Rect2i in ElectricFungi.VAULTS[biome(planet)]:
 		_electric_vault(vault)
 	# The outer feet extend 2.635 m from the centre of the one-metre shaft.
 	for side in [-1,1]:
@@ -171,8 +175,8 @@ func _cut_practice_gallery() -> void:
 		cells[cell] = DIRT
 	for y in range(-4,-1):
 		cells[Vector2i(3,y)] = BRECCIA
-	for point in [Vector2(-7.3,-6.55),Vector2(-6.5,-6.55),
-			Vector2(-3.14,-6.47),Vector2(-2.61,-6.47),
+	for point in [Vector2(-9.5,-6.55),Vector2(-8.6,-6.55),
+			Vector2(-7.6,-6.55),Vector2(-6.6,-6.55),
 			Vector2(2.6,-3.65),Vector2(4.22,-3.62),PRACTICE_BLUE,
 			Vector2(5.2,-3.63),Vector2(5.5,-3.03)]:
 		site.diamonds.append(point)

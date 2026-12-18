@@ -203,9 +203,10 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
-	fungi = ElectricFungi.new([] if practice_enabled or expedition_enabled else ElectricFungi.positions(planet))
+	var biome := Burrow.biome(planet)
+	fungi = ElectricFungi.new([] if practice_enabled or expedition_enabled else ElectricFungi.positions(biome))
 	fungi.step(self,0.)
-	var encounters: Dictionary = {} if practice_enabled or expedition_enabled else Hazard.ENCOUNTERS[planet]
+	var encounters: Dictionary = {} if practice_enabled or expedition_enabled else Hazard.ENCOUNTERS[biome]
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
@@ -223,7 +224,7 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for nest in world.site.nests:
 		var kind: String = nest.kind
 		var at: Vector2 = nest.p
-		if Blobs.PROFILES[planet].weights[kind]==0:
+		if Blobs.PROFILES[biome].weights[kind]==0:
 			kind = blobs.roll_kind(planet,nest.kind=="violet" and blobs.needs_flyer(world,nest.hole))
 			if kind=="":
 				continue
@@ -521,9 +522,9 @@ func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dicti
 
 func _spawn_blob(kind: String,p: Vector2,source: Blobs.Fissure,register_fissure: bool) -> Dictionary:
 	# A family rolls only at birth. A division transfers the visible core.
-	var depth: int = Blobs.SPLITS[world.planet] if kind=="coral" else 0
+	var depth: int = Blobs.SPLITS[Burrow.biome(world.planet)] if kind=="coral" else 0
 	if not source and register_fissure:
-		source = Blobs.Fissure.new(kind,p,blobs.reserve(Blobs.SPLITS[world.planet]))
+		source = Blobs.Fissure.new(kind,p,blobs.reserve(Blobs.SPLITS[Burrow.biome(world.planet)]))
 		blobs.fissures.append(source)
 	var slot := source.index if source else blobs.reserve(depth)
 	var e := {"kind":kind,"p":p,"home":source.home if source else p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),

@@ -78,7 +78,7 @@ func _build_ship() -> void:
 func _build_chart() -> void:
 	map.hide()
 	add_child(map)
-	map.chart.begin("Ocra")
+	map.chart.begin("Cenere")
 	action.position = map.CONFIRM_RECT.position
 	action.size = map.CONFIRM_RECT.size
 	action.add_theme_font_size_override("font_size",19)
@@ -115,6 +115,8 @@ func _build_editor() -> void:
 	_update_play()
 
 func _process(dt: float) -> void:
+	if showing_chart:
+		map.queue_redraw()
 	if not showing_chart and (not editing or previewing):
 		seek(clock+dt)
 
@@ -130,17 +132,18 @@ func seek(t: float) -> void:
 	var rise := smoothstep(0.,SETTLE,clock)
 	var steer := smoothstep(0.,SETTLE-1.,clock)
 	var distance := 1./lerpf(1./60.,1./10.4,rise)
-	var start := Vector2(-.34,-.32)
-	var bend := Vector2(-.06,.04)
-	var stop := Vector2(.29,.12)
+	var start := Vector2(-.19,-.22)
+	var bend := Vector2(-.06,-.045)
+	var stop := Vector2(.42,.022)
 	var position := start.lerp(bend,rise).lerp(bend.lerp(stop,rise),rise)
 	pivot.position = Vector3(position.x*distance,position.y*distance,-distance)
 	pivot.rotation = Vector3(lerpf(.18,-.07,steer),lerpf(-.72,.29,steer),lerpf(-.19,.02,steer))
-	var pitch := lerpf(-.42,-.58,rise)
-	var yaw := lerpf(.86,1.19,rise)
+	# Track Cenere along the same orbit as space.gdshader.
+	var pitch := 0.
+	var yaw := .98-clock*sqrt(398600./22000.)/22000.
 	var sun := SUN.rotated(Vector3.UP,-.98).normalized()
 	space.set_shader_parameter("seconds",clock)
-	space.set_shader_parameter("ocra_range",lerpf(9750.,16100.,rise))
+	space.set_shader_parameter("ocra_range",lerpf(17900.,25600.,rise))
 	space.set_shader_parameter("pitch",pitch)
 	space.set_shader_parameter("yaw",yaw)
 	space.set_shader_parameter("sun_direction",sun)
@@ -166,7 +169,8 @@ func _set_chart_visible(value: bool) -> void:
 	map.visible = value
 	action.visible = value
 	if value:
-		map.chart.begin("Ocra")
+		map.chart.begin("Cenere")
+		map.chart.completion["Cenere"] = 100
 		map.route_selected = false
 		_update_action()
 
@@ -191,11 +195,10 @@ func _route_action() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not showing_chart:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and map.destination_at(event.position):
-		map.route_selected = true
-		_update_action()
-		get_viewport().set_input_as_handled()
-	elif map.chart.handle(event,true):
+	if map.chart.handle(event,true):
+		if map.chart.take_click()==map.DESTINATION:
+			map.route_selected = true
+			_update_action()
 		map.queue_redraw()
 		get_viewport().set_input_as_handled()
 

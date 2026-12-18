@@ -7,7 +7,7 @@ script = ExtResource("1")
 shots = {
 "opening": 8.969999999999999,
 "panorama": 21.12999923706055,
-"hold": 3.0,
+"hold": 9.0,
 "opening_view": Vector4(0, -3, 42, 42),
 "title_start": 1.0,
 "title_length": 6.82,
@@ -54,15 +54,27 @@ dialogue = {
 "text": "Perfetto! Cos'altro potrebbe andare storto oggi?"
 }, {
 "id": 5,
-"length": 3.0,
+"length": 3.25,
 "speaker": 0,
-"start": 28.679999542236327,
-"text": "Siamo nell'orbita di una luna sconosciuta, verremo risucchiati. "
+"start": 28.68,
+"text": "Cenere. Un pianeta morto, troppo vicino al suo sole."
 }, {
 "id": 6,
+"length": 1.8,
+"speaker": 1,
+"start": 32.2,
+"text": "Quindi siamo al sicuro?"
+}, {
+"id": 7,
+"length": 3.6,
+"speaker": 0,
+"start": 34.35,
+"text": "Il pianeta è morto. La gravità sta benissimo."
+}, {
+"id": 8,
 "length": 3.74,
 "speaker": 1,
-"start": 32.33000038146972,
+"start": 38.3,
 "text": "Il mal di testa peggiora..."
 }])
 }
@@ -70,5 +82,5 @@ ship_caption = {
 "it": "Perfetto, ora il mio mal di testa è a livelli record... "
 }
 dialogue_counter = {
-"it": 7
+"it": 9
 }
