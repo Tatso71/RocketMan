@@ -4,16 +4,18 @@ extends RefCounted
 
 const Rush = preload("res://arcade/rush.gd")
 const READ_TIME := 4.5
+const READ_TIMES := {"cloud_pink":9., "trail":9., "acid":8., "spit":8., "cloud":8.}
 const LINES := {
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
 	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
 	"quartz":["Il quarzo trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
 	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
 	"air":["Ossigeno esaurito!","Nuota verso la superficie","o cerca una sacca d’aria."],
-	"cloud":["Tuta sporca, volo ridotto!","Aspira dal bordo della nube.","Lavati alla cascata o alla nave."],
-	"acid":["Questa pozza è acida!","La tuta sporca frena il volo.","Lavati alla cascata o alla nave."],
+	"cloud":["Il gas verde ha macchiato la tuta.","Il residuo riduce la spinta del jetpack.","Lavati alla cascata o rientra alla nave."],
+	"cloud_pink":["La tuta è rosa per il gas viola.","Il gas aderisce alla tuta e frena il jetpack.","Lavati alla cascata o rientra alla nave."],
+	"acid":["La pozza acida ha sporcato la tuta.","L’acido la colora di verde e frena il jetpack.","Lavati alla cascata o rientra alla nave."],
 	"spit":["Ti ha colpito il Blob Verde!","L’acido ha sporcato la tuta.","Lavati alla cascata o alla nave."],
-	"trail":["Occhio alla scia viola!","Sporca la tuta e frena il volo.","Lavati alla cascata o alla nave."],
+	"trail":["La scia viola ha colorato la tuta di rosa.","Il residuo riduce la spinta del jetpack.","Lavati alla cascata o rientra alla nave."],
 	"swim":["Hai %d secondi d’aria."%int(Rush.AIR_SECONDS),"Tieni il casco fuori dall’acqua","per riprendere fiato."],
 	"gate":["Ho segnato il varco.","Tornaci con lo strumento","o il compagno giusto."],
 }
@@ -48,7 +50,7 @@ func blocked() -> void:
 	_blocked = READ_TIME
 
 func _unread(key: String) -> bool:
-	return _remaining.get(key,READ_TIME)>0.
+	return _remaining.get(key,READ_TIMES.get(key,READ_TIME))>0.
 
 func _choose(s: Rush) -> String:
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
@@ -65,8 +67,10 @@ func _choose(s: Rush) -> String:
 			return "spikes"
 	if s.swimming and not s.submerged and (s.fuel<Rush.RESTART_FUEL or topic=="refill") and _unread("refill"):
 		return "refill"
-	if s.stain>0. and not s.washing and not s.stain_source.is_empty() and _unread(s.stain_source):
-		return s.stain_source
+	if s.stain>0. and not s.washing and not s.stain_source.is_empty():
+		var stain_topic := "cloud_pink" if s.stain_source=="cloud" and s.chemical==2 else s.stain_source
+		if _unread(stain_topic):
+			return stain_topic
 	if _blocked>0. and s.cargo_used()>=s.levels.cargo:
 		return "full"
 	if s.submerged and _unread("swim"):
@@ -107,7 +111,7 @@ func update(s: Rush, dt: float) -> void:
 	elif topic=="full":
 		_blocked = maxf(0.,_blocked-dt)
 	elif topic not in ["","air"]:
-		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIME)-dt)
+		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIMES.get(topic,READ_TIME))-dt)
 
 func lines(s: Rush, pad: bool) -> Array:
 	if topic=="air" and s.oxygen>0.:

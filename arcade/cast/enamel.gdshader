@@ -5,6 +5,7 @@ uniform vec3 tint;
 uniform float gloss;
 uniform bool visor;
 uniform bool grouped;
+uniform int illustration = 0;
 uniform vec4 stain;
 varying vec3 local_point;
 varying vec3 surface_normal;
@@ -19,7 +20,7 @@ void fragment() {
 	float sheen = grouped ? COLOR.a * 4. - 1. : gloss;
 	// A solid tint reads at a distance. Patches of gloss stay on the
 	// moving suit panels, leaving rubber, lights and visor glass readable.
-	if (stain.a > .001 && sheen >= 0. && base.r > .49) {
+	if (stain.a > .001 && sheen >= 0. && (base.r > .49 || illustration > 0)) {
 		vec3 p = local_point * 13.;
 		float spread = sin(p.x+.7*cos(p.y)) + sin(p.y+p.z) + .4*cos(2.6*p.z-p.x);
 		float mask = smoothstep(.32,.54,spread);
@@ -55,6 +56,32 @@ void fragment() {
 		paint = mix(paint, vec3(.08,.043,.075),smoothstep(.828,.85,radius));
 		paint = mix(paint, frame + vec3(.15,.14,.02),smoothstep(.875,.89,radius));
 		paint = mix(paint, frame,smoothstep(.907,.948,radius));
+	}
+	if (illustration > 0) {
+		int style = illustration;
+		float grain = fract(sin(dot(floor(FRAGCOORD.xy),vec2(12.99,78.23)))*4375.5);
+		if (style == 1 || style == 9 || style == 14) {
+			vec3 facet = normalize(cross(dFdx(local_point),dFdy(local_point)));
+			paint = base * (.63 + .62 * abs(dot(facet,normalize(vec3(.4,.8,.6)))));
+			if (style == 14) paint += .42 * abs(facet.zxy);
+		} else if (style == 2 || style == 11 || style == 15) {
+			paint = base * (key>.45 ? 1.12 : (key>-.1 ? .85 : .55));
+			if (style == 2) paint *= .89 + .11*cos(FRAGCOORD.y*2.);
+			if (ndv<.23) paint *= .25;
+		} else if (style == 4 || style == 5 || style == 17) {
+			paint = base * (.76 + sky*.3) + vec3(.23,.72,1.)*pow(1.-ndv,1.8);
+			if (style == 17) paint += .6*pow(glint,35.);
+		} else if (style == 10 || style == 19 || style == 6) {
+			float hatch = step(.58,fract((FRAGCOORD.x+FRAGCOORD.y)*.23));
+			paint = base * (key>.1 ? 1. : .45+.32*hatch);
+			if (ndv<.3) paint *= .08;
+			if (style == 10) paint = vec3(dot(paint,vec3(.3,.6,.1)));
+		} else if (style == 7 || style == 12) {
+			paint = base*(.63+.45*sky+.13*sin(local_point.y*133.)) + pow(glint,24.)*.66;
+		} else {
+			paint = base*(.65+.43*sky) + .09*rim;
+			paint *= 1.+(grain-.5)*(style==8 ? .34 : .12);
+		}
 	}
 	if (sheen < 0.) {
 		paint = base;

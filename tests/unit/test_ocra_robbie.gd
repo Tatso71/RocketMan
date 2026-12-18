@@ -2,6 +2,51 @@ extends GdUnitTestSuite
 
 const Rush = preload("res://arcade/rush.gd")
 const Advice = preload("res://arcade/robbie_advice.gd")
+const Pilot = preload("res://arcade/tutorial_pilot.gd")
+
+func test_robbie_does_not_change_sides_when_aiming_in_place() -> void:
+	var s := Rush.new()
+	s.pos = Vector2(0,4)
+	s.buddy = s.pos+Vector2(-1.65,.46)
+	s.vel = Vector2.ZERO
+	for i in 180:
+		s.facing = 1. if i%2 else -1.
+		s._follow_buddy(1./60.)
+		assert_float(s.buddy.x).is_less(-1.)
+	s.vel = Vector2(-4,0)
+	for i in 30:
+		s._follow_buddy(1./60.)
+	assert_float(s.buddy.x).is_greater(.7)
+
+func test_pink_stain_gets_its_own_longer_explanation() -> void:
+	var s := Rush.new()
+	var guide := Advice.new()
+	s.contaminate(1,.7,"cloud")
+	guide.update(s,9.)
+	s.contaminate(2,.7,"cloud")
+	guide.update(s,.1)
+	assert_str(guide.topic).is_equal("cloud_pink")
+	assert_str(guide.lines(s,false)[0]).contains("rosa")
+	assert_str(guide.lines(s,false)[1]).contains("jetpack")
+	guide.update(s,5.)
+	assert_str(guide.topic).is_equal("cloud_pink")
+	s.contaminate(2,.7,"trail")
+	guide.update(s,.1)
+	assert_str(guide.topic).is_equal("trail")
+
+func test_tutorial_pilot_holds_a_valid_station_for_a_moving_target() -> void:
+	var s := Rush.new("Ocra",1,2,true)
+	var pilot := Pilot.new()
+	var target := Vector2(2,-2.5)
+	for i in 600:
+		pilot.step(s,4,target,Vector2(-1,-3),1./60.)
+		if pilot.ready:
+			break
+	assert_bool(pilot.ready).is_true()
+	var station := s.buddy
+	for i in 120:
+		pilot.step(s,4,target+Vector2(.6 if i%2 else 0.,0),Vector2(-1,-3),1./60.)
+	assert_float(s.buddy.distance_to(station)).is_less(.03)
 
 func test_robbie_explains_the_empty_jetpack_on_surfacing() -> void:
 	var s := Rush.new()
@@ -30,7 +75,7 @@ func test_first_cloud_contact_interrupts_the_bubble_tip_then_resumes_it() -> voi
 	s.update_suit(.1)
 	guide.update(s,.2)
 	assert_str(guide.topic).is_equal("cloud")
-	for i in 50:
+	for i in 90:
 		guide.update(s,.1)
 	assert_str(guide.topic).is_equal("cargo")
 	for i in 60:
@@ -41,7 +86,7 @@ func test_first_cloud_contact_interrupts_the_bubble_tip_then_resumes_it() -> voi
 	s.pos = s.world.gas_zones[1].get_center()
 	s.update_suit(.1)
 	guide.update(s,.1)
-	assert_str(guide.topic).is_empty()
+	assert_str(guide.topic).is_equal("cloud_pink")
 
 func test_critical_air_interrupts_advice_and_return_discards_stale_topics() -> void:
 	var s := Rush.new()

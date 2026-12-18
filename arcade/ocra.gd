@@ -21,6 +21,7 @@ var destination := "Ocra"
 var training_requested := false
 var story_route := false
 var jetpack_discovery := false
+var expedition_requested := false
 var ocra_departed := false
 var depart_ocra: Callable
 var s: Rush
@@ -66,7 +67,7 @@ var passenger_starts: Array[Vector2] = []
 func _ready() -> void:
 	hud.ocra_departed = ocra_departed
 	var training := training_requested and destination=="Ocra"
-	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery)
+	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery,expedition_requested)
 	if training:
 		hud.tutorial = hud.Tutorial.new()
 		s.tutorial_guiding = true
@@ -98,7 +99,7 @@ func _ready() -> void:
 	lamp.omni_range = 5.2
 	lamp.light_energy = 2.7
 	add_child(vista)
-	vista.setup(destination,training)
+	vista.setup(destination,training,training or s.expedition_enabled)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination,training)
 	add_child(grass)
@@ -150,6 +151,8 @@ func _ready() -> void:
 		rock.vertex_color_use_as_albedo = true
 		rock.cull_mode = BaseMaterial3D.CULL_DISABLED
 		outcrops.finish(self,"Surface rock",rock)
+	if training:
+		draw_ladders()
 	_start_passage(false)
 
 func _ladder_segment(g,origin: Vector3) -> void:
@@ -173,9 +176,12 @@ func _ladder_material() -> StandardMaterial3D:
 func draw_ladders() -> void:
 	if is_instance_valid(ladders):
 		ladders.queue_free()
-	if s.world.ladders.is_empty():
+	if s.world.ladders.is_empty() and not s.world.practice_world:
 		return
 	var g := Facets.new()
+	if s.world.practice_world:
+		for y in range(-7,0):
+			_ladder_segment(g,Vector3(Map.SIDE_LADDER_X+.5,y,-.89))
 	for cell: Vector2i in s.world.ladders:
 		_ladder_segment(g,Vector3(cell.x+.5,cell.y,-.89))
 	ladders = g.finish(self,"Scale",_ladder_material())
@@ -302,7 +308,7 @@ func advance_passage(dt: float) -> void:
 		audio.play("latch")
 	var t := s.time+passage_time
 	vista.follow(center,t)
-	hud.update_frame(dt,center)
+	hud.update_frame(dt,center,false)
 	_cross_sill(t,u)
 	_passengers(t,u)
 	if u>=1.:
@@ -374,7 +380,7 @@ func _finish_passage() -> void:
 		var charged: bool = hud.tutorial!=null and hud.tutorial.dock(s)
 		hero.hide()
 		pause_run(true)
-		hud.page = "training_ship" if hud.tutorial else "lab"
+		hud.page = "training_ship" if hud.tutorial else ("expedition_ship" if s.expedition_enabled else "lab")
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
 		if ingredients:
@@ -399,6 +405,10 @@ func reorder(index: int, step: int) -> void:
 
 func select(index: int) -> void:
 	if hud.in_transit or index<0 or index>=hud.labels().size():
+		return
+	if hud.page=="expedition_ship":
+		if index==0:
+			_start_passage(false)
 		return
 	if hud.page=="training_ship":
 		if index==0:
@@ -491,6 +501,7 @@ func select(index: int) -> void:
 	if hud.page=="planets":
 		if index==hud.destinations().size()+1:
 			hud.chart.begin(destination)
+			hud.chart.completion[destination] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
 			hud.page = "chart"
 			hud.selected = 1+hud.chart.start
 			hud.queue_redraw()
@@ -502,7 +513,7 @@ func select(index: int) -> void:
 			restart(hud.destinations()[index-1])
 		return
 	var action: int = index
-	if hud.tutorial:
+	if hud.tutorial or s.expedition_enabled:
 		action = [6,1,4][index] if s.ended else [0,1,2,4][index]
 	elif s.ended:
 		action = [5 if s.won else 6,1,3,4][index]
@@ -538,11 +549,13 @@ func restart(planet := destination) -> void:
 	var next = load("res://arcade/ocra.tscn").instantiate()
 	next.destination = planet
 	next.depart_ocra = depart_ocra
-	next.ocra_departed = ocra_departed or (hud.tutorial!=null and planet!="Ocra")
+	var leaving_moon := hud.tutorial!=null and hud.tutorial.battery_charged
+	next.ocra_departed = ocra_departed or leaving_moon
 	next.training_requested = training_requested and not next.ocra_departed
+	next.expedition_requested = (leaving_moon and planet=="Ocra") or (expedition_requested and planet=="Ocra")
 	next.story_route = story_route or training_requested
 	next.jetpack_discovery = next.story_route and planet=="Viridia" and (destination!=planet or not s.jetpack_available)
-	if hud.tutorial and planet!="Ocra":
+	if leaving_moon:
 		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
 	next.hud.pad = pad
@@ -567,10 +580,12 @@ func toggle_audio() -> void:
 
 func _queue_fire(modifier: bool) -> void:
 	queued.fire = true
-	if modifier or Input.is_key_pressed(KEY_SHIFT):
+	if (modifier or Input.is_key_pressed(KEY_SHIFT)) and not s.practice_enabled and not s.expedition_enabled:
 		queued.cube = hud.world_pointer()
 
 func _use_slot(slot: int) -> void:
+	if s.practice_enabled or s.expedition_enabled:
+		return
 	queued.belt = slot
 	wait_fire_release = true
 	queued.erase("fire")
@@ -628,7 +643,7 @@ func _input(event: InputEvent) -> void:
 		pad_id = event.device
 	elif event is InputEventKey:
 		hud.pad = false
-		if event.keycode==KEY_SHIFT and not menu:
+		if event.keycode==KEY_SHIFT and not menu and not s.expedition_enabled and not s.practice_enabled:
 			hud.pointer = get_viewport().get_mouse_position()
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if event.pressed else Input.MOUSE_MODE_VISIBLE
@@ -686,7 +701,8 @@ func _input(event: InputEvent) -> void:
 	elif k == KEY_L or b == JOY_BUTTON_Y:
 		queued.ladder = true
 	elif k == KEY_CTRL or b == JOY_BUTTON_RIGHT_SHOULDER:
-		queued.dash = true
+		if not s.expedition_enabled:
+			queued.dash = true
 
 func down(key: int, alt: int, button: int) -> bool:
 	return Input.is_key_pressed(key) or Input.is_key_pressed(alt) or (pad_id>=0 and Input.is_joy_button_pressed(pad_id,button))
@@ -711,7 +727,7 @@ func controls() -> void:
 	# A release can be consumed by another window. Only the click itself
 	# keeps a snapshot of the modifier until the next simulation tick.
 	var was_building := hud.building
-	hud.building = Input.is_key_pressed(KEY_SHIFT) or trigger
+	hud.building = (Input.is_key_pressed(KEY_SHIFT) or trigger) and not s.expedition_enabled and not s.practice_enabled
 	if was_building and not hud.building and not hud.pointing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cube := Vector2.INF
@@ -755,7 +771,7 @@ func controls() -> void:
 		board()
 
 func _change_mode(index := -1) -> void:
-	if hud.tutorial and index>Rush.NORMAL:
+	if (hud.tutorial or s.expedition_enabled) and index>Rush.NORMAL:
 		return
 	queued.erase("cycle")
 	queued.erase("select")

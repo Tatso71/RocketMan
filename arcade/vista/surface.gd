@@ -16,7 +16,7 @@ var cabin := Cabin.new()
 var _planet := "Ocra"
 var _training := false
 
-func setup(planet := "Ocra",training := false) -> void:
+func setup(planet := "Ocra",training := false,side_access := false) -> void:
 	_planet = planet
 	_training = training
 	_rng.seed = 7331482
@@ -38,7 +38,7 @@ func setup(planet := "Ocra",training := false) -> void:
 		_canyon()
 		if planet=="Ocra":
 			_scrub()
-	cabin.build(self,true,training)
+	cabin.build(self,true,training,side_access)
 	follow(Vector2.ZERO,0)
 
 
@@ -51,6 +51,8 @@ func follow(camera_center: Vector2, t: float) -> void:
 	_layers[0].position.x = x*0.87
 	_layers[1].position.x = x*0.73
 	_layers[2].position.x = x*0.49
+	if _training and _layers.size()>3:
+		_layers[3].position.x = x*0.49
 	cabin.animate(t)
 
 
@@ -64,7 +66,7 @@ func _formation(g: Facets,label: String,haze: float) -> MeshInstance3D:
 
 
 func _training_hills() -> void:
-	# Quiet, broad horizons and a sparse field of stone among the landing pad.
+	# Three batched horizons and two fields of shallow, eroded impact bowls.
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
@@ -72,19 +74,57 @@ func _training_hills() -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for layer in 3:
 		var g := Facets.new()
-		g.shade = .28+.1*layer
-		var tint: Color = [Color("adbac5"),Color("899daa"),Color("adb1b0")][layer]
-		for i in range(-8,9):
-			var x := i*4.4+_rng.randf_range(-.8,.8)
-			var radius := _rng.randf_range(3.,5.)
-			var height := _rng.randf_range(.42,1.24)*(1.3-.34*layer)
-			g.orb(Vector3(x,-.25,-28.+layer*8.),Vector3(radius,height,2.4),tint,9)
-		if layer==2:
-			for i in 32:
-				var x := _rng.randf_range(-35.,35.)
-				var radius := _rng.randf_range(.09,.42)
-				g.orb(Vector3(x,.015,-5.),Vector3(radius,radius*.48,radius*.65),Color("8b939c"),6)
-		_layers.append(g.finish(self,"Training hills %d"%layer,material))
+		g.shade = .68
+		var tint: Color = [Color("8999ad"),Color("a7aeb7"),Color("b8b7b2")][layer]
+		var z := -29.+layer*9.
+		var prev := PackedVector3Array()
+		for i in range(-160,161):
+			var x := i*.27
+			var h := .50+(.48*sin(x*.53+layer*2.)+.22*sin(x*1.17+layer)+.10*sin(x*2.7))*(1.9-.48*layer)
+			var row := PackedVector3Array([Vector3(x,-.8,z+2.2),Vector3(x,h*.48-.12,z+.6),
+				Vector3(x,h,z-.35),Vector3(x,h*.58-.22,z-2.6)])
+			if not prev.is_empty():
+				for j in 3:
+					g.face(prev[j],row[j],row[j+1],prev[j+1],tint*(.81+.09*j))
+			prev = row
+		_layers.append(g.finish(self,"Lunar horizon %d"%layer,material))
+	var craters := Facets.new()
+	craters.shade = .92
+	for data: Vector3 in [Vector3(-19,1.6,-7.7),Vector3(-13,2.1,-13.6),
+			Vector3(-8.8,1.65,-7.4),Vector3(-3.2,1.25,-13.1),Vector3(2.4,1.85,-7.8),
+			Vector3(8.7,2.2,-13.8),Vector3(14.1,1.55,-7.2),Vector3(21,2.0,-13.1)]:
+		_lunar_crater(craters,Vector3(data.x,.18,data.z),data.y)
+	for i in 110:
+		var x := _rng.randf_range(-40.,40.)
+		var r := _rng.randf_range(.035,.18)
+		craters.orb(Vector3(x,.015,_rng.randf_range(-8.,-3.5)),Vector3(r,r*.53,r*.72),
+			Color("979ca5"),5)
+	_layers.append(craters.finish(self,"Lunar crater rims",material))
+
+
+func _lunar_crater(g: Facets, p: Vector3, radius: float) -> void:
+	# The near and far rims occupy different depths. The exposed inner wall
+	# slopes down to a shadowed floor, with a slightly broken outer ejecta rim.
+	var count := 32
+	var rough := PackedFloat32Array()
+	for j in count:
+		rough.append(_rng.randf_range(.94,1.07))
+	var rings := [Vector2(1.30,-.015),Vector2(1.04,.105),Vector2(.94,.075),
+		Vector2(.68,-.10),Vector2(.32,-.17),Vector2(.01,-.18)]
+	var shades := [Color("a5a6aa"),Color("c5c2b9"),Color("a3a2a3"),
+		Color("777e8a"),Color("747b88"),Color("747b88")]
+	var previous := PackedVector3Array()
+	for i in rings.size():
+		var ring := PackedVector3Array()
+		for j in count:
+			var angle := TAU*j/count
+			var r: float = radius*rings[i].x*rough[j]
+			ring.append(p+Vector3(cos(angle)*r,rings[i].y*radius-sin(angle)*r*.23,sin(angle)*r*.74))
+		if not previous.is_empty():
+			for j in count:
+				var k := (j+1)%count
+				g.face(previous[j],previous[k],ring[k],ring[j],shades[i])
+		previous = ring
 
 
 func _canyon() -> void:

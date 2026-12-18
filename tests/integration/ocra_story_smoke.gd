@@ -349,33 +349,29 @@ func run() -> void:
 	check(takeoff.showing_chart and d.game_root.get_child(0)==game,
 		"Skipping the ascent opens the chart without starting a flight")
 	var target: int = takeoff.map.DESTINATION
-	check(takeoff.map.chart.PLANETS[target]=="Viridia" and takeoff.map.chart.cost(target)==3,
-		"The first route reaches Viridia within level one range")
+	check(takeoff.map.chart.PLANETS[target]=="Ocra",
+		"The first route reaches Ocra")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	click.position = takeoff.map.chart.project(takeoff.map.chart.centres[target])
+	click.position = takeoff.map.chart.project(Vector2(607,220))
 	takeoff._unhandled_input(click)
 	check(takeoff.map.route_selected and d.game_root.get_child(0)==game,
-		"Clicking Viridia selects the route while waiting for confirmation")
+		"Clicking Ocra selects the route while waiting for confirmation")
 	takeoff.action.pressed.emit()
 	await process_frame
 	await process_frame
 	var next = d.game_root.get_child(0)
-	check(next!=game and next.destination=="Viridia" and next.ocra_departed,
-		"The departure loads Viridia and closes the tutorial")
+	check(next!=game and next.destination=="Ocra" and next.ocra_departed,
+		"The departure loads Ocra and closes the tutorial")
 	next.advance_passage(next.LANDING_SECONDS)
 	next.advance_passage(next.PASSAGE_SECONDS)
 	next.pause_run(true)
-	next.select(3)
-	check(next.hud.destinations()==["Viridia"],"Only Viridia is available at this stage of the story")
-	next.restart("Ocra")
+	check(next.s.expedition_enabled and not next.s.jetpack_available,
+		"Ocra loads the large expedition without a jetpack")
+	check(next.hud.destinations()==["Ocra"],"Only Ocra is available at this stage of the story")
 	next.restart("Nox")
 	check(d.game_root.get_child(0)==next,"Story progression refuses other destinations")
-	next.select(2)
-	check(next.hud.page=="chart" and next.hud.chart.path==[1],"The chart still simulates routes after the tutorial")
-	next.select(0)
-	check(next.hud.page=="planets","Returning from the chart leaves the expedition intact")
 	next.audio.stop_all()
 	await create_timer(.35).timeout
 	d.queue_free()

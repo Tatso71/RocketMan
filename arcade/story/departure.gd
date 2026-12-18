@@ -171,7 +171,7 @@ func _set_chart_visible(value: bool) -> void:
 		_update_action()
 
 func _update_action() -> void:
-	action.text = Text.line("MAP_DEPART_VIRIDIA" if map.route_selected else "MAP_SELECT_VIRIDIA")
+	action.text = Text.line("MAP_DEPART_OCRA" if map.route_selected else "MAP_SELECT_OCRA")
 	action.disabled = editing and map.route_selected
 	if action.disabled:
 		action.text = Text.line("MAP_PREVIEW")

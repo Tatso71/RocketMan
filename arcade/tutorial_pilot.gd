@@ -12,6 +12,7 @@ var station := Vector2.INF
 var ready := false
 var age := 0.
 var retry_in := 0.
+var invalid_time := 0.
 var facing := 1.
 
 func reset() -> void:
@@ -21,20 +22,26 @@ func reset() -> void:
 	ready = false
 	age = 0.
 	retry_in = 0.
+	invalid_time = 0.
 
 func step(s, lesson: int, target: Vector2, preferred: Vector2, dt: float) -> void:
 	if not target.is_finite() or not preferred.is_finite():
 		reset()
 		return
 	var cell := Vector2i(target.floor())
-	if lesson!=order or cell!=target_cell:
+	if lesson!=order:
 		reset()
 		order = lesson
-		target_cell = cell
+	target_cell = cell
 	var world = s.world
-	if ready and (world.blocked(s.buddy,Half) or not world.clear_path(s.buddy,target,cell)):
-		ready = false
-		station = Vector2.INF
+	if ready:
+		var invalid: bool = world.blocked(s.buddy,Half) or s.buddy.distance_to(target)>4.8 \
+			or not world.clear_path(s.buddy,target,cell)
+		invalid_time = invalid_time+dt if invalid else 0.
+		if invalid_time>=.4:
+			ready = false
+			station = Vector2.INF
+			invalid_time = 0.
 	retry_in = maxf(0.,retry_in-dt)
 	if not ready and route.is_empty() and retry_in<=0.:
 		_plan(world,s.buddy,target,preferred)

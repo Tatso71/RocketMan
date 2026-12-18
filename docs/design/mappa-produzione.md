@@ -8,9 +8,13 @@ Documento generato dai cataloghi e dalle funzioni di costo del gioco. Non modifi
 
 All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.
 
-Nel tutorial sulla Luna, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Viridia senza scalare i diamanti dal saldo. Dopo il decollo la Luna non è più visitabile nella spedizione.
+Nel tutorial sulla Luna, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo la Luna non è più visitabile nella spedizione.
 
-Sulla Luna il jetpack e lo scatto sono disattivati. La scala costruita dal fondo permette di salire alla galleria superiore. Nella storia il jetpack si recupera sulla superficie di Viridia, il secondo livello.
+Sulla Luna e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede 50 diamanti blu.
+
+Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Sulla Luna una scala laterale è già montata.
+
+Parte delle vene di Ocra è sepolta sotto terreno scavabile. Nelle zone J, K e O si trovano anche nove diamanti blu liberi.
 
 Ogni mappa di spedizione libera nasconde tre animali. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile in pausa. Se Luccivola fugge, segui la scia luminosa.
 

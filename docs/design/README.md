@@ -1,5 +1,13 @@
 # RocketMan Specifica di contenuti e sistemi
 
+**Tre colpi sul vetro** · [Diario di spedizione](diario.html) · [Diario in PDF](Diario-di-spedizione.pdf)
+
+[Capacità del personaggio illustrate e proposta per l’editor delle mappe](capacita-personaggio.html)
+
+La campagna proposta parte dalla Luna e prosegue su **Ocra**, poi Viridia. Il radar rileva i pianeti vicini e la batteria limita i salti. Il diario descrive il nuovo ordine; le precedenti schede di lavoro e il modello di verifica conservano l’ordine precedente e richiedono riallineamento. Il prototipo runtime mantiene la propria progressione.
+
+[Schede di lavoro](manuale-lavoro.html) · [Schede in PDF](Manuale-di-lavoro.pdf) · [Racconto completo](casa.html)
+
 [![RocketMan su Ocra](rocketman-wide.png)](rocketman-wide.png)
 
 [Copertina verticale](rocketman-poster.png) · [Il pilota senza casco e la Sfera](ocra-volo.md)

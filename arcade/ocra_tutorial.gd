@@ -100,7 +100,7 @@ func instructions(s: Rush,pad: bool) -> Array:
 	var up := "la leva in alto" if pad else "↑"
 	match lesson(s):
 		Lesson.DESCEND:
-			return ["Ci servono 8 diamanti blu.","Scendi nella galleria sotto la nave.","Leva in basso sulla scala." if pad else "Premi ↓ o S sulla scala."]
+			return ["Ci servono 8 diamanti blu.","Scendi dalla scala a sinistra della nave.","Leva in basso sulla scala." if pad else "Premi ↓ o S sulla scala."]
 		Lesson.DIG:
 			var cleared := 0
 			for cell: Vector2i in Map.PRACTICE_DIG_CELLS:
@@ -111,7 +111,7 @@ func instructions(s: Rush,pad: bool) -> Array:
 				"Tieni premuto %s con il raggio."%fire]
 		Lesson.LADDER:
 			if not ladder_ready:
-				return ["Costruisci la scala nel pozzo.","Posizionati sul fondo, a destra.",
+					return ["Nel pozzo a destra serve una scala.","Costruiscila sul fondo.",
 					"Premi %s per aggiungere i tratti."%ladder]
 			return ["Sali alla galleria superiore.","Usa %s sulla scala."%up,
 				"Alla cima spostati a destra."]
@@ -170,7 +170,7 @@ func target(s: Rush) -> Vector2:
 func guide_station(s: Rush, current: int, target_point: Vector2) -> Vector2:
 	# Leave the shaft and the intended approach clear.
 	match current:
-		Lesson.DESCEND: return Vector2(Map.SHAFT-1.1,.5)
+		Lesson.DESCEND: return Vector2(Map.SIDE_LADDER_X+.5,.5)
 		Lesson.DIG: return Vector2(-4.65,-5.5)
 		Lesson.LADDER: return Vector2(-1.5,-6.35)
 		Lesson.BLOB, Lesson.FIRE: return Vector2(-1.25,-3.3)
@@ -181,5 +181,5 @@ func guide_station(s: Rush, current: int, target_point: Vector2) -> Vector2:
 				return target_point+direction*(s.bomb_radius()+.9)+Vector2(0,.6)
 			return Vector2.INF
 		Lesson.BLUE: return target_point+Vector2(-1,.65)
-		Lesson.DOCK: return Vector2(Map.SHAFT-1.,.5) if s.pos.y>-.6 else Vector2(Map.SHAFT,-5.5)
+		Lesson.DOCK: return Vector2(Map.SHAFT,.5) if s.pos.y>-.6 else Vector2(Map.SIDE_LADDER_X+.5,-5.5)
 	return Vector2.INF

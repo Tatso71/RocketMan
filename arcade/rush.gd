@@ -89,6 +89,11 @@ var buddy := START + Vector2(-1.65,.46)
 const BUDDY_HALF := Vector2(.24,.23)
 var buddy_ladder_direction := -1.
 var buddy_single_file := false
+var buddy_side := -1.
+var buddy_travel_dir := 1.
+var buddy_turn_candidate := 0.
+var buddy_turn_time := 0.
+var buddy_blocked_time := 0.
 var tutorial_guiding := false
 var facing := 1.0
 var aim := Vector2.RIGHT
@@ -179,24 +184,28 @@ var blobs := Blobs.new()
 var thief := Blobs.Thief.new()
 var popped := 0
 var gem_counts := {}
+const Expedition = preload("res://arcade/ocra_expedition.gd")
+var expedition_enabled := false
+var expedition_returned := false
 var practice_enabled := false
 var jetpack_available := true
 var jetpack_pickup := Vector2.INF
 const VIRIDIA_JETPACK := Vector2(-1.5,.65)
 
-func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
-	jetpack_available = not practice_enabled and not discover_jetpack
+	expedition_enabled = expedition and planet=="Ocra"
+	jetpack_available = not practice_enabled and not expedition_enabled and not discover_jetpack
 	if discover_jetpack and not practice_enabled:
 		jetpack_pickup = VIRIDIA_JETPACK
-	if practice_enabled:
+	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
-	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled)
-	fungi = ElectricFungi.new([] if practice_enabled else ElectricFungi.positions(planet))
+	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
+	fungi = ElectricFungi.new([] if practice_enabled or expedition_enabled else ElectricFungi.positions(planet))
 	fungi.step(self,0.)
-	var encounters: Dictionary = {} if practice_enabled else Hazard.ENCOUNTERS[planet]
+	var encounters: Dictionary = {} if practice_enabled or expedition_enabled else Hazard.ENCOUNTERS[planet]
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
@@ -207,7 +216,7 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
 	blobs.spawn_rng.seed = spawn_seed
-	if not practice_enabled:
+	if not practice_enabled and not expedition_enabled:
 		friend("luccivola",world.site.roost)
 		friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
 		friend("echofin",world.pools[1].get_center())
@@ -255,6 +264,8 @@ func dock() -> bool:
 	pending_ingredients.clear()
 	pending_gems.clear()
 	pending_spent = 0
+	if expedition_enabled and blue_available>=Expedition.GOAL:
+		expedition_returned = true
 	return true
 
 func cargo_used() -> int:
@@ -290,7 +301,7 @@ func banked_progress() -> int:
 	return gems-Gems.value(pending_gems)
 
 func convert_gas(color: int) -> bool:
-	if not at_ship() or ended or color not in [1,2] or gas_bank[color]<FULL_VIAL or diamond_balance<GAS_COST:
+	if expedition_enabled or not at_ship() or ended or color not in [1,2] or gas_bank[color]<FULL_VIAL or diamond_balance<GAS_COST:
 		return false
 	_pay_lab(GAS_COST)
 	gas_bank[color] -= FULL_VIAL
@@ -323,6 +334,11 @@ func _lose_cargo() -> void:
 		for i in mini(lost_blue,8):
 			var pickup := START+Vector2(1.24+.19*i,.09+float(i%2)*.34)
 			loot.append({"p":pickup,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
+	if expedition_enabled:
+		# Finite ore must remain recoverable after a failed trip.
+		for i in range(lost_blue):
+			var pickup := START+Vector2(1.24+.19*(i%10),.09+.34*floori(float(i)/10.))
+			loot.append({"p":pickup,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
 	gems = banked_progress()
 	for kind in pending_gems:
 		gem_counts[kind] -= pending_gems[kind]
@@ -348,6 +364,11 @@ func respawn() -> void:
 	buddy = START+Vector2(-1.65,.46)
 	buddy_ladder_direction = -1.
 	buddy_single_file = false
+	buddy_side = -1.
+	buddy_travel_dir = 1.
+	buddy_turn_candidate = 0.
+	buddy_turn_time = 0.
+	buddy_blocked_time = 0.
 	hearts = MAX_HEARTS
 	death_cause = ""
 	last_hearts = 0.
@@ -384,7 +405,7 @@ func _pay_lab(cost: int) -> void:
 	blue_available = mini(blue_available,diamond_balance)
 
 func study(kind: String) -> bool:
-	if not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or diamond_balance<STUDY_COST:
+	if expedition_enabled or not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or diamond_balance<STUDY_COST:
 		return false
 	_pay_lab(STUDY_COST)
 	studied[kind] = true
@@ -421,7 +442,7 @@ func vacuum_angle() -> float:
 	return deg_to_rad(Intake.ARC[levels.vacuum-1])
 
 func upgrade(tool: String) -> bool:
-	if not at_ship() or ended or not levels.has(tool):
+	if not at_ship() or ended or expedition_enabled or not levels.has(tool):
 		return false
 	var cost := price(tool)
 	if cost==0 or diamond_balance<cost:
@@ -571,7 +592,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 				facing = signf(aim.x)
 		else:
 			aim = Vector2(facing,0)
-		if dash and boost_wait <= 0 and not practice_enabled:
+		if dash and boost_wait <= 0 and not practice_enabled and not expedition_enabled:
 			climbing = false
 			boost_dir = aim
 			boost = 0.155
@@ -654,7 +675,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		album.obstacles(self)
 	_breathe(dt)
 	update_enemies(dt)
-	if hearts <= 0 or (not practice_enabled and not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
+	if hearts <= 0 or (not practice_enabled and not expedition_enabled and not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
 		ended = true
 		won = hearts > 0
 		if won:
@@ -714,8 +735,33 @@ func _step_ladder_drop(dt: float) -> void:
 		_start_ladder_drop(entry,limit,queued-1)
 
 func _follow_buddy(dt: float) -> void:
-	var trail := pos+Vector2(-facing*1.65,.46+.16*sin(time*4.))+sway*1.5
+	# Aiming changes facing every frame. Only sustained movement may turn
+	# Robbie around, so aiming in place never swaps his side.
+	if absf(vel.x)>.8 and signf(vel.x)!=buddy_travel_dir:
+		var direction := signf(vel.x)
+		if buddy_turn_candidate!=direction:
+			buddy_turn_candidate = direction
+			buddy_turn_time = 0.
+		buddy_turn_time += dt
+		if buddy_turn_time>=.25:
+			buddy_travel_dir = direction
+			buddy_side = -direction
+			buddy_turn_time = 0.
+			buddy_turn_candidate = 0.
+	else:
+		buddy_turn_candidate = 0.
+		buddy_turn_time = 0.
+	var offset := Vector2(0.,.46+.16*sin(time*4.))+sway*1.5
+	var trail := pos+Vector2(buddy_side*1.65,0)+offset
 	var side_blocked := world.blocked(trail,BUDDY_HALF)
+	buddy_blocked_time = buddy_blocked_time+dt if side_blocked else 0.
+	if side_blocked and not climbing:
+		var other := pos+Vector2(-buddy_side*1.65,0)+offset
+		if buddy_blocked_time>=.35 and not world.blocked(other,BUDDY_HALF):
+			buddy_side *= -1.
+			buddy_blocked_time = 0.
+			trail = other
+			side_blocked = false
 	buddy_single_file = climbing or (side_blocked and has_ladder())
 	if buddy_single_file:
 		# Keep the last actual climbing direction when the player pauses or
@@ -921,6 +967,8 @@ func _cube_contact(center: Vector2) -> Vector2:
 
 # The preview and the actual shot use the same test, including moving actors.
 func cube_issue(cell: Vector2i) -> String:
+	if practice_enabled or expedition_enabled:
+		return "Costruzione non disponibile in questa spedizione"
 	if swimming:
 		return "In acqua solo bombe"
 	var target := Vector2(cell)+Vector2(.5,.5)
@@ -957,7 +1005,7 @@ func cube_issue(cell: Vector2i) -> String:
 	return ""
 
 func build_cube(cell: Vector2i) -> bool:
-	if ended or not cube_issue(cell).is_empty():
+	if ended or practice_enabled or expedition_enabled or not cube_issue(cell).is_empty():
 		return false
 	var center := Vector2(cell)+Vector2(.5,.5)
 	endpoint = _cube_contact(center)
@@ -1115,6 +1163,8 @@ static func is_gas_bomb(kind: int) -> bool:
 	return kind==GAS or kind==GAS+1
 
 func select_mode(next: int) -> void:
+	if (practice_enabled or expedition_enabled) and next not in [RAY,NORMAL]:
+		return
 	intake.stop()
 	winding = 0.
 	charge = 0.

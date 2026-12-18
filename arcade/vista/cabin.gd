@@ -28,7 +28,7 @@ var _shell_material: ShaderMaterial
 var _fittings_material: ShaderMaterial
 
 
-func build(host: Node3D, grounded := true, training := false) -> void:
+func build(host: Node3D, grounded := true, training := false, side_access := false) -> void:
 	lander.name = "Single deck lander"
 	lander.position = SHIP
 	host.add_child(lander)
@@ -58,7 +58,7 @@ func build(host: Node3D, grounded := true, training := false) -> void:
 	_hatch()
 	hatch = g.finish(lander,"Hatch",material.duplicate())
 	_build_porthole()
-	if not grounded:
+	if not grounded or side_access:
 		return
 	# The ladder and its lamp belong to the shaft, independent of the suspension.
 	_host = host

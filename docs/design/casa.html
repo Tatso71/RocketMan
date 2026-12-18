@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RocketMan • Tre colpi sul vetro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081827;color:#193042;font:18px/1.48 Georgia,serif;counter-reset:foglio}
+main{max-width:850px;margin:auto}
+section{background:#fffaf0;margin:24px auto;padding:6% 8%;counter-increment:foglio;position:relative}
+section:after{content:counter(foglio,decimal-leading-zero);position:absolute;right:4%;bottom:2%;font:bold 12px monospace}
+h1,h2,h3,small,figcaption,aside,table,nav{font-family:system-ui,sans-serif}
+h1,h2{letter-spacing:-.045em;line-height:1.04;margin:.35em 0}
+h1{font-size:clamp(44px,8vw,78px)}
+h2{font-size:clamp(32px,6vw,51px)}
+h3{margin:1em 0 .25em;font-size:1.12em;color:#006962}
+p{margin:.65em 0}
+small,figcaption{font-size:.77em;font-weight:650}
+small{letter-spacing:.14em;text-transform:uppercase;color:#ac4024}
+figure{margin:1em 0}
+img{display:block;width:100%;margin-bottom:.4em}
+aside{background:#d9eee8;padding:1em;border-left:5px solid #08786d;font-size:.88em;margin:1.1em 0}
+blockquote{border-left:3px solid coral;margin:1em 0;padding-left:1em;font-size:1.14em;font-style:italic}
+.dark{color:#fff7e2;background:#123149}
+.dark small,.dark h3{color:#ffb574}
+a{color:inherit;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:1em;font-size:.9em;margin-top:2em}
+table{width:100%;border-collapse:collapse;font-size:.84em;text-align:left}
+td,th{border-bottom:1px solid #b7c8c6;padding:.55em .35em;vertical-align:top}
+th{color:#006962}
+@page{size:A4;margin:0}
+@media print{
+body{font-size:11.6pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{margin:0;min-height:296mm;padding:16mm 18mm;break-after:page}
+section:last-child{break-after:auto}
+h2{font-size:31pt}h1{font-size:48pt}
+}
+</style>
+<main>
+<section class="dark">
+<small>RocketMan　 /　 Arcade　 •　 Libro di bordo</small>
+<h1>Tre colpi<br>sul vetro</h1>
+<img src="rocketman-wide.png" alt="Illustrazione di copertina del pilota al lavoro su Ocra">
+<blockquote>Quando tornavo tardi, bussavo tre volte alla sua finestra. Due colpi vicini e uno dopo un po’. Mia figlia si lamentava sempre della pausa. Diceva che ci stava dentro un anno.</blockquote>
+<p>Manuale di gioco e racconto della campagna proposta. Edizione di progetto 01.</p>
+<nav><a href="#gioca">Impara a giocare</a><a href="#romanzo">Leggi la storia</a><a href="#officina">Progetta la campagna</a><a href="#prove">Verifica le regole</a><a href="#nina">Giocare con Nina</a></nav>
+</section>
+<section id="gioca">
+<small>Manuale　 /　 I primi dieci minuti</small>
+<h2>Lasciati una strada per risalire</h2>
+<p>Sei il pilota della Sfera. Un wormhole ti ha sputato vicino a una luna sconosciuta. Robbie, il robot di bordo, ha trovato una fonte di energia sotto i tuoi piedi. Esci dal portello. Guarda dove termina la scala.</p>
+<h3>Il primo buco</h3>
+<p>Scendi con ↓. Muoviti con WASD o le frecce. Punta il mouse sulla parete e tieni premuto il tasto sinistro. Il raggio morde uno strato per impulso. Smetti appena intravedi il vuoto. Dal bordo del pozzo premi L più volte per calare una scala gratuita. Prova a risalire adesso.</p>
+<p>Sotto ti aspetta un blob rosso. Aspetta il salto, spostati e spara quando ricade. Alla roccia color rame passa alla bomba con 2. Tieni premuto per caricare il lancio, rilascia, allontanati e premi Q per farla esplodere. Con 1 riprendi il raggio. Raccogli otto diamanti blu e torna alla nave con E. La batteria si carica e i blu restano tuoi. Decolla e scegli Viridia.</p>
+<aside><b>Se perdi il filo</b> fermati accanto al punto indicato da Robbie. Dopo due secondi una sagoma azzurra mostra il gesto. In combattimento pensa prima a metterti al riparo.</aside>
+<h3>Tre motivi per fare un altro passo</h3>
+<p><b>In pochi secondi</b> rompi una parete, schivi qualcosa e scopri dove porta la luce. <b>In una spedizione</b> scegli cosa salvare, studi un animale e torni a un varco con un potere nuovo. <b>Nel viaggio</b> prepari la Sfera per riaprire il wormhole e cerchi tua figlia.</p>
+<p>Le prossime tre pagine spiegano l’Arcade giocabile. La ricerca della figlia e il viaggio completo iniziano nel racconto. Le schermate provengono dal prototipo e le immagini del pilota sono studi grafici.</p>
+</section>
+<section>
+<small>Manuale　 /　 Scavo e costruzione</small>
+<h2>Quanto vale un pavimento?</h2>
+<figure><img src="pericolo-Ocra.png" alt="Ocra, una lunga galleria con gas verde a sinistra e gemme sul ripiano"><figcaption>Ocra • Segui con un dito il piano sotto gli scarponi fino alle gemme. Ora immagina di far esplodere il centro.</figcaption></figure>
+<p>Quel ponte ti permette di correre fuori dalla nube. Se lo rompi, cadono anche gemme e animali terrestri. Puoi seguirli col jetpack tenendo Spazio. Rilascia per ricaricarlo anche in volo. Se sotto c’è acido, prova prima un tunnel laterale.</p>
+<p>Per riparare un salto tieni Maiusc e punta una cella vuota e asciutta. Quando il contorno diventa azzurro, clicca. Un cubo costa un blu vero. Se lo rompi, quel blu è perso. Puoi anche tappare il foro triangolare da cui nascono i blob. Per un pozzo verticale conviene la scala.</p>
+<table><tr><th>Segno</th><th>Come attraversarlo</th></tr>
+<tr><td>Crepa luminosa</td><td>Scava il filone. Il magnete attira le gemme se hai via libera.</td></tr>
+<tr><td>Pietra comune</td><td>Due impulsi iniziali. Con la breccia ramata usa la bomba normale.</td></tr>
+<tr><td>Strati grigio-blu</td><td>Raggio II, III o IV in tre, due o un impulso.</td></tr>
+<tr><td>Nero lucido</td><td>Segui il bordo del nucleo indistruttibile e cerca un altro ingresso.</td></tr></table>
+</section>
+<section>
+<small>Manuale　 /　 Il laboratorio</small>
+<h2>Un posto nello zaino</h2>
+<figure><img src="pericolo-Viridia.png" alt="Viridia, il pilota tra una nube e due riserve di acido"><figcaption>Viridia • La nube ha bordi molli. Il liquido ha una superficie orizzontale. Sporello ti protegge solo dalla prima.</figcaption></figure>
+<p>Vedi una scia? Seguila fino alla tana di Luccivola. Avvicinati con la visuale libera. Una creatura nuova viaggia in bolla e divide lo spazio con il gas. Se hai già riempito l’unico posto, torna al portello. Le gemme viaggiano a parte.</p>
+<p>Entra con E. Depositi gratis. Seleziona l’animale, spendi 5 blu equivalenti per studiarlo e scegli <b>Porta in missione</b>. Quando lo vedi volare con te, il potere è attivo. Il Biosonar ti aiuta a ritrovare specie già incontrate. Per le nuove devi guardare nelle grotte.</p>
+<p>Su Viridia prova Sporello alla cortina del lago oppure compra il filtro II. Su Ocra e Nox Luccivola apre le radici e il raggio II fora l’altro ingresso. Trova Echofin nel lago per volare più a lungo. Mossback amplia lo scavo delle bombe.</p>
+<aside>La sfida della spedizione libera è portare a bordo tre animali e depositare in totale 50 blu equivalenti. Spendere quelli già consegnati lascia valido il progresso. All’avvio di una nuova spedizione riparti con l’album, ma ricominci studi, acquisti e saldo.</aside>
+</section>
+<section>
+<small>Manuale　 /　 Rischio e recupero</small>
+<h2>Quando tornare indietro</h2>
+<figure><img src="pericolo-Nox.png" alt="Nox, indicatore dell’aria e spuntoni sotto il pilota immerso"><figcaption>Nox • Cerca l’aria sopra il casco. Quando gli anelli si stringono, nuota in alto.</figcaption></figure>
+<p>Hai 12 secondi d’aria. A metà riserva, se ignori dove sia la prossima uscita, torna sui tuoi passi. Sott’acqua funzionano le bombe. Per riusare jetpack, scatto e raggio devi emergere. A zero perdi un cuore, poi un altro ogni tre secondi.</p>
+<p>Gas e acido sporcano la tuta. Se il jetpack tossisce, fermati sotto una cascata fino allo scintillio o sali a bordo. La nave completa il cuore parziale. Un cuore fluttuante restituisce fino a un cuore intero. Se muori scegli <b>Riparti dalla nave</b>. Restano gallerie, depositi e studi. Perdi il carico in viaggio e le gemme a rischio. Gli animali dispersi tornano alle tane.</p>
+<p>Con 3 segui una nube tenendo premuto il tiro. Una bolla parziale si completa solo con lo stesso colore. Nel laboratorio prepara le bombe e selezionale con 4 o 5. Con B scorri gli strumenti. In cintura puoi mettere Mimetismo, Richiamo e Ricarica totale. Attivali con Z, X o C. Per il Richiamo servono 2,5 secondi immobile all’asciutto.</p>
+<aside>Con il controller usa le levette per muoverti e mirare, X per lo strumento, A per volare, Y per la scala, RB per lo scatto, LB per detonare e View per entrare.</aside>
+</section>
+<section class="dark" id="romanzo">
+<small>Il racconto　 /　 Prologo　 •　 Da qui, campagna proposta</small>
+<h2>La finestra della cucina</h2>
+<img src="astronauta.png" alt="Studio del pilota senza casco nelle scene di bordo">
+<p>Quando sparì la Terra, Elio stava cercando un cucchiaino. Lo vide salire fino al soffitto della cabina, girarsi piano e restare lì. Nel metallo curvo c’era il riflesso di un cerchio bianco. Poi il cerchio si chiuse e il cucchiaino cadde.</p>
+<p>L’ultima chiamata di Nina risaliva a undici minuti prima. Sua figlia aveva detto che stavano evacuando la stazione del faro. A metà del nome della destinazione era arrivato il rumore. Adesso, oltre il vetro, c’era una luna che Robbie insisteva a chiamare «superficie disponibile».</p>
+<p>Otto diamanti più tardi, la Sfera riprese quota. Al salto verso Viridia una scintilla corse dalla batteria al gomito di Robbie. Il robot alzò un braccio. Sul tavolo della cucina comparve una bambina alta una spanna.</p>
+<blockquote>«Papà, se mi vedi vuol dire che hai rotto qualcosa. Ho fatto una copia del gioco dei fari. Questa volta cerchi tu.»</blockquote>
+<p>Nina aveva ancora il buco tra i denti. Elio si sedette. Quel dente era ricresciuto tre anni prima.</p>
+<h3>Inquadratura</h3>
+<p>Camera ferma sul cucchiaino. Al salto, la sagoma azzurra che sulla Luna insegnava a calare la scala si mette in punta di piedi. Sotto di lei compare la data. Il giocatore deve accorgersi subito che è una registrazione.</p>
+</section>
+<section>
+<small>Capitolo I　 /　 Viridia → Ocra → Viridia</small>
+<h2>Il bosco alla rovescia</h2>
+<p>Da piccola, Nina disegnava alberi sul lato inferiore del tavolo. Per vedere il bosco bisognava sdraiarsi sul pavimento. Elio ci aveva passato interi pomeriggi con la schiena sul freddo e un pennarello fra i denti.</p>
+<p>Su Viridia la prima antenna spuntava dal soffitto di una grotta. Sotto, un animale verde provava a raggiungere un ciuffo di spore. Ogni salto lo riportava in fondo. Elio alzò il fucile. Poi lo abbassò e costruì un gradino.</p>
+<blockquote>«Ottimo», disse Robbie. «Adesso abbiamo un passeggero e un diamante in meno.»</blockquote>
+<p>Il primo faro rispose da sotto una lastra a strati. Lì accanto, inciso nella roccia, il marchio di una fabbrica di Ocra. Sul visore rimase una fotografia del varco con il profilo della punta mancante.</p>
+<h3>Prima visita • Impara a leggere il soffitto</h3>
+<p>Scansiona l’antenna dal ripiano asciutto. La carta individua l’officina su Ocra. Puoi già esplorare il lago con Sporello. La lastra dell’antenna è più in alto, dietro un guscio nero con una sola finestra di roccia stratificata.</p>
+<h3>Ocra • Recupera la testa del trapano</h3>
+<p>Apri con la bomba la breccia ramata della fabbrica. Recupera la lente e montala a bordo. Il raggio II è tuo. Robbie ora vola nei condotti alti un blocco. Lascialo passare dalla nicchia per aprire la scorciatoia. Provalo sul muro dietro il banco per aprire un’uscita breve. Prima del decollo Robbie sovrappone il profilo della lente alla foto di Viridia.</p>
+<h3>Ritorno • Una voce nel legno</h3>
+<p>Perfora la lastra dal ponte che hai lasciato. Ruota l’antenna verso il rumore più forte. La Sfera riceve il primo registro civile e lo schema della batteria II. Fra i passeggeri evacuati c’è Nina. Accanto al suo nome, un numero di convoglio. La destinazione è coperta da un lungo fruscio d’acqua.</p>
+<aside><b>Regia</b> Al salto per Nox l’ologramma traccia col dito il ramo che hai appena percorso. La registrazione insegna a leggere la rete dei fari. I dati recenti arrivano dagli impianti.</aside>
+</section>
+<section>
+<small>Capitolo II　 /　 Nox → Fulmen → Nox</small>
+<h2>La prima volta che il fucile inspira</h2>
+<p>La campana di Nox aveva un batacchio lungo come la Sfera. Ogni volta che l’acqua saliva, la campana suonava e uno sciame di pesci trasparenti cambiava direzione. Al terzo rintocco Elio vide che uno di loro stava nuotando da solo, controcorrente.</p>
+<p>Lo seguì. Dietro la campana c’era una grata con un pezzo di stoffa impigliato. Sul tessuto si ripeteva il numero del convoglio. Elio sparò alla grata finché Robbie gli spense il mirino.</p>
+<blockquote>«È una valvola, Elio. Da che parte vuoi che vada tutta quest’acqua?»</blockquote>
+<h3>Nox • Trova la targhetta</h3>
+<p>Nuota dalla prima nicchia alla seconda, quattro secondi per tratta. Scansiona il compressore dalla passerella superiore. È fermo. Il ricambio viene da Fulmen. Se hai già svuotato il lago, scendi con la scala e leggi la stessa targhetta dal basso.</p>
+<h3>Fulmen • Inverti il flusso</h3>
+<p>Riparati dietro i pilastri mentre il blob elettrico prende la mira. Aziona i due interruttori, anche in viaggi separati. Ottieni l’aspiratore e riaccendi il proiettore di Robbie. Una girandola di carta appesa al banco si piega verso la canna. Tieni premuto per attirarla. Poi prova su una nube e porta il campione alla nave per sbloccare le bombe a gas.</p>
+<h3>Ritorno • Ascolta la campana</h3>
+<p>Sulla passerella asciutta aspira attraverso la griglia. Il rotore gira anche con la sola aria. La porta si alza e resta aperta. Oltre la porta, solo Robbie passa nella fessura. Guidalo fino alla presa. Comparve la bambina del filmato. Questa volta, quando Elio spostò la mano, lei lo seguì con gli occhi.</p>
+<p>Elio batté due colpi su due vetri diversi. Sul visore apparve «Rispondi». Il terzo colpo lo dai tu, con la mano della bambina. Nina sorrise. Il dente era ricresciuto. «Elio», disse Robbie, «la memoria era in sola lettura». Il canale portava solo impulsi. Il registro indicava Prismara. A bordo si attivò lo scudo.</p><p>Nel salto Elio chiese a Robbie di far ripartire il filmato dall’inizio. «Fino alla mappa?» «Fino a quando le cade il pennarello.»</p>
+</section>
+<section>
+<small>Capitolo III　 /　 Prismara → Concordia → Prismara</small>
+<h2>La pausa</h2>
+<p>A Prismara tutte le finestre davano sulla cucina di casa. La prima aveva il vetro rotto. Nella seconda il cucchiaino cadeva verso l’alto. Nella terza una ragazza di spalle stava spostando una sedia.</p>
+<p>Elio le corse incontro. La ragazza continuò a spostare la sedia. Lo fece altre undici volte prima che Elio si decidesse a voltarsi.</p>
+<h3>Prismara • Riconosci il segnale ripetuto</h3>
+<p>Scansiona uno specchio. Il radar disegna tre onde identiche. Il faro ripete vecchi pacchetti di luce. Per stabilire quale lato del wormhole stia trasmettendo, serve un secondo orologio. La carta indica la stazione gemella su Concordia.</p>
+<h3>Concordia • Prendi il tempo</h3>
+<p>Segui la scala originale della stazione. A ogni pianerottolo orienta un disco finché il segno dentato combacia con la tacca fissa. I tre dischi mantengono la posizione. Quando l’ultimo scatta, guida Robbie oltre il condotto e accendi con Nina le due piste che liberano il sincronizzatore. Nella cabina di ritorno Robbie proietta la fine del gioco di Nina.</p>
+<blockquote>«Se ti perdi, bussa. Però aspetta che risponda io, altrimenti che gusto c’è?»</blockquote>
+<h3>Ritorno • Fai una domanda nuova</h3>
+<p>Innestalo nel faro di Prismara. Il radar separa gli echi dalla portante viva. Con Robbie raggiungi la presa. Con Nina scegli l’onda che cambia e premi Trasmetti. I dati dei due fari coincidono. Per la prima volta Elio può farle una domanda a voce. «Quanto fa sette per otto?» chiede lui, senza sapere perché.</p>
+<p>«Cinquantasei. Papà, ho dodici anni.»</p>
+<p>La ragazza spostò la sedia e salì in piedi per arrivare al comando alto della radio. Dietro di lei c’era la finestra della cucina. Il convoglio era tornato a casa. Nina trasmise la posizione attuale della bocca del wormhole.</p>
+<aside><b>Ultima scelta</b> Salva al faro. Puoi finire le richieste dei pianeti o partire subito. La Sfera attraversa il varco con batteria II, scudo, sincronizzatore e coordinate vive.</aside>
+</section>
+<section class="dark">
+<small>Epilogo　 /　 Terra</small>
+<h2>Questa volta tocca a me</h2>
+<p>Elio aveva preparato un discorso durante il viaggio. Lo aveva provato con il casco, poi senza, poi con Robbie che faceva la parte di Nina e interrompeva ogni quattro parole per chiedere se poteva tenere un pesce in camera.</p>
+<p>Quando arrivò sotto la finestra era già buio. Bussò due volte. Prima che potesse abbassare la mano, Nina spalancò il vetro e lo prese per le orecchie.</p>
+<blockquote>«La pausa la faccio io, adesso.»</blockquote>
+<p>Restarono così, lui in piedi nel cortile con gli scarponi ancora pieni di terra rossa, lei in ginocchio sul davanzale. Robbie aspettò educatamente sul vialetto. Aveva calcolato che, contando anche le soste per il rifornimento, l’abbraccio era già durato più del decollo dalla Luna.</p>
+<p>Più tardi, sotto il tavolo, Nina aprì una scatola di pennarelli. Elio disegnò la campana, il pesce e una lunga scala storta. Dove finiva la scala, sua figlia aggiunse un puntino verde.</p>
+<p>«E quello?»</p>
+<p>«Quello devi ancora trovarlo.»</p>
+<h3>Ultima inquadratura</h3>
+<p>Scendi con la camera sotto il tavolo. Le linee di pennarello coincidono con le gallerie scavate dal giocatore su Viridia. Se hai aiutato Sporello, sul gradino ci sono due impronte. Robbie spegne il proiettore. Il disegno resta.</p>
+<h3>Dopo i titoli</h3>
+<p><b>Riprendi dal faro</b> riapre il salvataggio prima del salto con il finale registrato nell’album. <b>Nuovo viaggio</b> crea un altro slot. Cambiano tane, filoni e passaggi secondari. I punti di orientamento della storia rimangono riconoscibili.</p>
+</section>
+<section id="officina">
+<small>Quaderno di design　 /　 01　 •　 Proposta</small>
+<h2>Quanto dura il viaggio?</h2>
+<p>Sei pianeti, nove atterraggi dopo la Luna. Otto salti fra pianeti, più la partenza dalla Luna e il salto finale. Tre ritorni obbligatori. La carta permette voli diretti fra scali autorizzati, con ricarica gratuita e rotte di servizio automatiche per le vecchie mete. Un rientro è un deposito a piedi nella Sfera, compreso quello per ripartire.</p>
+<table><tr><th>Tappa</th><th>Obiettivo da mostrare al portello</th><th>Minuti</th><th>Rientri</th></tr>
+<tr><td>Luna</td><td>Porta a bordo 8 blu</td><td>8–12</td><td>1</td></tr>
+<tr><td>Viridia</td><td>Leggi il marchio sopra la foresta</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Ocra</td><td>Estrai la lente dietro la breccia</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Viridia II</td><td>Fora la finestra e orienta il faro</td><td>10–15</td><td>1–2</td></tr>
+<tr><td>Nox</td><td>Identifica il compressore</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Fulmen</td><td>Inverti il flusso al banco</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Nox II</td><td>Apri la grata e rispondi con Nina</td><td>10–15</td><td>1–2</td></tr>
+<tr><td>Prismara</td><td>Analizza un’eco</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Concordia</td><td>Allinea i tre dischi</td><td>20–30</td><td>2–3</td></tr>
+<tr><td>Prismara II</td><td>Sincronizza e trasmetti</td><td>10–15</td><td>1–2</td></tr></table>
+<p>Stima per la prima partita, 158–237 minuti sul campo, 16–25 rientri. Con 12–18 minuti di viaggio e scene, circa 2 h 50 – 4 h 15. Sei richieste da 10–15 minuti aggiungono 60–90 minuti. Sono obiettivi da misurare.</p>
+<aside><b>Per evitare tre missioni identiche</b> il primo ritorno cambia la roccia che puoi rompere, il secondo cambia il verso del tiro, il terzo richiede ascolto. All’atterraggio riproietta per cinque secondi la foto del varco e indica la scala più vicina. Se il tragitto già visto supera due minuti, apri un montacarichi al primo sopralluogo.</aside>
+</section>
+<section>
+<small>Quaderno di design　 /　 02　 •　 Geologia ed economia</small>
+<h2>Il prezzo di una scorciatoia</h2>
+<p>Un filone si esaurisce. Acqua, acido e gas hanno volumi finiti per pianeta. Salva quantità, scavi, cubi, scale, fori chiusi, animali e varchi a ogni deposito e partenza. Tornando ritrovi il disastro o la strada che hai costruito. I blob rinascono dai fori liberi. Il loro bottino resta un bonus.</p>
+<p>Usa i valori Arcade. Blu 1, giallo 2, viola 3, rosso 4, verde 5. Ogni famiglia ha il 50% di probabilità di portare una gemma. Pesi per colore 60, 30, 20, 15, 12. Valore medio per famiglia circa 1,095 blu. Dieci combattimenti possono anche rendere zero.</p>
+<h3>Budget per il primo giro</h3>
+<p>Prevedi 24 blu equivalenti in vene accessibili con la dotazione d’arrivo per ogni nuovo pianeta, almeno 8 fisici blu. Sei siti più la Luna danno 152 equivalenti prima delle perdite. Esempio di spesa con raccolta completa e zero bottino casuale.</p>
+<table><tr><th>Acquisto</th><th>Costo</th><th>Decisione</th></tr>
+<tr><td>12 studi × 5</td><td>60</td><td>Conoscere ogni specie</td></tr>
+<tr><td>Raggio III e IV</td><td>25</td><td>Due colpi, poi uno sugli strati</td></tr>
+<tr><td>Filtro II e III</td><td>15</td><td>Aprire cortine, poi dimezzare lo sporco</td></tr>
+<tr><td>Sonar II e III</td><td>15</td><td>Distanza, poi nome</td></tr>
+<tr><td>Due posti extra</td><td>11</td><td>Trasportare tre bolle</td></tr>
+<tr><td>Sei ponti da due cubi</td><td>12</td><td>Dodici blu fisici</td></tr></table>
+<p>Restano 14. Riserva i blu per i ponti nella schermata di acquisto. Mostra saldo spendibile, blu intatti e totale consegnato separatamente. La soglia Arcade di 50 e tre animali diventa una medaglia locale facoltativa, con almeno 50 equivalenti estraibili per sito nell’intera mappa.</p>
+</section>
+<section>
+<small>Quaderno di design　 /　 03　 •　 Officina</small>
+<h2>Tre modi per aprire un varco</h2>
+<p>Alla prima cortina mostra tre sagome sul visore. La foglia suggerisce Sporello, la maschera il filtro II, la fiala una ricetta. Evidenzia la più vicina e indica dove trovare gli ingredienti mancanti. La camera dietro contiene una tana e una scorciatoia. Il faro resta sulla via pubblica.</p>
+<table><tr><th>Preparazione proposta</th><th>Ingredienti e fonte</th><th>Effetto</th></tr>
+<tr><td>Velo di resina</td><td>2 gocce dai tronchi di Viridia + 1 spora da terra</td><td>Sigilla una cortina per sempre sul posto</td></tr>
+<tr><td>Suola isolante</td><td>2 scaglie di mica di Ocra + 1 frammento di fungo elettrico di Fulmen</td><td>Attraversa grate cariche. Modifica permanente della tuta</td></tr>
+<tr><td>Lente opaca</td><td>1 sale di Nox + 2 schegge di Prismara</td><td>Mostra il percorso reale fra i riflessi nella cripta</td></tr>
+<tr><td>Bomba verde o viola</td><td>1 bolla piena del colore + 2 equivalenti</td><td>Per 4 s attira verso l’esca o calma il soffietto. Mostra i bersagli compatibili prima del tiro</td></tr></table>
+<p>Deposita gli ingredienti in un campionario separato. Dai una fonte rinnovabile di ciascun solido nella serra dopo la prima scansione, un campione per rientro da una stanza diversa. Se il fungo è distrutto, scansiona il ceppo. Sul banco di Fulmen una cartuccia didattica ricaricabile permette di provare entrambe le bombe solo al poligono. Una nube artificiale non si riaspira.</p>
+<h3>Crescita della Sfera</h3>
+<p>La batteria I copre 3 giorni luce, la II ne copre 6 fino a Nox. Lo scudo assorbe la radiazione di Prismara. Il sincronizzatore mantiene il varco in fase. Installazione automatica e gratuita al deposito. Il radar di rotta punta sempre al prossimo luogo utile. Riserva al Biosonar IV da 15 i segnali simultanei degli animali conosciuti.</p>
+</section>
+<section>
+<small>Quaderno di design　 /　 04　 •　 Atlante</small>
+<h2>Lascia un posto migliore</h2>
+<p>Dodici specie da studiare. Quattro già giocabili e otto nuove. Tre incontri per pianeta, diciotto in totale. Riconoscere un vecchio amico evita di pagare due volte. In campagna fotografa l’animale, aiutalo e liberalo alla tana dopo lo studio. Il richiamo dal laboratorio permette di scegliere fino a tre compagni.</p>
+<table><tr><th>Pianeta e incontri</th><th>Richiesta locale</th><th>Ricompensa visibile</th></tr>
+<tr><td>Viridia<br>Sporello, Luccivola, Echofin</td><td>Ricongiungi due nidi con un ponte o cala una scala dalla radice alta.</td><td>Sporello ripopola il ramo. Le spore disegnano il sentiero.</td></tr>
+<tr><td>Ocra<br>Mossback, Luccivola, Echofin</td><td>Devia la pattuglia chiudendo il foro o costruisci una scala di fuga per la covata.</td><td>La covata scopre una vena sotto la fabbrica.</td></tr>
+<tr><td>Nox<br>Mossback, Luccivola, Echofin</td><td>Riporta tre avannotti alla campana. Se il lago è vuoto usa la vasca sigillata della nave.</td><td>Un banco di pesci indica le nicchie d’aria.</td></tr>
+<tr><td>Fulmen<br>Rameo, Isola, Scocco</td><td>Orienta due parafulmini verso la torre. Puoi usare gli interruttori a terra.</td><td>La torre illumina il ponte a ogni scarica.</td></tr>
+<tr><td>Prismara<br>Opale, Velo, Rameo</td><td>Gira due specchi per riportare un raggio al nido. Segui le tacche sul retro.</td><td>Nasce una costellazione nella cabina.</td></tr>
+<tr><td>Concordia<br>Metro, Tacca, Corista</td><td>Ripeti tre pulsazioni con comandi senza limite di tempo. Puoi seguire i lampi numerati.</td><td>Il coro accompagna il decollo finale.</td></tr></table>
+<p>Rameo segnala cavi, Isola protegge dalle grate, Scocco anticipa i lampi. Opale distingue riflessi, Velo oscura i fari ostili. Metro prolunga le finestre di passaggio, Tacca marca appigli, Corista indica casse con un suono e un cerchio. Ogni abilità ha un’alternativa manuale.</p>
+</section>
+<section>
+<small>Quaderno di design　 /　 05　 •　 Bestiario</small>
+<h2>Guarda prima di sparare</h2>
+<p>Sette famiglie di blob e un predatore, Pepe, bastano per il primo viaggio. I figli di Corallo e Pepe appartengono alla famiglia d’origine per punteggio e gemme. Gli animali amici si riconoscono dalla sagoma nella lente del Biosonar e dal gesto di saluto.</p>
+<table><tr><th>Minaccia</th><th>Avviso e risposta</th></tr>
+<tr><td>Rosso</td><td>Si raccoglie prima del balzo. Scatta con Ctrl o saltaci sopra.</td></tr>
+<tr><td>Verde</td><td>Prende la mira e sputa acido. Riparati dietro la roccia o una cascata.</td></tr>
+<tr><td>Viola</td><td>Lascia una scia. Aspetta che passi e tagliagli la strada davanti.</td></tr>
+<tr><td>Corallo</td><td>La strozzatura indica un’altra divisione. Fai spazio prima del colpo. Un figlio corre, l’altro salta.</td></tr>
+<tr><td>Elettrico</td><td>Carica per 0,7 s. Negli ultimi 0,3 s la mira è fissa. Salta o cerca copertura.</td></tr>
+<tr><td>Egg e Pepe</td><td>Dall’uovo esce un ragno. Seguilo anche sul soffitto e schiva quando gli occhi diventano rossi.</td></tr>
+<tr><td>Ladro</td><td>Anello rosa alle spalle. Voltati per interromperlo. Se ruba una bolla colpiscilo tre volte a intervalli inferiori a 0,85 s e recuperala con un posto libero.</td></tr></table>
+<h3>Quanti ne servono?</h3>
+<p>Proposta di 36 tane residenti. Viridia 4, Ocra 5, Nox 6, Fulmen 6, Prismara 7, Concordia 8. A parte, un Rosso sulla Luna e al massimo un Ladro in visita. Limita a due famiglie attive per schermata, tre nelle cripte facoltative. Conta i frammenti nel limite di sei corpi. Riserva sempre una zona senza attacchi al portello.</p>
+<p>Su Fulmen insegna la scarica con un solo avversario. A Prismara abbina Viola e Verde attorno a un riparo. A Concordia alterna il ritmo di Egg e Corallo. Ferma nuove nascite durante la regolazione dei dischi.</p>
+</section>
+<section>
+<small>Quaderno di design　 /　 06　 •　 Regia e salvataggi</small>
+<h2>Se salti tutte le scene</h2>
+<p>Al ritorno ai comandi devi sapere dove andare, come arrivarci e perché interessa a Elio. Al cambio di tappa salva insieme obiettivo, foto, premio e destinazione. Solo dopo avvia la scena. Il diario riproduce le scene senza concedere di nuovo i premi.</p>
+<table><tr><th>Rotta</th><th>Stacco previsto</th><th>Riga persistente nel diario</th></tr>
+<tr><td>Luna → V</td><td>25 s · Scossa sul gomito</td><td>Nina ha copiato la rete dei fari. Cerca l’antenna.</td></tr>
+<tr><td>V → O</td><td>8 s · Marchio in primo piano</td><td>La lente di Ocra apre la lastra.</td></tr>
+<tr><td>O → V</td><td>6 s · Foto sovrapposta</td><td>Usa il raggio II sopra la foresta.</td></tr>
+<tr><td>V → N</td><td>18 s · Registro e fruscio</td><td>Segui il convoglio alla campana.</td></tr>
+<tr><td>N → F</td><td>9 s · Disegno della valvola</td><td>Ripara l’inversore su Fulmen.</td></tr>
+<tr><td>F → N</td><td>7 s · Girandola</td><td>Aspira aria e invia Robbie oltre la grata.</td></tr>
+<tr><td>N → P</td><td>20 s · Pennarello</td><td>Nina risponde. Cercala via Prismara.</td></tr>
+<tr><td>P → C</td><td>12 s · Sedia in loop</td><td>Cerca il secondo orologio su Concordia.</td></tr>
+<tr><td>C → P</td><td>15 s · Nina bussa</td><td>Collega Nina alla seconda presa.</td></tr>
+<tr><td>P → Terra</td><td>45 s · Finestra</td><td>Viaggio concluso. Riprendi dal faro.</td></tr></table>
+<p>La scossa è un evento di bordo garantito. La memoria contiene il gioco dei fari completo. Robbie ne ritrova i filmati per luogo confrontando i simboli delle stazioni. La famiglia vive sulla Terra vicino al porto di evacuazione. La radio del faro inoltra le chiamate ai terminali domestici. La risposta di Nina conferma il canale in diretta.</p>
+</section>
+<section id="prove">
+<small>Quaderno di design　 /　 07　 •　 Verifica</small>
+<h2>Posso ancora tornare a casa?</h2>
+<p><b>Modello verificato.</b> Lo script check-casa.mjs esplora tutte le rotte consentite dopo ogni deposito. In ciascuna delle due modalità, scene viste o saltate, 131 stati distinti di luogo, premi, controllo e avanzamento nel condotto. Da tutti si raggiunge la Terra. Il cammino minimo ha dieci depositi di storia e dieci voli. Nessun arrivo anticipato. Verificate anche 45 combinazioni di saldo e blu rimasti sulla Luna e il bilancio di esempio.</p>
+<p>Il modello verifica anche il richiamo e il rientro per fasi. Raggruppa i bivi equivalenti in un passo. Il modello assume che ogni obiettivo locale sia raggiungibile. Esclude dalle chiavi denaro dopo la Luna, gas, bottino, animali e scene. La prova copre le dipendenze logiche. Per confermare accessibilità e divertimento servono le prove in Godot sotto elencate.</p>
+<table><tr><th>Prova da eseguire</th><th>Condizione per superarla</th></tr>
+<tr><td>Spendi tutto, tappa ogni tana, lascia solo un posto libero per le bolle.</td><td>Gli oggetti storia usano un registro separato. Scale e bombe normali gratuite bastano. Nessun acquisto richiesto.</td></tr>
+<tr><td>Scava il pavimento, allaga la galleria con acido, mura il ritorno.</td><td>Dal menu torna al portello perdendo il carico a rischio. Dal portello apri un condotto di servizio asciutto fino al lato esterno del varco. Vietati cubi e liquidi nel condotto.</td></tr>
+<tr><td>Disperdi il gas prima di Fulmen. Svuota Nox.</td><td>La girandola accetta aria. La grata resta asciutta. La vasca della nave ospita gli avannotti. Il diario indica la scala.</td></tr>
+<tr><td>Muori con la lente. Perdi una bolla col Ladro.</td><td>Prima del deposito la lente torna al banco, dopo resta montata. Se il Ladro sparisce, la creatura torna alla tana sicura.</td></tr>
+<tr><td>Interrompi il salvataggio durante il salto o salta ogni scena.</td><td>Ripristina l’ultimo stato completo. Una sola ricompensa, foto del varco e obiettivo leggibile. Nessun duplicato.</td></tr>
+<tr><td>Anticipa una scansione, cambia compagno, torna dopo i titoli.</td><td>Ricalcola gli obiettivi dai fatti salvati. Varchi già aperti stabili. Ripresa a Prismara prima del salto.</td></tr></table>
+<p><b>Prova con cinque persone.</b> Dopo Ocra chiedi dove tornare e perché. Obiettivo 4 su 5 senza suggerimenti. Registra minuti di cammino ripetuto, acquisti rimpianti e ogni richiesta di aiuto. Anche un solo blocco riproducibile richiede una correzione prima di ampliare la mappa.</p>
+</section>
+<section id="strettoie">
+<small>Campagna proposta　 /　 Cambio di controllo</small>
+<h2>Solo Robbie passa di qui</h2>
+<p>Elio prepara il percorso. Robbie attraversa la strettoia e si aggancia al faro. Da lì il giocatore guida Nina lungo le piste di luce. Ogni personaggio lascia al successivo un problema che solo lui può risolvere.</p>
+<aside><b>Sezione del primo dungeon</b><br>Nicchia di Elio → galleria alta 1 blocco → gomito verticale → interruttore → uscita grande. Racchiudere il condotto nel nucleo nero indistruttibile. Mostrare la leva attraverso una feritoia prima di entrare.</aside>
+<table><tr><th>Controllo</th><th>Gesto proposto</th><th>Limite</th></tr>
+<tr><td>Elio</td><td>Raggiungi la nicchia asciutta. Premi E o View sul simbolo del robot.</td><td>Altezza di riferimento 1,6 m. La tuta si ferma all’ingresso. Niente passaggio con scatto, nuoto o cubi.</td></tr>
+<tr><td>Robbie</td><td>Vola con frecce o levetta sinistra. E o View aziona la leva o aggancia il proiettore.</td><td>Ingombro di prova 0,5 × 0,8 m. Volo libero, senza costo di carburante. Solo lui attraversa il gomito.</td></tr>
+<tr><td>Nina</td><td>Muoviti lungo i fili illuminati. Scegli un ramo e premi E o View per inviare un impulso al nodo.</td><td>Il corpo di luce nasce alla presa oltre la strettoia. Resta sulla rete. Nessuno scavo, raccolta o interazione con leve fisiche.</td></tr></table>
+<h3>Come si impara</h3>
+<p><b>Ocra.</b> Al deposito della lente, Robbie raggiunge il livello II gratuitamente. La leva opzionale apre un passaggio largo per Elio. Prima dello sblocco si può tornare dal percorso di ingresso. A Viridia II una seconda leva accorcia la salita al faro.</p>
+<p><b>Fulmen.</b> Alla consegna dell’aspiratore il banco alimenta anche il proiettore. Prova facoltativa su una pista spenta. Appare soltanto la vecchia sagoma azzurra. Il primo collegamento vivo arriva a Nox.</p>
+</section>
+<section id="nina">
+<small>Campagna proposta　 /　 Svolta narrativa</small>
+<h2>Chi ha dato il terzo colpo?</h2>
+<p>Il filmato della Luna è autentico. Nina aveva lasciato a Robbie sia il gioco dei fari sia la chiave per collegarsi da casa. Tornata sulla Terra con il convoglio, prova ogni sera ad accendere il terminale. Quando il padre riattiva la campana di Nox, finalmente si apre un circuito.</p>
+<h3>Nox II • Rispondere</h3>
+<ol><li>Elio aspira aria sul rotore. La porta scopre una nicchia con una fessura alta un blocco. Robbie vola oltre e si aggancia alla presa.</li>
+<li>Appare la bambina del vecchio filmato. Il comando dice «Segui la luce». Il giocatore la muove per la prima volta. A un bivio sceglie la pista alta o quella bassa. Si illumina la metà corrispondente della campana.</li>
+<li>Elio improvvisa due colpi spostando il secondo sull’altra metà. La camera passa dietro la bambina. Sul vetro compare l’impronta del padre. Il giocatore sceglie quando premere «Rispondi». Nessuna prova di ritmo.</li>
+<li>Il terzo colpo arriva dalla mano del giocatore. La sagoma si aggiorna, il dente è ricresciuto. Il nome sul visore passa da «Proiezione» a «Nina». Robbie dice «Elio, la memoria era in sola lettura».</li></ol>
+<aside><b>Diario</b>　Nina è collegata. Posizione sconosciuta. Segui il registro fino a Prismara.<br>Il canale accetta solo comandi predefiniti e l’identificativo del terminale. Robbie ricostruisce la sagoma localmente. Voce, immagine e indirizzo richiedono la sincronizzazione.</aside>
+<h3>Concordia • Scegliere una strada</h3>
+<p>Elio allinea i tre dischi. Oltre il condotto Robbie blocca il proiettore. Nina accende due piste in ordine libero. Una ferma il riflesso, l’altra alimenta l’orologio. Entrambe restano accese. Il sincronizzatore si sgancia.</p>
+<h3>Prismara II • Portare il segnale a casa</h3>
+<p>Elio innesta l’orologio. Robbie raggiunge la seconda presa. Nina segue l’unica onda che cambia dopo un impulso di prova. Il confronto con Nox localizza il terminale. Il giocatore preme «Trasmetti» dal lato di Nina. La camera arretra fino alla sedia della cucina. Ora si sente la sua voce.</p>
+</section>
+<section id="recupero">
+<small>Campagna proposta　 /　 Produzione e collaudo</small>
+<h2>Come uscire dal condotto</h2>
+<p><b>Richiama</b> tenendo premuto il comando del cambio per un secondo, oppure dal menu di pausa. Da Nina o Robbie si torna direttamente a Elio. Se la galleria si chiude, Robbie si ricompone sulla base della nicchia. Nessun costo, nessuna perdita di carico. Una pressione breve resta dedicata all’interazione.</p>
+<table><tr><th>Prova in Godot</th><th>Risultato richiesto</th></tr>
+<tr><td>Attendere nella nicchia con Ladro, acido o blob vicini.</td><td>Consentire il cambio solo a nicchia protetta. Bloccare danni, furti e contaminazione di Elio. Conservare posizione, compagni e zaino.</td></tr>
+<tr><td>Tentare di aggirare il muro.</td><td>Elio si ferma anche in diagonale. Robbie passa in entrambe le direzioni. Vietare cubi e liquidi nel condotto. Interrompere il volo prima di ogni gomito per verificare la ripartenza.</td></tr>
+<tr><td>Richiamare a ogni passo. Uscire dal pianeta e rientrare.</td><td>Salvare leva, ultima presa, piste e risposta per sito. Riprendere dalla nicchia con Elio. Robbie raggiunge la presa salvata in automatico. Il giocatore conferma la proiezione.</td></tr>
+<tr><td>Sbagliare onda o perdere il segnale.</td><td>Un’eco torna al bivio. La pista corretta cambia forma e pulsa. Nessun riavvio del dungeon. Offrire guida visiva e testuale, senza dipendere da colore, suono o velocità.</td></tr>
+<tr><td>Saltare le scene, salvare sul terzo colpo e ricaricare.</td><td>Il comando giocabile resta obbligatorio. Salvare risposta e diario insieme. Nessuna coordinata prima del secondo rilevamento, nessuna doppia ricompensa.</td></tr></table>
+<h3>Note recuperate e decisioni aperte</h3>
+<p>La richiesta originale e la nota «Pilotare Robbie nei dungeon» in <i>ocra-gas-e-pericoli.md</i> prevedono livello, volo, passaggio esclusivo, nicchia, leva e richiamo. Le misure vengono dalla variante classica del README. Le proiezioni didattiche e la regia sono descritte in <i>ocra-volo.md</i>. Livello II gratuito, comandi e tre prove di Nina sono proposte da validare.</p>
+<p><b>Obiettivo di prova</b> 1–2 minuti per la prima scorciatoia e 2–4 minuti per ogni sequenza obbligatoria, compresi nelle stime di tappa. Chiedere chi stava rispondendo a Nox e perché occorre ancora raggiungere Prismara.</p>
+</section>
+</main>
+</html>

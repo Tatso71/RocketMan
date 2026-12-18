@@ -23,7 +23,8 @@ const RIGHT := 48
 const BOTTOM := -48
 const CEILING := 8
 const SHAFT := -6.5
-const PRACTICE_LEFT := -11
+const SIDE_LADDER_X := -11
+const PRACTICE_LEFT := -14
 const PRACTICE_RIGHT := 7
 const PRACTICE_WALL := Vector2(-3.5,-6.48)
 const PRACTICE_DIG_CELLS := [Vector2i(-4,-7),Vector2i(-4,-6)]
@@ -37,6 +38,7 @@ const SITES := {"Ocra":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":
 const SEEDS := {"Ocra":71,"Viridia":1531,"Nox":4803}
 var planet: String
 var practice_world := false
+var expedition_world := false
 const RUNG := 1.0/3
 const Liquid = preload("res://arcade/liquid.gd")
 var liquid: Liquid
@@ -55,12 +57,17 @@ const GasPocket = preload("res://arcade/gas_pocket.gd")
 var pockets: Array[GasPocket] = []
 var gates: Array[Vector2i] = []
 
-func _init(seed_value := 71, destination := "Ocra", training := false) -> void:
+func _init(seed_value := 71, destination := "Ocra", training := false, expedition := false) -> void:
 	planet = destination
 	site = Site.new(planet)
 	practice_world = training and planet=="Ocra"
+	expedition_world = expedition and planet=="Ocra"
 	if practice_world:
 		_setup_practice()
+		return
+	if expedition and planet=="Ocra":
+		preload("res://arcade/ocra_expedition.gd").build(self)
+		liquid = Liquid.new(cells,[],[])
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -131,9 +138,8 @@ func _setup_practice() -> void:
 	for edge in [PRACTICE_LEFT,PRACTICE_RIGHT]:
 		for y in range(-8,CEILING):
 			cells[Vector2i(edge,y)] = CORE
-	for side in [-1,1]:
-		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
-			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
+	for x in range(floori(SHAFT)-PAD_BLOCKS_PER_SIDE,floori(SHAFT)+PAD_BLOCKS_PER_SIDE+1):
+		cells[Vector2i(x,-1)] = LANDING_PAD
 	_cut_practice_gallery()
 	liquid = Liquid.new(cells,[],[])
 
@@ -141,8 +147,8 @@ func _cut_practice_gallery() -> void:
 	# The lower landing gallery leads to a higher gallery through a vertical shaft.
 	var air := {}
 	for y in range(-7,0):
-		air[Vector2i(floori(SHAFT),y)] = true
-	for x in range(-8,-4):
+		air[Vector2i(SIDE_LADDER_X,y)] = true
+	for x in range(SIDE_LADDER_X,-4):
 		for y in range(-7,-4):
 			air[Vector2i(x,y)] = true
 	for x in [-3,-2]:
@@ -165,7 +171,7 @@ func _cut_practice_gallery() -> void:
 		cells[cell] = DIRT
 	for y in range(-4,-1):
 		cells[Vector2i(3,y)] = BRECCIA
-	for point in [Vector2(-5.75,-6.55),Vector2(-5.05,-6.55),
+	for point in [Vector2(-7.3,-6.55),Vector2(-6.5,-6.55),
 			Vector2(-3.14,-6.47),Vector2(-2.61,-6.47),
 			Vector2(2.6,-3.65),Vector2(4.22,-3.62),PRACTICE_BLUE,
 			Vector2(5.2,-3.63),Vector2(5.5,-3.03)]:
@@ -304,6 +310,10 @@ func step_gas(dt: float) -> void:
 		pocket.step(dt)
 
 func fixed_ladder(c: Vector2i) -> bool:
+	if expedition_world:
+		return false
+	if practice_world:
+		return c.x==SIDE_LADDER_X and c.y>=-7 and c.y<0
 	return c.x == floori(SHAFT) and c.y>=(-7 if practice_world else -4) and c.y<0
 
 func rung(c: Vector2i) -> bool:
@@ -344,6 +354,19 @@ func ladder_drop_plan(entry: Vector2i,limit: int) -> Array[Vector2i]:
 # Construction inside a gallery keeps the standard placement behavior.
 func extend_ladder(p: Vector2, limit := 1) -> int:
 	var c := Vector2i(p.floor())
+	if expedition_world:
+		for shaft: Rect2i in preload("res://arcade/ocra_expedition.gd").SHAFTS:
+			if c.x!=shaft.position.x or c.y<shaft.position.y or c.y>=shaft.end.y:
+				continue
+			var count := 0
+			for y in range(shaft.position.y,shaft.end.y-1):
+				var cell := Vector2i(c.x,y)
+				if not rung(cell):
+					ladders[cell] = true
+					count += 1
+					if limit>0 and count>=limit:
+						break
+			return count
 	if practice_world and c.x==-2 and c.y>=-7 and c.y<=-5:
 		var count := 0
 		for rung_cell: Vector2i in PRACTICE_RUNG_CELLS:

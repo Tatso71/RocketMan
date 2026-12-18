@@ -19,6 +19,7 @@ var dragging := false
 var start := 0
 var level := 1
 var path: Array[int] = [0]
+var completion: Dictionary = {}
 
 func begin(planet: String) -> void:
 	zoom = 1.
@@ -117,8 +118,8 @@ func _shadow(h, p: Vector2, r: float, ring: bool) -> void:
 			points.append(p+Vector2(cos(a)*1.44,sin(a)*.3).rotated(-.36)*r)
 		h.draw_polyline(points,Color("485987"),7.,true)
 
-func _planet(h, i: int, selected: bool, training := false) -> void:
-	var p: Vector2 = centres[i]
+func _planet(h, i: int, selected: bool, training := false, location := Vector2.INF, percent := -1) -> void:
+	var p: Vector2 = location if location.is_finite() else centres[i]
 	var r: float = [71.,64.,71.][i]
 	var ink := Color("080f2b")
 	var c: Color = Color("d6dedf") if training else TINT[i]
@@ -128,6 +129,7 @@ func _planet(h, i: int, selected: bool, training := false) -> void:
 	if i!=path.back() and not allowed(i):
 		_shadow(h,p,r,i==2)
 		h.title(PLANETS[i],p+Vector2(0,101),24,Color("93a8cb"),4)
+		_mission_badge(h,p,completion.get(PLANETS[i],0))
 		return
 	h.disc(p,r+5.,ink)
 	h.disc(p,r+2.,c.lightened(.37))
@@ -169,9 +171,27 @@ func _planet(h, i: int, selected: bool, training := false) -> void:
 		h.draw_polyline(ring,Color("faf4ff"),3.,true)
 	h.stroke_arc(p,r-5.,3.55,4.59,26,Color(1.,1.,1.,.72),4.)
 	h.title(Text.line("TRAINING_MOON") if training else PLANETS[i],p+Vector2(0,101),24,h.YELLOW if selected else h.CREAM,4)
-	if i==path.back():
-		h.box(Rect2(p-Vector2(42,14),Vector2(84,28)),14,ink)
-		h.title(Text.line("MAP_HERE"),p,13,h.MINT,0,false)
+	var progress: int = percent if percent>=0 else completion.get("Luna" if training else PLANETS[i],0)
+	_mission_badge(h,p,progress)
+
+func _mission_badge(h, p: Vector2, percent: int) -> void:
+	var badge := p+Vector2(0,132)
+	h.box(Rect2(badge-Vector2(62,13),Vector2(124,26)),13,Color("080f2b"))
+	h.title("%s %d%%"%[Text.line("MAP_MISSION"),clampi(percent,0,100)],badge,14,
+		h.MINT if percent==100 else h.CREAM,0,false)
+
+func _ship_in_orbit(h, p: Vector2, radius: float) -> void:
+	var angle := -.70
+	var ship := p+Vector2.RIGHT.rotated(angle)*(radius+23.)
+	var heading := angle+PI*.5
+	h.stroke_arc(p,radius+23.,angle-.48,angle-.10,20,Color("73efe1aa"),2.)
+	h.disc(ship,17.,Color("080f2b"))
+	h.disc(ship,14.,Color("e8e8d9"))
+	var stripe := PackedVector2Array()
+	for v: Vector2 in [Vector2(-12,-4),Vector2(11,-4),Vector2(12,1),Vector2(-12,1)]:
+		stripe.append(ship+v.rotated(heading))
+	h.draw_colored_polygon(stripe,Color("f38a32"))
+	h.disc(ship+Vector2(4,4).rotated(heading),4.,Color("195b78"))
 
 func _route(h, i: int, j: int) -> void:
 	var a: Vector2 = centres[i]
@@ -199,7 +219,7 @@ func _draw_atlas(h, destination: int, selected: int) -> void:
 	if destination>=0:
 		_route(h,start,destination)
 		for i in [start,destination]:
-			_planet(h,i,selected==i,i==start)
+			_planet(h,i,selected==i)
 	else:
 		for i in OUTER.size():
 			var p: Vector2 = OUTER[i]
@@ -211,6 +231,7 @@ func _draw_atlas(h, destination: int, selected: int) -> void:
 				_route(h,i,j)
 		for i in 3:
 			_planet(h,i,selected==i)
+	_ship_in_orbit(h,centres[start],[71.,64.,71.][start])
 	h.draw_set_transform(Vector2.ZERO)
 	for mask in [Rect2(0,0,895,78),Rect2(895,0,385,720),Rect2(0,598,895,122)]:
 		h.draw_rect(mask,Color("080e27"))
@@ -220,6 +241,36 @@ func _draw_atlas(h, destination: int, selected: int) -> void:
 		var control := zoom_button(i)
 		h.box(control,12,Color("263f64"))
 		h.title("+" if i else "−",control.get_center(),28,h.CREAM)
+
+func draw_moon_departure(h, selected: bool) -> void:
+	h.draw_rect(Rect2(0,0,1280,720),Color("080e27"))
+	for i in 380:
+		var p := Vector2(fposmod(i*873.87,1280.),fposmod(sin(i*42.)*2048.,720.))
+		h.disc(p,.6+absf(sin(i))*.7,Color(.64,.82,1.,.18+.45*absf(sin(i*3.))))
+	h.halo(Vector2(400,337),490.,Color("38358a77"))
+	h.draw_set_transform(project(Vector2.ZERO),0.,Vector2.ONE*zoom)
+	var moon := Vector2(260,432)
+	var ocra := Vector2(607,220)
+	for i in 24:
+		var p := moon.lerp(ocra,float(i)/24.)
+		h.draw_line(p,p+moon.direction_to(ocra)*9.,h.MINT,3.,true)
+	_planet(h,0,false,true,moon,100)
+	_planet(h,0,selected,false,ocra,0)
+	_ship_in_orbit(h,moon,71.)
+	h.draw_set_transform(Vector2.ZERO)
+	for mask in [Rect2(0,0,895,78),Rect2(895,0,385,720),Rect2(0,598,895,122)]:
+		h.draw_rect(mask,Color("080e27"))
+	h.title(Text.line("MAP_TITLE"),Vector2(172,44),27,h.CREAM)
+	h.title("%d%%"%roundi(zoom*100.),Vector2(688,44),19,h.MINT)
+	for i in 2:
+		var control := zoom_button(i)
+		h.box(control,12,Color("263f64"))
+		h.title("+" if i else "−",control.get_center(),28,h.CREAM)
+	_draw_battery(h)
+	h.title(Text.line("MAP_DEPARTURE"),Vector2(1065,278),25,h.CREAM)
+	h.title("%s  →  Ocra"%Text.line("TRAINING_MOON"),Vector2(1065,340),25,TINT[0])
+	h.title(Text.line("MAP_ROUTE_DISTANCE")%3,Vector2(1065,388),18,h.CREAM,0,false)
+	h.title(Text.line("MAP_ROUTE_SELECTED" if selected else "MAP_PICK"),Vector2(1065,472),18,h.MINT,0,false)
 
 func draw_departure(h, destination: int, selected: bool) -> void:
 	_draw_atlas(h,destination,destination if selected else -1)

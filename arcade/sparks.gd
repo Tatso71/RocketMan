@@ -19,6 +19,7 @@ var glow: GradientTexture2D
 var trail := PackedVector2Array()
 var rinse_wait := 0.
 var smoke_wait := 0.
+var acid_drop_wait := 0.
 var clean_time := 0.
 var bubble_scale := 1.
 
@@ -227,9 +228,25 @@ func _puff(p: Vector2, size: float, u: float) -> void:
 	disc(p+Vector2(.6,.11)*radius,radius*.55,Color(ash,opacity*.92))
 	disc(p-Vector2(.29,.27)*radius,radius*.61,Color(ash.lightened(.23),opacity))
 
-func update_frame(dt: float, camera: Vector2) -> void:
+func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 	center = camera
 	clean_time = 0. if s.stain>0. else maxf(0.,clean_time-dt)
+	# Reuse the existing billboard batch. A single short-lived drop per tick
+	# keeps the trail cheap even while sprinting.
+	var dripping := allow_acid_drops and s.stain>0. and s.chemical==1 and not s.washing and not s.swimming \
+		and s.grounded and not s.climbing and absf(s.vel.x)>2.
+	if dripping and dt>0.:
+		acid_drop_wait -= dt
+		if acid_drop_wait<=0. and specks.size()<299:
+			acid_drop_wait = .13
+			var side := signf(s.vel.x)
+			var p := s.pos+Vector2(-side*.28,rng.randf_range(-.22,.28))
+			var v := Vector2(-side*rng.randf_range(.8,2.),rng.randf_range(.4,1.3))
+			var life := rng.randf_range(.32,.48)
+			specks.append({"p":p,"v":v,"life":life,"total":life,
+				"c":Rush.GAS_TINT[1],"size":rng.randf_range(3.,5.),"acid_drop":true})
+	elif not dripping:
+		acid_drop_wait = 0.
 	if s.washing and s.stain>0. and dt>0.:
 		rinse_wait -= dt
 		if rinse_wait<=0. and specks.size()<299:
@@ -244,14 +261,14 @@ func update_frame(dt: float, camera: Vector2) -> void:
 	for i in range(specks.size()-1,-1,-1):
 		var a: Dictionary = specks[i]
 		a.life -= dt
-		if a.life <= 0 or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
+		if a.life <= 0 or (a.has("acid_drop") and s.world.solid(a.p)) or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
 			specks.remove_at(i)
 		else:
 			a.p += a.v*dt
 			if a.has("smoke"):
 				a.v.y += dt*6.
 			else:
-				a.v.y -= dt*(20 if a.shard or a.has("rinse") else 4)
+				a.v.y -= dt*(14 if a.has("acid_drop") else (20 if a.shard or a.has("rinse") else 4))
 	for i in range(flashes.size()-1,-1,-1):
 		var a: Dictionary = flashes[i]
 		a.u += dt*a.speed
@@ -773,6 +790,11 @@ func _draw() -> void:
 		var p := screen(a.p)
 		if a.has("smoke"):
 			_puff(p,a.size,1.-a.life/a.total)
+		elif a.has("acid_drop"):
+			var tint: Color = a.c
+			tint.a = minf(1.,a.life/a.total*2.)
+			fill_shape([p+Vector2(0,-r*1.35),p+Vector2(r*.74,0),
+				p+Vector2(0,r*.8),p+Vector2(-r*.74,0)],tint)
 		elif a.has("rinse"):
 			disc(p,r,a.c.lerp(MINT,1.-a.life/a.total))
 			disc(p+Vector2(-.3,-.3)*r,r*.34,Color.WHITE)

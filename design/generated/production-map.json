@@ -336,7 +336,7 @@
 		},
 		"tutorial": {
 			"can_return_after_departure": false,
-			"next_planet": "Viridia",
+			"next_planet": "Ocra",
 			"planet": "Luna",
 			"required_banked_blue": 8,
 			"spends_gems": false

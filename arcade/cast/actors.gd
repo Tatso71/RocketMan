@@ -10,24 +10,42 @@ const ALLOY = "cbd2e1"
 const SIGNAL = "4fffff"
 const INK = "180d28"
 
-func make(kind: String) -> Node3D:
+const Wardrobe = preload("res://arcade/cast/wardrobe.gd")
+const Designs = preload("res://arcade/cast/designs.gd")
+var designs := Designs.new()
+var enamel := GOLD
+var trim := IVORY
+var accent := SUN
+
+func make(kind: String, look := -1) -> Node3D:
+	if look == -1:
+		look = Wardrobe.chosen(kind)
+	var palette: Array = Wardrobe.SETS[look]
+	enamel = palette[2]
+	trim = palette[3]
+	accent = trim if look else SUN
 	var a := Puppet.new()
 	a.kind = kind
 	a.mirror = joint(a)
 	a.body = joint(a.mirror)
 	match kind:
 		"hero":
-			_explorer(a)
-			_storm_orb(a)
+			if not look:
+				_explorer(a)
+			_storm_orb(a,look)
 		"robbie":
-			_robbie(a)
+			if not look:
+				_robbie(a)
 		"sporello":
 			_sporello(a)
 		"luccivola", "mossback", "echofin":
 			_fauna(a)
 		_:
 			push_error("Missing actor model for " + kind)
-	group_parts(a,kind)
+	if look:
+		designs.build(a,look)
+	else:
+		group_parts(a,kind)
 	if kind == "hero":
 		a.bind_suit(_finish)
 		# Movable inserts stay independent of the baked belt band.
@@ -50,25 +68,25 @@ func sync_belt(a: Puppet, slots: Array[String], cloaked: bool) -> void:
 
 func _explorer(a: Puppet) -> void:
 	var b := a.body
-	part(b, GOLD, 0,-.18,0, .56,.58,.5, PUFF)
+	part(b, enamel, 0,-.18,0, .56,.58,.5, PUFF)
 	part(b, RUBBER, 0,-.36,0, .58,.13,.51, BAND)
 	for slot in [-1,0,1]:
 		part(b, ALLOY, .155*slot,-.36,.245, .145,.132,.066, BLOCK)
 		part(b, SLATE, .155*slot,-.36,.267, .11,.093,.027, BLOCK)
 	part(b, SLATE, 0,-.03,0, .67,.28,.59, BAND)
-	part(b, IVORY, 0,.03,0, .69,.17,.62, BAND)
+	part(b, trim, 0,.03,0, .69,.17,.62, BAND)
 	a.head = joint(b,.05,.38,.07)
 	var h := a.head
 	h.rotation.y = .52
-	part(h, GOLD, 0,0,0, 1.04,.98,1., .86)
-	part(h, GOLD, 0,-.029,.272, 1.012,.735,.693, PUFF, GLASS)
+	part(h, enamel, 0,0,0, 1.04,.98,1., .86)
+	part(h, enamel, 0,-.029,.272, 1.012,.735,.693, PUFF, GLASS)
 	part(h, SIGNAL, -.302,.076,.598, .047,.088,.034, OVAL, LED).rotation.z = -.26
 	part(h, "1f95c6", -.338,.029,.582, .021,.041,.018, OVAL, LED)
 	for i in [-1,1]:
 		var ear := joint(h,.51*i,-.028,.01)
 		ear.rotation.z = PI*.5
 		part(ear, "924728", 0,0,0, .381,.102,.38, BAND)
-		part(ear, GOLD, 0,-.033*i,0, .35,.12,.35, BAND)
+		part(ear, enamel, 0,-.033*i,0, .35,.12,.35, BAND)
 		part(ear, SLATE, 0,-.089*i,0, .219,.035,.219, BAND)
 		part(ear, ALLOY, 0,-.1*i,0, .151,.035,.151, BAND)
 		for j in 3:
@@ -77,7 +95,7 @@ func _explorer(a: Puppet) -> void:
 	var lamp := joint(h,0,.37,.391)
 	lamp.rotation.x = PI*.5
 	part(lamp, "b76111", 0,0,0, .287,.23,.287, BAND)
-	part(lamp, GOLD, 0,.034,0, .261,.235,.261, BAND)
+	part(lamp, enamel, 0,.034,0, .261,.235,.261, BAND)
 	part(lamp, "fff6b8", 0,.153,0, .187,.018,.187, BAND,LED)
 	part(lamp, "ffffff", 0,.16,0, .141,.025,.141, BAND,LED)
 	glow(h,"ffcb53",0,.37,.617,.522,.55,.49)
@@ -87,12 +105,12 @@ func _explorer(a: Puppet) -> void:
 	for slot in [-1,0,1]:
 		part(h,SIGNAL,.127*slot,-.038,-.547,.084,.047,.021,BLOCK,LED)
 	for side in [-1,1]:
-		part(h,IVORY,side*.31,.208,-.338,.093,.233,.08,PUFF).rotation.z = .27*side
+		part(h,trim,side*.31,.208,-.338,.093,.233,.08,PUFF).rotation.z = .27*side
 	for i in [-1,1]:
 		# 0.321 m to the hip, 0.496 m to the sole and half its 0.106 m thickness.
 		var leg := joint(b,.173*i,-.321,-.125*i)
 		a.legs.append(leg)
-		part(leg, GOLD, 0,-.138,0, .252,.345,.258, PUFF)
+		part(leg, enamel, 0,-.138,0, .252,.345,.258, PUFF)
 		part(leg, "ce6916", 0,-.214,0, .262,.061,.274, BAND)
 		var knee := joint(leg,0,-.214,0)
 		a.knees.append(knee)
@@ -105,19 +123,19 @@ func _explorer(a: Puppet) -> void:
 		part(sole, "a58e78", 0,.088,.01, .41,.034,.336, BLOCK)
 		var fin := joint(sole,-.019,.044,.0)
 		a.fins.append(fin)
-		part(fin, GOLD, .018,-.015,0, .318,.102,.323, PUFF)
+		part(fin, enamel, .018,-.015,0, .318,.102,.323, PUFF)
 		part(fin, "ff7510", 0,-.172,0, .144,.411,.36, PUFF)
 		for side in [-1,1]:
-			part(fin, SUN, 0,-.178,side*.164, .084,.43,.075, PUFF).rotation.x = -.25*side
-		part(fin, IVORY, 0,-.268,.012, .151,.058,.399, PUFF)
+			part(fin, accent, 0,-.178,side*.164, .084,.43,.075, PUFF).rotation.x = -.25*side
+		part(fin, trim, 0,-.268,.012, .151,.058,.399, PUFF)
 	a.hand = joint(b)
 	a.free_hand = joint(b,.211,-.116,-.128)
 	for hand in [a.hand,a.free_hand]:
-		part(hand, IVORY, 0,0,0, .309,.341,.31, PUFF)
-		part(hand, GOLD, .015,-.151,.062, .27,.33,.31, PUFF)
+		part(hand, trim, 0,0,0, .309,.341,.31, PUFF)
+		part(hand, enamel, .015,-.151,.062, .27,.33,.31, PUFF)
 		var elbow := joint(hand,.017,-.209,.087)
 		a.elbows.append(elbow)
-		part(elbow, SUN, 0,-.035,0, .309,.108,.323, BAND)
+		part(elbow, accent, 0,-.035,0, .309,.108,.323, BAND)
 		part(elbow, SLATE, 0,-.061,0, .31,.04,.325, BAND)
 		part(elbow, RUBBER, .002,-.144,.03, .299,.272,.299, PUFF)
 		part(elbow, SLATE, .126,-.095,.132, .141,.163,.116)
@@ -131,12 +149,12 @@ func _explorer(a: Puppet) -> void:
 	var pack := joint(b,-.439,-.055,-.126)
 	a.pack = pack
 	part(pack, SLATE, 0,0,0, .434,.73,.573, BLOCK)
-	part(pack, IVORY, -.025,.215,0, .479,.343,.605, PUFF)
+	part(pack, trim, -.025,.215,0, .479,.343,.605, PUFF)
 	for i in [-1,1]:
 		var tank := joint(pack,-.139+.132*i,0,.244*i)
 		part(tank, RUBBER, 0,0,0, .322,.728,.321, PUFF)
-		part(tank, IVORY, 0,.072,0, .336,.628,.341, PUFF)
-		part(tank, GOLD, 0,.262,0, .329,.076,.341, BAND)
+		part(tank, trim, 0,.072,0, .336,.628,.341, PUFF)
+		part(tank, enamel, 0,.262,0, .329,.076,.341, BAND)
 		part(tank, SLATE, 0,.049,0, .354,.136,.359, BAND)
 		for i_light in [-1,0,1]:
 			part(tank, SIGNAL, i_light*.057,.049,.177, .033,.067,.028, BLOCK,LED)
@@ -166,9 +184,9 @@ func _climbing_gear(a: Puppet) -> void:
 		var lower := joint(limb)
 		a.sleeves.append(upper)
 		a.forearms.append(lower)
-		part(upper,IVORY,0,0,0,.273,1.27,.263,PUFF)
-		part(lower,GOLD,0,0,0,.231,1.28,.222,PUFF)
-		part(lower,SUN,0,.25,0,.249,.28,.244,BAND)
+		part(upper,trim,0,0,0,.273,1.27,.263,PUFF)
+		part(lower,enamel,0,0,0,.231,1.28,.222,PUFF)
+		part(lower,accent,0,.25,0,.249,.28,.244,BAND)
 		var grip := joint(limb)
 		a.gloves.append(grip)
 		part(grip,RUBBER,0,0,0,.249,.262,.275,PUFF)
@@ -177,38 +195,39 @@ func _climbing_gear(a: Puppet) -> void:
 			part(grip,SLATE,.071*side,.082-.078*i,.083,.086,.061,.092,PUFF)
 		var thigh := joint(a.grips)
 		a.thighs.append(thigh)
-		part(thigh,GOLD,0,0,0,.252,1.30,.245,PUFF)
+		part(thigh,enamel,0,0,0,.252,1.30,.245,PUFF)
 		part(thigh,"eb7713",0,-.13,0,.255,.16,.251,BAND)
 		var boot := joint(a.grips)
 		a.boots.append(boot)
 		part(boot,RUBBER,0,.127,0,.294,.254,.393,PUFF)
 		part(boot,SLATE,0,.147,.083,.311,.183,.263,PUFF)
 		part(boot,INK,0,.052,0,.323,.106,.445,BLOCK)
-		part(boot,IVORY,0,.116,.218,.268,.044,.023,BLOCK)
+		part(boot,trim,0,.116,.218,.268,.044,.023,BLOCK)
 		for x in [-.081,0.,.081]:
 			part(boot,"55465a",x,.049,.223,.043,.058,.024,BLOCK)
 
-func _storm_orb(a: Puppet) -> void:
+func _storm_orb(a: Puppet, look: int) -> void:
 	# Front depth plane, including clearance for the widest tilted ring.
 	a.arm = joint(a.mirror,0,0,1.89)
 	var arm := a.arm
 	a.shoulder = joint(arm)
-	part(a.shoulder, SLATE, 0,0,0,.31,.316,.293, PUFF)
-	part(a.shoulder, IVORY, 0,0,.034,.288,.287,.29, PUFF)
 	a.sleeve = joint(a.shoulder)
-	part(a.sleeve, GOLD, .504,0,.031, 1.18,.246,.235, PUFF)
-	part(a.sleeve, SUN, .758,0,.047,.287,.224,.269,BAND).rotation.z = PI*.5
-	part(arm, RUBBER, .343,0,0, .273,.334,.325, PUFF)
-	part(arm, IVORY, .514,0,0,.368,.447,.441, PUFF)
-	part(arm, "174463", .588,0,0, .474,.15,.474,BAND).rotation.z = PI*.5
-	part(arm, GOLD, .474,0,.201, .183,.183,.081)
-	part(arm, "093455", .474,0,.242, .132,.132,.026)
-	part(arm, SIGNAL, .474,0,.256, .081,.081,.017,OVAL,LED)
+	if not look:
+		part(a.shoulder, SLATE, 0,0,0,.31,.316,.293, PUFF)
+		part(a.shoulder, trim, 0,0,.034,.288,.287,.29, PUFF)
+		part(a.sleeve, enamel, .504,0,.031, 1.18,.246,.235, PUFF)
+		part(a.sleeve, accent, .758,0,.047,.287,.224,.269,BAND).rotation.z = PI*.5
+		part(arm, RUBBER, .343,0,0, .273,.334,.325, PUFF)
+		part(arm, trim, .514,0,0,.368,.447,.441, PUFF)
+		part(arm, "174463", .588,0,0, .474,.15,.474,BAND).rotation.z = PI*.5
+		part(arm, enamel, .474,0,.201, .183,.183,.081)
+		part(arm, "093455", .474,0,.242, .132,.132,.026)
+		part(arm, SIGNAL, .474,0,.256, .081,.081,.017,OVAL,LED)
 	for tint: String in ["","92ff25","ff26bf"]:
 		var launcher := joint(arm,.92)
 		a.launchers.append(launcher)
 		part(launcher, RUBBER,0,0,0,.83,.56,.58,PUFF)
-		part(launcher, IVORY,-.13,0,0,.38,.63,.61,PUFF)
+		part(launcher, trim,-.13,0,0,.38,.63,.61,PUFF)
 		part(launcher, tint if tint else ALLOY,.13,0,0,.21,.65,.63,PUFF,LED if tint else .65)
 		part(launcher, SLATE,.34,0,0,.65,.23,.65,BAND).rotation.z = PI*.5
 		part(launcher, tint if tint else SLATE,-.12,.277,0,.35,.32,.38,OVAL,LED if tint else .65)
@@ -219,37 +238,40 @@ func _storm_orb(a: Puppet) -> void:
 	a.funnel = joint(arm,.79)
 	var nozzle := a.funnel
 	part(nozzle, RUBBER,0,0,0,.48,.46,.45,PUFF)
-	part(nozzle, GOLD,-.06,0,0,.21,.51,.5,PUFF)
+	part(nozzle, enamel,-.06,0,0,.21,.51,.5,PUFF)
 	part(nozzle, SIGNAL,.09,0,0,.12,.48,.47,PUFF,LED)
 	a.turbine = joint(nozzle,.18)
 	for i in 4:
 		var span := .45+i*.115
-		part(a.turbine, IVORY if i==3 else "08748e",i*.078,0,0,span,.135,span,BAND).rotation.z = PI*.5
+		part(a.turbine, trim if i==3 else "08748e",i*.078,0,0,span,.135,span,BAND).rotation.z = PI*.5
 	part(a.turbine, INK,.317,0,0,.69,.07,.69,BAND).rotation.z = PI*.5
 	part(a.turbine, SIGNAL,.356,0,0,.38,.76,.76,RING,LED)
 	for i in 6:
 		var vane := joint(a.turbine)
 		vane.rotation.x = TAU*i/6.
-		part(vane, SUN if i%2 else IVORY,.128,.296,0,.39,.066,.094,PUFF).rotation.z = .53
+		part(vane, accent if i%2 else trim,.128,.296,0,.39,.066,.094,PUFF).rotation.z = .53
 	a.funnel.hide()
-	part(arm, "036a90", .824,0,0, .53,.276,.276,PUFF)
-	part(arm, SIGNAL, .872,0,.094, .535,.148,.166,PUFF,LED)
-	# Three floating gyroscopes around a luminous spindle.
-	for i in 3:
-		var ring := joint(arm,.675+i*.157)
-		a.rings.append(ring)
-		var size := .59-i*.066
-		part(ring,GOLD,0,0,0,.577,size,size,RING,1.16)
-		part(ring,SIGNAL,0,0,0,.173,size+.013,size+.013,RING,LED)
-		for side in [-1,1]:
-			part(ring,"c7741e",0,size*.43*side,0,.113,.132,.152, PUFF)
-			part(ring,"dfffff",0,size*.464*side,.034,.084,.093,.094,CUT,LED)
-	a.tip = joint(arm,1.15)
-	part(a.tip,"05bdfc",0,0,0,.301,.316,.311,OVAL,1.14)
-	part(a.tip,"04ffed",0,0,.081,.224,.239,.226,OVAL,.88)
-	part(a.tip,"ffffff",0,0,.201,.137,.251,.118,CUT,LED)
-	part(a.tip,"ffffff",0,0,.203,.232,.097,.112,CUT,LED)
-	glow(a.tip,"01eefa",0,0,.278,.895,.894,.58)
+	if look:
+		a.tip = joint(arm,1.15)
+	else:
+		part(arm, "036a90", .824,0,0, .53,.276,.276,PUFF)
+		part(arm, SIGNAL, .872,0,.094, .535,.148,.166,PUFF,LED)
+		# Three floating gyroscopes around a luminous spindle.
+		for i in 3:
+			var ring := joint(arm,.675+i*.157)
+			a.rings.append(ring)
+			var size := .59-i*.066
+			part(ring,enamel,0,0,0,.577,size,size,RING,1.16)
+			part(ring,SIGNAL,0,0,0,.173,size+.013,size+.013,RING,LED)
+			for side in [-1,1]:
+				part(ring,"c7741e",0,size*.43*side,0,.113,.132,.152, PUFF)
+				part(ring,"dfffff",0,size*.464*side,.034,.084,.093,.094,CUT,LED)
+		a.tip = joint(arm,1.15)
+		part(a.tip,"05bdfc",0,0,0,.301,.316,.311,OVAL,1.14)
+		part(a.tip,"04ffed",0,0,.081,.224,.239,.226,OVAL,.88)
+		part(a.tip,"ffffff",0,0,.201,.137,.251,.118,CUT,LED)
+		part(a.tip,"ffffff",0,0,.203,.232,.097,.112,CUT,LED)
+		glow(a.tip,"01eefa",0,0,.278,.895,.894,.58)
 	a.aurora = joint(arm,1.15,0,.279)
 	glow(a.aurora,"00f9ec",0,0,0,1.684,1.63,.73)
 	glow(a.aurora,"72ffff",-.123,0,0,1.26,.823,.37)
@@ -261,7 +283,7 @@ func _storm_orb(a: Puppet) -> void:
 func _robbie(a: Puppet) -> void:
 	var b := a.body
 	b.rotation.y = .37
-	part(b, IVORY, 0,0,0, .644,.506,.546, BLOCK)
+	part(b, trim, 0,0,0, .644,.506,.546, BLOCK)
 	part(b, "bdab8f", 0,0,.245, .47,.402,.132, BLOCK)
 	part(b, RUBBER, 0,0,.263, .426,.366,.139, BLOCK)
 	part(b, "073339", 0,0,.278, .391,.343,.121, BLOCK)
@@ -273,11 +295,11 @@ func _robbie(a: Puppet) -> void:
 		var wing := joint(b,.317*i,0,0)
 		a.wings.append(wing)
 		part(wing,SLATE,0,0,0,.18,.18,.173,PUFF)
-		part(wing,GOLD,.146*i,0,0,.345,.137,.289,PUFF)
+		part(wing,enamel,.146*i,0,0,.345,.137,.289,PUFF)
 		part(b,SLATE,.142*i,-.248,0,.141,.096,.159,BAND)
 		part(b,SIGNAL,.142*i,-.292,0,.099,.042,.118,BAND,LED)
 	part(b,SLATE,-.082,.302,0,.023,.174,.025)
-	part(b,SUN,-.082,.389,0,.085,.085,.085)
+	part(b,accent,-.082,.389,0,.085,.085,.085)
 
 func _fauna(a: Puppet) -> void:
 	var b := a.body

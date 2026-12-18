@@ -5,16 +5,16 @@ const CHARGE_TIME := .86
 
 static func launch(world, pos: Vector2, aim: Vector2, power: float, mode: int) -> Dictionary:
 	var p := pos
-	var v := Vector2(0,-2.)
-	if power>.10:
-		var offset := aim*.82
-		# Never spawn a projectile on the far side of a corner.
-		for i in range(1,6):
-			var next := pos+offset*(i/5.)
-			if world.blocked(next,HALF):
-				break
-			p = next
-		v = aim*(2.+10.*power)+Vector2(0.,2.+3.6*power)
+	var direction := aim.normalized() if not aim.is_zero_approx() else Vector2.RIGHT
+	var offset := direction*.82
+	# Keep the muzzle offset even for a tap, while respecting nearby walls.
+	for i in range(1,6):
+		var next := pos+offset*(i/5.)
+		if world.blocked(next,HALF):
+			break
+		p = next
+	var charge := clampf(power,0.,1.)
+	var v := direction*(1.+11.*charge)+Vector2(0.,.35+5.25*charge)
 	return {"p":p,"v":v,"mode":mode,"bounces":0}
 
 static func step(world, ball: Dictionary, dt: float) -> bool:

@@ -87,6 +87,8 @@ Il colpo sposta diamanti e attacchi dei blob. Gli animali selvatici reagiscono c
 
 ## TODO · Pilotare Robbie nei dungeon
 
+La [scheda delle strettoie](manuale-lavoro.html#strettoie) sviluppa questa proposta per la campagna. Solo Robbie attraversa il condotto. Oltre il passaggio, una presa permette di [giocare con Nina](manuale-lavoro.html#nina). Vedi anche le [prove di richiamo](manuale-lavoro.html#recupero).
+
 - [ ] Dopo un potenziamento di Robbie, permettere al giocatore di passare dall’astronauta al robot e di volare nelle gallerie. Livello e costo da decidere.
 - [ ] Creare aree con un unico accesso tra rocce indistruttibili. Il condotto è troppo stretto per l’astronauta. Provare una sezione alta un blocco, percorribile solo da Robbie.
 - [ ] Nel primo dungeon di prova, lasciare l’astronauta in una nicchia sicura e far raggiungere a Robbie un interruttore che apre una scorciatoia. Prevedere il richiamo anche se il percorso si chiude. Verificare che prima dello sblocco si possa completare la spedizione.

@@ -26,7 +26,7 @@ func draw(h, s: Rush, guide: Guide, available: bool) -> void:
 		_projector(h,s,target,age)
 	match lesson:
 		Guide.Lesson.DESCEND:
-			_arrows(h,s,Vector2(Map.SHAFT,-.35),Vector2(0,-1),age)
+			_arrows(h,s,Vector2(Map.SIDE_LADDER_X+.5,-.35),Vector2(0,-1),age)
 		Guide.Lesson.DIG:
 			_aim(h,s,target,age)
 		Guide.Lesson.LADDER:
@@ -48,7 +48,7 @@ func draw(h, s: Rush, guide: Guide, available: bool) -> void:
 				_arrows(h,s,s.pos+retreat*.65,retreat,age)
 		Guide.Lesson.DOCK:
 			if s.pos.y<-.4:
-				_arrows(h,s,Vector2(Map.SHAFT,-2.8),Vector2(0,1),age)
+				_arrows(h,s,Vector2(Map.SIDE_LADDER_X+.5,-2.8),Vector2(0,1),age)
 
 func _dig_markers(h, s: Rush) -> void:
 	if s.pos.distance_to(Map.PRACTICE_WALL)>6.:
