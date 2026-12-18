@@ -17,7 +17,7 @@ func run() -> void:
 	shipped.set_process(false)
 	check(shipped.captions.size()==6 and not shipped.ship_caption.is_empty(),
 		"A fresh installation loads the authored caption and all six dialogue bars")
-	check(shipped.TAKE_KEYS.size()==6 and is_equal_approx(shipped.departure_length,3.98),
+	check(shipped.TAKE_KEYS.size()==6 and shipped.ship_turns==2. and is_equal_approx(shipped.departure_length,3.98),
 		"A fresh installation loads the six authored takes and the saved departure timing")
 	shipped.seek(float(shipped.captions[0].start)+.1)
 	check(shipped.dialogue.text==shipped.captions[0].text,"Authored dialogue plays during the default cut")
@@ -137,6 +137,12 @@ func run() -> void:
 	d.clip.ship_turns = 1.
 	d.clip.seek(d.clip.breakout)
 	var emerged: Quaternion = d.clip.pivot.basis.get_rotation_quaternion()
+	check(d.clip.pivot.position.x/absf(d.clip.pivot.position.z)>.15,
+		"The Sfera emerges at the right-hand wormhole")
+	d.clip.seek(exit_end)
+	check(d.clip.pivot.position.x/absf(d.clip.pivot.position.z)<-.20,
+		"The Sfera finishes its exit to the left of the wormhole")
+	d.clip.seek(d.clip.breakout)
 	d.clip.seek(d.clip.breakout+.04)
 	var early_angle: float = emerged.angle_to(d.clip.pivot.basis.get_rotation_quaternion())
 	d.clip.seek(exit_end-.08)
@@ -157,8 +163,11 @@ func run() -> void:
 	check(d.clip.pivot.position.is_equal_approx(held_position),"The lead-in starts without a position jump")
 	d.clip.seek(d.clip.departure_motion_start+2.)
 	var first_flight: Vector3 = d.clip.pivot.position
-	check(first_flight.z<held_position.z*1.12
-		and first_flight.x/absf(first_flight.z)<held_position.x/absf(held_position.z)-.02
+	var bearing: float = d.clip.OCRA_BEARING + d.clip.clock*sqrt(398600./22000.)/22000. \
+		+ d.clip.space.get_shader_parameter("yaw")
+	var target_x := tan(bearing)
+	check(first_flight.z<held_position.z
+		and absf(first_flight.x/absf(first_flight.z)-target_x)<absf(held_position.x/absf(held_position.z)-target_x)
 		and is_zero_approx(d.clip.space.get_shader_parameter("pitch")),
 		"The ship visibly advances toward Ocra and recedes during the lead-in")
 	var motion_start: float = d.clip.departure_motion_start

@@ -17,7 +17,7 @@ shots = {
 "portal_length": 2.0,
 "rise_curve": 1,
 "close_curve": 2,
-"ship_turns": 1.0,
+"ship_turns": 2.0,
 "pan_angle": 48.13,
 "pan_delay": 0.0,
 "ship_caption_length": 4.0,
@@ -63,7 +63,7 @@ dialogue = {
 "length": 3.74,
 "speaker": 1,
 "start": 32.33000038146972,
-"text": "Ho mal di testa..."
+"text": "Il mal di testa peggiora..."
 }])
 }
 ship_caption = {

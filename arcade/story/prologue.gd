@@ -21,7 +21,7 @@ var close_field: SpinBox
 var portal_close := 1.25
 var rise_field: SpinBox
 var launch_length := 2.2
-var ship_turns := 1.
+var ship_turns := 2.
 const SHIP_SETTLE_SECONDS := .46
 const SHIP_DRIFT_RAMP := 4.
 const SHIP_DRIFT_SPEED := 4.
@@ -248,7 +248,7 @@ func _controls() -> void:
 		["portal_rise",2.1,.5,20.],["portal_close",1.25,.25,20.],
 		["rise_curve",3.,0.,3.],["close_curve",3.,0.,3.],
 		["departure_delay",0.,0.,30.],["departure_length",5.2,1.5,20.],["departure_pitch",6.,0.,16.],
-		["ship_caption_speaker",1.,0.,1.],["ship_caption_delay",0.,0.,30.],["ship_caption_length",4.,.5,20.],["launch_length",2.2,.5,15.],["ship_turns",1.,0.,3.],["pan_angle",48.13,38.,56.],["pan_delay",0.,0.,30.]
+		["ship_caption_speaker",1.,0.,1.],["ship_caption_delay",0.,0.,30.],["ship_caption_length",4.,.5,20.],["launch_length",2.2,.5,15.],["ship_turns",2.,0.,3.],["pan_angle",48.13,38.,56.],["pan_delay",0.,0.,30.]
 	]:
 		var key: String = setting[0]
 		set(key,_read_number({key:cfg.get_value("shots",key,setting[1])},
@@ -913,7 +913,8 @@ func seek(t: float) -> void:
 	var roll_progress := clampf(flight_time/launch_length,0.,1.)
 	var approach := 1.-pow(1.-roll_progress,2.25)
 	var z := 1./lerpf(1./27.,1./8.4,approach)
-	var framing := Vector2(lerpf(.239,.205,approach),lerpf(.06,.105,approach))
+	# Emerge at the mouth of the wormhole and brake on the left side of the frame.
+	var framing := Vector2(lerpf(.239,-.34,approach),lerpf(.06,.105,approach))
 	var frustum := 2.*tan(deg_to_rad(21.))
 	if departure_progress>0.:
 		var orbit_angle := t*sqrt(398600./22000.)/22000.
