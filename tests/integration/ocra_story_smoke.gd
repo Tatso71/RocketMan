@@ -367,6 +367,13 @@ func run() -> void:
 	takeoff.action.pressed.emit()
 	await process_frame
 	await process_frame
+	check(d.arrival!=null and d.game_root.get_child(0)==game,"The map starts an arrival instead of loading immediately")
+	if d.arrival:
+		d.arrival.seek(d.arrival.lead+1.4)
+		check(d.arrival.flight.arriving and d.arrival.flight.chart.PLANETS[d.arrival.flight.chart.start]=="Ocra","Arrival shows the destination planet")
+		d.arrival.finish()
+		await process_frame
+		await process_frame
 	var next = d.game_root.get_child(0)
 	check(next!=game and next.destination=="Ocra" and next.ocra_departed,
 		"The departure loads Ocra and closes the tutorial")

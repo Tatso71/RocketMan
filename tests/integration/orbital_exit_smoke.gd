@@ -103,9 +103,35 @@ func run() -> void:
 		skip.keycode = KEY_ESCAPE
 		game._input(skip)
 		check(game.flight==null and h.page=="chart" and chart.path==[chart.start],"Skip selected a route")
-		game.select(0)
-		game.select(0)
+		game._process(0.)
+		check(game.audio.chart_music.playing and game.audio.chart_music.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD,"Chart music loops")
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = chart.project(chart.centres[chart.start])
+		click.pressed = true
+		game._input(click)
+		click.pressed = false
+		game._input(click)
+		check(chart.inspected==chart.start,"Current planet can be selected in orbit")
+		click.position = chart.go_rect().get_center()
+		click.pressed = true
+		var original = game.s
+		game._input(click)
+		check(game.arrival!=null and game.s==original,"VAI starts the return to the same expedition")
+		if game.arrival:
+			var a = game.arrival
+			a.seek(a.lead+.7)
+			var before_angle: float = a.flight.angle
+			a.seek(a.lead+.8)
+			check(angle_difference(before_angle,a.flight.angle)>0.,"Arrival preserves orbit direction")
+			a.finish()
+			await process_frame
+			await process_frame
+		check(h.in_transit and not game.entering and game.s==original,"VAI lands in the same expedition")
+		game.advance_passage(game.LANDING_SECONDS)
 		game.advance_passage(2.)
+		game._process(0.)
+		check(not game.audio.chart_music.playing,"Chart music stops on landing")
 		check(not h.in_transit and game.vista.cabin.lander.visible,"Exit after preview")
 		await process_frame
 		await process_frame

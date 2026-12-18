@@ -11,6 +11,7 @@ const TURN := .84
 const JOIN := 1.4
 const VIEW_SIZE := 768
 var chart: Chart
+var arriving := false
 var clock := 0.
 var closeup: ColorRect
 var cabin := Cabin.new()
@@ -61,7 +62,7 @@ func _ready() -> void:
 	ship.texture = stage.get_texture()
 	add_child(ship)
 	move_child(symbol,-1)
-	seek(0.)
+	seek(DURATION if arriving else 0.)
 
 # Quintic Bezier handles in planet radii. Sharing velocity and acceleration
 # at the limb keeps the hull's angular speed continuous through the turn.
@@ -114,6 +115,17 @@ func _pullback(t: float) -> float:
 	var stop := clampf((t-BRAKE)/(REVEAL-BRAKE),0.,1.)
 	return (travel+tail*stop*(2.-stop))/(1.+tail)
 
+# Reflect across the ellipse's vertical axis in its own orbital plane.
+# Reading the mirrored path backwards preserves the map's direction of orbit.
+func arrival_mirror(point: Vector2) -> Vector2:
+	var tilt := -.3 if chart.start in Chart.RINGED else -.22
+	var local := point.rotated(-tilt)
+	local.x = -local.x
+	return local.rotated(tilt)
+
+func arrival_phase() -> float:
+	return PI-_phase(DURATION)
+
 func seek(seconds: float) -> void:
 	clock = clampf(seconds,0.,DURATION)
 	var zoom_out := _pullback(clock)
@@ -130,10 +142,11 @@ func seek(seconds: float) -> void:
 		neighbors.scale = Vector2.ONE*lerpf(1.,radius/chart.planet_radius(i),.12)
 		neighbors.position = planet_center-chart.project(chart.centres[i])*neighbors.scale
 		neighbors.queue_redraw()
-	angle = _phase(clock)
-	var behind := clock>=TURN and sin(angle)<0.
+	var departure_angle := _phase(clock)
+	angle = PI-departure_angle if arriving else departure_angle
+	var behind := clock>=TURN and sin(departure_angle)<0.
 	var window := .13 if i in Chart.RINGED else .22
-	icon = smoothstep(1.5*PI-window,1.5*PI+window,angle)
+	icon = smoothstep(1.5*PI-window,1.5*PI+window,departure_angle)
 	world.queue_redraw()
 	symbol.visible = icon>0.
 	symbol.modulate.a = icon
@@ -153,6 +166,9 @@ func seek(seconds: float) -> void:
 	ship.visible = clock>LIFTOFF and icon<1.
 	ship.position = planet_center+_path(clock)*radius
 	var tangent := _path(clock+.002)-_path(clock-.002)
+	if arriving:
+		ship.position = planet_center+arrival_mirror(_path(clock))*radius
+		tangent = arrival_mirror(-tangent)
 	heading = tangent.angle()+PI*.5 if clock<JOIN else chart.orbit_rotation(angle)
 	var emergence := smoothstep(LIFTOFF,.75,clock)
 	var size := lerpf(3.,43.,emergence)

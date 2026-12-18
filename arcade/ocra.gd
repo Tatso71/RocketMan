@@ -25,7 +25,10 @@ var jetpack_discovery := false
 var ocra_departed := false
 var depart_ocra: Callable
 const OrbitalExit = preload("res://arcade/story/orbital_exit.gd")
+const OrbitalArrival = preload("res://arcade/story/orbital_arrival.gd")
+var arrival: OrbitalArrival
 var flight: OrbitalExit
+var launch_after_boarding := false
 var s: Rush
 var camera := Camera3D.new()
 var center := Rush.START+Vector2(.65,1.10)
@@ -397,6 +400,9 @@ func _finish_passage() -> void:
 		if s.hearts>before:
 			var gain := HEART_GAIN[roundi((s.hearts-before)*4.)] as String
 			hud.notice += ("   ·   " if not hud.notice.is_empty() else "")+gain
+		if launch_after_boarding:
+			launch_after_boarding = false
+			select.call_deferred(Instruments.Lab.LAUNCH if hud.page=="lab" else 1)
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
@@ -407,11 +413,48 @@ func reorder(index: int, step: int) -> void:
 		hud.selected = 1+posmod(index-1+step,s.order.size())
 		hud.queue_redraw()
 
+func _current_planet_action() -> void:
+	if not hud.orbital_origin.is_empty():
+		_arrive_from_chart(hud.chart.start)
+		return
+	if s.ended:
+		return
+	var near_ship := s.at_ship()
+	pause_run(false)
+	if near_ship:
+		launch_after_boarding = true
+		board()
+	else:
+		hud.toast = "Robbie · Torna alla nave per decollare."
+		hud.toast_time = 3.5
+
+func _arrive_from_chart(target: int) -> void:
+	if arrival!=null:
+		return
+	arrival = OrbitalArrival.new()
+	arrival.source = hud.chart
+	arrival.destination = target
+	arrival.finished.connect(_finish_chart_arrival.bind(target),CONNECT_DEFERRED)
+	add_child(arrival)
+
+func _finish_chart_arrival(target: int) -> void:
+	arrival = null
+	if target==hud.chart.start:
+		hud.orbital_origin = ""
+		hud.chart_from_pause = false
+		landing_left = LANDING_SECONDS
+		_start_passage(false)
+	else:
+		restart(hud.chart.PLANETS[target],true)
+
 func _launch_to_chart() -> void:
 	hud.orbital_origin = hud.page
 	hud.chart_from_pause = false
 	var here := "Cenere" if hud.tutorial else destination
 	hud.chart.begin(here)
+	hud.chart.local_action_enabled = true
+	if not hud.tutorial and not ocra_departed:
+		hud.chart.travel_targets = hud.destinations().duplicate()
 	# Leave room for the orbit and label above the chart footer.
 	var chart_y := hud.chart.project(hud.chart.centres[hud.chart.start]).y
 	hud.chart.offset.y = minf(0.,hud.chart.VIEW.end.y-84.-chart_y)
@@ -537,14 +580,18 @@ func select(index: int) -> void:
 			hud.page = "" if hud.chart_from_pause else "planets"
 			hud.selected = 0 if hud.chart_from_pause else hud.destinations().size()+1
 			hud.chart_from_pause = false
-		else:
+		elif index in [hud.chart.LEVEL,hud.chart.RESET]:
 			hud.chart.choose(index)
+		else:
+			hud.chart.inspected = index-1
 		hud.queue_redraw()
 		return
 	if hud.page=="planets":
 		if index==hud.destinations().size()+1:
 			hud.chart_from_pause = false
 			hud.chart.begin(destination)
+			hud.chart.local_action_enabled = true
+			hud.chart.landed = true
 			hud.chart.completion[destination] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
 			hud.page = "chart"
 			hud.selected = 1+hud.chart.start
@@ -559,6 +606,8 @@ func select(index: int) -> void:
 	if hud.page.is_empty() and hud.labels()[index]=="Torna alla carta stellare":
 		var here: String = "Cenere" if hud.tutorial else destination
 		hud.chart.begin(here)
+		hud.chart.local_action_enabled = true
+		hud.chart.landed = true
 		hud.chart.completion[here] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
 		hud.chart_from_pause = true
 		hud.page = "chart"
@@ -590,7 +639,7 @@ func select(index: int) -> void:
 			center = s.pos+Vector2(.65,1.10)
 			_start_passage(false)
 
-func restart(planet := destination) -> void:
+func restart(planet := destination, orbital_landing := false) -> void:
 	if ocra_departed and planet!=destination:
 		return
 	if hud.tutorial and planet!="Ocra" and not hud.tutorial.battery_charged:
@@ -608,7 +657,7 @@ func restart(planet := destination) -> void:
 	next.expedition_requested = (leaving_moon and planet=="Ocra") or (expedition_requested and planet=="Ocra")
 	next.story_route = story_route or training_requested
 	next.jetpack_discovery = next.story_route and planet=="Viridia" and (destination!=planet or not s.jetpack_available)
-	if leaving_moon:
+	if leaving_moon or orbital_landing:
 		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
 	next.hud.pad = pad
@@ -645,6 +694,8 @@ func _use_slot(slot: int) -> void:
 	queued.erase("cube")
 
 func _input(event: InputEvent) -> void:
+	if arrival!=null:
+		return
 	if flight and not input_disabled:
 		if event.is_pressed() and not event.is_echo() and (
 				(event is InputEventKey and event.keycode==KEY_ESCAPE) or
@@ -659,6 +710,14 @@ func _input(event: InputEvent) -> void:
 		hud.queue_redraw()
 		return
 	if menu and hud.page=="chart" and hud.chart.handle(event):
+		if hud.chart.requested_travel>=0:
+			var target: int = hud.chart.requested_travel
+			hud.chart.requested_travel = -1
+			if target==hud.chart.start and hud.orbital_origin.is_empty():
+				_current_planet_action()
+			else:
+				_arrive_from_chart(target)
+			return
 		var clicked: int = hud.chart.take_click()
 		if clicked>=0:
 			hud.selected = clicked+1
@@ -852,6 +911,7 @@ func _change_mode(index := -1) -> void:
 	hud.started = true
 
 func _process(dt: float) -> void:
+	audio.set_chart_music(active and not input_disabled and hud.page=="chart")
 	if flight and not input_disabled:
 		_advance_flight(flight.clock+dt)
 		return

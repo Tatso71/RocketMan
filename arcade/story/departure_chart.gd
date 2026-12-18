@@ -1,7 +1,6 @@
 extends "res://arcade/instruments.gd"
 
 const DESTINATION := 0
-const CONFIRM_RECT := Rect2(945,515,240,54)
 var route_selected := false
 
 func _draw() -> void:

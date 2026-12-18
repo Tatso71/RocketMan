@@ -12,6 +12,8 @@ const SUN := Vector3(.83,-.65,.25)
 
 var clock := 0.
 var showing_chart := false
+var map_muted := false
+var map_music := AudioStreamPlayer.new()
 var editing := false
 var previewing := false
 var frame := SubViewportContainer.new()
@@ -27,6 +29,9 @@ var play := Button.new()
 
 func _ready() -> void:
 	layer = 50
+	map_music.stream = preload("res://arcade/music/stellar_ambient.res")
+	map_music.volume_db = -12.
+	add_child(map_music)
 	var sky := ColorRect.new()
 	sky.size = SIZE
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,8 +68,7 @@ func _build_chart() -> void:
 	map.hide()
 	add_child(map)
 	map.chart.begin("Cenere")
-	action.position = map.CONFIRM_RECT.position
-	action.size = map.CONFIRM_RECT.size
+	action.size = Vector2(270,36)
 	action.add_theme_font_size_override("font_size",19)
 	for style: String in ["normal","hover","pressed","disabled","focus"]:
 		var box := StyleBoxFlat.new()
@@ -149,21 +153,30 @@ func _set_chart_visible(value: bool) -> void:
 	if showing_chart==value:
 		return
 	showing_chart = value
+	if value and not map_muted:
+		map_music.play()
+	else:
+		map_music.stop()
 	frame.visible = not value
 	map.visible = value
 	action.visible = value
 	if value:
 		map.chart.begin("Cenere")
 		map.chart.completion["Cenere"] = 100
+		map.chart.local_action_enabled = true
 		map.route_selected = false
 		_update_action()
 
 func _update_action() -> void:
-	action.text = Text.line("MAP_DEPART_OCRA" if map.route_selected else "MAP_SELECT_OCRA")
+	action.visible = showing_chart and map.chart.inspected in [map.DESTINATION,map.chart.start] and map.route_selected
+	if action.visible:
+		action.position = map.chart.go_rect().position
+		action.size = map.chart.go_rect().size
+	action.text = Text.line("MAP_TRAVEL")
 	action.disabled = editing and map.route_selected
 	if action.disabled:
 		action.text = Text.line("MAP_PREVIEW")
-	elif showing_chart:
+	elif action.visible:
 		action.grab_focus()
 	map.queue_redraw()
 
@@ -174,15 +187,15 @@ func _route_action() -> void:
 		map.route_selected = true
 		_update_action()
 	elif not editing:
-		route_confirmed.emit(map.chart.PLANETS[map.DESTINATION])
+		route_confirmed.emit(map.chart.PLANETS[map.chart.inspected])
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not showing_chart:
 		return
 	if map.chart.handle(event,true):
-		if map.chart.take_click()==map.DESTINATION:
-			map.route_selected = true
-			_update_action()
+		map.chart.take_click()
+		map.route_selected = map.chart.inspected in [map.DESTINATION,map.chart.start]
+		_update_action()
 		map.queue_redraw()
 		get_viewport().set_input_as_handled()
 

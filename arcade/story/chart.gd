@@ -11,8 +11,9 @@ const RINGED := [2,8,6]
 const BACK := 0
 const LEVEL := 15
 const RESET := 16
-const VIEW := Rect2(0,78,895,520)
-const FOCUS := Vector2(448,320)
+const VIEW := Rect2(0,62,1280,598)
+const POPUP_SIZE := Vector2(310,222)
+const FOCUS := Vector2(640,350)
 const WORLD_FOCUS := Vector2(448,338)
 const OUTER := [Vector2(70,174),Vector2(739,157),Vector2(1070,352),Vector2(-164,380),Vector2(360,705)]
 var centres := CENTRES.duplicate()
@@ -24,6 +25,11 @@ var _press := Vector2.ZERO
 var _press_offset := Vector2.ZERO
 var _pressed_planet := -1
 var _clicked := -1
+var inspected := -1
+var travel_targets: Array = []
+var requested_travel := -1
+var local_action_enabled := false
+var landed := false
 var start := 0
 var level := 1
 var path: Array[int] = [0]
@@ -33,6 +39,8 @@ var test_notice_until := 0
 var preview_coordinates := false
 const ORBIT_SPEED := .75
 var flight_phase := NAN
+var transfer_ship := Vector2.INF
+var transfer_heading := 0.
 
 func orbit_angle() -> float:
 	if not is_nan(flight_phase):
@@ -55,6 +63,11 @@ func test_click(event: InputEvent, tree: SceneTree) -> bool:
 
 func begin(planet: String) -> void:
 	flight_phase = NAN
+	inspected = -1
+	travel_targets.clear()
+	requested_travel = -1
+	local_action_enabled = false
+	landed = false
 	zoom = .65
 	offset = Vector2.ZERO
 	dragging = false
@@ -98,6 +111,23 @@ func planet_at(p: Vector2) -> int:
 			return i
 	return -1
 
+func popup_rect() -> Rect2:
+	if inspected<0:
+		return Rect2()
+	var center := project(centres[inspected])
+	var extent := planet_radius(inspected)
+	if inspected in RINGED:
+		extent *= 1.48
+	var right := center.x+extent+48.
+	var left := center.x-extent-48.-POPUP_SIZE.x
+	var x := right if right+POPUP_SIZE.x<=VIEW.end.x-12. else left
+	var y := center.y-POPUP_SIZE.y*.5
+	var position := Vector2(x,y).clamp(VIEW.position+Vector2(12,12),VIEW.end-POPUP_SIZE-Vector2(12,12))
+	return Rect2(position,POPUP_SIZE)
+
+func go_rect() -> Rect2:
+	return Rect2(popup_rect().position+Vector2(20,168),Vector2(270,36))
+
 func handle(event: InputEvent, route_selection := false) -> bool:
 	if event is InputEventMouseMotion and dragging:
 		if event.position.distance_to(_press)>5.:
@@ -110,19 +140,24 @@ func handle(event: InputEvent, route_selection := false) -> bool:
 		dragging = false
 		if not _dragged:
 			_clicked = _pressed_planet
+			inspected = _pressed_planet
 		return true
 	if not (event is InputEventMouseButton or event is InputEventGesture):
 		return false
 	var p: Vector2 = event.position
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
-		if not route_selection and event.pressed and not VIEW.has_point(p):
-			var stops := neighbours()
-			for row in stops.size():
-				if _row_rect(row).has_point(p):
-					_clicked = stops[row]
-					return true
+		if inspected>=0 and popup_rect().has_point(p):
+			if event.pressed and not route_selection and go_rect().has_point(p) and (allowed(inspected) or (local_action_enabled and inspected==start)):
+				if (local_action_enabled and inspected==start) or PLANETS[inspected] in travel_targets:
+					requested_travel = inspected
+				else:
+					choose(inspected+1)
+				inspected = -1
+			return true
+		if event.pressed and not VIEW.has_point(p):
+			inspected = -1
 		for i in 2:
-			if zoom_button(i).has_point(p):
+			if event.pressed and zoom_button(i).has_point(p):
 				magnify(1.25 if i else .8,FOCUS)
 				return true
 	if not VIEW.has_point(p):
@@ -148,7 +183,7 @@ func handle(event: InputEvent, route_selection := false) -> bool:
 	return true
 
 func zoom_button(i: int) -> Rect2:
-	return Rect2(752+i*66,19,55,47)
+	return Rect2(1157+i*47,13,39,34)
 
 func cost(to: int) -> int:
 	return Atlas.distance(path.back(),to)
@@ -170,9 +205,9 @@ func labels() -> Array:
 
 func button(index: int) -> Rect2:
 	match index:
-		BACK: return Rect2(48,615,184,54)
-		LEVEL: return Rect2(940,207,250,47)
-		RESET: return Rect2(940,559,250,47)
+		BACK: return Rect2(24,674,132,34)
+		LEVEL: return Rect2(438,13,155,34)
+		RESET: return Rect2(1072,674,184,34)
 		_:
 			var p := project(centres[index-1])
 			var scale := _scale(centres[index-1])
@@ -231,6 +266,7 @@ static func _clouds() -> ImageTexture:
 	return nebula
 
 static var atmosphere: GradientTexture2D
+static var popup_outline: StyleBoxFlat
 
 func _atmosphere(h, p: Vector2, r: float, color: Color, dark: bool) -> void:
 	if atmosphere == null:
@@ -418,12 +454,10 @@ func _route_costs(h) -> void:
 			continue
 		taken.append(rect)
 		_battery_cost(h,mid,edge[2],Color("63ef9e") if ready else Color("bac4d6"),ready)
-	if hovered.is_empty():
-		h.title(Text.line("MAP_TICKS"),Vector2(530,642),15,h.CREAM,0,false)
-	else:
+	if not hovered.is_empty():
 		var ready: bool = path.back() in [hovered[0],hovered[1]] and hovered[2]<=CAPACITY[level-1]
-		h.title(_name(hovered[0])+"  ↔  "+_name(hovered[1]),Vector2(494,640),17,h.CREAM)
-		_battery_cost(h,Vector2(661,640),hovered[2],Color("63ef9e") if ready else Color("bac4d6"),ready)
+		h.title(_name(hovered[0])+"  ↔  "+_name(hovered[1]),Vector2(600,676),17,h.CREAM)
+		_battery_cost(h,Vector2(765,676),hovered[2],Color("63ef9e") if ready else Color("bac4d6"),ready)
 
 func neighbours() -> Array[int]:
 	var stops: Array[int] = []
@@ -432,27 +466,8 @@ func neighbours() -> Array[int]:
 			stops.append(i)
 	return stops
 
-func _row_rect(row: int) -> Rect2:
-	return Rect2(938,302+row*32,254,29)
-
 func _name(i: int) -> String:
 	return Text.line("TRAINING_PLANET") if i==3 else PLANETS[i]
-
-func _draw_connections(h) -> void:
-	h.title(Text.line("MAP_FROM")%_name(path.back()),Vector2(1065,279),17,h.CREAM)
-	var stops := neighbours()
-	for row in stops.size():
-		var i := stops[row]
-		var rect := _row_rect(row)
-		var y := rect.get_center().y
-		var ready := allowed(i)
-		var color := Color("63ef9e") if ready else Color("bac4d6")
-		h.box(rect,7,Color("1e4051") if ready else Color("192d46"))
-		h.disc(Vector2(951,y),4,TINT[i])
-		h.title(_name(i),Vector2(1007,y),14,color,0,false)
-		if not ready:
-			h.title(Text.line("MAP_NEEDS")%(CAPACITY.find(cost(i))+1),Vector2(1096,y),12,color,0,false)
-		_battery_cost(h,Vector2(1163,y),cost(i),color,ready)
 
 func _battery_cost(h, p: Vector2, cost_value: int, color: Color, available: bool) -> void:
 	var badge := Rect2(p-Vector2(20,10),Vector2(40,20))
@@ -526,67 +541,98 @@ func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 		_route(h,edge[0],edge[1])
 	var angle := orbit_angle()
 	var ship_behind := sin(angle)<0.
-	if ship_behind and not landed:
+	if ship_behind and not landed and not transfer_ship.is_finite():
 		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
 	for i in PLANETS.size():
 		_planet(h,i,selected==i)
 	if landed:
 		_landed_ship(h)
+	elif transfer_ship.is_finite():
+		_ship_body(h,transfer_ship,8.,transfer_heading)
 	elif not ship_behind:
 		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
 	_draw_labels(h,selected)
-	for mask in [Rect2(0,0,895,78),Rect2(895,0,385,720),Rect2(0,598,895,122)]:
-		h.draw_rect(mask,Color("080e27"))
-	h.title(Text.line("MAP_TITLE"),Vector2(172,44),27,h.CREAM)
-	h.title(Atlas.STAR_NAME,Vector2(448,44),17,Color("ffe8a6"))
-	h.title("%d%%"%roundi(zoom*100.),Vector2(688,44),19,h.MINT)
+	h.draw_rect(Rect2(0,0,1280,62),Color("080e27"))
+	_draw_battery(h)
+	h.title("%d%%"%roundi(zoom*100.),Vector2(1119,30),14,h.MINT)
 	for i in 2:
 		var control := zoom_button(i)
 		h.box(control,12,Color("263f64"))
-		h.title("+" if i else "−",control.get_center(),28,h.CREAM)
+		h.title("+" if i else "−",control.get_center(),21,h.CREAM)
 	_route_costs(h)
-	h.title(Text.line("MAP_PAN"),Vector2(530,664),14,h.MINT,0,false)
 	if Time.get_ticks_msec()<test_notice_until:
-		h.title("Mappa di prova non ancora disponibile",Vector2(448,690),15,h.YELLOW,0,false)
+		h.title("Mappa di prova non ancora disponibile",Vector2(640,700),15,h.YELLOW,0,false)
 
-func draw_moon_departure(h, selected: bool) -> void:
-	_draw_atlas(h,-1,0 if selected else -1)
-	_draw_battery(h)
-	h.title(Text.line("MAP_DEPARTURE"),Vector2(1065,278),25,h.CREAM)
-	h.title("%s  →  Ocra"%Text.line("TRAINING_PLANET"),Vector2(1065,340),25,TINT[0])
-	h.title(Text.line("MAP_ROUTE_DISTANCE")%Atlas.distance(3,0),Vector2(1065,388),18,h.CREAM,0,false)
-	h.title(Text.line("MAP_ROUTE_SELECTED" if selected else "MAP_PICK"),Vector2(1065,472),18,h.MINT,0,false)
+func draw_moon_departure(h, _selected: bool) -> void:
+	_draw_atlas(h,-1,inspected)
+	_draw_popup(h, inspected in [0,start], false)
 
-func draw_departure(h, destination: int, selected: bool) -> void:
-	_draw_atlas(h,destination,destination if selected else -1)
-	_draw_battery(h)
-	h.title(Text.line("MAP_DEPARTURE"),Vector2(1065,278),25,h.CREAM)
-	h.title("%s  →  %s"%[Text.line("TRAINING_PLANET"),PLANETS[destination]],Vector2(1065,340),25,TINT[destination])
-	h.title(Text.line("MAP_ROUTE_DISTANCE")%cost(destination),Vector2(1065,388),18,h.CREAM,0,false)
-	h.title(Text.line("MAP_ROUTE_SELECTED" if selected else "MAP_PICK"),Vector2(1065,472),18,h.MINT,0,false)
+func draw_departure(h, destination: int, _selected: bool) -> void:
+	_draw_atlas(h,destination,inspected)
+	_draw_popup(h, inspected in [destination,start], false)
 
-func draw(h, landed := false) -> void:
-	_draw_atlas(h,-1,h.selected-1,landed)
-	_draw_battery(h)
-	_draw_connections(h)
-	h.title(Text.line("MAP_PLAN"),Vector2(1065,451),16,h.MINT)
-	var first := maxi(0,path.size()-4)
-	for i in range(first,path.size()):
-		var name := _name(path[i])
-		if i>0:
-			name += "   +"+Text.line("MAP_SHORT")%Atlas.distance(path[i-1],path[i])
-		h.title("%d.   %s"%[i+1,name],Vector2(1065,475+(i-first)*20),14,h.CREAM,0,false)
-	if Time.get_ticks_msec()>=test_notice_until:
-		h.title(Text.line("MAP_HINT"),Vector2(448,689),14,h.CREAM,0,false)
+func draw(h, on_surface := false) -> void:
+	_draw_atlas(h,-1,inspected,on_surface)
 	for i in [BACK,LEVEL,RESET]:
 		var rect := button(i)
-		h.box(rect,16,h.YELLOW if h.selected==i else Color("263f64"))
-		var text: String = labels()[i]
-		h.title(text%level if i==LEVEL else text,rect.get_center(),17,h.INK if h.selected==i else h.CREAM,0,false)
+		h.box(rect,8,Color("263f64"))
+		var caption: String = labels()[i]
+		h.title(caption%level if i==LEVEL else caption,rect.get_center(),13,h.CREAM,0,false)
+	_draw_popup(h, inspected>=0 and (allowed(inspected) or (local_action_enabled and inspected==start)), true)
 
 func _draw_battery(h) -> void:
-	h.panel(Rect2(908,47,315,620),28)
-	h.title(Text.line("MAP_BATTERY"),Vector2(1065,93),22,h.CREAM)
+	var tint := Color("63ef9e")
+	var cell := Rect2(22,21,24,16)
+	h.draw_rect(cell,tint,false,2.,true)
+	h.draw_rect(Rect2(47,25,4,8),tint)
+	h.draw_rect(cell.grow(-4),tint)
+	h.title(Text.line("MAP_BATTERY"),Vector2(132,30),15,h.CREAM)
 	for i in 6:
-		h.box(Rect2(947+i*39,124,33,20),6,h.MINT if i<CAPACITY[level-1] else Color("374969"))
-	h.title(Text.line("MAP_RANGE")%CAPACITY[level-1],Vector2(1065,173),17,h.MINT,0,false)
+		h.box(Rect2(219+i*23,22,19,15),4,h.MINT if i<CAPACITY[level-1] else Color("374969"))
+	h.title("%d/%d"%[CAPACITY[level-1],CAPACITY.back()],Vector2(389,30),17,h.MINT)
+
+func _draw_popup(h, can_go: bool, draw_go: bool) -> void:
+	if inspected<0:
+		return
+	var rect := popup_rect()
+	var p := rect.position
+	var center := p.x+rect.size.x*.5
+	# Attach to the middle of the edge facing the selected world.
+	var planet := project(centres[inspected])
+	var anchor := Vector2(rect.position.x if planet.x<rect.get_center().x else rect.end.x,rect.get_center().y)
+	var rim := planet+planet.direction_to(anchor)*(planet_radius(inspected)+5.)
+	var yellow := Color("ffd45c")
+	h.draw_dashed_line(rim,anchor,yellow,1.3,5.,true,true)
+	h.box(rect,14,Color("0c1a32bf"))
+	if popup_outline==null:
+		popup_outline = StyleBoxFlat.new()
+		popup_outline.draw_center = false
+		popup_outline.border_color = Color(yellow,.85)
+		popup_outline.set_border_width_all(1)
+		popup_outline.set_corner_radius_all(14)
+	h.draw_style_box(popup_outline,rect)
+	h.stroke_arc(p+Vector2(27,28),12,0,TAU,32,TINT[inspected],2.)
+	h.disc(p+Vector2(27,28),8,TINT[inspected])
+	h.title(_name(inspected),Vector2(center,p.y+28),21,h.CREAM)
+	h.draw_line(p+Vector2(20,49),p+Vector2(rect.size.x-20,49),Color("385575"),1.)
+	var lines := Text.line(StringName("MAP_DESC_"+PLANETS[inspected].to_upper())).split("|")
+	for i in lines.size():
+		h.title(lines[i],Vector2(center,p.y+70+i*19),14,Color("cadce9"),0,false)
+	h.draw_line(p+Vector2(20,110),p+Vector2(rect.size.x-20,110),Color("385575"),1.)
+	h.title(Text.line("MAP_COMPLETION")%completion.get(PLANETS[inspected],0),Vector2(center,p.y+130),15,h.CREAM,0,false)
+	var distance := cost(inspected)
+	if can_go:
+		if draw_go:
+			h.box(go_rect(),8,Color("137e72"))
+			var caption := "MAP_SIMULATE"
+			if local_action_enabled and inspected==start:
+				caption = "ORBIT_LAUNCH" if landed else "MAP_TRAVEL"
+			elif PLANETS[inspected] in travel_targets:
+				caption = "MAP_TRAVEL"
+			h.title(Text.line(caption),go_rect().get_center(),17,h.CREAM)
+	elif distance>CAPACITY[level-1]:
+		h.title(Text.line("MAP_BLOCKED_BATTERY"),Vector2(center,p.y+188),14,Color("f1b08a"),0,false)
+	elif inspected==path.back():
+		h.title(Text.line("MAP_HERE"),Vector2(center,p.y+188),14,h.MINT,0,false)
+	elif distance<=0:
+		h.title(Text.line("MAP_NO_ROUTE"),Vector2(center,p.y+188),14,h.CREAM,0,false)

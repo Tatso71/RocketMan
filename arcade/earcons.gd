@@ -2,18 +2,23 @@ extends Node
 
 # The score runs on the audio clock, independent of render and simulation rates.
 const THEME = preload("res://arcade/music/ocra.ogg")
+const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
 const RATE := 22050
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var slot := 0
 var music := AudioStreamPlayer.new()
+var chart_music := AudioStreamPlayer.new()
+var chart_open := false
 var suction := AudioStreamPlayer.new()
 var paused := false
 var muted := false:
 	set(value):
 		muted = value
 		if music.is_inside_tree():
-			music.stream_paused = paused or muted
+			music.stream_paused = paused or muted or chart_open
+		if chart_music.is_inside_tree():
+			chart_music.stream_paused = muted
 		if muted:
 			suction.stop()
 			for player in voices:
@@ -26,6 +31,9 @@ func _ready() -> void:
 	add_child(music)
 	music.play()
 	music.stream_paused = muted
+	chart_music.stream = CHART_THEME
+	chart_music.volume_db = -12.
+	add_child(chart_music)
 	for i in 12:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
@@ -99,10 +107,22 @@ func intake(active: bool, fill: float) -> void:
 
 func pause_music(value: bool) -> void:
 	paused = value
-	music.stream_paused = paused or muted
+	music.stream_paused = paused or muted or chart_open
+
+func set_chart_music(value: bool) -> void:
+	if chart_open==value:
+		return
+	chart_open = value
+	music.stream_paused = paused or muted or chart_open
+	if value:
+		chart_music.play()
+		chart_music.stream_paused = muted
+	else:
+		chart_music.stop()
 
 func stop_all() -> void:
 	music.stop()
+	chart_music.stop()
 	suction.stop()
 	for player in voices:
 		player.stop()

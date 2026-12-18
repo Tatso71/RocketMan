@@ -24,7 +24,7 @@ func _input(event: InputEvent) -> void:
 		var clicked: int = chart.take_click()
 		if clicked >= 0:
 			selected = clicked + 1
-			chart.choose(selected)
+			chart.inspected = clicked
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for i in [chart.BACK, chart.LEVEL, chart.RESET]:

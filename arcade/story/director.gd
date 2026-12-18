@@ -3,6 +3,8 @@ extends Node
 const Text = preload("res://arcade/story/text.gd")
 const PLAY := preload("res://arcade/ocra.tscn")
 const DEPARTURE := &"ocra_takeoff"
+const OrbitalArrival = preload("res://arcade/story/orbital_arrival.gd")
+var arrival: OrbitalArrival
 # Ordered catalogue for story cues and the editor's scene picker.
 var scenes := {
 	&"prologue": {"title": &"CUTSCENE_PROLOGUE","script": preload("res://arcade/story/prologue.gd")},
@@ -31,8 +33,26 @@ func _ready() -> void:
 	_build_scene_picker()
 	request_story(&"prologue")
 	_process(0.)
+	if OS.is_debug_build() and "--stellar-map" in OS.get_cmdline_user_args():
+		_open_test_chart.call_deferred()
+		return
 	if "--edit-intro" in OS.get_cmdline_user_args():
 		_open_editor()
+
+# Developer entry point for testing the real departure and arrival UI.
+func _open_test_chart() -> void:
+	resume_game(true)
+	var game = game_root.get_child(0)
+	game.advance_passage(game.PASSAGE_SECONDS)
+	game.s.blue_available = game.hud.Tutorial.BLUE_GOAL
+	game.hud.tutorial.battery_charged = true
+	game.s.pos = game.Rush.START
+	game.pause_run(false)
+	game.board()
+	game.advance_passage(game.PASSAGE_SECONDS)
+	_depart_ocra()
+	if choosing_route:
+		clip.show_chart()
 
 func _build_scene_picker() -> void:
 	editor_toolbar.layer = 51
@@ -154,17 +174,36 @@ func _depart_ocra() -> void:
 	clip.route_confirmed.connect(_fly_to_destination,CONNECT_DEFERRED)
 
 func _fly_to_destination(planet: String) -> void:
-	if not choosing_route or not clip.showing_chart:
+	if not choosing_route or not clip.showing_chart or arrival!=null:
 		return
+	var game = game_root.get_child(0)
+	if planet!="Cenere" and not game.hud.tutorial.battery_charged:
+		return
+	arrival = OrbitalArrival.new()
+	arrival.source = clip.map.chart
+	arrival.destination = arrival.source.PLANETS.find(planet)
+	arrival.story_map = true
+	arrival.finished.connect(_finish_arrival.bind(planet),CONNECT_DEFERRED)
+	add_child(arrival)
+
+func _finish_arrival(planet: String) -> void:
+	arrival = null
 	choosing_route = false
 	resume_game(true)
-	game_root.get_child(0).restart(planet)
+	var game = game_root.get_child(0)
+	if planet=="Cenere":
+		game.landing_left = game.LANDING_SECONDS
+		game._start_passage(false)
+	else:
+		game.restart(planet,true)
 
 func _open_scene(id: StringName) -> void:
 	track = Track.STORY
 	active_scene = id
 	var opened: CanvasLayer = scenes[id].script.new()
 	clip = opened
+	if id==DEPARTURE and game_root.get_child_count():
+		opened.map_muted = game_root.get_child(0).audio.muted
 	if opened.has_signal("finished"):
 		opened.finished.connect(func():
 			if opened==clip and not editing:
@@ -207,6 +246,8 @@ func resume_game(skipped := false) -> void:
 		game_root.process_mode = PROCESS_MODE_INHERIT
 
 func _input(event: InputEvent) -> void:
+	if arrival!=null:
+		return
 	if not event.is_pressed() or event.is_echo():
 		return
 	if choosing_route:
