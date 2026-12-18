@@ -57,23 +57,7 @@ func _build_ship() -> void:
 	stage.add_child(pivot)
 	cabin.build(pivot,false)
 	cabin.lander.position = Vector3.DOWN*Cabin.HULL_CENTER
-	for side in [-1.,1.]:
-		var nozzle := Node3D.new()
-		nozzle.position = Vector3(side*.92,.28,0.)
-		cabin.lander.add_child(nozzle)
-		var material := ShaderMaterial.new()
-		material.shader = preload("res://arcade/story/ascent_plume.gdshader")
-		material.set_shader_parameter("phase",side*1.7)
-		for angle in [0.,PI*.5]:
-			var plume := MeshInstance3D.new()
-			var quad := QuadMesh.new()
-			quad.size = Vector2(.76,1.)
-			quad.center_offset = Vector3.DOWN*.5
-			plume.mesh = quad
-			plume.rotation.y = angle
-			plume.material_override = material
-			nozzle.add_child(plume)
-			plumes.append(plume)
+	plumes = Cabin.attach_plumes(cabin.lander)
 
 func _build_chart() -> void:
 	map.hide()

@@ -303,3 +303,24 @@ func _ladder(depth: int) -> void:
 	for x in [0.554,0.73]:
 		g.box(x,-1.447,0.011,0.026,0.19,0.05,IRON)
 	_glow(Vector3(0.642,-1.447,1.93),1.81)
+
+static func attach_plumes(lander_node: Node3D) -> Array[MeshInstance3D]:
+	var jets: Array[MeshInstance3D] = []
+	for side in [-1.,1.]:
+		var nozzle := Node3D.new()
+		nozzle.position = Vector3(side*.92,.28,0.)
+		lander_node.add_child(nozzle)
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://arcade/story/ascent_plume.gdshader")
+		material.set_shader_parameter("phase",side*1.7)
+		for angle in [0.,PI*.5]:
+			var plume := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2(.76,1.)
+			quad.center_offset = Vector3.DOWN*.5
+			plume.mesh = quad
+			plume.rotation.y = angle
+			plume.material_override = material
+			nozzle.add_child(plume)
+			jets.append(plume)
+	return jets

@@ -19,8 +19,11 @@ const SHADE := Color("07172b")
 const CYAN := Color("58fff4")
 const SUN := Color("ffd461")
 const BELT := 17
+const LAUNCH := 18
 
 static func button(index: int) -> Rect2:
+	if index==LAUNCH:
+		return Rect2(546,627,163,51)
 	if index==BELT:
 		return Rect2(459,29,307,44)
 	if index == 0:
@@ -38,9 +41,10 @@ static func button(index: int) -> Rect2:
 static func navigate(index: int, dx: int, dy: int) -> int:
 	if index==BELT:
 		return 0 if dy<0 else (7 if dx>0 else 4)
-	if index in [0,16]:
+	if index in [0,16,LAUNCH]:
 		if dx:
-			return 16-index
+			var footer := [LAUNCH,16,0]
+			return footer[posmod(footer.find(index)+dx,footer.size())]
 		return (15 if index==0 else 14) if dy<0 else (4 if index==0 else 7)
 	if index in BENCH:
 		var slot := BENCH.find(index)
@@ -100,7 +104,9 @@ static func draw(h) -> void:
 			_gas(h,index)
 	var message: String = "Crea gli oggetti da usare in missione o riponili a bordo." if h.selected==BELT else h.notice
 	if message.is_empty():
-		if h.selected==16:
+		if h.selected==LAUNCH:
+			message = h.chart.Text.line("ORBIT_HINT")
+		elif h.selected==16:
 			message = "Scegli in quale ordine scorrere gli strumenti in missione."
 		elif h.selected in [14,15]:
 			message = "Seleziona con B. Tieni premuto X e rilascia." if h.pad else "4  Bomba verde     5  Bomba viola     Tieni premuto il clic e rilascia."
@@ -112,12 +118,14 @@ static func draw(h) -> void:
 			message = "Studia un compagno per scoprire la sua abilità e portarlo in missione."
 		else:
 			message = "Scegli un potenziamento e conferma per acquistarlo."
-	_label(h,message,Vector2(66,638),16,CYAN,false,640)
+	_label(h,message,Vector2(66,638),16,CYAN,false,465)
 	var controls := "Croce direzionale   Seleziona       A   Conferma       Menu   Esci" if h.pad else "↑ ↓ ← →   Seleziona       Invio o clic   Conferma       Esc   Esci"
-	_label(h,controls,Vector2(66,667),15,ICE)
-	for id in [16,0]:
+	_label(h,controls,Vector2(66,667),15,ICE,false,465)
+	for id in [LAUNCH,16,0]:
 		_card(h,button(id),h.selected==id)
 		var caption := "Ordine armi" if id==16 else "Torna alla spedizione"
+		if id==LAUNCH:
+			caption = h.chart.Text.line("ORBIT_LAUNCH")
 		h.title(caption,button(id).get_center()-Vector2.DOWN,19,SHADE if h.selected==id else h.CREAM)
 
 static func _label(h, text: String, p: Vector2, px: int, tint: Color, bold := false, width := 0) -> void:

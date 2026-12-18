@@ -20,6 +20,7 @@ var completed_task: Array = []
 var celebration_age := TASK_TRANSITION_SECONDS
 var ocra_departed := false
 var chart_from_pause := false
+var orbital_origin := ""
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var ray_icon: Texture2D
@@ -279,6 +280,9 @@ func _boarding_heal() -> void:
 func _draw() -> void:
 	_panels.begin_draw()
 	if not s:
+		return
+	if page=="chart" and not orbital_origin.is_empty():
+		menu()
 		return
 	super()
 	if tutorial:
@@ -730,16 +734,15 @@ func destinations() -> Array:
 
 func labels() -> Array:
 	if page=="expedition_ship":
-		return ["Torna alla spedizione"]
+		return ["Torna alla spedizione",chart.Text.line("ORBIT_LAUNCH")]
 	if page=="training_ship":
 		var options := ["Torna fuori"]
-		if tutorial.battery_charged:
-			options.append(chart.Text.line("TRAINING_TAKEOFF"))
+		options.append(chart.Text.line("TRAINING_TAKEOFF" if tutorial.battery_charged else "ORBIT_TRIAL"))
 		return options
 	if page=="chart":
 		return chart.labels()
 	if page=="lab":
-		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi","Cintura"]
+		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi","Cintura",chart.Text.line("ORBIT_LAUNCH")]
 	if page=="belt":
 		return ["Laboratorio"]+Rush.Belt.RECIPES.keys()+s.belt.slots
 	if page=="order":
@@ -859,7 +862,7 @@ func _training_ship() -> void:
 	else:
 		title("Ricarica cosmica",Vector2(640,223),33,YELLOW)
 		title("%d / %d diamanti blu a bordo"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(640,274),21,CREAM)
-		title("Completa gli ordini e torna con i diamanti.",Vector2(640,311),18,CREAM,0,false)
+		title(chart.Text.line("ORBIT_TRIAL_HINT"),Vector2(640,311),18,CREAM,0,false)
 	var options := labels()
 	for i in options.size():
 		var rect := button(i)
@@ -886,7 +889,7 @@ func menu() -> void:
 		_training_ship()
 		return
 	if page=="chart":
-		chart.draw(self,true)
+		chart.draw(self,orbital_origin.is_empty())
 		return
 	if page=="belt":
 		Lab.draw_belt(self)

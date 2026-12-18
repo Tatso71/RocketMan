@@ -24,6 +24,8 @@ var jetpack_discovery := false
 @export var expedition_requested := false
 var ocra_departed := false
 var depart_ocra: Callable
+const OrbitalExit = preload("res://arcade/story/orbital_exit.gd")
+var flight: OrbitalExit
 var s: Rush
 var camera := Camera3D.new()
 var center := Rush.START+Vector2(.65,1.10)
@@ -405,8 +407,40 @@ func reorder(index: int, step: int) -> void:
 		hud.selected = 1+posmod(index-1+step,s.order.size())
 		hud.queue_redraw()
 
+func _launch_to_chart() -> void:
+	hud.orbital_origin = hud.page
+	hud.chart_from_pause = false
+	var here := "Cenere" if hud.tutorial else destination
+	hud.chart.begin(here)
+	# Leave room for the orbit and label above the chart footer.
+	var chart_y := hud.chart.project(hud.chart.centres[hud.chart.start]).y
+	hud.chart.offset.y = minf(0.,hud.chart.VIEW.end.y-84.-chart_y)
+	hud.chart.completion[here] = clampi(roundi(100.*s.blue_available/Instruments.Tutorial.BLUE_GOAL),0,99) if hud.tutorial else clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+	hud.page = "chart"
+	hud.selected = 1+hud.chart.start
+	hud.self_modulate.a = 0.
+	hud.queue_redraw()
+	flight = OrbitalExit.new()
+	flight.chart = hud.chart
+	hud.add_child(flight)
+	flight.show_behind_parent = true
+
+func _advance_flight(seconds: float) -> void:
+	flight.seek(seconds)
+	hud.self_modulate.a = smoothstep(OrbitalExit.REVEAL,OrbitalExit.DURATION,flight.clock)
+	if flight.clock>=OrbitalExit.REVEAL:
+		hud.chart.flight_phase = flight.angle
+		hud.chart.advance_orbit(seconds-flight.clock)
+		hud.queue_redraw()
+	if flight.clock>=OrbitalExit.DURATION:
+		flight.queue_free()
+		flight = null
+
 func select(index: int) -> void:
-	if hud.in_transit or index<0 or index>=hud.labels().size():
+	if flight or hud.in_transit or index<0 or index>=hud.labels().size():
+		return
+	if (hud.page=="expedition_ship" and index==1) or (hud.page=="lab" and index==Instruments.Lab.LAUNCH):
+		_launch_to_chart()
 		return
 	if hud.page=="expedition_ship":
 		if index==0:
@@ -415,7 +449,9 @@ func select(index: int) -> void:
 	if hud.page=="training_ship":
 		if index==0:
 			_start_passage(false)
-		elif index==1 and hud.tutorial.battery_charged:
+		elif not hud.tutorial.battery_charged:
+			_launch_to_chart()
+		elif index==1:
 			if depart_ocra.is_valid():
 				depart_ocra.call_deferred()
 			else:
@@ -493,7 +529,11 @@ func select(index: int) -> void:
 		hud.queue_redraw()
 		return
 	if hud.page=="chart":
-		if index==hud.chart.BACK:
+		if index==hud.chart.BACK and not hud.orbital_origin.is_empty():
+			hud.page = hud.orbital_origin
+			hud.orbital_origin = ""
+			hud.selected = Instruments.Lab.LAUNCH if hud.page=="lab" else 1
+		elif index==hud.chart.BACK:
 			hud.page = "" if hud.chart_from_pause else "planets"
 			hud.selected = 0 if hud.chart_from_pause else hud.destinations().size()+1
 			hud.chart_from_pause = false
@@ -605,6 +645,13 @@ func _use_slot(slot: int) -> void:
 	queued.erase("cube")
 
 func _input(event: InputEvent) -> void:
+	if flight and not input_disabled:
+		if event.is_pressed() and not event.is_echo() and (
+				(event is InputEventKey and event.keycode==KEY_ESCAPE) or
+				(event is InputEventJoypadButton and event.button_index==JOY_BUTTON_START)):
+			_advance_flight(OrbitalExit.DURATION)
+		get_viewport().set_input_as_handled()
+		return
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
@@ -805,7 +852,11 @@ func _change_mode(index := -1) -> void:
 	hud.started = true
 
 func _process(dt: float) -> void:
+	if flight and not input_disabled:
+		_advance_flight(flight.clock+dt)
+		return
 	if active and hud.paused and hud.page=="chart":
+		hud.chart.advance_orbit(dt)
 		hud.queue_redraw()
 	if active and not input_disabled and hud.paused and hud.page=="training_ship" and hud.celebration_progress()>=0.:
 		hud.update_task_feedback(dt)

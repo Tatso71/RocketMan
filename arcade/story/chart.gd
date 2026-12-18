@@ -31,6 +31,17 @@ var completion: Dictionary = {}
 var label_hits: Dictionary = {}
 var test_notice_until := 0
 var preview_coordinates := false
+const ORBIT_SPEED := .75
+var flight_phase := NAN
+
+func orbit_angle() -> float:
+	if not is_nan(flight_phase):
+		return flight_phase
+	return Time.get_ticks_msec()*.001*ORBIT_SPEED
+
+func advance_orbit(dt: float) -> void:
+	if not is_nan(flight_phase):
+		flight_phase = wrapf(flight_phase+dt*ORBIT_SPEED,0.,TAU)
 
 func test_click(event: InputEvent, tree: SceneTree) -> bool:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and event.shift_pressed):
@@ -43,6 +54,7 @@ func test_click(event: InputEvent, tree: SceneTree) -> bool:
 	return true
 
 func begin(planet: String) -> void:
+	flight_phase = NAN
 	zoom = .65
 	offset = Vector2.ZERO
 	dragging = false
@@ -82,7 +94,7 @@ func planet_at(p: Vector2) -> int:
 	for i in PLANETS.size():
 		if label_hits.has(i) and label_hits[i].has_point(p):
 			return i
-		if p.distance_to(project(centres[i])) <= _planet_radius(i)+4.:
+		if p.distance_to(project(centres[i])) <= planet_radius(i)+4.:
 			return i
 	return -1
 
@@ -164,7 +176,7 @@ func button(index: int) -> Rect2:
 		_:
 			var p := project(centres[index-1])
 			var scale := _scale(centres[index-1])
-			var r := (_planet_radius(index-1)+5.*scale)
+			var r := (planet_radius(index-1)+5.*scale)
 			return Rect2(p-Vector2(r,r),Vector2(r*2.,r*2.+38.*maxf(scale,.8))).intersection(VIEW)
 
 const TEXTURES := [
@@ -251,9 +263,10 @@ func _draw_moons(h, i: int, p: Vector2, r: float, seconds: float, behind: bool) 
 		h.draw_texture_rect(TEXTURES[3],Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2.),false,tint)
 
 func _planet(h, i: int, selected: bool) -> void:
-	var p := project(centres[i])
-	var scale := _scale(centres[i])
-	var r := _planet_radius(i)
+	draw_world(h,i,project(centres[i]),planet_radius(i),selected)
+
+func draw_world(h, i: int, p: Vector2, r: float, selected: bool) -> void:
+	var scale: float = r/RADIUS[i]
 	var c: Color = TINT[i]
 	var reachable := i==start or allowed(i)
 	var dim := 1. if reachable else .76
@@ -271,7 +284,21 @@ func _planet(h, i: int, selected: bool) -> void:
 			var a := TAU*j/64.
 			ring.append(p+Vector2(cos(a)*(r+9.*scale),sin(a)*r*.27).rotated(-.3))
 		h.draw_polyline(ring,Color(c,.46),3.*scale,true)
-	h.draw_texture_rect(TEXTURES[i],Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.),false,Color(dim,dim,dim,1.))
+	if PLANETS[i]=="Cenere":
+		# Same 25% margin as the prologue's isolated disc, including its glow.
+		var size := Vector2.ONE*r*2.5
+		h.draw_texture_rect(preload("res://arcade/story/planets/cenere.res"),Rect2(p-size*.5,size),false,Color(dim,dim,dim))
+	elif r>100.:
+		# A smooth limb hides the enlarged pixel edge of the atlas texture.
+		var limb := PackedVector2Array()
+		var uv := PackedVector2Array()
+		for j in 192:
+			var dir := Vector2.from_angle(TAU*j/192.)
+			limb.append(p+dir*r)
+			uv.append(Vector2.ONE*.5+dir*.484)
+		h.draw_colored_polygon(limb,Color(dim,dim,dim),uv,TEXTURES[i])
+	else:
+		h.draw_texture_rect(TEXTURES[i],Rect2(p-Vector2.ONE*r,Vector2.ONE*r*2.),false,Color(dim,dim,dim,1.))
 	if PLANETS[i]!="Cenere":
 		_atmosphere(h,p,r,c,PLANETS[i]=="Ombra")
 	if not ring.is_empty():
@@ -279,14 +306,14 @@ func _planet(h, i: int, selected: bool) -> void:
 	if MOONS.has(PLANETS[i]):
 		_draw_moons(h,i,p,r,seconds,false)
 
-func _planet_radius(i: int) -> float:
+func planet_radius(i: int) -> float:
 	return RADIUS[i]*_scale(centres[i])
 
 func _draw_labels(h, selected: int) -> void:
 	label_hits.clear()
 	for i in PLANETS.size():
 		var p := project(centres[i])
-		var r := _planet_radius(i)
+		var r := planet_radius(i)
 		var label: String = Text.line("TRAINING_PLANET") if i==3 else PLANETS[i]
 		var font_size := clampi(roundi(12.*_scale(centres[i])),9,16)
 		var width: float = h.heavy.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+6.
@@ -301,29 +328,33 @@ func _mission_badge(h, badge: Vector2, percent: int, font_size: int) -> void:
 	h.box(Rect2(badge-size*.5,size),size.y*.5,Color("080f2b"))
 	h.title("%d%%"%clampi(percent,0,100),badge,font_size,h.MINT if percent==100 else h.CREAM,0,false)
 
-func _ship_in_orbit(h) -> void:
-	var p := project(centres[start])
-	var scale := _scale(centres[start])
+func orbit_point(p: Vector2, world_radius: float, angle: float) -> Vector2:
 	var ringed := start in RINGED
-	var radius := _planet_radius(start)+(48. if ringed else 14.)*scale
+	var radius := world_radius*(1.+(48. if ringed else 14.)/float(RADIUS[start]))
 	var flattening := .27 if ringed else .48
 	var tilt := -.3 if ringed else -.22
-	var angle := Time.get_ticks_msec()*.00075
+	return p+Vector2(cos(angle)*radius,sin(angle)*radius*flattening).rotated(tilt)
+
+func orbit_rotation(angle: float) -> float:
+	# A quarter-turn in the ellipse parameter gives the exact tangent.
+	return orbit_point(Vector2.ZERO,1.,angle+PI*.5).angle()+PI*.5
+
+func orbiter_radius(world_radius: float, angle: float) -> float:
+	return 8.*clampf(world_radius/RADIUS[start],.7,1.4)*(1.+sin(angle)*.12)
+
+func draw_orbiter(h, p: Vector2, world_radius: float, angle: float, trail_alpha := 1.) -> void:
 	var trail := PackedVector2Array()
 	for i in 18:
 		var a := angle-.65+float(i)/17.*.65
-		trail.append(p+Vector2(cos(a)*radius,sin(a)*radius*flattening).rotated(tilt))
+		trail.append(orbit_point(p,world_radius,a))
 	for i in range(1,trail.size()):
 		var fade := float(i)/float(trail.size()-1)
-		h.draw_line(trail[i-1],trail[i],Color(.45,.94,.88,.38*fade*fade),1.6*fade,true)
-	var ship: Vector2 = trail[-1]
-	var heading := Vector2(-sin(angle),cos(angle)*flattening).rotated(tilt).angle()
-	var r := 8.*clampf(scale,.7,1.4)*(1.+sin(angle)*.12)
-	_ship_body(h,ship,r,heading)
+		h.draw_line(trail[i-1],trail[i],Color(.45,.94,.88,.38*fade*fade*trail_alpha),1.6*fade,true)
+	_ship_body(h,orbit_point(p,world_radius,angle),orbiter_radius(world_radius,angle),orbit_rotation(angle))
 
 func _landed_ship(h) -> void:
 	var p := project(centres[start])
-	var r := clampf(_planet_radius(start)*.45,5.,19.)
+	var r := clampf(planet_radius(start)*.45,5.,19.)
 	var ship := p-Vector2(0,r*.16)
 	for side in [-1.,1.]:
 		var joint := ship+Vector2(.66*side,.5)*r
@@ -333,7 +364,7 @@ func _landed_ship(h) -> void:
 		var pad := Vector2(.31*r,0.)
 		h.draw_line(foot-pad,foot+pad,h.INK,r*.40,true)
 		h.draw_line(foot-pad,foot+pad,Color("ff942c"),r*.22,true)
-	_ship_body(h,ship,r,-.36)
+	_ship_body(h,ship,r,0.)
 
 func _ship_body(h, ship: Vector2, r: float, heading: float) -> void:
 	h.disc(ship+Vector2(1.5,2.),r+1.,Color("080f2b88"))
@@ -341,11 +372,12 @@ func _ship_body(h, ship: Vector2, r: float, heading: float) -> void:
 	h.disc(ship,r,Color("a7aeb7"))
 	h.disc(ship-Vector2(1.,1.)*r*.12,r*.84,Color("e8e8d9"))
 	h.disc(ship-Vector2(.3,.4)*r,r*.28,Color("fff4d8"))
+	# The painted belt on the 3D hull follows y = .34*x, with screen y inverted.
 	var stripe := PackedVector2Array()
 	for v: Vector2 in [Vector2(-.8,-.25),Vector2(.8,-.25),Vector2(.8,.1),Vector2(-.8,.1)]:
-		stripe.append(ship+(v*r).rotated(heading))
+		stripe.append(ship+(v*r).rotated(heading-atan(.34)))
 	h.draw_colored_polygon(stripe,Color("f38a32"))
-	h.disc(ship+Vector2(.3,.3).rotated(heading)*r,r*.28,Color("195b78"))
+	h.disc(ship+Vector2(0.,.23).rotated(heading)*r,r*.28,Color("195b78"))
 
 func _route(h, i: int, j: int) -> void:
 	var a := project(centres[i])
@@ -356,8 +388,8 @@ func _route(h, i: int, j: int) -> void:
 	var available: bool = distance<=CAPACITY[level-1] and (path.back()==i or path.back()==j)
 	var color: Color = Color("63ef9e") if available else Color("778298")
 	var direction := a.direction_to(b)
-	var from := a+direction*(_planet_radius(i)+4.*_scale(centres[i]))
-	var to := b-direction*(_planet_radius(j)+4.*_scale(centres[j]))
+	var from := a+direction*(planet_radius(i)+4.*_scale(centres[i]))
+	var to := b-direction*(planet_radius(j)+4.*_scale(centres[j]))
 	if from.distance_to(to)>a.distance_to(b):
 		return
 	h.draw_line(from,to,Color(color,.38),.8,true)
@@ -368,7 +400,7 @@ func _route_costs(h) -> void:
 	var hovered: Array = []
 	var taken: Array = label_hits.values()
 	for i in PLANETS.size():
-		var extent := Vector2.ONE*(_planet_radius(i)+_scale(centres[i])*(10. if i in RINGED else 5.))
+		var extent := Vector2.ONE*(planet_radius(i)+_scale(centres[i])*(10. if i in RINGED else 5.))
 		taken.append(Rect2(project(centres[i])-extent,extent*2.))
 	for edge: Array in Atlas.ROUTES:
 		var a := project(centres[edge[0]])
@@ -457,7 +489,7 @@ func _draw_anomalies(h) -> void:
 			h.title(id,p+Vector2(0,r*1.2+8.),12,Color("c4b5ff"),2)
 			h.title("%+d  /  %+d"%[coords.x,coords.y],p+Vector2(0,r*1.2+23.),11,h.MINT,2,false)
 
-func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
+func draw_space(h) -> void:
 	h.draw_rect(Rect2(0,0,1280,720),Color("080e27"))
 	var cloud_scale := lerpf(1.,zoom/.65,CLOUD_PARALLAX)
 	var cloud_origin := FOCUS+offset*CLOUD_PARALLAX
@@ -467,6 +499,17 @@ func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 	for i in 380:
 		var p := Vector2(fposmod(i*873.87,1280.),fposmod(sin(i*42.)*2048.,720.))
 		h.disc(p,.6+absf(sin(i))*.7,Color(.64,.82,1.,.18+.45*absf(sin(i*3.))))
+
+# The departure scene already owns the foreground planet and its ship.
+func draw_neighbors(h) -> void:
+	for edge: Array in Atlas.ROUTES:
+		_route(h,edge[0],edge[1])
+	for i in PLANETS.size():
+		if i!=start:
+			_planet(h,i,false)
+
+func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
+	draw_space(h)
 	var sun: Vector2 = Atlas.SUN
 	for radius in [130.,220.,300.,380.,465.,550.,640.]:
 		var orbit := PackedVector2Array()
@@ -481,15 +524,16 @@ func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 	_draw_anomalies(h)
 	for edge: Array in Atlas.ROUTES:
 		_route(h,edge[0],edge[1])
-	var ship_behind := sin(Time.get_ticks_msec()*.00075)<0.
+	var angle := orbit_angle()
+	var ship_behind := sin(angle)<0.
 	if ship_behind and not landed:
-		_ship_in_orbit(h)
+		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
 	for i in PLANETS.size():
 		_planet(h,i,selected==i)
 	if landed:
 		_landed_ship(h)
 	elif not ship_behind:
-		_ship_in_orbit(h)
+		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
 	_draw_labels(h,selected)
 	for mask in [Rect2(0,0,895,78),Rect2(895,0,385,720),Rect2(0,598,895,122)]:
 		h.draw_rect(mask,Color("080e27"))

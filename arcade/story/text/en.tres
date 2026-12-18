@@ -3,6 +3,10 @@
 [resource]
 locale = "en"
 messages = {
+&"ORBIT_TRIAL": &"Lift off · Test flight",
+&"ORBIT_TRIAL_HINT": &"You can return here. Finish your tasks to leave for Ocra.",
+&"ORBIT_LAUNCH": &"Lift off",
+&"ORBIT_HINT": &"Enter orbit and open the star chart.",
 &"EDITOR_MINIMIZE": &"Minimize editor (K)",
 &"EDITOR_RESTORE": &"Show editor (K)",
 &"CUTSCENE_EDITOR_SHORTCUT": &"K opens the editor, including during an expedition",

@@ -10,6 +10,7 @@ uniform vec3 sun_direction;
 uniform float focal = 1.302545;
 uniform float ocra_range = 22000.;
 uniform bool training_planet = false;
+uniform bool isolated_disc = false;
 
 
 float hash(vec2 p) {
@@ -218,9 +219,9 @@ vec3 sun_on_disc(vec3 light,vec3 center){
 	return vec3(dot(light,right),dot(light,up),-dot(light,axis));
 }
 
-void fragment() {
+vec3 space_view(vec2 screen_uv) {
 	float t=cue;
-	vec2 p=UV*vec2(1.7777778,1.);
+	vec2 p=screen_uv*vec2(1.7777778,1.);
 	float flight=max(0.,t-7.);
 	vec2 hole=vec2(1.15-.045*(clamp(t,4.9,9.1)-6.5),.44);
 	vec2 d=p-hole;
@@ -269,6 +270,20 @@ void fragment() {
 	float spark=exp(-abs(portal_cue-5.22)*6.)+.9*exp(-abs(t-7.)*12.)+exp(-abs(portal_cue-8.94)*11.);
 	bg+=vec3(.55,.88,1.)*spark*(exp(-abs(d.y)*340.-abs(d.x)*2.5)+3.*exp(-length(d)*21.));
 	bg+=vec3(.36,.59,1.)*impulse*(exp(-abs(ripple)*68.)+.32);
-	bg*=1.-.52*dot(UV-.5,UV-.5);
-	COLOR=vec4(bg,1.);
+	bg*=1.-.52*dot(screen_uv-.5,screen_uv-.5);
+	return bg;
+}
+
+void fragment() {
+	if (isolated_disc) {
+		vec2 disc = (UV-.5)*2.5;
+		vec3 sun = normalize(vec3(.83,-.65,.25));
+		vec3 body = planet(vec3(0.),disc,1.,0.,sun);
+		float edge = length(disc)-1.;
+		float opacity = 1.-smoothstep(-.003,.003,edge);
+		opacity += (1.-opacity)*.38*exp(-max(edge,0.)*25.);
+		COLOR = vec4(body/max(.25,opacity),opacity*COLOR.a);
+	} else {
+		COLOR = vec4(space_view(UV),1.);
+	}
 }

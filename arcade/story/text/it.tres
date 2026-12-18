@@ -3,6 +3,10 @@
 [resource]
 locale = "it"
 messages = {
+&"ORBIT_TRIAL": &"Decolla · Prova in orbita",
+&"ORBIT_TRIAL_HINT": &"Puoi rientrare qui. Completa gli ordini per partire per Ocra.",
+&"ORBIT_LAUNCH": &"Decolla",
+&"ORBIT_HINT": &"Entra in orbita e apri la carta stellare.",
 &"EDITOR_MINIMIZE": &"Riduci editor (K)",
 &"EDITOR_RESTORE": &"Mostra editor (K)",
 &"CUTSCENE_EDITOR_SHORTCUT": &"K apre l’editor, anche durante una spedizione",
