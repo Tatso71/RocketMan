@@ -7,7 +7,7 @@ const BRAKE := 2.58
 const MAP_IN := 2.15
 const REVEAL := 2.74
 const LIFTOFF := .12
-const TURN := .81
+const TURN := .84
 const JOIN := 1.4
 const VIEW_SIZE := 768
 var chart: Chart
@@ -63,25 +63,44 @@ func _ready() -> void:
 	move_child(symbol,-1)
 	seek(0.)
 
-# Two arcs share the same upward velocity at the left limb. The second
-# matches both position and velocity of the chart orbit on the far side.
+# Quintic Bezier handles in planet radii. Sharing velocity and acceleration
+# at the limb keeps the hull's angular speed continuous through the turn.
+func _arc(u: float, dt: float, start: Vector2, v0: Vector2, a0: Vector2,
+		end: Vector2, v1: Vector2, a1: Vector2) -> Vector2:
+	var h := dt/5.
+	var k := dt*dt/20.
+	var p1 := start+h*v0
+	var p2 := start+2.*h*v0+k*a0
+	var p3 := end-2.*h*v1+k*a1
+	var p4 := end-h*v1
+	var l := 1.-u
+	return (start*l*l*l*l*l+5.*p1*u*l*l*l*l+10.*p2*u*u*l*l*l+
+		10.*p3*u*u*u*l*l+5.*p4*u*u*u*u*l+end*u*u*u*u*u)
+
 func _path(t: float) -> Vector2:
 	if t>=JOIN:
 		return chart.orbit_point(Vector2.ZERO,1.,_phase(t))
-	var extent := chart.orbit_point(Vector2.ZERO,1.,0.).length()
-	var left := Vector2(-maxf(1.54,extent*.94),.04)
-	var climb := Vector2.UP*(3.25 if chart.start in Chart.RINGED else 2.65)
+	var rings := chart.start in Chart.RINGED
+	var left := Vector2(-2.36,.43) if rings else Vector2(-1.46,.29)
+	var climb := Vector2.UP*(2.45 if rings else 2.4)
+	var bend := Vector2(15.,5.) if rings else Vector2(12.3,3.)
 	if t<TURN:
 		var start := Vector2(.602,.554)
-		var span := TURN-LIFTOFF
-		var launch := Vector2(-.65,.43)
+		var launch := Vector2(-4.55,1.3) if rings else Vector2(-3.35,1.25)
+		var acceleration := Vector2(6.,-7.) if rings else Vector2(6.,-2.)
 		if t<LIFTOFF:
-			return start+launch*3.*(t-LIFTOFF)/span
-		return start.bezier_interpolate(start+launch,left-climb*span/3.,left,(t-LIFTOFF)/span)
-	var end := chart.orbit_point(Vector2.ZERO,1.,_phase(JOIN))
-	var velocity := (chart.orbit_point(Vector2.ZERO,1.,_phase(JOIN+.001))-end)/.001
+			return start+launch*(t-LIFTOFF)
+		var span := TURN-LIFTOFF
+		return _arc((t-LIFTOFF)/span,span,start,launch,acceleration,left,climb,bend)
+	# Differentiate the chart ellipse with its actual, varying phase speed.
+	var a := _phase(JOIN)
+	var end := chart.orbit_point(Vector2.ZERO,1.,a)
+	var tangent := chart.orbit_point(Vector2.ZERO,1.,a+PI*.5)
+	var step := .005
+	var speed := (_phase(JOIN+step)-_phase(JOIN-step))/(2.*step)
+	var accel := (_phase(JOIN+step)+_phase(JOIN-step)-2.*a)/(step*step)
 	var span := JOIN-TURN
-	return left.bezier_interpolate(left+climb*span/3.,end-velocity*span/3.,end,(t-TURN)/span)
+	return _arc((t-TURN)/span,span,left,climb,bend,end,tangent*speed,tangent*accel-end*speed*speed)
 
 func _phase(t: float) -> float:
 	return 2.55+Chart.ORBIT_SPEED*(t-.16)+2.05*smoothstep(.16,REVEAL,t)

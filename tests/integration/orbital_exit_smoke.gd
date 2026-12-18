@@ -37,10 +37,15 @@ func run() -> void:
 		var start: Vector2 = game.flight._path(game.flight.LIFTOFF)
 		var dip: Vector2 = game.flight._path(.32)
 		check(start.x>.5 and start.y>.5 and dip.x<start.x and dip.y>start.y+.1,"Curve down from lower right")
-		check(game.flight._path(.65).y<dip.y,"Rise before left turn")
+		check(game.flight._path(.65).y<game.flight._path(.50).y,"Rise before left turn")
+		var rotation_rate := 0.
 		for frame in range(2,85):
 			game._advance_flight(frame/60.)
-			check(absf(angle_difference(last,game.flight.heading))<.2,"Smooth takeoff %s %d %f"%[planet,frame,angle_difference(last,game.flight.heading)])
+			var turn := angle_difference(last,game.flight.heading)
+			if frame>=10:
+				check(absf(turn)<.13,"Limit turning speed on "+planet)
+				check(absf(turn-rotation_rate)<.025,"Avoid abrupt steering on "+planet)
+			rotation_rate = turn
 			last = game.flight.heading
 		game._advance_flight(.6)
 		var early_radius: float = game.flight.radius
