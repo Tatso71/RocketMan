@@ -6,6 +6,7 @@ const PLANET_THEMES := {
 	"Cenere": "res://arcade/music/cenere.wav",
 	"Ferrum": "res://arcade/music/ferrum.wav",
 	"Viridia": "res://arcade/music/viridia.wav",
+	"Fulmen": "res://arcade/music/fulmen.wav",
 }
 const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
 const RATE := 22050

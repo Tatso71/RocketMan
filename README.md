@@ -122,7 +122,7 @@ The glass level and percentage show how much gas you captured. You can top up a 
 
 The score record lasts until you leave the arcade scene.
 
-[Salto di cratere](arcade/music/ocra.ogg) is Ocra's original 30-second stereo loop at 128 BPM. Each of [Cenere](arcade/music/cenere.wav), [Ferrum](arcade/music/ferrum.wav) and [Viridia](arcade/music/viridia.wav) has its own 30-second stereo loop supplied by Paolo. Nox is awaiting its own music. The stellar map has a separate ambient theme. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional.
+[Salto di cratere](arcade/music/ocra.ogg) is Ocra's original 30-second stereo loop at 128 BPM. Each of [Cenere](arcade/music/cenere.wav), [Ferrum](arcade/music/ferrum.wav) and [Viridia](arcade/music/viridia.wav) has its own 30-second stereo loop supplied by Paolo. [Fulmen](arcade/music/fulmen.wav) already has its track ready for its future expedition. Nox is awaiting its own music. The stellar map has a separate ambient theme. The [offline score and synthesizer](tools/audio/render-ocra.py) are optional.
 
 Tested with Godot 4.7.2 Compatibility on Windows. After importing the project, run `godot --headless --path . -s res://tests/integration/ocra_arcade_smoke.gd` and `godot --headless --path . -s res://tests/integration/ocra_zones_smoke.gd`. For screenshots omit `--headless` and append `-- --capture`. The GdUnit suite includes [a complete arcade route](tests/unit/test_ocra_arcade.gd) and [liquid flow tests](tests/unit/test_ocra_liquid.gd).
 
