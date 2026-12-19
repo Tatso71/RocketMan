@@ -424,13 +424,13 @@ func _expedition_task() -> Array:
 		return ["Batteria carica!", "Possiamo decollare."]
 	if s.blue_available>=Rush.Expedition.GOAL:
 		return ["Torna alla Sfera.", "Ricarica la batteria."]
-	return ["Raccogli %d"%Rush.Expedition.GOAL,"diamanti blu."]
+	return ["Raccogli %d"%Rush.Expedition.GOAL]
 
 func _planet_task_list() -> Array:
 	if s.expedition_enabled:
 		var phase := 2 if s.expedition_returned else (1 if s.blue_available>=Rush.Expedition.GOAL else 0)
-		var short := "Batteria carica" if phase==2 else ("Torna alla nave" if phase==1 else "Blu  %d / %d"%[s.blue_available,Rush.Expedition.GOAL])
-		return [{"id":"battery","phase":phase,"short":short,"lines":_expedition_task()}]
+		var short := "Batteria carica" if phase==2 else ("Torna alla nave" if phase==1 else "%d / %d"%[s.blue_available,Rush.Expedition.GOAL])
+		return [{"id":"battery","phase":phase,"short":short,"lines":_expedition_task(),"gem":"blue" if phase==0 else ""}]
 	return [
 		{"id":"diamonds","phase":int(s.banked_progress()>=Rush.GOAL),"short":"Valore  %d / %d"%[s.banked_progress(),Rush.GOAL],
 			"lines":["Deposita diamanti.","%d / %d blu a bordo"%[s.banked_progress(),Rush.GOAL]]},

@@ -48,16 +48,16 @@ func draw(h, s, lines: Array, completion := -1., entrance := -1.,
 		shift = -(bounds.end.x+28.)*(1.-smoothstep(0.,1.,entrance))
 	draw_task(h,lines,completion,speaker,shift)
 
-func draw_task(h, lines: Array, completion: float, speaker: StringName, shift := 0.) -> void:
+func draw_task(h, lines: Array, completion: float, speaker: StringName, shift := 0., gem := "") -> void:
 	# Use one uniform scale for the portrait, typography and holographic frame.
 	var actual := bounds
 	h.draw_set_transform(actual.position+Vector2(shift,0.),0.,Vector2.ONE*TASK_SCALE)
 	bounds = Rect2(Vector2.ZERO,actual.size/TASK_SCALE)
-	_panel(h,lines,completion,speaker)
+	_panel(h,lines,completion,speaker,gem)
 	bounds = actual
 	h.draw_set_transform(Vector2.ZERO)
 
-func _panel(h, lines: Array, completion: float, speaker: StringName) -> void:
+func _panel(h, lines: Array, completion: float, speaker: StringName, gem := "") -> void:
 	var a := bounds.position
 	var b := bounds.end
 	var corners := PackedVector2Array([
@@ -96,7 +96,12 @@ func _panel(h, lines: Array, completion: float, speaker: StringName) -> void:
 	_text(h,String(speaker),a+Vector2(TEXT_LEFT,17),14)
 	h.draw_line(a+Vector2(TEXT_LEFT,30),Vector2(b.x-18,a.y+30),Color(LINE_COLOR,.28),1.,true)
 	for i in lines.size():
-		_text(h,lines[i],a+Vector2(TEXT_LEFT,46+i*22),20 if i==0 else 17)
+		var position := a+Vector2(TEXT_LEFT,70 if lines.size()==1 else 46+i*22)
+		var font_size := 20 if i==0 else 17
+		_text(h,lines[i],position,font_size)
+		if i==0 and not gem.is_empty():
+			var width := face.get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+			h.jewel(position+Vector2(width+19.,0.),13.,1.1,gem)
 
 func check_mark(h, point: Vector2, progress: float, size: float) -> void:
 	var pop := 1.+.17*sin(PI*clampf(progress/.36,0.,1.))

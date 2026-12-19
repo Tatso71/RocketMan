@@ -40,20 +40,25 @@ func draw(h, tasks: Array, now: float, y: float, comms: Comms) -> void:
 	for task: Dictionary in tasks:
 		var id: String = task.id
 		var opened := expanded(id,now)
+		var gem: String = task.get("gem","")
 		var width := WIDTH if opened else 170.
 		var bounds := Rect2(18.,y,width,CARD_HEIGHT if opened else TAB_HEIGHT)
 		hits[id] = bounds
 		if opened:
 			comms.bounds = bounds
 			var progress: float = 1.-(entries[id].celebrate_until-now)/1.4 if entries[id].celebrate_until>now else -1.
-			comms.draw_task(h,task.lines,progress,&"ROBBIE")
+			comms.draw_task(h,task.lines,progress,&"ROBBIE",0.,gem)
 			if progress>=0.:
 				comms.check_mark(h,bounds.end-Vector2(12.,12.),progress,8.)
 		else:
 			h.box(bounds,8.,Comms.GLASS)
 			h.box(bounds.grow(-1.5),7.,Color("15364b"))
 			h.draw_line(bounds.position+Vector2(5.,6.),Vector2(bounds.position.x+5.,bounds.end.y-6.),Comms.LINE_COLOR,2.,true)
-			comms._text(h,task.short,bounds.position+Vector2(14.,TAB_HEIGHT*.5),14)
+			var label_position := bounds.position+Vector2(14.,TAB_HEIGHT*.5)
+			if not gem.is_empty():
+				h.jewel(label_position+Vector2(9.,0.),9.,1.1,gem)
+				label_position.x += 24.
+			comms._text(h,task.short,label_position,14)
 		var arrow := Vector2(bounds.end.x-17.,bounds.position.y+15. if opened else bounds.get_center().y)
 		var dy := 3. if opened else -3.
 		h.draw_polyline(PackedVector2Array([arrow+Vector2(-5.,dy),arrow-Vector2(0.,dy),arrow+Vector2(5.,dy)]),Comms.TEXT_COLOR,1.8,true)
