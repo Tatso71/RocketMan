@@ -34,6 +34,26 @@ func test_pink_stain_gets_its_own_longer_explanation() -> void:
 	guide.update(s,.1)
 	assert_str(guide.topic).is_equal("trail")
 
+func test_robbie_recommends_the_nearest_cleaning_source() -> void:
+	var s := Rush.new("Ocra",1,2,false,false,true,{})
+	var guide := Advice.new()
+	s.pos = Vector2(-14.5,-3.35)
+	s.contaminate(1,.7,"acid")
+	guide.update(s,.1)
+	assert_str(s.cleaning_target().name).is_equal("Nave")
+	assert_str(guide.lines(s,false).back()).contains("Nave")
+	# A nearby water column is preferred over the distant ship.
+	s.world.falls.append(Rect2(-13,-4,1,2))
+	s.world.fall_offsets.append(Vector3.ZERO)
+	s.world.cells.erase(Vector2i(-13,-4))
+	assert_str(s.cleaning_target().name).is_equal("Cascata")
+	assert_str(guide.lines(s,false).back()).contains("Cascata")
+	# If the cascade dries up, the advice and radar fall back to the ship.
+	s.world.falls.clear()
+	s.world.fall_offsets.clear()
+	assert_str(s.cleaning_target().name).is_equal("Nave")
+	assert_str(guide.lines(s,false).back()).contains("Nave")
+
 func test_tutorial_pilot_holds_a_valid_station_for_a_moving_target() -> void:
 	var s := Rush.new("Ocra",1,2,true)
 	var pilot := Pilot.new()

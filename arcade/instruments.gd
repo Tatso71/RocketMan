@@ -33,7 +33,6 @@ var mode_icons: Array[Texture2D] = []
 var belt_icons := {}
 var belt_message := ""
 var belt_until := 0.
-var gas_icon: Texture2D
 var drop_icon: Texture2D
 var air_icon: Texture2D
 var page := ""
@@ -76,7 +75,6 @@ func _ready() -> void:
 	ray_icon = Icons.texture("arc_ray")
 	cube_icon = Icons.texture("blue_cube")
 	ladder_icon = Icons.texture("ladder")
-	gas_icon = Icons.texture("gas")
 	drop_icon = Icons.texture("water")
 	air_icon = Icons.texture("air_supply")
 	for icon in Rush.MODE_ICONS:
@@ -174,9 +172,11 @@ func _health_bar(zoom := 1.) -> void:
 	var rect := Rect2(18,20,206,49 if not s.jetpack_available else 59)
 	var origin := rect.get_center()
 	var frame := Rect2(origin+(rect.position-origin)*zoom,rect.size*zoom)
+	var contaminated := s.stain>0. and s.chemical>0
+	var border: Color = Rush.GAS_TINT[s.chemical] if contaminated else Color("355674e8")
 	box(frame,23.,Color("08192de8"))
-	box(frame.grow(-1),22.,Color("355674e8"))
-	box(frame.grow(-2),21.,Color("102541e8"))
+	box(frame.grow(-1),22.,border)
+	box(frame.grow(-3. if contaminated else -2.),21.,Color("102541e8"))
 	helmet(origin+(Vector2(45,44)-origin)*zoom,zoom)
 	for i in Rush.MAX_HEARTS:
 		heart(origin+(Vector2(91+i*46,41)-origin)*zoom,i,.87*zoom)
@@ -302,8 +302,6 @@ func _draw() -> void:
 			title(s.rock_hint,tag-Vector2(0,1),15,YELLOW,0,false)
 		if (s.washing and s.stain>0.) or clean_time>0.:
 			_wash_feedback()
-		elif s.stain>0:
-			_stain_meter()
 		if s.oxygen<1. or s.submerged:
 			_air_meter()
 		if not tutorial:
@@ -387,25 +385,8 @@ func _draw() -> void:
 	else:
 		menu()
 
-func _stain_meter() -> void:
-	var tint: Color = Rush.GAS_TINT[s.chemical]
-	# Pulse the frame and fill without changing the level or hiding the number.
-	var pulse := .5+.5*cos(s.time*TAU*1.2)
-	var frame := Rect2(20,_tool_top()+64.,216,39)
-	box(frame.grow(2.+3.*pulse),22,Color(tint,.08+.35*pulse))
-	box(frame,19,tint.lerp(Color.WHITE,pulse*.55))
-	box(frame.grow(-3),16,INK)
-	draw_texture_rect(gas_icon,Rect2(25,103,31,31),false)
-	title("Tuta",Vector2(76,118),15,CREAM,0,false)
-	var bar := Rect2(101,113,76,11)
-	box(bar.grow(2),7,INK.lerp(tint,.12+.68*pulse))
-	box(bar,5,Color("2e4862"))
-	bar.size.x = maxf(2.,bar.size.x*s.stain)
-	box(bar,minf(5.,bar.size.x*.5),tint.lerp(Color.WHITE,.58*pulse))
-	title("%d%%"%ceili(s.stain*100),Vector2(204,118),15,tint,0,false)
-
 func _air_meter() -> void:
-	var y := _tool_top()+84.+(46. if s.stain>0. else 0.)
+	var y := _tool_top()+84.
 	var tint := MINT if s.oxygen>Rush.AIR_WARNING else Color("ff775d").lerp(CREAM,.5+.5*sin(s.time*8.))
 	box(Rect2(20,y-19,216,38),18,tint)
 	box(Rect2(23,y-16,210,32),15,INK)
@@ -517,8 +498,6 @@ func _tool_top() -> float:
 
 func task_top() -> float:
 	var y := _tool_top()+62.
-	if s.stain>0.:
-		y += 46.
 	if s.oxygen<1. or s.submerged:
 		y += 46.
 	return y
@@ -650,22 +629,19 @@ func guidance() -> void:
 		var prize := screen(s.thief.at)
 		if not Rect2(48,100,1184,490).has_point(prize):
 			_marker(prize,s.pos.distance_to(s.thief.at),"Bolla" if s.thief.dropped else "Ladro",Color("ff91ca"),placed)
+	var cleaning_ship := false
 	if s.stain>0. and not s.washing:
-		var close := INF
-		var point := Vector2.ZERO
-		for fall in s.world.falls:
-			var d := s.pos.distance_to(fall.get_center())
-			if d<close:
-				close = d
-				point = screen(fall.get_center())
+		var source := s.cleaning_target()
+		cleaning_ship = source.name=="Nave"
+		var point := screen(source.p)
 		if Rect2(75,100,1130,505).has_point(point):
-			title("Cascata",point-Vector2(0,40),16,MINT,4,false)
+			title("Nave · pulizia" if cleaning_ship else "Cascata",point-Vector2(0,40),16,MINT,4,false)
 		else:
-			_marker(point,close,"Cascata",MINT,placed)
+			_marker(point,source.distance,"Nave · pulizia" if cleaning_ship else "Cascata",MINT,placed)
 		if s.submerged:
 			return
 	var hatch := Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
-	if s.cargo_used()>0 and not Rect2(40,74,1200,566).has_point(screen(hatch)):
+	if not cleaning_ship and s.cargo_used()>0 and not Rect2(40,74,1200,566).has_point(screen(hatch)):
 		_marker(screen(hatch),s.pos.distance_to(hatch),"Nave",Color("a7a5ff"),placed)
 	if not s.joined.has("echofin") and not s.known_gates.is_empty() and not s.lake_open():
 		var target := s.gate_target()

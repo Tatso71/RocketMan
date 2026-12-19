@@ -19,7 +19,7 @@ var glow: GradientTexture2D
 var trail := PackedVector2Array()
 var rinse_wait := 0.
 var smoke_wait := 0.
-var suit_smoke_wait := 0.
+var suit_smoke := preload("res://arcade/cast/suit_smoke.gd").new()
 var acid_drop_wait := 0.
 var clean_time := 0.
 var bubble_scale := 1.
@@ -220,11 +220,10 @@ func exhaust(dt: float, jets: Array[Node3D]) -> void:
 		specks.append({"p":Vector2(tip.x,tip.y),"v":velocity,"life":life,"total":life,
 				"size":rng.randf_range(9.,13.)*(.65+.35*s.stain),"smoke":true})
 
-func _puff(p: Vector2, size: float, u: float, tint := Color.TRANSPARENT, opacity_scale := 1.) -> void:
+func _puff(p: Vector2, size: float, u: float) -> void:
 	var radius := size*(.4+u)
-	var opacity := .86*(1.-smoothstep(.18,1.,u))*opacity_scale
+	var opacity := .86*(1.-smoothstep(.18,1.,u))
 	var ash := Color("454158").lerp(Color("acacc1"),u)
-	ash = ash.lerp(tint,tint.a*.18)
 	halo(p,radius*1.6,Color(.1,.08,.2,opacity*.7))
 	disc(p,radius*.85,Color(ash,opacity))
 	disc(p+Vector2(.6,.11)*radius,radius*.55,Color(ash,opacity*.92))
@@ -249,18 +248,7 @@ func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 				"c":Rush.GAS_TINT[1],"size":rng.randf_range(3.,5.),"acid_drop":true})
 	elif not dripping:
 		acid_drop_wait = 0.
-	var smoking := allow_acid_drops and s.stain>.02 and s.chemical>0 and not s.washing and not s.swimming and not s.ended
-	if smoking and dt>0.:
-		suit_smoke_wait -= dt
-		if suit_smoke_wait<=0. and specks.size()<300:
-			suit_smoke_wait = lerpf(.48,.23,s.stain)
-			var p := s.pos+Vector2(-s.facing*.29,.28)
-			var v := Vector2(-s.facing*.12-s.vel.x*.035+rng.randf_range(-.12,.12),rng.randf_range(.42,.72))
-			var life := rng.randf_range(.70,.98)
-			specks.append({"p":p,"v":v,"life":life,"total":life,"size":lerpf(5.,10.,s.stain),
-				"c":Rush.GAS_TINT[s.chemical],"smoke":true,"suit_smoke":true})
-	elif not smoking:
-		suit_smoke_wait = 0.
+	suit_smoke.update(s,dt,allow_acid_drops,SCALE)
 	if s.washing and s.stain>0. and dt>0.:
 		rinse_wait -= dt
 		if rinse_wait<=0. and specks.size()<299:
@@ -280,7 +268,7 @@ func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 		else:
 			a.p += a.v*dt
 			if a.has("smoke"):
-				a.v.y += dt*(.45 if a.has("suit_smoke") else 6.)
+				a.v.y += dt*6.
 			else:
 				a.v.y -= dt*(14 if a.has("acid_drop") else (20 if a.shard or a.has("rinse") else 4))
 	for i in range(flashes.size()-1,-1,-1):
@@ -799,12 +787,11 @@ func _draw() -> void:
 				var w := n.orthogonal()*maxf(0.35,r*.085)
 				var base := p+n*r*.34
 				fill_shape([base-w,base+n*r*(.74 if i%2 else .5),base+w],Color(1,.93,.58,1-u))
+	suit_smoke.draw(self,screen(s.pos))
 	for a: Dictionary in specks:
 		var r := maxf(.4,float(a.size)*minf(1,a.life*5))
 		var p := screen(a.p)
-		if a.has("suit_smoke"):
-			_puff(p,a.size,1.-a.life/a.total,a.c,.55)
-		elif a.has("smoke"):
+		if a.has("smoke"):
 			_puff(p,a.size,1.-a.life/a.total)
 		elif a.has("acid_drop"):
 			var tint: Color = a.c

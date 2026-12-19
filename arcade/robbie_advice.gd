@@ -11,11 +11,11 @@ const LINES := {
 	"quartz":["Il quarzo trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
 	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
 	"air":["Ossigeno esaurito!","Nuota verso la superficie","o cerca una sacca d’aria."],
-	"cloud":["Il gas verde ha macchiato la tuta.","Il residuo riduce la spinta del jetpack.","Lavati alla cascata o rientra alla nave."],
-	"cloud_pink":["La tuta è rosa per il gas viola.","Il gas aderisce alla tuta e frena il jetpack.","Lavati alla cascata o rientra alla nave."],
-	"acid":["La pozza acida ha sporcato la tuta.","L’acido la colora di verde e frena il jetpack.","Lavati alla cascata o rientra alla nave."],
-	"spit":["Ti ha colpito il Blob Verde!","L’acido ha sporcato la tuta.","Lavati alla cascata o alla nave."],
-	"trail":["La scia viola ha colorato la tuta di rosa.","Il residuo riduce la spinta del jetpack.","Lavati alla cascata o rientra alla nave."],
+	"cloud":["Il gas verde. Bel travestimento!","Il residuo riduce la spinta del jetpack."],
+	"cloud_pink":["Il gas viola ti dona un bel rosa!","Il gas aderisce alla tuta e frena il jetpack."],
+	"acid":["Una doccia d’acido? Ottima idea.","L’acido colora la tuta e frena il jetpack."],
+	"spit":["Il Blob Verde ti ha fatto la doccia!","L’acido ha sporcato la tuta."],
+	"trail":["La scia viola ti ha vestito di rosa.","Il residuo riduce la spinta del jetpack."],
 	"swim":["Hai %d secondi d’aria."%int(Rush.AIR_SECONDS),"Tieni il casco fuori dall’acqua","per riprendere fiato."],
 	"gate":["Ho segnato il varco.","Tornaci con lo strumento","o il compagno giusto."],
 	"bomb_hit":["Hey, stai cercando di ucciderti?","O di fare fuori me?","Allontanati prima di detonare."],
@@ -32,6 +32,7 @@ const STAIN_QUIPS := [
 	["Ti preferivo opaco.", "Forse è ora di lavarsi."],
 	["Spero che sia la moda del pianeta.","Altrimenti siamo messi male."],
 ]
+const STAIN_TOPICS := ["cloud","cloud_pink","acid","spit","trail"]
 const STAIN_QUIP_INTERVAL := 50.
 const STAIN_QUIP_DELAY := 9.
 var _stain_elapsed := 0.
@@ -117,11 +118,11 @@ func update(s: Rush, dt: float) -> void:
 		_stain_elapsed = 0.
 		_stain_quip_remaining = 0.
 	var can_joke := next.is_empty() and _stain_elapsed>=STAIN_QUIP_DELAY and s.grounded and not s.swimming \
-		and s.invulnerable<=0. and s.hearts>1. and not s.practice_enabled and (not s.expedition_enabled or s.time>=12.)
+		and s.invulnerable<=0. and s.hearts>0. and not s.practice_enabled and (not s.expedition_enabled or s.time>=12.)
 	if can_joke:
 		if _stain_quip_remaining<=0. and s.time-_last_joke>=STAIN_QUIP_INTERVAL:
 			_stain_quip_index = (_stain_quip_index+1)%STAIN_QUIPS.size()
-			_stain_quip_remaining = 4.
+			_stain_quip_remaining = 6.
 			_last_joke = s.time
 		if _stain_quip_remaining>0.:
 			next = "stain_quip"
@@ -150,9 +151,21 @@ func update(s: Rush, dt: float) -> void:
 	elif topic not in ["","air","stain_quip"]:
 		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIMES.get(topic,READ_TIME))-dt)
 
+func _cleaning_hint(s: Rush) -> String:
+	var target := s.cleaning_target()
+	if target.name=="Nave":
+		return "Entra nella nave per lavarti." if s.at_ship() else "Nave a %d m. Rientra per lavarti."%ceili(target.distance)
+	return "Cascata a %d m: lavati lì."%ceili(target.distance)
+
 func lines(s: Rush, pad: bool) -> Array:
 	if topic=="stain_quip":
-		return STAIN_QUIPS[_stain_quip_index]
+		return STAIN_QUIPS[_stain_quip_index]+[_cleaning_hint(s)]
+	if topic in STAIN_TOPICS:
+		var message: Array = LINES[topic].duplicate()
+		if not s.jetpack_available and message[1].contains("jetpack"):
+			message[1] = "La tuta è contaminata."
+		message.append(_cleaning_hint(s))
+		return message
 	if topic=="air" and s.oxygen>0.:
 		return AIR_LINES[_air_line]
 	if topic=="discovery":

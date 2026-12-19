@@ -16,7 +16,7 @@ I blob sono anomalie di energia del pianeta. Il colore e la forma indicano [come
 
 I blob che incontri all’atterraggio sono già usciti dalle tane. Ogni foro triangolare nella roccia può ospitare una famiglia alla volta.
 
-Ogni blob ha il **50% di probabilità** di contenere una gemma. Tutte le specie possono custodire qualsiasi colore. Quando un Corallo si divide, l’eventuale gemma passa a un solo figlio. Il diamante viene liberato alla sconfitta del portatore finale. Il vortice indica un nucleo vuoto. Rientrare alla nave o morire lascia invariato il contenuto dei blob vivi.
+Ogni blob ha il **50% di probabilità** di contenere una gemma. Tutte le specie usano la distribuzione di colori del pianeta. Quando un Corallo si divide, l’eventuale gemma passa a un solo figlio. Il diamante viene liberato alla sconfitta del portatore finale. Il vortice indica un nucleo vuoto. Rientrare alla nave o morire lascia invariato il contenuto dei blob vivi.
 
 Ogni nascita ha un proprio sorteggio. Ogni famiglia sconfitta assegna 75 punti. Le gemme valgono da 1 a 5 diamanti blu e assegnano 10 punti per diamante blu equivalente. Consulta le [probabilità e le rese](arcade.html#gemme).
 
@@ -107,7 +107,7 @@ Il Biosonar indica solo animali già incontrati. **Predisposizione per il menu f
 
 Robbie mostra i suggerimenti e i commenti in un fumetto bianco rettangolare con angoli leggermente arrotondati, collegato alla testa. Durante il dialogo una piccola bocca animata appare sul suo schermo. I task e la loro celebrazione usano il pannello olografico compatto, con il ritratto di Robbie e il testo essenziale. Su Ocra il contatore dei diamanti nel portafoglio indica la raccolta corrente. Su Cenere il pannello rimane aperto. Sugli altri pianeti ogni task si richiude dopo cinque secondi in una linguetta con il progresso, cliccabile per riaprire o richiudere. Più task si impilano verticalmente sotto le armi. Il casco, i cuori e gli strumenti sono in alto a sinistra. Il portafoglio in alto a destra mostra le quantità fisiche dei cinque colori.
 
-La tuta contaminata emette piccoli sbuffi di fumo del colore della sostanza. Robbie alterna battute sulla tuta quando il pilota rimane sporco, con almeno 50 secondi tra una battuta e l’altra. Gli avvisi urgenti hanno priorità.
+La tuta contaminata emette un mantello di fumo verde o fucsia che avvolge il corpo, con nove sprite riutilizzati, volute sfasate, deriva durante la corsa e intensità proporzionata alla contaminazione. Il fumo si contrae nei cunicoli e scompare al lavaggio. La contaminazione è indicata dal bordo colorato del pannello dei cuori, senza barra percentuale. Il malus specifico dell’acido sarà definito in una prova successiva. Robbie alterna battute sulla tuta quando il pilota rimane sporco, con almeno 50 secondi tra una battuta e l’altra. Il primo contatto e le battute successive indicano la fonte di pulizia più vicina in linea retta tra nave e cascate d’acqua. Il radar indica la stessa destinazione. Gli avvisi urgenti hanno priorità.
 
 Robbie annuncia ogni nuova voce una volta. Si prende gioco dell’astronauta anche in pericolo. Al 30% di aria chiede «Mi han detto che per voi umani respirare è abbastanza importante. Che ne dici di riemergere?». La battuta cambia a ogni immersione critica. A zero passa all’allarme diretto.
 

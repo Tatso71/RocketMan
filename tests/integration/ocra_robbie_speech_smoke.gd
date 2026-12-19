@@ -66,19 +66,43 @@ func run() -> void:
 	for i in 180:
 		s.time += STEP
 		game.hud.update_frame(STEP,s.pos)
-	var puffs: Array = game.hud.specks.filter(func(p): return p.has("suit_smoke"))
-	check(not puffs.is_empty() and puffs.size()<=5,"Contaminated suit emits a small number of short-lived smoke puffs")
-	for p in puffs:
-		check(p.c==Rush.GAS_TINT[2] and p.v.y>0.,"Suit smoke carries the correct acid tint and rises")
+	var smoke = game.hud.suit_smoke
+	check(smoke.active and smoke.PUFFS.size()==9,"Mantle uses at most nine cached sprites")
+	check(smoke.tint==Rush.GAS_TINT[2],"Violet gas produces fuchsia vapour")
+	var dense: float = smoke.strength
+	s.stain = .16
+	s.chemical = 1
+	game.hud.update_frame(STEP,s.pos)
+	check(smoke.active and smoke.tint==Rush.GAS_TINT[1] and smoke.strength<dense,"Green acid tint and density follow the contamination")
+	s.stain = .8
+	s.vel.x = 5.
+	for i in 30:
+		game.hud.update_frame(STEP,s.pos)
+	check(smoke.drift<0.,"Vapour trails behind a running astronaut")
+	check(smoke.space.size.x>0. and smoke.space.size.y>0.,"Vapour has a bounded free-space envelope")
+	var terrain := s.world.cells.duplicate()
+	var cell := Vector2i(s.pos.floor())
+	s.world.cells.erase(cell)
+	s.world.cells.erase(cell+Vector2i.DOWN)
+	for side in [-1,1]:
+		s.world.cells[cell+Vector2i(side,0)] = Rush.Burrow.CORE
+		s.world.cells[cell+Vector2i(side,1)] = Rush.Burrow.CORE
+	s.world.cells[cell+Vector2i(0,2)] = Rush.Burrow.CORE
+	game.hud.update_frame(STEP,s.pos)
+	check(smoke.space.size.x<=game.hud.SCALE+.01 and smoke.space.position.y<0.,"Smoke contracts inside a one-metre shaft")
+	s.world.cells = terrain
+	s.vel.x = 0.
+	s.chemical = 2
 	s.washing = true
 	game.hud.update_frame(STEP,s.pos)
-	check(not game.hud.specks.any(func(p): return p.has("suit_smoke")),"Washing removes suit smoke immediately")
+	check(not smoke.active,"Washing stops the smoke immediately")
 	s.washing = false
 	game.hud.advice._remaining["acid"] = 0.
 	for i in 600:
 		s.time += STEP
 		game.hud.advice.update(s,STEP)
 	check(game.hud.advice.topic=="stain_quip","Robbie occasionally teases the player after prolonged contamination")
+	check(game.hud.advice.lines(s,false).back().contains("Nave"),"The joke directs the explorer to the nearest cleaning source on Ocra")
 	game.hud.advice.bomb_hit()
 	game.hud.advice.update(s,STEP)
 	check(game.hud.advice.topic=="bomb_hit","An urgent warning interrupts the optional joke")

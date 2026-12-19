@@ -854,8 +854,12 @@ func _play() -> void:
 	test_layer.layer = 90
 	add_child(test_layer)
 	return_button = _button("← Torna all’editor",_end_trial)
-	return_button.position = Vector2(12,86)
 	test_layer.add_child(return_button)
+	return_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	return_button.offset_left = -192.
+	return_button.offset_right = -18.
+	return_button.offset_top = -96.
+	return_button.offset_bottom = -58.
 
 func _end_trial() -> void:
 	if trial_holder!=null:

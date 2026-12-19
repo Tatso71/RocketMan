@@ -855,6 +855,23 @@ func _breathe(dt: float) -> void:
 			_hurt(1.,vel,"Hai esaurito l’ossigeno sott’acqua")
 			breath_wait = 3.
 
+## The radar and Robbie share the same nearest usable cleaning source.
+func cleaning_target() -> Dictionary:
+	var target := {"name":"Nave","p":START,"distance":pos.distance_to(START)}
+	for i in world.falls.size():
+		var fall: Rect2 = world.falls[i]
+		var left := floori(fall.position.x)
+		for column in range(left,ceili(fall.end.x)):
+			var bottom: float = fall.position.y+world.fall_offsets[i][column-left]
+			if bottom+.05>=fall.end.y:
+				continue
+			var point := Vector2(clampf(pos.x,maxf(float(column),fall.position.x)+.025,minf(column+1.,fall.end.x)-.025),
+				clampf(pos.y,minf(bottom+HALF.y,fall.end.y-.025),fall.end.y-.025))
+			var distance := pos.distance_to(point)
+			if distance<target.distance and world.shower(point) and not world.solid(point):
+				target = {"name":"Cascata","p":point,"distance":distance}
+	return target
+
 func suit_tint() -> Color:
 	if stain<=0.:
 		return Color.TRANSPARENT
