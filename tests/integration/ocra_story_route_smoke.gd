@@ -12,7 +12,9 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
-	var s := Rush.new("Ocra",1,2,false,false,true)
+	# This route asserts the generator's fixed rooms, ore and shaft coordinates.
+	# Authored maps have their own geometry and are covered by the ladder alignment test.
+	var s := Rush.new("Ocra",1,2,false,false,true,{})
 	check(s.expedition_enabled and not s.jetpack_available,"Expedition has no jetpack")
 	check(s.order==[Rush.RAY,Rush.NORMAL] and s.levels.ray==1,"Only basic tools")
 	check(s.world.gas_zones.is_empty() and s.friends.is_empty(),"No gas or companions")

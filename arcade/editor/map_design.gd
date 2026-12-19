@@ -56,7 +56,7 @@ static func apply(world, patch: Dictionary) -> void:
 		for row in patch.ladders:
 			if row is Array and row.size()==2:
 				var cell := cell_at(row)
-				if within(world,cell) and not world.cells.has(cell):
+				if within(world,cell) and world.ladder_cell(cell):
 					world.ladders[cell] = true
 	if patch.has("diamonds"):
 		world.site.diamonds.clear()

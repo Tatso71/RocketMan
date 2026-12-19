@@ -18,6 +18,7 @@ const LINES := {
 	"trail":["La scia viola ha colorato la tuta di rosa.","Il residuo riduce la spinta del jetpack.","Lavati alla cascata o rientra alla nave."],
 	"swim":["Hai %d secondi d’aria."%int(Rush.AIR_SECONDS),"Tieni il casco fuori dall’acqua","per riprendere fiato."],
 	"gate":["Ho segnato il varco.","Tornaci con lo strumento","o il compagno giusto."],
+	"bomb_hit":["Hey, stai cercando di ucciderti?","O di fare fuori me?","Allontanati prima di detonare."],
 }
 
 const AIR_LINES := [
@@ -45,6 +46,10 @@ func reset_trip() -> void:
 	topic = ""
 	_blocked = 0.
 	prepared = 0
+	_remaining.erase("bomb_hit")
+
+func bomb_hit() -> void:
+	_remaining["bomb_hit"] = 6.
 
 func blocked() -> void:
 	_blocked = READ_TIME
@@ -55,6 +60,8 @@ func _unread(key: String) -> bool:
 func _choose(s: Rush) -> String:
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
 		return "air"
+	if _remaining.get("bomb_hit",0.)>0.:
+		return "bomb_hit"
 	for h in s.hazards:
 		if h.kind==Rush.Hazard.LAVA and not h.hidden and h.phase!=Rush.Hazard.Phase.IDLE and _unread("lava") and absf(s.pos.x-h.origin.x)<6. and s.world.clear_path(s.pos,h.origin-Vector2(0,.15)):
 			return "lava"

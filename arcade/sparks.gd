@@ -169,7 +169,7 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,4,MINT if e.value==Rush.Burrow.BLUE_CUBE else tint,6.6,10,true)
 		"pop","rare":
 			var pop: bool = e.kind=="pop"
-			var c: Color = Rush.Blobs.COLORS[e.value.kind if pop else e.value]
+			var c: Color = Rush.Blobs.COLORS[e.value.kind] if pop else gem_tint(e.value)
 			flashes.append({"p":e.p,"r":1.12 if pop else .58,"u":0.,"color":c,"speed":3.6})
 			spray(e.p,15 if pop else 7,c,5.6 if pop else 2.8,9,false)
 		"stir":

@@ -984,6 +984,11 @@ func consume() -> void:
 				hud.toast_time = 2.4
 			"full":
 				hud.advice.blocked()
+			"self_bomb":
+				hud.advice.bomb_hit()
+				if e.value>0:
+					hud.toast = "%d diamanti sparsi!"%e.value if e.value>1 else "Un diamante sparso!"
+					hud.toast_time = 3.
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.

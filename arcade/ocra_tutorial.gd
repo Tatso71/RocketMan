@@ -127,7 +127,7 @@ func instructions(s: Rush,pad: bool) -> Array:
 			return ["Apri la breccia con una bomba.","Seleziona la bomba con %s."%("B" if pad else "2"),
 				"Tieni %s e rilascia verso la breccia."%fire]
 		Lesson.DETONATE:
-			return ["Falla esplodere da lontano.","Arretra dopo averla lanciata.","Premi %s per detonarla."%("LB" if pad else "Q")]
+			return ["Falla esplodere da lontano.","Arretra: lo scoppio ti ferisce.","Premi %s per detonarla."%("LB" if pad else "Q")]
 		Lesson.BLUE:
 			return ["Diamanti blu  %d / %d"%[s.blue_available,BLUE_GOAL],
 				"Avvicinati ai diamanti per raccoglierli.","Ce ne sono altri oltre la breccia."]

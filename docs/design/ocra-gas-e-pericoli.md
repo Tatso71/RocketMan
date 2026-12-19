@@ -30,6 +30,10 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 
 ## Regole del prototipo giocabile
 
+**Granate e contraccolpo.** Una granata normale colpisce anche il pilota se si trova entro il raggio di scavo più mezzo metro e senza rocce di protezione. Il danno aumenta con la vicinanza, da un quarto di cuore fino a un cuore. Il pilota perde il 20% dei diamanti fisici in viaggio, almeno uno se ne trasporta e al massimo otto. Volano nella direzione opposta all’esplosione e sono recuperabili dopo 0,8 secondi. Su Cenere il danno massimo è mezzo cuore e può cadere al massimo un diamante. Robbie reagisce con «Hey, stai cercando di ucciderti? O di fare fuori me?».
+
+**TODO · Reazione e statistiche.** Aggiungere un'animazione del pilota scagliato all'indietro, con atterraggio sul sedere e risistemazione. Prevedere la statistica umoristica «Bomba in faccia», contando i colpi subiti dalle proprie granate.
+
 | Fase | Azione e risultato | Feedback |
 | --- | --- | --- |
 | Scegliere | Seleziona l’aspiratore con B. Il colore dipende dalla nube inquadrata. Le quattro cariche sono riservate alle bombe normali. | L’imbuto si apre e il cono indica la zona raggiungibile. |

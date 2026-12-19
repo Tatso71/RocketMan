@@ -363,25 +363,12 @@ func ladder_drop_plan(entry: Vector2i,limit: int) -> Array[Vector2i]:
 	return cells_to_fill
 
 # Construction inside a gallery keeps the standard placement behavior.
-func extend_ladder(p: Vector2, limit := 1) -> int:
+func extend_ladder(p: Vector2, limit := 1, from_current_level := false) -> int:
 	var c := Vector2i(p.floor())
-	if expedition_world:
-		for shaft: Rect2i in preload("res://arcade/ocra_expedition.gd").SHAFTS:
-			if c.x!=shaft.position.x or c.y<shaft.position.y or c.y>=shaft.end.y:
-				continue
-			var count := 0
-			for y in range(shaft.position.y,shaft.end.y-1):
-				var cell := Vector2i(c.x,y)
-				if not rung(cell):
-					ladders[cell] = true
-					count += 1
-					if limit>0 and count>=limit:
-						break
-			return count
 	if practice_world and c.x==-2 and c.y>=-7 and c.y<=-5:
 		var count := 0
 		for rung_cell: Vector2i in PRACTICE_RUNG_CELLS:
-			if not rung(rung_cell):
+			if ladder_cell(rung_cell) and not rung(rung_cell):
 				ladders[rung_cell] = true
 				count += 1
 				if limit>0 and count>=limit:
@@ -393,8 +380,15 @@ func extend_ladder(p: Vector2, limit := 1) -> int:
 	if not ladder_cell(c):
 		return 0
 	var bottom := c
-	while ladder_cell(bottom+Vector2i.UP):
-		bottom += Vector2i.UP
+	# Inside a gallery, start at the explorer's level. The separate drop
+	# action builds from below when a ladder is lowered from a ledge.
+	if from_current_level:
+		while ladder_cell(bottom) and rung(bottom):
+			bottom += Vector2i.DOWN
+	if not from_current_level or not ladder_cell(bottom):
+		bottom = c
+		while ladder_cell(bottom+Vector2i.UP):
+			bottom += Vector2i.UP
 	var count := 0
 	while ladder_cell(bottom) and (limit==0 or count<limit):
 		if not rung(bottom):

@@ -34,6 +34,11 @@ const GAS_COST := 2
 const FULL_VIAL := Burrow.GasPocket.FULL
 const BOMB_STEP := .38
 const PRESSURE_MARGIN := 1.5 # Half a metre of damage and one more metre of push.
+const BOMB_SELF_MAX_DAMAGE := 1.
+const BOMB_TUTORIAL_MAX_DAMAGE := .5
+const BOMB_SPILL_FRACTION := .20
+const BOMB_SPILL_LIMIT := 8
+const BOMB_PICKUP_DELAY := .8
 const LAUNCH_DELAY := .14
 const MODES := ["Raggio","Bomba normale","Aspiratore","Bomba verde","Bomba viola","Sovraccarico"]
 const MODE_ICONS := ["arc_ray","arcade_bomb","gas_intake","gas_bomb_green","gas_bomb_violet","overload_bomb"]
@@ -724,7 +729,7 @@ func build_ladder() -> void:
 		emit("ladder_drop",Vector2(entry)+Vector2(.5,.5))
 		return
 	var on_top := at_ladder_top()
-	var count := world.extend_ladder(pos,limit)
+	var count := world.extend_ladder(pos,limit,grounded or climbing or on_top)
 	if on_top and not at_ladder_top():
 		climbing = true
 	emit("ladder",pos,count)
@@ -1295,6 +1300,50 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 		if not impulse.is_zero_approx():
 			h.v = (h.v+impulse*.65).limit_length(6.)
 
+func _blast_player(origin: Vector2, radius: float) -> void:
+	var distance := origin.distance_to(pos)
+	if invulnerable>0. or hearts<=0. or distance>=radius or not world.clear_path(origin,pos):
+		return
+	var proximity := 1.-distance/radius
+	var maximum := BOMB_TUTORIAL_MAX_DAMAGE if practice_enabled else BOMB_SELF_MAX_DAMAGE
+	var damage := maxf(.25,roundf(proximity*maximum*4.)*.25)
+	var direction := origin.direction_to(pos)
+	if direction.is_zero_approx():
+		direction = Vector2(-facing,.4).normalized()
+	var kick := Vector2(direction.x*7.,maxf(3.2,4.5+direction.y*2.5))*lerpf(.5,1.,proximity)
+	_hurt(damage,kick,"Ti ha colpito la tua granata")
+	var spilled := _spill_diamonds(direction)
+	emit("self_bomb",pos,spilled)
+
+func _spill_diamonds(direction: Vector2) -> int:
+	var available := risk_count()
+	if available<=0:
+		return 0
+	var limit := 1 if practice_enabled else BOMB_SPILL_LIMIT
+	var amount := mini(limit,maxi(1,roundi(available*BOMB_SPILL_FRACTION)))
+	for i in amount:
+		# Draw physical diamonds without replacement; spent blues have no pickup.
+		var ticket := rng.randi_range(0,available-i-1)
+		for kind in Gems.TIERS:
+			var count: int = pending_gems.get(kind,0)-(pending_spent if kind=="blue" else 0)
+			ticket -= maxi(0,count)
+			if ticket>=0:
+				continue
+			pending_gems[kind] -= 1
+			gem_counts[kind] -= 1
+			var value: int = Gems.TIERS[kind].value
+			gems -= value
+			diamond_balance -= value
+			score = maxi(0,score-10*value)
+			if kind=="blue":
+				blue_available -= 1
+			var spread := lerpf(-.62,.62,(i+.5)/amount)+rng.randf_range(-.12,.12)
+			var velocity := direction.rotated(spread)*rng.randf_range(5.5,8.5)+Vector2(0,2.)
+			loot.append({"p":pos,"v":velocity,"age":0.,"kind":kind,"launch":.48,
+				"pickup_delay":BOMB_PICKUP_DELAY,"phase":rng.randf_range(0.,TAU)})
+			break
+	return amount
+
 func update_bombs(dt: float) -> void:
 	for i in range(gas_bursts.size()-1,-1,-1):
 		gas_bursts[i].age += dt
@@ -1328,6 +1377,7 @@ func update_bombs(dt: float) -> void:
 	# The outer metre pushes survivors without extending the lethal radius.
 	smash(p,radius+.5)
 	_pressure(p,radius+PRESSURE_MARGIN,Wave.BURST)
+	_blast_player(p,radius+.5)
 	shatter(p,radius,Vector2.ZERO,Burrow.Tool.BOMB)
 	emit("burst",p,radius)
 	chain_wait = .105 if not placed.is_empty() or flights.any(func(b): return b.mode==NORMAL) else -1.
@@ -1357,7 +1407,7 @@ func update_loot(dt: float) -> void:
 		var piece := loot[i]
 		piece.age += dt
 		var launched := piece.has("launch")
-		if launched and piece.age<.15:
+		if launched and piece.age<float(piece.get("pickup_delay",.15)):
 			_fall_or_hover(piece,dt,_gem_half(piece))
 			continue
 		if not _pull_gem(piece,dt,radius,upgrades) and launched:

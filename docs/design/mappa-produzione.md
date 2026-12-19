@@ -20,6 +20,8 @@ Ogni mappa di spedizione libera nasconde tre animali. Il Biosonar segnala solo l
 
 Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i 50 diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
 
+Una granata normale colpisce anche il pilota entro il raggio di scavo più mezzo metro, con visuale libera prima dello scoppio. Il danno varia da un quarto di cuore a un cuore in base alla distanza. Il pilota perde il 20% dei diamanti fisici in viaggio, almeno uno se presenti e fino a 8 pezzi. Rimbalzano lontano dalla granata e si recuperano dopo 0.8 secondi. Su Cenere il danno massimo è mezzo cuore e si perde al massimo un diamante.
+
 ### Ingredienti raccoglibili
 
 Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, separati dal saldo e dalle bolle. Alla morte si perdono quelli in viaggio. Le ricette che li consumano restano da definire.

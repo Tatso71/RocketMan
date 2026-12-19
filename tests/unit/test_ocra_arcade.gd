@@ -499,7 +499,7 @@ func test_four_taps_drop_bombs_and_q_triggers_them_in_order() -> void:
 	advance(run,30)
 	assert_int(run.placed.size()).is_zero()
 	assert_int(run.dug).is_greater(0)
-	assert_float(run.hearts).is_equal(3.)
+	assert_float(run.hearts).is_equal(2.25)
 	advance(run,225)
 	assert_int(run.bombs).is_equal(1)
 
