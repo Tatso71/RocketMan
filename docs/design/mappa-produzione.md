@@ -6,7 +6,7 @@ Documento generato dai cataloghi e dalle funzioni di costo del gioco. Non modifi
 
 ## Spedizioni arcade
 
-All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.
+All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige sotto la nave formano una piattaforma continua indistruttibile. Scava e costruisci scale ai lati della piattaforma. Solo Cenere ha una scala laterale per il tutorial.
 
 Nel tutorial su Cenere, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo Cenere non è più visitabile nella spedizione.
 
@@ -93,7 +93,7 @@ Gas e acido colorano la tuta e intasano il jetpack. Al 100% di contaminazione il
 
 Il jetpack si ricarica ovunque quando non dà spinta, anche in aria, sulle scale e mentre nuoti. I tempi per livello sono 3.2 / 2.6 / 2.1 / 1.7 secondi. Echofin in squadra prolunga il volo e aumenta la velocità di ricarica del 20%. A serbatoio vuoto tieni Spazio o A per ripartire alla prima tacca (20%). In acqua o acido la spinta riprende dopo l’emersione.
 
-Premi L per prolungare gratis la scala dal fondo del pozzo asciutto. A ogni pressione aggiungi fino a 1, 4 o 10 blocchi. Il livello 4 copre tutto il tratto. La scala fissa della nave resta indipendente.
+Premi L per prolungare gratis la scala dal fondo del pozzo asciutto. A ogni pressione aggiungi fino a 1, 4 o 10 blocchi. Il livello 4 copre tutto il tratto. La scala laterale di Cenere resta protetta per il tutorial.
 
 Clicca le icone o premi 1 per il raggio, 2 per la bomba normale, 3 per l’aspiratore, 4 per la bomba verde e 5 per la viola. B segue l’ordine scelto a bordo. Con il lanciabombe tieni premuto il clic sinistro, mira e rilascia per lanciare. Le bombe normali esplodono con Q, anche in volo. Il raggio di scavo parte da 3.18 m e cresce di 0.38 m per livello.
 

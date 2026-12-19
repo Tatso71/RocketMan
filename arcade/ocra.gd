@@ -108,7 +108,7 @@ func _ready() -> void:
 	lamp.omni_range = 5.2
 	lamp.light_energy = 2.7
 	add_child(vista)
-	vista.setup(destination,training,training or s.expedition_enabled)
+	vista.setup(destination,training)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination,training)
 	add_child(grass)

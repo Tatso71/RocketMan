@@ -73,12 +73,12 @@ func test_heart_drops_when_undermined_and_heals_only_the_missing_quarter() -> vo
 	assert_float(s.hearts).is_equal(3.)
 	assert_float(s.events.back().value).is_equal(.25)
 
-func test_landing_pad_protects_the_feet_and_keeps_the_ladder_open() -> void:
+func test_landing_pad_protects_the_feet_and_closes_the_central_shaft() -> void:
 	for planet in Map.SITES:
 		var s := Rush.new(planet)
 		var grid := s.world
 		var shaft := floori(Map.SHAFT)
-		var pad: Array[Vector2i] = []
+		var pad: Array[Vector2i] = [Vector2i(shaft,-1)]
 		for side in [-1,1]:
 			for distance in range(1,4):
 				pad.append(Vector2i(shaft+side*distance,-1))
@@ -106,12 +106,10 @@ func test_landing_pad_protects_the_feet_and_keeps_the_ladder_open() -> void:
 		assert_int(s.loot.size()).is_equal(prizes)
 		assert_str(s.rock_hint).contains("Base di atterraggio")
 		s.pos = Rush.START
-		for direction in [-1,1]:
-			for i in 96:
-				s.tick(STEP,Vector2(0,direction),Vector2.ZERO,false,false,false,false,false)
-			if direction<0:
-				assert_float(s.pos.y).is_less(-3.)
-		assert_bool(s.at_ladder_top() and s.dock()).is_true()
+		for i in 96:
+			s.tick(STEP,Vector2(0,-1),Vector2.ZERO,false,false,false,false,false)
+		assert_float(s.pos.y).is_equal_approx(Rush.HALF.y,.001)
+		assert_bool(s.grounded and not s.has_ladder() and s.dock()).is_true()
 
 func test_three_different_wild_sites() -> void:
 	var habitats := {}

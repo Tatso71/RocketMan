@@ -227,17 +227,6 @@ func _build_ui() -> void:
 	_style_button(objects)
 	objects.toggled.connect(func(value): canvas.show_objects=value; canvas.queue_redraw())
 	side.add_child(objects)
-	side.add_child(_button("Ripristina mappa generata",_reset_generated))
-	var legend := Label.new()
-	legend.text = "◆ Diamanti sciolti\n● Colorati · Blob / fenditura\n● Verde · creatura\n● Arancio / viola · pericolo\n▧ Giallo · celle protette"
-	legend.add_theme_font_size_override("font_size",13)
-	legend.modulate = Color("b9cadc")
-	side.add_child(legend)
-	var help := Label.new()
-	help.text = "Clic e trascina: dipingi\nMano / Spazio + trascina: sposta\nMac: due dita sposta, pizzico zoom"
-	help.add_theme_font_size_override("font_size",13)
-	help.modulate = Color("88cbd9")
-	side.add_child(help)
 	var map_column := VBoxContainer.new()
 	map_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(map_column)
@@ -405,10 +394,9 @@ func _protect() -> void:
 		for y in range(0,3):
 			protected[Vector2i(x,y)] = true
 	for y in range(-7,0):
-		for x in [Map.SIDE_LADDER_X,floori(Map.SHAFT)]:
-			var c := Vector2i(x,y)
-			if base.fixed_ladder(c):
-				protected[c] = true
+		var c := Vector2i(Map.SIDE_LADDER_X,y)
+		if base.fixed_ladder(c):
+			protected[c] = true
 	if base.practice_world:
 		for c in Map.PRACTICE_DIG_CELLS+Map.PRACTICE_RUNG_CELLS:
 			protected[c] = true
@@ -751,12 +739,6 @@ func _redo() -> void:
 		return
 	undo_stack.append(Design.build_patch(base,world))
 	_restore(redo_stack.pop_back())
-
-func _reset_generated() -> void:
-	undo_stack.append(Design.build_patch(base,world))
-	redo_stack.clear()
-	_restore({})
-	status.text = "Mappa generata ripristinata nella bozza."
 
 func _refresh() -> void:
 	if world==null:

@@ -16,7 +16,7 @@ var cabin := Cabin.new()
 var _planet := "Ocra"
 var _training := false
 
-func setup(planet := "Ocra",training := false,side_access := false) -> void:
+func setup(planet := "Ocra",training := false) -> void:
 	planet = "Ocra" if planet=="Ferrum" else planet
 	_planet = planet
 	_training = training
@@ -42,7 +42,7 @@ func setup(planet := "Ocra",training := false,side_access := false) -> void:
 		_canyon()
 		if planet=="Ocra":
 			_scrub()
-	cabin.build(self,true,training,side_access)
+	cabin.build(self,true)
 	follow(Vector2.ZERO,0)
 
 

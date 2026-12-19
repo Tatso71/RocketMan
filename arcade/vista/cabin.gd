@@ -7,7 +7,6 @@ const IRON := Color("635060")
 const METAL := Color("bba397")
 const ORANGE := Color("ff680e")
 const DARK := Color("332234")
-const BULB := Color("fff7a4")
 const CYAN := Color("19ffff")
 const Map = preload("res://arcade/burrow.gd")
 const SHIP := Vector3(Map.SHAFT,0,-2.62)
@@ -23,16 +22,14 @@ var porthole: MeshInstance3D
 var g := Facets.new()
 var _halo := StandardMaterial3D.new()
 var _beacon: Node3D
-var _host: Node3D
 var _shell_material: ShaderMaterial
 var _fittings_material: ShaderMaterial
 
 
-func build(host: Node3D, grounded := true, training := false, side_access := false) -> void:
+func build(host: Node3D, grounded := true) -> void:
 	lander.name = "Single deck lander"
 	lander.position = SHIP
 	host.add_child(lander)
-	_host = lander
 	_halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
@@ -58,14 +55,6 @@ func build(host: Node3D, grounded := true, training := false, side_access := fal
 	_hatch()
 	hatch = g.finish(lander,"Hatch",material.duplicate())
 	_build_porthole()
-	if not grounded or side_access:
-		return
-	# The ladder and its lamp belong to the shaft, independent of the suspension.
-	_host = host
-	_ladder(7 if training else 4)
-	var rail_material := material.duplicate() as ShaderMaterial
-	rail_material.set_shader_parameter("center",SHIP)
-	g.finish(host,"Boarding ladder",rail_material)
 
 
 func set_space_light(key: Vector3,portal: float,planet: float) -> void:
@@ -93,9 +82,9 @@ func _glow(p: Vector3,size: float) -> MeshInstance3D:
 	quad.size = Vector2.ONE*size
 	sprite.mesh = quad
 	sprite.material_override = _halo
-	sprite.position = p if _host==lander else SHIP+p
+	sprite.position = p
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_host.add_child(sprite)
+	lander.add_child(sprite)
 	return sprite
 
 
@@ -282,27 +271,6 @@ func _build_porthole() -> void:
 	porthole.material_override = material
 	porthole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hatch.add_child(porthole)
-
-func _ladder(depth: int) -> void:
-	g.origin = Vector3(Map.SHAFT,0,-0.85)
-	for s in [-1,1]:
-		g.tube(Vector3(s*0.354,-float(depth),0),Vector3(s*0.354,0.211,0),0.046,0.046,WARM)
-		for j in depth+1:
-			g.box(0.357*s,-j*0.982,0.02,0.126,0.125,0.118,IRON)
-	for i in depth*3+1:
-		var y := (.5-i)*Map.RUNG
-		g.tube(Vector3(-0.364,y,0.023),Vector3(0.364,y,0.023),0.035,0.035,WARM)
-	# Caged lamp attached to the rail, clear of the actual climbing path.
-	g.box(0.492,-1.19,-0.06,0.361,0.052,0.09,IRON)
-	g.box(0.642,-1.26,-0.06,0.035,0.145,0.058,IRON)
-	g.tube(Vector3(0.642,-1.352,-0.062),Vector3(0.642,-1.265,-0.062),0.134,0.061,METAL)
-	g.tube(Vector3(0.642,-1.57,-0.062),Vector3(0.642,-1.54,-0.062),0.072,0.106,METAL)
-	g.shade = 0.0
-	g.tube(Vector3(0.642,-1.54,-0.062),Vector3(0.642,-1.352,-0.062),0.082,0.092,BULB)
-	g.shade = 1.0
-	for x in [0.554,0.73]:
-		g.box(x,-1.447,0.011,0.026,0.19,0.05,IRON)
-	_glow(Vector3(0.642,-1.447,1.93),1.81)
 
 static func attach_plumes(lander_node: Node3D) -> Array[MeshInstance3D]:
 	var jets: Array[MeshInstance3D] = []

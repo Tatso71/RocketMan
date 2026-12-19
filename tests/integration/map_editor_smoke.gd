@@ -20,7 +20,7 @@ func run() -> void:
 	launcher._start_editor()
 	var editor = launcher.map_editor
 	await process_frame
-	editor._reset_generated()
+	editor._restore({})
 	var canvas = editor.canvas
 	for row in Visuals.BRECCIA_BIOMES.size():
 		var biome: String = Visuals.BRECCIA_BIOMES[row]
@@ -252,6 +252,22 @@ func run() -> void:
 	var ferrum := Rush.new("Ferrum",1,2,false,false,false,{})
 	check(Design.id_for(game.world)=="ocra" and Design.id_for(cenere.world)=="cenere" and Design.id_for(ferrum.world)=="ferrum","World IDs distinguish identical seeds")
 	check(Design.read(cenere.world,directory).is_empty() and Design.read(ferrum.world,directory).is_empty(),"Edits cannot leak to other planets")
+	for planet_index in [2,3,4]:
+		editor._switch_planet(planet_index)
+		var central := Vector2i(floori(Map.SHAFT),-2)
+		check(not editor.world.rung(central) and not editor.protected.has(central),"Old central shaft no longer has a protected ladder")
+		var side_cell := Vector2i(floori(Map.SHAFT)+Map.PAD_BLOCKS_PER_SIDE+1,-2)
+		editor.tool = editor.LADDER
+		editor._paint(side_cell,true)
+		editor._finish_stroke()
+		check(editor.world.rung(side_cell),"Can place ladder outside the landing pad")
+		editor.tool = editor.NO_LADDER
+		editor._paint(side_cell,true)
+		editor._finish_stroke()
+		check(not editor.world.rung(side_cell),"Can remove the ladder in the editor")
+		var replacement = editor._new_world()
+		Design.apply(replacement,Design.build_patch(editor.base,editor.world))
+		check(not replacement.rung(side_cell),"Removed ladder stays removed when the map is loaded")
 	editor._switch_planet(0)
 	var protected_cell: Vector2i = Map.PRACTICE_DIG_CELLS[0]
 	editor.tool = 0

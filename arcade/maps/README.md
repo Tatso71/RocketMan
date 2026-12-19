@@ -9,7 +9,7 @@ Questa directory contiene le mappe ufficiali pubblicate dall’editor dei livell
 
 I diamanti si posano liberamente oppure al centro della cella tenendo Shift o attivando SNAP. Ogni Blob occupa una cella centrata nell’editor e viene sistemato dalla fisica all’avvio della spedizione. Le fenditure sono elementi indipendenti dai Blob posati. I pericoli utilizzano le stesse geometrie e connessioni del gioco. Le celle essenziali di Cenere restano protette.
 
-Le scale seguono le celle libere effettive della mappa. Editor, caricamento della mappa e costruzione in gioco usano lo stesso controllo per le celle delle scale.
+La piattaforma di atterraggio è continua su ogni pianeta. Solo Cenere ha una scala laterale preinstallata e protetta per il tutorial. Le altre scale sono collocate e rimovibili nell’editor. Le scale seguono le celle libere effettive della mappa. Editor, caricamento della mappa e costruzione in gioco usano lo stesso controllo per le celle delle scale.
 
 Il pannello Grafica usa il catalogo di icone condiviso e gli sprite dei modelli 3D. Per rigenerare questi ultimi, eseguire `sh tools/godot.sh -s res://tools/design/build-map-editor-sprites.gd` con un renderer grafico attivo.
 

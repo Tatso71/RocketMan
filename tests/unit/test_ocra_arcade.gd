@@ -11,6 +11,14 @@ func in_gallery() -> Rush:
 	run.buddy = GALLERY+Vector2(-2.2,.44)
 	return run
 
+# Ladder-specific tests author their shaft instead of relying on the old
+# permanently installed ladder beneath the ship.
+func install_test_ladder(run: Rush) -> void:
+	var x := floori(run.world.SHAFT)
+	for y in range(-4,0):
+		run.world.cells.erase(Vector2i(x,y))
+		run.world.ladders[Vector2i(x,y)] = true
+
 func advance(run, frames: int, move := Vector2.ZERO, aim := Vector2.ZERO, ray := false, fly := false, place := false) -> void:
 	for i in frames:
 		if place and i==0:
@@ -312,7 +320,7 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 		assert_str(run.world.planet).is_equal(name)
 		assert_bool(run.world.cells==ocra.world.cells).is_false()
 		assert_bool(run.world.blocked(run.pos,Rush.HALF)).is_false()
-		assert_bool(run.at_ship() and run.at_ladder_top()).is_true()
+		assert_bool(run.at_ship() and run.world.solid(run.pos-Vector2(0,1.))).is_true()
 		for unit: Dictionary in run.enemies+run.friends+run.loot:
 			assert_bool(run.world.solid(unit.p)).is_false()
 		_descend_to_gallery(run)
@@ -553,6 +561,7 @@ func test_jetpack_refills_while_coasting_and_on_the_ground() -> void:
 
 func test_jetpack_refills_on_a_ladder_and_underwater_even_with_echofin() -> void:
 	var run := Rush.new("Nox")
+	install_test_ladder(run)
 	run.enemies.clear()
 	run.pos = Vector2(run.world.SHAFT,-2.)
 	run.fuel = 0.
@@ -683,12 +692,16 @@ func test_complete_route_uses_only_player_controls() -> void:
 		_complete_route(NoDrops.new(destination,40,40))
 
 func _descend_to_gallery(run: Rush) -> void:
-	assert_bool(run.at_ladder_top() and run.at_ship()).is_true()
-	advance(run,96,Vector2(0,-1))
-	# Jump the fissure beside the ladder on Nox.
-	advance(run,1,Vector2.RIGHT,Vector2.ZERO,false,true)
-	advance(run,52,Vector2.RIGHT)
-	advance(run,10)
+	assert_bool(run.at_ship() and not run.has_ladder()).is_true()
+	var x := floori(run.world.SHAFT)+run.world.PAD_BLOCKS_PER_SIDE+1
+	_walk_to(run,x+.5)
+	for i in 12:
+		if not run.world.cells.has(Vector2i(x,-1)):
+			break
+		advance(run,1,Vector2.ZERO,Vector2(0,-1),true)
+	advance(run,60)
+	assert_float(run.pos.y).is_equal_approx(GALLERY.y,.001)
+	_walk_to(run,GALLERY.x)
 	assert_float(run.pos.y).is_equal_approx(GALLERY.y,.001)
 	assert_float(run.pos.x).is_equal_approx(GALLERY.x,.13)
 
@@ -1024,8 +1037,9 @@ func test_treading_water_does_not_repeat_the_entry_or_hide_the_swim_pose() -> vo
 func _press_l(run: Rush) -> void:
 	run.tick(STEP,Vector2.ZERO,Vector2.ZERO,false,false,false,false,false,false,true)
 
-func test_ladder_levels_add_a_section_per_press_and_leave_ship_rungs_alone() -> void:
+func test_ladder_levels_add_a_section_per_press_and_preserve_existing_rungs() -> void:
 	var run := Rush.new()
+	install_test_ladder(run)
 	run.enemies.clear()
 	run.diamond_balance = 30
 	run.world.liquid = Rush.Burrow.Liquid.new(run.world.cells,[],[])
@@ -1035,7 +1049,7 @@ func test_ladder_levels_add_a_section_per_press_and_leave_ship_rungs_alone() -> 
 		run.world.cells.erase(Vector2i(-7,y))
 	for count: int in [1,5,15,30]:
 		_press_l(run)
-		assert_int(run.world.ladders.size()).is_equal(count)
+		assert_int(run.world.ladders.size()).is_equal(count+4)
 		assert_bool(run.world.rung(Vector2i(-7,-34))).is_true()
 		assert_bool(run.at_ladder_top()).is_true()
 		if run.diamond_balance>0:
@@ -1043,7 +1057,7 @@ func test_ladder_levels_add_a_section_per_press_and_leave_ship_rungs_alone() -> 
 	assert_int(run.diamond_balance).is_zero()
 	run.world.cells.erase(Vector2i(-7,-35))
 	_press_l(run)
-	assert_int(run.world.ladders.size()).is_equal(31)
+	assert_int(run.world.ladders.size()).is_equal(35)
 
 func test_each_press_in_midair_extends_the_ladder_from_below() -> void:
 	var run := in_gallery()
@@ -1079,7 +1093,9 @@ func test_early_side_exit_finishes_climbing_on_ship_and_built_ladders() -> void:
 		for side in [-1.,1.]:
 			var run := Rush.new()
 			run.enemies.clear()
-			if x!=Rush.Burrow.SHAFT:
+			if x==Rush.Burrow.SHAFT:
+				install_test_ladder(run)
+			else:
 				run.world.cells.erase(Vector2i(-1,-1))
 				run.world.ladders[Vector2i(-1,-1)] = true
 				run.world.cells[Vector2i(-1+int(side),-1)] = Rush.Burrow.STONE
@@ -1096,6 +1112,7 @@ func test_full_last_metre_supports_repeated_turns_and_stick_drift() -> void:
 	for depth in [.5,.7,.98,1.]:
 		for side in [-1.,1.]:
 			var run := Rush.new()
+			install_test_ladder(run)
 			run.enemies.clear()
 			run.pos.y -= depth
 			run.climbing = true
@@ -1120,6 +1137,7 @@ func test_full_last_metre_supports_repeated_turns_and_stick_drift() -> void:
 
 func test_turn_on_the_last_climb_frame_does_not_launch_or_drop_the_player() -> void:
 	var run := Rush.new()
+	install_test_ladder(run)
 	run.pos.y -= .02
 	advance(run,1,Vector2(0,1))
 	assert_bool(run.grounded and run.at_ladder_top()).is_true()
@@ -1129,6 +1147,7 @@ func test_turn_on_the_last_climb_frame_does_not_launch_or_drop_the_player() -> v
 
 func test_ladder_exit_assist_allows_jump_descent_and_midway_release() -> void:
 	var run := Rush.new()
+	install_test_ladder(run)
 	run.pos.y -= .4
 	advance(run,1,Vector2(0,1))
 	advance(run,1,Vector2.RIGHT)
@@ -1138,6 +1157,7 @@ func test_ladder_exit_assist_allows_jump_descent_and_midway_release() -> void:
 	advance(run,1,Vector2.RIGHT,Vector2.ZERO,false,true)
 	assert_float(run.vel.y).is_greater(9.)
 	run = Rush.new()
+	install_test_ladder(run)
 	run.pos.y -= 1.25
 	advance(run,1,Vector2(0,1))
 	advance(run,1,Vector2.RIGHT)
@@ -1166,8 +1186,8 @@ func test_pressing_l_in_a_full_shaft_keeps_the_ladder_and_the_climber() -> void:
 	advance(run,40)
 	assert_bool(run.climbing).is_true()
 	assert_vector(run.pos).is_equal(stopped)
-	assert_int(run.world.extend_ladder(Vector2(run.world.SHAFT,-2))).is_zero()
-	assert_bool(run.world.rung(Vector2i(-7,-3))).is_true()
+	assert_int(run.world.extend_ladder(Vector2(-.5,-2))).is_zero()
+	assert_bool(run.world.rung(Vector2i(-1,-3))).is_true()
 
 func test_acid_stains_on_contact_in_both_colours_and_persists_on_land() -> void:
 	for i in [2,3]:

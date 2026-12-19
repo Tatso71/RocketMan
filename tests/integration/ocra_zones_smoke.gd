@@ -78,7 +78,12 @@ func run() -> void:
 		if not piece.mesh is QuadMesh:
 			bounds = bounds.merge(piece.global_transform*piece.get_aabb())
 	check(bounds.size.x<1.08 and bounds.size.y<1. and absf(bounds.position.y-grid.site.den.y)<.06,"Mossback fits on a tile with its feet on the den floor")
-	focus(Vector2(grid.SHAFT,-4+s.HALF.y))
+	var side_x: int = floori(grid.SHAFT)+grid.PAD_BLOCKS_PER_SIDE+1
+	s.shatter(Vector2(side_x+.5,-.5),.1)
+	for y in range(-4,0):
+		grid.ladders[Vector2i(side_x,y)] = true
+	game.draw_ladders()
+	focus(Vector2(side_x+.5,-4+s.HALF.y))
 	step(31,Vector2(0,1))
 	var boot: Vector3 = game.hero.boots[0].global_position
 	var glove: Vector3 = game.hero.gloves[1].global_position
@@ -96,12 +101,14 @@ func run() -> void:
 			missed += 1
 	check(missed==0,"a boot is planted on each climbing frame")
 	step(26,Vector2(0,1))
-	check(s.climbing and absf(s.pos.y-s.HALF.y)<.001,"ship ladder leads to the cabin")
+	check(s.climbing and absf(s.pos.y-s.HALF.y)<.001,"side ladder leads to the surface")
 	check(game.vista.get_node("Single deck lander")!=null,"one cabin")
 	step(19,Vector2.RIGHT)
 	step(18)
-	check(s.grounded and s.pos.y>.64 and s.pos.x>grid.SHAFT+1,"walk sideways onto the surface")
+	check(s.grounded and s.pos.y>.64 and s.pos.x>side_x+1,"walk sideways onto the surface")
 	await snap("cabina")
+	grid.ladders.clear()
+	game.draw_ladders()
 	# Remove roaming hazards to isolate contact with the environment.
 	for node in game.enemies:
 		node.hide()

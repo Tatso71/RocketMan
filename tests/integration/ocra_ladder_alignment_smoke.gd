@@ -56,5 +56,36 @@ func _initialize() -> void:
 		at_top(s,x)
 		finish_ascent(s,x)
 		check(not s.world.rung(Vector2i(x,-7)),"The nearby missing rung is built before gaps in the deeper shaft")
+	for planet in Map.FREE_SITES+["Ocra"]:
+		var s := Rush.new(planet,1,2,false,false,false,{})
+		s.enemies.clear()
+		s.hazards.clear()
+		s.jetpack_available = false
+		var shaft := floori(Map.SHAFT)
+		for x in range(shaft-Map.PAD_BLOCKS_PER_SIDE,shaft+Map.PAD_BLOCKS_PER_SIDE+1):
+			check(s.world.cells.get(Vector2i(x,-1))==Map.LANDING_PAD,"Continuous landing pad on "+planet)
+			check(not s.world.rung(Vector2i(x,-1)),"No automatic ladder under the ship on "+planet)
+		for y in range(-4,0):
+			check(not s.world.fixed_ladder(Vector2i(shaft,y)),"No fixed central rung on "+planet)
+		var side_x := shaft+Map.PAD_BLOCKS_PER_SIDE+1
+		check(s.world.cells.get(Vector2i(side_x,-1))==Map.DIRT,"The right entrance can be dug on "+planet)
+		s.shatter(Vector2(side_x+.5,-.5),.1)
+		for y in range(-4,0):
+			check(s.world.ladder_cell(Vector2i(side_x,y)),"Right entrance remains dry and buildable on "+planet)
+		s.pos = Vector2(side_x-.5,Rush.HALF.y)
+		s.grounded = true
+		s.facing = 1.
+		for i in 4:
+			s.build_ladder()
+			for j in 90:
+				s._step_ladder_drop(STEP)
+		check(s.world.rung(Vector2i(side_x,-1)) and s.world.rung(Vector2i(side_x,-4)),"Player can build the complete right access ladder on "+planet)
+		s.pos = Vector2(side_x+.5,Rush.HALF.y)
+		for i in 75:
+			s.tick(STEP,Vector2(0,-1),Vector2.ZERO,false,false,false,false,false)
+		check(s.pos.y< -2.,"Can descend by the new side ladder on "+planet)
+		for i in 100:
+			s.tick(STEP,Vector2(0,1),Vector2.ZERO,false,false,false,false,false)
+		check(s.at_ladder_top() and is_equal_approx(s.pos.y,Rush.HALF.y),"Can climb out without jetpack on "+planet)
 	print("LADDER ALIGNMENT: %d failures"%failures)
 	quit(int(failures>0))

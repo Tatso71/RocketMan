@@ -116,10 +116,10 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	_enclose_lake()
 	for vault: Rect2i in ElectricFungi.VAULTS[biome(planet)]:
 		_electric_vault(vault)
-	# The outer feet extend 2.635 m from the centre of the one-metre shaft.
-	for side in [-1,1]:
-		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
-			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
+	# The ship lands on a continuous, indestructible platform. Access to the
+	# underground is built by the player beyond its edges.
+	for x in range(floori(SHAFT)-PAD_BLOCKS_PER_SIDE,floori(SHAFT)+PAD_BLOCKS_PER_SIDE+1):
+		cells[Vector2i(x,-1)] = LANDING_PAD
 	# Reserve a green vein on the approach to the forest roost within the quota.
 	if planet=="Viridia" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
 		cells[Vector2i(23,-12)] = GREEN
@@ -321,11 +321,7 @@ func step_gas(dt: float) -> void:
 		pocket.step(dt)
 
 func fixed_ladder(c: Vector2i) -> bool:
-	if expedition_world:
-		return false
-	if practice_world:
-		return c.x==SIDE_LADDER_X and c.y>=-7 and c.y<0
-	return c.x == floori(SHAFT) and c.y>=(-7 if practice_world else -4) and c.y<0
+	return practice_world and c.x==SIDE_LADDER_X and c.y>=-7 and c.y<0
 
 func rung(c: Vector2i) -> bool:
 	return fixed_ladder(c) or ladders.has(c)

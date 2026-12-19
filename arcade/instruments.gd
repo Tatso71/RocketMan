@@ -359,7 +359,7 @@ func _draw() -> void:
 		elif s.near_gate>=0:
 			hint(s.gate_hint(),YELLOW)
 		elif s.at_ship() and not started:
-			hint("↓  Scendi dalla scala     ← →  Esplora     View  Laboratorio" if pad else "↓  Scendi dalla scala     ← →  Esplora     E  Laboratorio",YELLOW)
+			hint("Scava ai lati della nave     ·     View  Laboratorio" if pad else "Scava ai lati della nave     ·     E  Laboratorio",YELLOW)
 		elif s.at_ship():
 			hint("View    Laboratorio di bordo" if pad else "E    Laboratorio di bordo   ·   Studio e potenziamenti",YELLOW)
 		elif s.acid>0 and s.placed.is_empty():

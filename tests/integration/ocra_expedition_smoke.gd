@@ -80,7 +80,7 @@ func passage(entering: bool) -> void:
 	check(game.hud.paused==entering and game.hud.page==("lab" if entering else ""),"correct menu after passage")
 	check(game.hero.visible!=entering,"astronaut visible only outside")
 	if not entering:
-		check(game.s.at_ladder_top() and game.s.grounded and not game.s.climbing,"step onto the landing")
+		check(game.s.at_ship() and game.s.grounded and not game.s.climbing,"step onto the landing")
 		check(game.hero.scale.is_equal_approx(Vector3.ONE*game.s.HERO_SCALE) and is_equal_approx(game.camera.size,12.6),"normal scale restored")
 
 func run() -> void:
@@ -106,7 +106,7 @@ func run() -> void:
 		check(game.hud.in_transit and not game.entering,"begin on board at the new site")
 		game.advance_passage(game.PASSAGE_SECONDS)
 		step(8)
-		check(game.s.at_ladder_top() and game.s.grounded,"stable landing on "+game.s.world.planet)
+		check(game.s.at_ship() and game.s.grounded,"stable landing on "+game.s.world.planet)
 		await snap(game.s.world.planet)
 		game.s.pos = Vector2(-4.75,game.s.HALF.y)
 		press(KEY_E)

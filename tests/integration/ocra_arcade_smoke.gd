@@ -32,14 +32,22 @@ func disembark() -> void:
 	check(game.vista.cabin.hatch.position.y>1.7 and game.hud.page.is_empty(),"hatch opens without a menu")
 	await snap("partenza")
 	game.advance_passage(game.PASSAGE_SECONDS)
-	check(game.s.time==0. and game.s.at_ladder_top() and game.hero.visible and not game.hud.paused,"step out safely at the ladder")
+	check(game.s.time==0. and game.s.at_ship() and game.s.grounded and game.hero.visible and not game.hud.paused,"step out safely onto the platform")
 	check(not game.hud.started and game.hud.hint_time==0.,"tutorial waits for player input")
 
 func descend() -> void:
-	step(96,Vector2(0,-1))
-	step(52,Vector2.RIGHT)
+	var s = game.s
+	var side_x: int = floori(s.world.SHAFT)+s.world.PAD_BLOCKS_PER_SIDE+1
+	step(35,Vector2.RIGHT)
 	step(10)
-	check(game.s.grounded and game.s.pos.y < -3. and absf(game.s.pos.x+.65)<.13,"descend into the first gallery")
+	for i in 12:
+		if not s.world.cells.has(Vector2i(side_x,-1)):
+			break
+		step(1,Vector2.ZERO,Vector2(0,-1),true)
+	step(60)
+	step(16,Vector2.RIGHT)
+	step(10)
+	check(game.s.grounded and game.s.pos.y < -3. and absf(game.s.pos.x+.65)<.13,"descend into the first gallery (%s)"%game.s.pos)
 
 func check_fissure() -> void:
 	var s = game.s

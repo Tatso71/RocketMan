@@ -20,7 +20,7 @@ func run() -> void:
 	root.add_child(editor)
 	current_scene = editor
 	await process_frame
-	editor._reset_generated()
+	editor._restore({})
 	check(editor.world.expedition_world and editor.world.electric_caps.is_empty(),"Ocra begins without hazards")
 	# Place on the shared initial room, with the player able to reach it.
 	var points: Array[Vector2] = []

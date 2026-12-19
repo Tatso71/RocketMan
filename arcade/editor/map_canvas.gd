@@ -274,11 +274,9 @@ func _draw() -> void:
 		draw_rect(rect,Color("e8bb6530"))
 		if scale_px>12.:
 			draw_rect(rect,Color("ffd88b88"),false,1.)
-	for x in range(left,right):
+	if world.practice_world:
 		for y in range(-7,0):
-			var c := Vector2i(x,y)
-			if world.fixed_ladder(c):
-				_draw_ladder(c)
+			_draw_ladder(Vector2i(Map.SIDE_LADDER_X,y))
 	for c: Vector2i in world.ladders:
 		_draw_ladder(c)
 	if show_objects:
