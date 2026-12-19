@@ -226,13 +226,26 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for nest in world.site.nests:
 		var kind: String = nest.kind
 		var at: Vector2 = nest.p
+		var respawn: bool = nest.get("respawn",true)
 		if Blobs.PROFILES[biome].weights[kind]==0:
 			kind = blobs.roll_kind(planet,nest.kind=="violet" and blobs.needs_flyer(world,nest.hole))
 			if kind=="":
 				continue
 			if nest.kind!="violet":
 				at.y = floorf(at.y)+Blobs.HALF[kind].y
-		var e := _spawn_blob(kind,at,null,nest.get("respawn",true))
+		var spawn_half: Vector2 = Blobs.HALF[kind]
+		if not respawn or world.blocked(at,spawn_half):
+			var anchor := Vector2(Vector2i(at.floor()))+Vector2(.5,.5)
+			var fitted := Blobs.placement(world,anchor,kind)
+			if not fitted.is_finite():
+				spawn_half = spawn_half.min(Vector2(.49,.49))
+				fitted = Blobs.placement(world,anchor,kind,spawn_half)
+			if not fitted.is_finite():
+				continue
+			at = fitted
+		var e := _spawn_blob(kind,at,null,respawn)
+		if spawn_half!=Blobs.HALF[kind]:
+			e.spawn_half = spawn_half
 		if e.fissure:
 			e.fissure.suspended = nest.kind=="violet"
 			e.fissure.origin = nest.hole

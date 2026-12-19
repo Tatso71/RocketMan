@@ -319,8 +319,11 @@ func _draw() -> void:
 		rect = Rect2(rect.position-Vector2(0,brush_radius*scale_px),Vector2.ONE*scale_px*(2*brush_radius+1))
 		draw_rect(rect,Color("6fe9ff"),false,2.)
 		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
-			var point := Vector2(hover)+Vector2(.5,.5) if gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)) else hover_point
-			_icon(point,brush_icon,minf(scale_px*.8,70.),Color(brush_tint,.6))
+			var blob_brush := brush_icon.begins_with("enemy:")
+			var centered := blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
+			var point := Vector2(hover)+Vector2(.5,.5) if centered else hover_point
+			var diameter := clampf(scale_px*1.40,14.,230.) if blob_brush else minf(scale_px*.8,70.)
+			_icon(point,brush_icon,diameter,Color(brush_tint,.6))
 
 func _fissure(p: Vector2) -> void:
 	if detail and scale_px>=18.:
@@ -329,6 +332,7 @@ func _fissure(p: Vector2) -> void:
 		_marker(p,Color("ffbe75"),"circle")
 
 func _enemy(p: Vector2, kind: String) -> void:
+	p = Vector2(p.floor())+Vector2(.5,.5)
 	if not detail or scale_px<18.:
 		_marker(p,Blobs.COLORS.get(kind,Color("f97487")),"circle")
 		return

@@ -7,6 +7,6 @@ Questa directory contiene le mappe ufficiali pubblicate dall’editor dei livell
 - **Push al gioco** pubblica la bozza qui, pronta per le nuove spedizioni.
 - **Pull dal gioco** recupera la versione ufficiale e sostituisce la bozza, previa conferma se diversa.
 
-I diamanti si posano liberamente oppure al centro della cella tenendo Shift o attivando SNAP. Le fenditure sono elementi indipendenti dai Blob posati. I pericoli utilizzano le stesse geometrie e connessioni del gioco. Le celle essenziali di Cenere restano protette.
+I diamanti si posano liberamente oppure al centro della cella tenendo Shift o attivando SNAP. Ogni Blob occupa una cella centrata nell’editor e viene sistemato dalla fisica all’avvio della spedizione. Le fenditure sono elementi indipendenti dai Blob posati. I pericoli utilizzano le stesse geometrie e connessioni del gioco. Le celle essenziali di Cenere restano protette.
 
 Il pannello Grafica usa il catalogo di icone condiviso e gli sprite dei modelli 3D. Per rigenerare questi ultimi, eseguire `sh tools/godot.sh -s res://tools/design/build-map-editor-sprites.gd` con un renderer grafico attivo.

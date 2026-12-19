@@ -177,9 +177,25 @@ func run() -> void:
 	editor.tool = editor.BLOB_CORAL
 	editor._paint(Vector2i(edge_click.floor()),true,edge_click)
 	editor._finish_stroke()
-	var edge_spawn := Rush.Blobs.placement(editor.world,edge_click,"coral")
-	check(edge_spawn.is_finite() and editor.world.site.nests.any(func(n): return n.kind=="coral" and n.p.is_equal_approx(edge_spawn)),"Coral placement snaps away from the floor and right wall")
-	check(is_equal_approx(edge_spawn.y,-4.+Rush.Blobs.HALF.coral.y),"The snapped Coral stands on the floor below the click")
+	var edge_center := Vector2(edge_click.floor())+Vector2(.5,.5)
+	check(editor.world.site.nests.any(func(n): return n.kind=="coral" and n.p.is_equal_approx(edge_center)),"Coral always occupies the selected cell center")
+	var floor_blob := Vector2(-19.5,-2.5)
+	var blob_cell := Vector2i(floor_blob.floor())
+	editor.tool = editor.BLOB_RED
+	editor._paint(blob_cell,true,floor_blob+Vector2(.2,.2))
+	editor._finish_stroke()
+	check(editor.world.site.nests.any(func(n): return n.kind=="red" and n.p.is_equal_approx(floor_blob)),"Off-center click stores a centered red Blob")
+	editor.tool = Map.STONE
+	var added_floor := blob_cell+Vector2i(0,-1)
+	var added_ceiling := blob_cell+Vector2i(0,1)
+	for rock in [added_floor,added_ceiling]:
+		editor._paint(rock,true)
+		editor._finish_stroke()
+		check(editor.world.cells.get(rock,0)==Map.STONE,"An adjacent terrain cell can be added around a Blob")
+	check(editor.world.site.nests.any(func(n): return n.p.is_equal_approx(floor_blob)),"Adding a floor and ceiling preserves the Blob")
+	editor._paint(blob_cell,true)
+	editor._finish_stroke()
+	check(not editor.world.cells.has(blob_cell),"Terrain cannot overwrite the occupied cell")
 	editor.tool = editor.FISSURE
 	editor._paint(Vector2i(second.floor()),true,second)
 	editor._finish_stroke()
@@ -198,6 +214,15 @@ func run() -> void:
 	check(game.heart_bonus.p.is_equal_approx(heart),"Game contains relocated heart")
 	check(game.enemies.any(func(e): return e.kind=="green" and e.fissure==null),"A single native enemy spawns without fissure")
 	check(game.enemies.any(func(e): return e.kind=="red" and e.fissure==null and e.p.distance_to(second)<.01),"Second Blob is independent")
+	var edge_spawn := Rush.Blobs.placement(game.world,edge_center,"coral")
+	check(edge_spawn.is_finite() and game.enemies.any(func(e): return e.kind=="coral" and e.p.is_equal_approx(edge_spawn)),"Game resolves the centered Coral on the floor")
+	var squeezed := game.enemies.filter(func(e): return e.kind=="red" and Vector2i(e.p.floor())==blob_cell)
+	check(squeezed.size()==1,"Blob in one-cell cavity appears in the game")
+	if squeezed.size()==1:
+		check(squeezed[0].has("spawn_half") and not game.world.blocked(squeezed[0].p,Rush.Blobs.half_size(squeezed[0])),"Blob fits its one-cell cavity")
+		game.world.cells.erase(added_ceiling)
+		game.blobs.step(squeezed[0],game.world,game.pos,game.time,1./60.)
+		check(not squeezed[0].has("spawn_half"),"Blob regains normal dimensions when a ceiling is removed")
 	var falling := game.enemies.filter(func(e): return e.p.is_equal_approx(airborne))
 	check(falling.size()==1,"Saved airborne placement is preserved in the runtime")
 	if falling.size()==1:
@@ -208,12 +233,12 @@ func run() -> void:
 	editor.tool = editor.NO_FISSURE
 	editor._paint(Vector2i(second.floor()),true,second)
 	editor._finish_stroke()
-	check(editor.world.fissure_positions.is_empty() and editor.world.site.nests.any(func(n): return n.p.is_equal_approx(second)),"Removing a fissure leaves the Blob")
+	check(editor.world.fissure_positions.is_empty() and editor.world.site.nests.any(func(n): return Vector2i(n.p.floor())==Vector2i(second.floor())),"Removing a fissure leaves the Blob")
 	editor._undo()
 	editor.tool = editor.NO_ENEMY
 	editor._paint(Vector2i(second.floor()),true,second)
 	editor._finish_stroke()
-	check(editor.world.fissure_positions.size()==1 and not editor.world.site.nests.any(func(n): return n.p.is_equal_approx(second)),"Removing the Blob leaves its separate fissure")
+	check(editor.world.fissure_positions.size()==1 and not editor.world.site.nests.any(func(n): return Vector2i(n.p.floor())==Vector2i(second.floor())),"Removing the Blob leaves its separate fissure")
 	editor._undo()
 	var cenere := Rush.new("Ocra",1,2,true,false,false,{})
 	var ferrum := Rush.new("Ferrum",1,2,false,false,false,{})

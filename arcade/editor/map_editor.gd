@@ -577,8 +577,7 @@ func _fixed_object_at(c: Vector2i) -> bool:
 	if tile.intersects(Rect2(heart-Rush.HEART_HALF,Rush.HEART_HALF*2.)):
 		return true
 	for nest in world.site.nests:
-		var half: Vector2 = Blobs.HALF[nest.kind]
-		if tile.intersects(Rect2(nest.p-half,half*2.)) or (nest.get("respawn",true) and Vector2i(nest.hole.floor())==c):
+		if Vector2i(nest.p.floor())==c or (nest.get("respawn",true) and Vector2i(nest.hole.floor())==c):
 			return true
 	for p: Vector2 in world.fissure_positions:
 		if Vector2i(p.floor())==c:
@@ -598,11 +597,8 @@ func _place_gem(point: Vector2, kind: String, placement: Vector2) -> void:
 		status.text = "Il diamante deve stare in uno spazio libero."
 		return
 	if existing.is_empty():
-		var half := Rush.GEM_HALF*(1.2 if kind=="green" else 1.)
-		var bounds := Rect2(point-half,half*2.)
 		for nest in world.site.nests:
-			var blob_half: Vector2 = Blobs.HALF[nest.kind]
-			if bounds.intersects(Rect2(nest.p-blob_half,blob_half*2.)):
+			if Vector2i(nest.p.floor())==Vector2i(point.floor()):
 				status.text = "Qui c'è già un Blob. Scegli un altro punto per il diamante."
 				return
 	if not existing.is_empty():
@@ -645,44 +641,37 @@ func _place_enemy(point: Vector2, kind: String) -> void:
 	if world.practice_world or Blobs.PROFILES[Map.biome(world.planet)].weights.get(kind,0)<=0:
 		status.text = "Specie non presente su questo pianeta."
 		return
-	var half: Vector2 = Blobs.HALF[kind]
-	if not _nearest_gem(point,.3).is_empty():
-		status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
-		return
-	var at := Blobs.placement(world,point,kind)
-	if not at.is_finite():
-		status.text = "Spazio insufficiente per il Blob. Scava prima una cavità."
+	var cell := Vector2i(point.floor())
+	var at := Vector2(cell)+Vector2(.5,.5)
+	if world.cells.has(cell):
+		status.text = "La cella contiene una roccia."
 		return
 	if kind!="violet" and world.wet(at):
 		status.text = "Il Blob terrestre non può essere posizionato nell'acqua."
 		return
-	var bounds := Rect2(at-half,half*2.)
 	for p: Vector2 in world.site.diamonds:
-		if bounds.intersects(Rect2(p-Rush.GEM_HALF,Rush.GEM_HALF*2.)):
+		if Vector2i(p.floor())==cell:
 			status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
 			return
 	for gem in world.site.colored_diamonds:
-		var gem_half := Rush.GEM_HALF*(1.2 if gem.kind=="green" else 1.)
-		if bounds.intersects(Rect2(gem.p-gem_half,gem_half*2.)):
+		if Vector2i(gem.p.floor())==cell:
 			status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
 			return
 	for nest in world.site.nests:
-		if nest.p.distance_to(at)<1.:
+		if Vector2i(nest.p.floor())==cell:
 			status.text = "C'è già un nemico in questo punto."
 			return
 	world.site.nests.append({"kind":kind,"p":at,"hole":at,"respawn":false})
-	var grounded: bool = world.blocked(at-Vector2(0,.01),half)
-	status.text = "Blob posizionato in aria: cadrà all'avvio." if kind!="violet" and not grounded else "Blob singolo posizionato."
+	status.text = "Blob posizionato al centro della cella."
 
 func _erase_enemy(point: Vector2) -> void:
-	var nearest := 1.
+	var cell := Vector2i(point.floor())
 	var found := -1
 	for i in world.site.nests.size():
 		var nest: Dictionary = world.site.nests[i]
-		var distance: float = point.distance_to(nest.p)
-		if distance<nearest:
-			nearest = distance
+		if Vector2i(nest.p.floor())==cell:
 			found = i
+			break
 	if found>=0:
 		var nest: Dictionary = world.site.nests[found]
 		if nest.get("respawn",true):

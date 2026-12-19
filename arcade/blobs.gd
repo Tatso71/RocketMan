@@ -92,15 +92,15 @@ static func half_size(e: Dictionary) -> Vector2:
 		return Spider.HALF
 	if e.has("birth"):
 		return e.birth.half
-	return HALF[e.kind]*SIZES[e.generation]
+	var base_half: Vector2 = e.get("spawn_half",HALF[e.kind])
+	return base_half*SIZES[e.generation]
 
-# The map editor treats a click as an approximate spawn point. Keep the
-# resulting body inside its selected cell and clear of neighbouring rock.
-static func placement(world: Burrow, point: Vector2, kind: String) -> Vector2:
+# Resolve an authored grid position against the actual collision shape.
+static func placement(world: Burrow, point: Vector2, kind: String, half_override := Vector2.ZERO) -> Vector2:
 	if world.solid(point):
 		return Vector2.INF
 	var cell := Vector2i(point.floor())
-	var half: Vector2 = HALF[kind]
+	var half: Vector2 = HALF[kind] if half_override==Vector2.ZERO else half_override
 	var preferred := point
 	if kind!="violet":
 		preferred.x = clampf(point.x,cell.x+half.x,cell.x+1.-half.x)
@@ -131,6 +131,7 @@ func divide(e: Dictionary, world: Burrow, carrier: int) -> Array[Dictionary]:
 	for i in 2:
 		var child := e.duplicate()
 		child.erase("birth")
+		child.erase("spawn_half")
 		child.splits -= 1
 		child.generation += 1
 		child.index += i*(1 << child.splits)
@@ -246,6 +247,14 @@ func advance_birth(s, e: Dictionary, dt: float) -> void:
 	birth.squash = squash
 
 func step(e: Dictionary, world: Burrow, hero: Vector2, time: float, dt: float, targetable := true) -> void:
+	if e.has("spawn_half"):
+		var normal: Vector2 = HALF[e.kind]*SIZES[e.generation]
+		var at: Vector2 = e.p
+		if world.blocked(at,normal):
+			at.y += normal.y-half_size(e).y
+		if not world.blocked(at,normal):
+			e.p = at
+			e.erase("spawn_half")
 	var half := half_size(e)
 	e.grace = maxf(0.,e.grace-dt)
 	var delta: Vector2 = hero-e.p
