@@ -124,6 +124,7 @@ func _ready() -> void:
 		fungi = FungiModel.new()
 		add_child(fungi)
 		fungi.setup(s.fungi)
+	audio.planet = "Cenere" if training else destination
 	add_child(audio)
 	var layer := CanvasLayer.new()
 	add_child(layer)

@@ -1,12 +1,18 @@
 extends Node
 
 # The score runs on the audio clock, independent of render and simulation rates.
-const THEME = preload("res://arcade/music/ocra.ogg")
+const PLANET_THEMES := {
+	"Ocra": "res://arcade/music/ocra.ogg",
+	"Cenere": "res://arcade/music/cenere.wav",
+	"Ferrum": "res://arcade/music/ferrum.wav",
+	"Viridia": "res://arcade/music/viridia.wav",
+}
 const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
 const RATE := 22050
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var slot := 0
+var planet := "Ocra"
 var music := AudioStreamPlayer.new()
 var chart_music := AudioStreamPlayer.new()
 var chart_open := false
@@ -26,10 +32,12 @@ var muted := false:
 var last_chime := -1.0
 
 func _ready() -> void:
-	music.stream = THEME
+	var theme_path: String = PLANET_THEMES.get(planet,"")
 	music.volume_db = -13.5
 	add_child(music)
-	music.play()
+	if not theme_path.is_empty():
+		music.stream = load(theme_path)
+		music.play()
 	music.stream_paused = muted
 	chart_music.stream = CHART_THEME
 	chart_music.volume_db = -12.

@@ -54,8 +54,7 @@ func run() -> void:
 	var s = game.s
 	var grid = s.world
 	var theme = game.audio.music.stream
-	check(theme.loop and theme.loop_offset==0 and absf(theme.get_length()-30.)<.001,"30 second music loop")
-	check(theme.bpm==128 and theme.beat_count==64 and theme.bar_beats==4,"16 bars of Salto di cratere")
+	check(theme is AudioStreamWAV and theme.resource_path=="res://arcade/music/ferrum.wav" and theme.loop_mode==AudioStreamWAV.LOOP_FORWARD and absf(theme.get_length()-30.)<.001,"30 second Ferrum music loop")
 	game.pause_run(true)
 	check(game.audio.music.stream_paused,"pause holds the theme")
 	game.toggle_audio()

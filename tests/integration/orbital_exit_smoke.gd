@@ -18,6 +18,17 @@ func run() -> void:
 		game.expedition_requested = planet=="Ocra"
 		root.add_child(game)
 		game.set_process(false)
+		var theme: AudioStream = game.audio.music.stream
+		if planet=="Nox":
+			check(theme==null and not game.audio.music.playing,"Nox waits for its own music")
+		else:
+			var extension := "ogg" if planet=="Ocra" else "wav"
+			check(theme!=null and theme.resource_path=="res://arcade/music/%s.%s"%[planet.to_lower(),extension],"Planet has its own soundtrack: "+planet)
+			check(theme!=null and absf(theme.get_length()-30.)<.01,"30-second soundtrack: "+planet)
+			if theme is AudioStreamWAV:
+				check(theme.loop_mode==AudioStreamWAV.LOOP_FORWARD and theme.loop_begin==0 and theme.loop_end==roundi(theme.get_length()*theme.mix_rate)-1,"Full-length WAV loop: "+planet)
+			elif theme is AudioStreamOggVorbis:
+				check(theme.loop and theme.loop_offset==0. and theme.bpm==128 and theme.beat_count==64 and theme.bar_beats==4,"Original Ocra loop")
 		game.advance_passage(2.)
 		game.pause_run(false)
 		game.board()
