@@ -10,32 +10,45 @@ const economy = guide.economy;
 const gemColors = {blue:"#42dfff",gold:"#ffbd36",violet:"#be76ff",red:"#ff4868",green:"#aff631"};
 const percent = n => it((100*n).toFixed(2))+"%";
 const amount = n => n.toLocaleString("it-IT",{maximumFractionDigits:2});
-const perFamily = economy.tiers.reduce((sum,g) => sum + g.value*g.chance,0);
 const ores = economy.tiers.filter(g => g.pieces);
 const perCell = ores.reduce((sum,g) => sum + g.veins_per_100*g.pieces*g.value,0)/100;
-el("gem-rates").innerHTML = economy.tiers.map(g =>
-  '<tr><th scope="row"><i aria-hidden="true" style="--gem:'+gemColors[g.kind]+'"></i>'+safe(g.name)+'</th>'+
-  cells([g.rarity,g.value+" blu",g.weight+" / "+economy.weight_sum,percent(g.weight/economy.weight_sum),percent(g.chance)])+'</tr>'
-).join("");
-el("gem-average").textContent = "Il "+percent(1-economy.gem_chance)+" dei nuclei è vuoto. Ogni colore genera in media il "+
-  amount(100/economy.tiers.length)+"% del valore dei diamanti dei blob. Resa media per famiglia, nuclei vuoti inclusi, "+it(perFamily.toFixed(3))+" diamanti blu.";
+const planetSelect = el("gem-planet");
+for(const planet of Object.keys(economy.planet_weights)) {
+  planetSelect.add(new Option(planet,planet));
+}
+planetSelect.value = "Ocra";
+function rates(planet) {
+  return economy.tiers.map((g,i) => ({...g,weight:economy.planet_weights[planet][i],chance:economy.gem_chance*economy.planet_weights[planet][i]/100}));
+}
+function familyValue(planet) {
+  return rates(planet).reduce((sum,g) => sum+g.value*g.chance,0);
+}
+function renderGemRates() {
+  el("gem-rates").innerHTML = rates(planetSelect.value).map(g =>
+    '<tr><th scope="row"><i aria-hidden="true" style="--gem:'+gemColors[g.kind]+'"></i>'+safe(g.name)+'</th>'+
+    cells([g.rarity,g.value+" blu",g.weight+" / 100",percent(g.weight/100),percent(g.chance)])+'</tr>'
+  ).join("");
+  el("gem-average").textContent = "Il "+percent(1-economy.gem_chance)+" dei nuclei è vuoto. Resa media per famiglia, nuclei vuoti inclusi, "+amount(familyValue(planetSelect.value))+" diamanti blu.";
+  estimateIncome();
+}
+planetSelect.addEventListener("change",renderGemRates);
 el("vein-rule").textContent = "Ogni 100 celle ordinarie del sottosuolo sono previste "+
   ores.map(g => g.veins_per_100+" vene di "+g.name.toLowerCase()+" da "+g.pieces+" pezzi").join(" e ")+
   ". Le quote sono arrotondate sul totale del pianeta. Ogni colore estraibile rende in media "+economy.value_per_100_per_ore+" diamanti blu per 100 celle.";
 el("gem-planets").innerHTML = guide.maps.map(m => {
   const mined = ores.reduce((sum,g) => sum + m.veins[g.kind]*g.pieces*g.value,0);
-  return '<tr><th scope="row">'+safe(m.name)+'</th>'+cells([m.loose,...ores.map(g => m.veins[g.kind]),mined,m.actors.length,amount(m.actors.length*perFamily)])+'</tr>';
+  return '<tr><th scope="row">'+safe(m.name)+'</th>'+cells([m.loose,...ores.map(g => m.veins[g.kind]),mined,m.actors.length,amount(m.actors.length*familyValue(m.name))])+'</tr>';
 }).join("");
 function estimateIncome() {
   const blocks = Number(el("mined").value), families = Number(el("families").value);
-  const mining = blocks*perCell, combat = families*perFamily;
+  const mining = blocks*perCell, combat = families*familyValue(planetSelect.value);
   el("mined-count").textContent = blocks;
   el("family-count").textContent = families;
   el("expected-income").textContent = amount(mining+combat)+" diamanti blu attesi";
   el("income-parts").textContent = amount(mining)+" da scavo · "+amount(combat)+" dai blob";
 }
 for(const id of ["mined","families"]) el(id).addEventListener("input",estimateIncome);
-estimateIncome();
+renderGemRates();
 
 document.querySelectorAll("[data-field]").forEach(node => node.textContent = it(guide[node.dataset.field]));
 el("violet-mode").textContent = guide.violetMode;

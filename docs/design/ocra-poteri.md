@@ -31,6 +31,8 @@ Il settore allagato di Nox conserva funghi luminosi e pozzi al buio. Pelagia res
 
 ## Proposte per prove future
 
+- [ ] **Casco illuminante.** Sbloccare con un potenziamento del casco un cono di luce direzionale per esplorare gli ambienti estremamente bui, in particolare Ombra. Livello, costo e condizioni di utilizzo da definire.
+
 - Misurare quanto tempo richiede il rientro e quante volte il giocatore perde il percorso. Valutare scorciatoie permanenti all’interno della singola spedizione.
 - Provare due posti in squadra solo quando la scelta offre alternative utili. Verificare che ogni lago rimanga accessibile con un solo compagno.
 - Valutare poche incompatibilità esplicite legate all’habitat. Per esempio Brinotto soffre il calore di Lavillo. Prima di ogni scambio mostrare entrambi i poteri e lasciare la scelta al giocatore.

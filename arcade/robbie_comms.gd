@@ -6,6 +6,8 @@ const GLASS := Color("081a2ed9")
 const SUCCESS := Color("80f4a8")
 const PORTRAIT_SIZE := 76.
 const TEXT_LEFT := 108.
+const TASK_SCALE := .75
+const TASK_HEIGHT := 110.*TASK_SCALE
 const SIZE := Vector2(1280,720)
 var face := typeface()
 var previous := ""
@@ -34,17 +36,25 @@ func draw(h, s, lines: Array, completion := -1., entrance := -1.,
 		var width := 365.
 		for i in lines.size():
 			width = maxf(width,face.get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,20 if i==0 else 17).x+TEXT_LEFT+22.)
-		var y := 202. if s.stain>0. or s.oxygen<1. or s.submerged else 155.
-		bounds = Rect2(18.,y,ceilf(width),110.)
+		var y: float = h.task_top()
+		bounds = Rect2(18.,y,ceilf(width*TASK_SCALE),TASK_HEIGHT)
 		if not fixed_left and bounds.grow(62.).has_point(hero):
 			bounds.position.x = SIZE.x-bounds.size.x-18.
+	bounds.position.y = h.task_top()
 	var shift := 0.
 	if completion>=0.:
 		shift = -(bounds.end.x+28.)*pow(smoothstep(.64,1.,completion),1.2)
 	elif entrance>=0.:
 		shift = -(bounds.end.x+28.)*(1.-smoothstep(0.,1.,entrance))
-	h.draw_set_transform(Vector2(shift,0.),0.,Vector2.ONE)
+	draw_task(h,lines,completion,speaker,shift)
+
+func draw_task(h, lines: Array, completion: float, speaker: StringName, shift := 0.) -> void:
+	# Use one uniform scale for the portrait, typography and holographic frame.
+	var actual := bounds
+	h.draw_set_transform(actual.position+Vector2(shift,0.),0.,Vector2.ONE*TASK_SCALE)
+	bounds = Rect2(Vector2.ZERO,actual.size/TASK_SCALE)
 	_panel(h,lines,completion,speaker)
+	bounds = actual
 	h.draw_set_transform(Vector2.ZERO)
 
 func _panel(h, lines: Array, completion: float, speaker: StringName) -> void:

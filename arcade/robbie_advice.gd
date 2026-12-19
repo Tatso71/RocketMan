@@ -26,6 +26,17 @@ const AIR_LINES := [
 	["Branchie dimenticate?","Riemergi, prima che mi tocchi","spiegarti la respirazione."],
 	["Aria quasi finita!","Io posso stare qui tutto il giorno.","Tu, invece, risali."],
 ]
+const STAIN_QUIPS := [
+	["La tuta è al dente.","Doccia? Offro io."],
+	["Friggi anche tu?", "Io sento già odore di bruciato."],
+	["Ti preferivo opaco.", "Forse è ora di lavarsi."],
+	["Spero che sia la moda del pianeta.","Altrimenti siamo messi male."],
+]
+const STAIN_QUIP_INTERVAL := 50.
+const STAIN_QUIP_DELAY := 9.
+var _stain_elapsed := 0.
+var _stain_quip_remaining := 0.
+var _stain_quip_index := -1
 var _air_line := -1
 const QUIPS := {
 	"pepe":"Ti ha già adottato.",
@@ -47,6 +58,8 @@ func reset_trip() -> void:
 	_blocked = 0.
 	prepared = 0
 	_remaining.erase("bomb_hit")
+	_stain_elapsed = 0.
+	_stain_quip_remaining = 0.
 
 func bomb_hit() -> void:
 	_remaining["bomb_hit"] = 6.
@@ -98,6 +111,23 @@ func update(s: Rush, dt: float) -> void:
 	if s.cargo_used()<s.levels.cargo:
 		_blocked = 0.
 	var next := _choose(s)
+	if s.stain>.10 and not s.washing:
+		_stain_elapsed += dt
+	else:
+		_stain_elapsed = 0.
+		_stain_quip_remaining = 0.
+	var can_joke := next.is_empty() and _stain_elapsed>=STAIN_QUIP_DELAY and s.grounded and not s.swimming \
+		and s.invulnerable<=0. and s.hearts>1. and not s.practice_enabled and (not s.expedition_enabled or s.time>=12.)
+	if can_joke:
+		if _stain_quip_remaining<=0. and s.time-_last_joke>=STAIN_QUIP_INTERVAL:
+			_stain_quip_index = (_stain_quip_index+1)%STAIN_QUIPS.size()
+			_stain_quip_remaining = 4.
+			_last_joke = s.time
+		if _stain_quip_remaining>0.:
+			next = "stain_quip"
+			_stain_quip_remaining -= dt
+	else:
+		_stain_quip_remaining = 0.
 	if next=="air" and topic!="air":
 		_air_line = (_air_line+1)%AIR_LINES.size()
 	topic = next
@@ -117,10 +147,12 @@ func update(s: Rush, dt: float) -> void:
 			topic = ""
 	elif topic=="full":
 		_blocked = maxf(0.,_blocked-dt)
-	elif topic not in ["","air"]:
+	elif topic not in ["","air","stain_quip"]:
 		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIMES.get(topic,READ_TIME))-dt)
 
 func lines(s: Rush, pad: bool) -> Array:
+	if topic=="stain_quip":
+		return STAIN_QUIPS[_stain_quip_index]
 	if topic=="air" and s.oxygen>0.:
 		return AIR_LINES[_air_line]
 	if topic=="discovery":

@@ -778,7 +778,7 @@ func _refresh() -> void:
 	for material in world.cells.values():
 		if material==Map.CYAN:
 			blue += Map.Gems.TIERS.blue.pieces
-	var goal := 8 if world.practice_world else (50 if world.expedition_world else 0)
+	var goal := preload("res://arcade/ocra_tutorial.gd").BLUE_GOAL if world.practice_world else (Rush.Expedition.GOAL if world.expedition_world else 0)
 	summary.text = "%s  ·  %d celle modificate  ·  %d diamanti blu potenziali  ·  %d scale  ·  %d nemici%s"%[Design.WORLDS[index],patch.terrain.size(),blue,world.ladders.size(),world.site.nests.size()+(1 if world.practice_world else 0),"  ⚠ Obiettivo: %d blu"%goal if goal>0 and blue<goal else ""]
 	summary.modulate = Color("ffb682") if goal>0 and blue<goal else Color("8baabf")
 

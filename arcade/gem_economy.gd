@@ -1,6 +1,6 @@
 extends RefCounted
 ## Gems are physical pickups. Their blue-diamond equivalents pay for purchases and count towards goals.
-## A gem worth twice as much is half as common in a blob of any species.
+## Gem colour probabilities depend on the planet, independently of blob species.
 const TIERS := {
 	"blue":{"name":"Diamante blu","rarity":"Comune","value":1,"pieces":3},
 	"green":{"name":"Diamante verde","rarity":"Non comune","value":2,"pieces":4},
@@ -12,9 +12,23 @@ const VALUE_PER_100 := 24 # Per mined colour, excluding loose diamonds and blobs
 const STARTER := 4
 const TRAIL := 2
 const BLOB_CHANCE := .5
-const WEIGHT_SCALE := 60 # Common multiple of the five diamond values.
-static var weights := _weights()
-static var total_weight: int = weights.values().reduce(func(a,b): return a+b,0)
+# Conditional percentages when a family carries a gem (blue, green, red, violet, gold).
+const PLANET_WEIGHTS := {
+	"Cenere": [100,0,0,0,0],
+	"Ocra": [90,10,0,0,0],
+	"Viridia": [76,20,4,0,0],
+	"Ferrum": [70,23,7,0,0],
+	"Nox": [65,24,9,2,0],
+	"Fulmen": [62,25,10,3,0],
+	"Brina": [60,24,12,4,0],
+	"Pelagia": [58,24,13,4,1],
+	"Vulcania": [56,25,13,5,1],
+	"Duna": [54,25,14,6,1],
+	"Prismara": [52,25,14,7,2],
+	"Nimbo": [50,25,15,8,2],
+	"Concordia": [48,25,16,8,3],
+	"Ombra": [46,25,17,9,3],
+}
 
 static func amount(count: int) -> String:
 	return "1 diamante blu" if count==1 else "%d diamanti blu"%count
@@ -22,22 +36,16 @@ static func amount(count: int) -> String:
 static func missing(count: int) -> String:
 	return ("Ti manca " if count==1 else "Ti mancano ")+amount(count)
 
-static func _weights() -> Dictionary:
-	var result := {}
-	for kind in TIERS:
-		var price: int = TIERS[kind].value
-		assert(price>0 and WEIGHT_SCALE%price==0)
-		result[kind] = WEIGHT_SCALE/price
-	return result
-
-static func roll(rng: RandomNumberGenerator) -> String:
+static func roll(rng: RandomNumberGenerator, planet: String) -> String:
 	if rng.randf()>=BLOB_CHANCE:
 		return ""
-	var ticket := rng.randi_range(1,total_weight)
-	for kind in weights:
-		ticket -= weights[kind]
+	var weights: Array = PLANET_WEIGHTS[planet]
+	var ticket := rng.randi_range(1,100)
+	var colours := TIERS.keys()
+	for i in weights.size():
+		ticket -= weights[i]
 		if ticket<=0:
-			return kind
+			return colours[i]
 	return ""
 
 static func veins(kind: String, eligible: int) -> int:
@@ -56,10 +64,10 @@ static func catalogue() -> Dictionary:
 	for kind in TIERS:
 		var row: Dictionary = TIERS[kind].duplicate()
 		row.kind = kind
-		row.weight = weights[kind]
-		row.chance = BLOB_CHANCE*row.weight/total_weight
+		row.weight = PLANET_WEIGHTS.Ocra[tiers.size()]
+		row.chance = BLOB_CHANCE*row.weight/100.
 		if row.has("pieces"):
 			row.veins_per_100 = veins(kind,100)
 		tiers.append(row)
-	return {"tiers":tiers,"weight_sum":total_weight,"gem_chance":BLOB_CHANCE,
+	return {"tiers":tiers,"weight_sum":100,"gem_chance":BLOB_CHANCE,"planet_weights":PLANET_WEIGHTS,
 		"value_per_100_per_ore":VALUE_PER_100,"starter":STARTER,"trail":TRAIL}

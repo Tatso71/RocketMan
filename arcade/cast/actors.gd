@@ -46,6 +46,11 @@ func make(kind: String, look := -1) -> Node3D:
 		designs.build(a,look)
 	else:
 		group_parts(a,kind)
+	if kind=="robbie":
+		a.mouth = joint(a.body,0.,-.092,a.head.position.z+.032)
+		part(a.mouth,SIGNAL,0,0,0,.170,.084,.018,OVAL,LED)
+		part(a.mouth,"02333f",0,0,.011,.123,.048,.009,OVAL,LED)
+		a.mouth.hide()
 	if kind == "hero":
 		a.bind_suit(_finish)
 		# Movable inserts stay independent of the baked belt band.

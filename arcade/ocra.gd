@@ -449,6 +449,13 @@ func _finish_chart_arrival(target: int) -> void:
 	else:
 		restart(hud.chart.PLANETS[target],true)
 
+func _chart_completion() -> int:
+	if hud.tutorial:
+		return clampi(roundi(100.*s.blue_available/Instruments.Tutorial.BLUE_GOAL),0,99)
+	if s.expedition_enabled:
+		return clampi(roundi(100.*s.blue_available/Rush.Expedition.GOAL),0,100)
+	return clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+
 func _launch_to_chart() -> void:
 	hud.orbital_origin = hud.page
 	hud.chart_from_pause = false
@@ -460,7 +467,7 @@ func _launch_to_chart() -> void:
 	# Leave room for the orbit and label above the chart footer.
 	var chart_y := hud.chart.project(hud.chart.centres[hud.chart.start]).y
 	hud.chart.offset.y = minf(0.,hud.chart.VIEW.end.y-84.-chart_y)
-	hud.chart.completion[here] = clampi(roundi(100.*s.blue_available/Instruments.Tutorial.BLUE_GOAL),0,99) if hud.tutorial else clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+	hud.chart.completion[here] = _chart_completion()
 	hud.page = "chart"
 	hud.selected = 1+hud.chart.start
 	hud.self_modulate.a = 0.
@@ -594,7 +601,7 @@ func select(index: int) -> void:
 			hud.chart.begin(destination)
 			hud.chart.local_action_enabled = true
 			hud.chart.landed = true
-			hud.chart.completion[destination] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+			hud.chart.completion[destination] = _chart_completion()
 			hud.page = "chart"
 			hud.selected = 1+hud.chart.start
 			hud.queue_redraw()
@@ -610,7 +617,7 @@ func select(index: int) -> void:
 		hud.chart.begin(here)
 		hud.chart.local_action_enabled = true
 		hud.chart.landed = true
-		hud.chart.completion[here] = clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
+		hud.chart.completion[here] = _chart_completion()
 		hud.chart_from_pause = true
 		hud.page = "chart"
 		hud.selected = 1+hud.chart.start
@@ -743,9 +750,23 @@ func _input(event: InputEvent) -> void:
 						else:
 							select(i)
 					return
+		elif not hud.building and not hud.task_at(event.position).is_empty():
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+				hud.toggle_task(hud.task_at(event.position))
+				wait_fire_release = true
+				queued.erase("fire")
+			hud.pointing = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		elif not hud.building and hud.belt_at(event.position)>=0:
 			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 				_use_slot(hud.belt_at(event.position))
+			hud.pointing = false
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif not hud.building and not s.swimming and hud.ladder_rect().has_point(event.position):
+			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+				queued.ladder = true
+				wait_fire_release = true
+				queued.erase("fire")
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		elif not hud.building and hud.tool_at(event.position)>=0:
@@ -1136,7 +1157,8 @@ func render_run(dt: float) -> void:
 		else:
 			tutorial_pilot.reset()
 	buddy.celebration = hud.celebration_progress() if hud.showing_task_completion() else -1.
-	buddy.projecting = not hud.robbie_message().is_empty()
+	buddy.speaking = hud.robbie_speaking()
+	buddy.projecting = not buddy.speaking and not hud.robbie_message().is_empty()
 	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial else s.facing,false,false,s.aim,0,0,0)
 	if hud.started:
 		hud.hint_time += dt

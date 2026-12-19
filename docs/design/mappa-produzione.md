@@ -8,11 +8,11 @@ Documento generato dai cataloghi e dalle funzioni di costo del gioco. Non modifi
 
 All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.
 
-Nel tutorial sulla Luna, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo la Luna non è più visitabile nella spedizione.
+Nel tutorial su Cenere, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo Cenere non è più visitabile nella spedizione.
 
-Sulla Luna e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede 50 diamanti blu.
+Su Cenere e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede 100 diamanti blu.
 
-Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Sulla Luna una scala laterale è già montata.
+Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Su Cenere una scala laterale è già montata.
 
 Parte delle vene di Ocra è sepolta sotto terreno scavabile. Nelle zone J, K e O si trovano anche nove diamanti blu liberi.
 
@@ -30,15 +30,34 @@ Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla 
 
 ### Diamanti dei blob
 
-Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in diamanti blu. Le probabilità in tabella includono anche le nascite senza premio.
+Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il pianeta determina i pesi del colore. La seguente tabella mostra la distribuzione di Ocra, incluse le nascite senza premio.
 
-| Diamante | Rarità | Valore in blu | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
+| Diamante | Rarità | Valore in blu | Peso su 100 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Diamante blu | Comune | 1 | 60 | 21,90% | 8 | 3 |
-| Diamante verde | Non comune | 2 | 30 | 10,95% | 3 | 4 |
-| Diamante rosso | Raro | 3 | 20 | 7,30% | — | — |
-| Diamante viola | Molto raro | 4 | 15 | 5,47% | — | — |
-| Diamante giallo | Rarissimo | 5 | 12 | 4,38% | — | — |
+| Diamante blu | Comune | 1 | 90 | 45,00% | 8 | 3 |
+| Diamante verde | Non comune | 2 | 10 | 5,00% | 3 | 4 |
+| Diamante rosso | Raro | 3 | 0 | 0,00% | — | — |
+| Diamante viola | Molto raro | 4 | 0 | 0,00% | — | — |
+| Diamante giallo | Rarissimo | 5 | 0 | 0,00% | — | — |
+
+Distribuzione per pianeta quando il Blob contiene un diamante. I pianeti futuri sono parametrizzati in anticipo.
+
+| Pianeta | Blu | Verde | Rosso | Viola | Giallo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cenere | 100% | 0% | 0% | 0% | 0% |
+| Ocra | 90% | 10% | 0% | 0% | 0% |
+| Viridia | 76% | 20% | 4% | 0% | 0% |
+| Ferrum | 70% | 23% | 7% | 0% | 0% |
+| Nox | 65% | 24% | 9% | 2% | 0% |
+| Fulmen | 62% | 25% | 10% | 3% | 0% |
+| Brina | 60% | 24% | 12% | 4% | 0% |
+| Pelagia | 58% | 24% | 13% | 4% | 1% |
+| Vulcania | 56% | 25% | 13% | 5% | 1% |
+| Duna | 54% | 25% | 14% | 6% | 1% |
+| Prismara | 52% | 25% | 14% | 7% | 2% |
+| Nimbo | 50% | 25% | 15% | 8% | 2% |
+| Concordia | 48% | 25% | 16% | 8% | 3% |
+| Ombra | 46% | 25% | 17% | 9% | 3% |
 
 Ogni colore estraibile rende in media 24 diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
 

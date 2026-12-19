@@ -171,56 +171,156 @@
 		"gas_vial_capacity": 100,
 		"gem_economy": {
 			"gem_chance": 0.5,
+			"planet_weights": {
+				"Brina": [
+					60,
+					24,
+					12,
+					4,
+					0
+				],
+				"Cenere": [
+					100,
+					0,
+					0,
+					0,
+					0
+				],
+				"Concordia": [
+					48,
+					25,
+					16,
+					8,
+					3
+				],
+				"Duna": [
+					54,
+					25,
+					14,
+					6,
+					1
+				],
+				"Ferrum": [
+					70,
+					23,
+					7,
+					0,
+					0
+				],
+				"Fulmen": [
+					62,
+					25,
+					10,
+					3,
+					0
+				],
+				"Nimbo": [
+					50,
+					25,
+					15,
+					8,
+					2
+				],
+				"Nox": [
+					65,
+					24,
+					9,
+					2,
+					0
+				],
+				"Ocra": [
+					90,
+					10,
+					0,
+					0,
+					0
+				],
+				"Ombra": [
+					46,
+					25,
+					17,
+					9,
+					3
+				],
+				"Pelagia": [
+					58,
+					24,
+					13,
+					4,
+					1
+				],
+				"Prismara": [
+					52,
+					25,
+					14,
+					7,
+					2
+				],
+				"Viridia": [
+					76,
+					20,
+					4,
+					0,
+					0
+				],
+				"Vulcania": [
+					56,
+					25,
+					13,
+					5,
+					1
+				]
+			},
 			"starter": 4,
 			"tiers": [
 				{
-					"chance": 0.218978102189781,
+					"chance": 0.45,
 					"kind": "blue",
 					"name": "Diamante blu",
 					"pieces": 3,
 					"rarity": "Comune",
 					"value": 1,
 					"veins_per_100": 8,
-					"weight": 60
+					"weight": 90
 				},
 				{
-					"chance": 0.109489051094891,
+					"chance": 0.05,
 					"kind": "green",
 					"name": "Diamante verde",
 					"pieces": 4,
 					"rarity": "Non comune",
 					"value": 2,
 					"veins_per_100": 3,
-					"weight": 30
+					"weight": 10
 				},
 				{
-					"chance": 0.072992700729927,
+					"chance": 0.0,
 					"kind": "red",
 					"name": "Diamante rosso",
 					"rarity": "Raro",
 					"value": 3,
-					"weight": 20
+					"weight": 0
 				},
 				{
-					"chance": 0.0547445255474453,
+					"chance": 0.0,
 					"kind": "violet",
 					"name": "Diamante viola",
 					"rarity": "Molto raro",
 					"value": 4,
-					"weight": 15
+					"weight": 0
 				},
 				{
-					"chance": 0.0437956204379562,
+					"chance": 0.0,
 					"kind": "gold",
 					"name": "Diamante giallo",
 					"rarity": "Rarissimo",
 					"value": 5,
-					"weight": 12
+					"weight": 0
 				}
 			],
 			"trail": 2,
 			"value_per_100_per_ore": 24,
-			"weight_sum": 137
+			"weight_sum": 100
 		},
 		"goal": 50,
 		"heart_bonus": {
@@ -288,6 +388,7 @@
 				"filter": 2
 			}
 		},
+		"ocra_story_goal": 100,
 		"pressure_margin_m": 1.5,
 		"slots_max": 10,
 		"station": "Laboratorio di bordo",
@@ -337,7 +438,7 @@
 		"tutorial": {
 			"can_return_after_departure": false,
 			"next_planet": "Ocra",
-			"planet": "Luna",
+			"planet": "Cenere",
 			"required_banked_blue": 8,
 			"spends_gems": false
 		},

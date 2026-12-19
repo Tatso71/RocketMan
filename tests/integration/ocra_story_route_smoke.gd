@@ -56,23 +56,26 @@ func _initialize() -> void:
 			check(not s.world.cells.has(base+Vector2i(0,y)),"Bomb opens breccia")
 	for cell: Vector2i in Expedition.ORE:
 		s.shatter(Vector2(cell)+Vector2(.5,.5),.1)
-	check(s.loot.size()+s.blue_available==60+Expedition.LOOSE_BLUE.size(),"Enough blue diamonds in the map")
-	s.blue_available = 50
-	s.pending_gems["blue"] = 50
-	s.gem_counts["blue"] = 50
-	s.gems = 50
-	s.diamond_balance = 50
+	check(s.loot.size()+s.blue_available==60+Expedition.LOOSE_BLUE.size(),"Main galleries have the expected diamonds")
+	check(s.world.cells.values().count(Map.CYAN)*Rush.Gems.TIERS.blue.pieces+s.loot.size()+s.blue_available>=Expedition.GOAL,"Enough blue diamonds without random blob rewards")
+	s.blue_available = Expedition.GOAL
+	s.pending_gems["blue"] = Expedition.GOAL
+	s.gem_counts["blue"] = Expedition.GOAL
+	s.gems = Expedition.GOAL
+	s.diamond_balance = Expedition.GOAL
 	s.loot.clear()
 	s._lose_cargo()
-	check(s.blue_available==0 and s.loot.size()==50,"Lost blues return to the landing pad")
-	for i in 50:
+	check(s.blue_available==0 and s.loot.size()==Expedition.GOAL,"Lost blues return to the landing pad")
+	for i in Expedition.GOAL:
 		if s.loot.is_empty():
 			break
 		s.pos = s.loot.back().p
 		s.update_loot(1./60.)
-	check(s.blue_available==50 and s.loot.is_empty(),"Lost blues can be collected again")
-	s.blue_available = 50
+	check(s.blue_available==Expedition.GOAL and s.loot.is_empty(),"Lost blues can be collected again")
 	s.pos = Rush.START
+	s.blue_available = Expedition.GOAL-1
+	check(s.dock() and not s.expedition_returned,"99 blue diamonds do not recharge the ship")
+	s.blue_available = Expedition.GOAL
 	check(s.dock() and s.expedition_returned,"Returning with the quota recharges the ship")
 	print("EXPEDITION: ","FAIL" if failures else "PASS")
 	quit(1 if failures else 0)

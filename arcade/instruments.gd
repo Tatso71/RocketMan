@@ -5,12 +5,14 @@ const NAVY := Color("102541")
 const INK := Color("07172b")
 const CREAM := Color("fff3d4")
 const YELLOW := Color("ffd461")
-const COLLECTION := Rect2(945,17,316,93)
+const COLLECTION := Rect2(850,20,410,42)
 const Advice = preload("res://arcade/robbie_advice.gd")
 const Tutorial = preload("res://arcade/ocra_tutorial.gd")
 var tutorial: Tutorial
 var tutorial_projection := preload("res://arcade/tutorial_projection.gd").new()
 var comms := preload("res://arcade/robbie_comms.gd").new()
+var speech := preload("res://arcade/robbie_speech.gd").new()
+var planet_tasks := preload("res://arcade/planet_tasks.gd").new()
 const CELEBRATION_SECONDS := 1.4
 const TASK_ENTER_SECONDS := .34
 const TASK_TRANSITION_SECONDS := CELEBRATION_SECONDS+TASK_ENTER_SECONDS
@@ -146,72 +148,66 @@ func heart(p: Vector2, index: int, size := 1.) -> void:
 	stroke(outline,Color("ffad84") if quarters else Color("496177"),1.7)
 	draw_set_transform(Vector2.ZERO)
 
-func helmet(p: Vector2) -> void:
+func helmet(p: Vector2, scale := 1.) -> void:
 	var tint := s.suit_tint()
-	var shell := Color("ffad0b").lerp(Color(tint,1.),tint.a)
-	disc(p,41,CREAM)
-	disc(p,38,INK)
-	disc(p,33,Color("b94c14").lerp(shell.darkened(.42),tint.a))
-	disc(p-Vector2(0,3),31,shell)
-	stroke_arc(p-Vector2(0,1),30,3.28,5.35,22,Color("ffe579").lerp(shell.lightened(.55),tint.a),3.6)
-	box(Rect2(p+Vector2(-22,-17),Vector2(52,42)),18,Color("8e4214").lerp(shell.darkened(.53),tint.a))
-	box(Rect2(p+Vector2(-20,-16),Vector2(49,38)),17,Color("052040"))
-	box(Rect2(p+Vector2(-16,-13),Vector2(41,25)),12,Color("065178"))
-	box(Rect2(p+Vector2(-15,-11),Vector2(36,6)),3,Color("25cdf3"))
-	box(Rect2(p+Vector2(-11,-10),Vector2(15,4)),2,Color.WHITE)
-	disc(p+Vector2(17,9),3,MINT)
-	disc(p+Vector2(2,-23),10,Color("974a15"))
-	disc(p+Vector2(2,-23),8,YELLOW)
-	disc(p+Vector2(2,-23),5,Color.WHITE)
+	var shell := Color("ffba21").lerp(Color(tint,1.),tint.a)
+	draw_set_transform(p,0.,Vector2.ONE*scale)
+	box(Rect2(-25,-25,50,50),23,Color("0b192c"))
+	box(Rect2(-24,-24,48,48),22,Color("56758b"))
+	box(Rect2(-22,-22,44,44),20,Color("112b43"))
+	box(Rect2(-17,-18,34,37),15,shell.darkened(.42))
+	box(Rect2(-18,-19,35,34),15,shell)
+	stroke_arc(Vector2(-2,0),17,3.55,5.25,18,shell.lightened(.55),2.1)
+	box(Rect2(-15,-8,6,16),3,Color("b17632").lerp(shell,.4))
+	box(Rect2(-10,-13,28,25),11,Color("765018"))
+	box(Rect2(-8,-12,27,24),10,Color("03192e"))
+	box(Rect2(-6,-10,23,17),8,Color("095275"))
+	box(Rect2(-4,-9,16,5),2.5,Color("79eefd"))
+	box(Rect2(-4,-9,7,3),1.5,Color("e5ffff"))
+	disc(Vector2(13,5),2.5,Color("23def5"))
+	box(Rect2(-1,-23,14,9),4,Color("895518"))
+	disc(Vector2(6,-19),5.2,Color("ffdf70"))
+	disc(Vector2(6,-19),3.2,Color("ffffe6"))
+	draw_set_transform(Vector2.ZERO)
+
+func _health_bar(zoom := 1.) -> void:
+	var rect := Rect2(18,20,206,49 if not s.jetpack_available else 59)
+	var origin := rect.get_center()
+	var frame := Rect2(origin+(rect.position-origin)*zoom,rect.size*zoom)
+	box(frame,23.,Color("08192de8"))
+	box(frame.grow(-1),22.,Color("355674e8"))
+	box(frame.grow(-2),21.,Color("102541e8"))
+	helmet(origin+(Vector2(45,44)-origin)*zoom,zoom)
+	for i in Rush.MAX_HEARTS:
+		heart(origin+(Vector2(91+i*46,41)-origin)*zoom,i,.87*zoom)
+	if s.jetpack_available:
+		for i in Rush.FUEL_BARS:
+			var r := Rect2(77+i*24,64,21,6)
+			box(r,3,Color("2e4862"))
+			var pct := clampf(Rush.FUEL_BARS*s.fuel-i,0,1)
+			if pct > .08:
+				r.size.x *= pct
+				box(r,minf(3.,r.size.x*.4),YELLOW if s.jet_restarting else MINT)
 
 func _collection() -> void:
-	if tutorial or s.expedition_enabled:
-		_training_balance()
-		return
-	panel(COLLECTION,24)
-	title("A BORDO",Vector2(1001,33),12,MINT,0,false)
-	title("VALORE",Vector2(1001,49),12,CREAM,0,false)
-	var confirmed := s.banked_progress()
-	title(str(confirmed).pad_zeros(2),Vector2(1072,41),27 if confirmed<100 else 20)
-	title("/%d"%Rush.GOAL,Vector2(1120,43),17,MINT,0,false)
-	segment(Vector2(1148,31),Vector2(1148,54),Color("375774"),1.5)
-	for i in 3:
-		var p := Vector2(1167+i*16,43)
-		var color := YELLOW if i<s.aboard.size() else Color("8494ac")
-		disc(p,5.6,color)
-		if i<s.aboard.size():
-			sparkle(p,4.2,Color.WHITE)
-	title("%d/3"%s.aboard.size(),Vector2(1229,42),16,CREAM)
-	segment(Vector2(961,63),Vector2(1245,63),Color("375774"),1.5)
-	var x := 968.
-	for kind in s.gem_counts:
+	# A single row of physical currencies, in rarity order.
+	var x := 1260.
+	var colours := Rush.Gems.TIERS.keys()
+	colours.reverse()
+	for kind in colours:
 		var count: int = s.gem_counts[kind]
-		jewel(Vector2(x,84),11.5,1.1,kind)
-		var size := 18 if count<100 else (14 if count<1000 else 11)
-		title(str(count),Vector2(x+28,83),size,Color.WHITE if count>0 else Color("a4bfd6"))
-		x += 60.
-	if not paused and not s.ended:
-		var risk := s.risk_count()
-		panel(Rect2(945,115,316,52),18)
-		title("IN VIAGGIO",Vector2(1002,131),12,YELLOW,0,false)
-		title("Bolle  %d/%d"%[s.cargo_used(),s.levels.cargo],Vector2(1002,150),14,CREAM,0,false)
-		segment(Vector2(1060,125),Vector2(1060,157),Color("375774"),1.5)
-		title("%d diamant%s a rischio"%[risk,"e" if risk==1 else "i"],Vector2(1159,131),15,YELLOW if risk else MINT,0,false)
-		title("Valore · %d blu"%s.risk_value(),Vector2(1159,150),14,CREAM)
-		_ingredients(174.)
-
-func _training_balance() -> void:
-	panel(COLLECTION,24)
-	var carried := maxi(0,int(s.pending_gems.get("blue",0))-s.pending_spent)
-	var banked := s.blue_available-carried
-	jewel(Vector2(968,52),15.,1., "blue")
-	title("BATTERIA COSMICA",Vector2(1111,37),14,MINT,0,false)
-	if (tutorial and tutorial.battery_charged) or (s.expedition_enabled and s.expedition_returned):
-		title("Carica completa",Vector2(1102,66),22,CREAM)
-	else:
-		var goal: int = Rush.Expedition.GOAL if s.expedition_enabled else Tutorial.BLUE_GOAL
-		title("%d / %d diamanti blu"%[s.blue_available,goal],Vector2(1111,63),23,CREAM)
-		title("%d in viaggio   ·   %d a bordo"%[carried,banked],Vector2(1111,88),14,MINT,0,false)
+		var label := str(count)
+		var width := maxf(76.,font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+51.)
+		x -= width
+		var frame := Rect2(x,20,width,42)
+		box(frame,20.,Color("08192de8"))
+		box(frame.grow(-1),19.,Color("355674e8"))
+		box(frame.grow(-2),18.,Color("102541e8"))
+		jewel(Vector2(x+20.,41.),13.,1.1,kind)
+		title(label,Vector2(x+width*.5+12.,41.),19,CREAM if count>0 else Color("adc1d4"),0,false)
+		x -= 6.
+	if not tutorial and not s.expedition_enabled and not paused and not s.ended:
+		_ingredients(74.)
 
 func _ingredients(y: float) -> void:
 	for kind in Rush.INGREDIENTS:
@@ -245,14 +241,8 @@ func _blueprint() -> String:
 	return issue
 
 func _boarding_heal() -> void:
-	var rect := Rect2(24,18,204,76)
 	var pulse := pow(sin(2.*TAU*healing_progress),2.)
-	var zoom := 1.+.07*pulse
-	draw_set_transform(rect.get_center()*(1.-zoom),0.,Vector2.ONE*zoom)
-	panel(rect,34)
-	draw_set_transform(Vector2.ZERO)
-	for i in Rush.MAX_HEARTS:
-		heart(Vector2(66+i*60,54),i,1.35)
+	_health_bar(1.+.07*pulse)
 
 	# Follow the astronaut across the sill while the simulation clock is paused.
 	var origin := screen(healing_origin)
@@ -301,20 +291,7 @@ func _draw() -> void:
 		stroke_arc(pointer,9,0,TAU,24,INK,4)
 		stroke_arc(pointer,9,0,TAU,24,CREAM,2)
 		disc(pointer,2,YELLOW)
-	panel(Rect2(24,18,214,65),30)
-	helmet(Vector2(54,50))
-	for i in Rush.MAX_HEARTS:
-		heart(Vector2(117+i*42,41),i)
-	if s.jetpack_available:
-		for i in Rush.FUEL_BARS:
-			var r := Rect2(102+i*24,64,21,9)
-			box(r,3,Color("2e4862"))
-			var pct := clampf(Rush.FUEL_BARS*s.fuel-i,0,1)
-			if pct > 0.08:
-				r.size.x *= pct
-				box(r,minf(3,r.size.x*.4),YELLOW if s.jet_restarting else MINT)
-				if not s.thrust and pct<1.:
-					box(Rect2(r.end.x-2,r.position.y,2,r.size.y),1,Color.WHITE)
+	_health_bar()
 	_collection()
 	if not s.ended and not paused:
 		guidance()
@@ -329,13 +306,19 @@ func _draw() -> void:
 			_stain_meter()
 		if s.oxygen<1. or s.submerged:
 			_air_meter()
+		if not tutorial:
+			var top := task_top()
+			planet_tasks.draw(self,_planet_task_list(),s.time,top,comms)
 		var message := robbie_message()
 		if message.is_empty():
 			comms.dismiss()
-		else:
+		elif robbie_speaking():
+			comms.dismiss()
+			speech.draw(self,s,message)
+		elif tutorial:
 			var completion := celebration_progress() if showing_task_completion() else -1.
-			var entrance := task_entrance() if tutorial and advice.topic.is_empty() else -1.
-			comms.draw(self,s,message,completion,entrance,tutorial!=null)
+			var entrance := task_entrance() if (tutorial or s.expedition_enabled) and advice.topic.is_empty() else -1.
+			comms.draw(self,s,message,completion,entrance,tutorial!=null or s.expedition_enabled)
 		_tool_bar()
 		if not tutorial and not s.expedition_enabled:
 			_belt_bar()
@@ -396,16 +379,8 @@ func _draw() -> void:
 			hint(toast,YELLOW)
 		elif not s.placed.is_empty():
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
-		elif not started or hint_time<5:
-			if not s.jetpack_available:
-				hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
-			elif tutorial:
-				hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
-			else:
-				hint("X  Usa     B  Cambia     A  Jetpack     RB  Scatto" if pad else "Clic  Usa     B  Cambia     Spazio  Jetpack     Ctrl  Scatto")
-		elif hint_time < 10:
-			var objective := "Riporta alla nave %d diamanti blu"%Rush.Expedition.GOAL if s.expedition_enabled else ("Riporta alla nave %d diamanti blu"%Tutorial.BLUE_GOAL if tutorial else "Porta a bordo 3 amici e %d diamanti blu"%Rush.GOAL)
-			hint(objective,YELLOW)
+		elif tutorial and (not started or hint_time<5):
+			hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
 		elif s.has_ladder():
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
@@ -416,7 +391,7 @@ func _stain_meter() -> void:
 	var tint: Color = Rush.GAS_TINT[s.chemical]
 	# Pulse the frame and fill without changing the level or hiding the number.
 	var pulse := .5+.5*cos(s.time*TAU*1.2)
-	var frame := Rect2(20,99,216,39)
+	var frame := Rect2(20,_tool_top()+64.,216,39)
 	box(frame.grow(2.+3.*pulse),22,Color(tint,.08+.35*pulse))
 	box(frame,19,tint.lerp(Color.WHITE,pulse*.55))
 	box(frame.grow(-3),16,INK)
@@ -430,7 +405,7 @@ func _stain_meter() -> void:
 	title("%d%%"%ceili(s.stain*100),Vector2(204,118),15,tint,0,false)
 
 func _air_meter() -> void:
-	var y := 167. if s.stain>0. else 118.
+	var y := _tool_top()+84.+(46. if s.stain>0. else 0.)
 	var tint := MINT if s.oxygen>Rush.AIR_WARNING else Color("ff775d").lerp(CREAM,.5+.5*sin(s.time*8.))
 	box(Rect2(20,y-19,216,38),18,tint)
 	box(Rect2(23,y-16,210,32),15,INK)
@@ -444,8 +419,34 @@ func _air_meter() -> void:
 		box(Rect2(101,y-5,76*s.oxygen,10),minf(5.,38.*s.oxygen),tint)
 	title("%d%%"%maxi(1 if s.oxygen>0. else 0,roundi(s.oxygen*100)),Vector2(204,y),15,tint,0,false)
 
+func _expedition_task() -> Array:
+	if s.expedition_returned:
+		return ["Batteria carica!", "Possiamo decollare."]
+	if s.blue_available>=Rush.Expedition.GOAL:
+		return ["Torna alla Sfera.", "Ricarica la batteria."]
+	return ["Raccogli %d"%Rush.Expedition.GOAL,"diamanti blu."]
+
+func _planet_task_list() -> Array:
+	if s.expedition_enabled:
+		var phase := 2 if s.expedition_returned else (1 if s.blue_available>=Rush.Expedition.GOAL else 0)
+		var short := "Batteria carica" if phase==2 else ("Torna alla nave" if phase==1 else "Blu  %d / %d"%[s.blue_available,Rush.Expedition.GOAL])
+		return [{"id":"battery","phase":phase,"short":short,"lines":_expedition_task()}]
+	return [
+		{"id":"diamonds","phase":int(s.banked_progress()>=Rush.GOAL),"short":"Valore  %d / %d"%[s.banked_progress(),Rush.GOAL],
+			"lines":["Deposita diamanti.","%d / %d blu a bordo"%[s.banked_progress(),Rush.GOAL]]},
+		{"id":"animals","phase":int(s.aboard.size()>=s.friends.size()),"short":"Creature  %d / %d"%[s.aboard.size(),s.friends.size()],
+			"lines":["Consegna le creature.","%d / %d a bordo"%[s.aboard.size(),s.friends.size()]]}]
+
+func task_at(point: Vector2) -> String:
+	return "" if tutorial or paused or in_transit or s.ended else planet_tasks.at(point)
+
+func toggle_task(id: String) -> void:
+	planet_tasks.toggle(id,s.time)
+	queue_redraw()
+
 func update_task_feedback(dt: float) -> void:
 	if not tutorial:
+		planet_tasks.update(_planet_task_list(),s.time)
 		return
 	var current := tutorial.lesson(s)
 	if last_lesson>=0 and current>last_lesson and not task_message.is_empty():
@@ -470,18 +471,21 @@ func task_entrance() -> float:
 func showing_task_completion() -> bool:
 	return celebration_progress()>=0. and not completed_task.is_empty() and advice.topic.is_empty()
 
+func robbie_speaking() -> bool:
+	return not advice.topic.is_empty() and not robbie_message().is_empty()
+
 func robbie_message() -> Array:
 	if not s or in_transit or paused or s.ended:
 		return []
 	if not advice.topic.is_empty():
 		return advice.lines(s,pad)
-	if s.expedition_enabled and s.time<12.:
-		return ["Ocra ci aspetta. Servono %d diamanti blu."%Rush.Expedition.GOAL,
-			"Usa raggio, granate e scale. Torna alla nave per ricaricare."]
-	if not tutorial:
-		return []
 	if showing_task_completion():
 		return completed_task
+	if not tutorial:
+		for task: Dictionary in _planet_task_list():
+			if planet_tasks.expanded(task.id,s.time):
+				return task.lines
+		return []
 	var health := tutorial.health_instructions(s,pad)
 	return tutorial.instructions(s,pad) if health.is_empty() else health
 
@@ -508,8 +512,23 @@ func _wash_feedback() -> void:
 		segment(tag+Vector2(-30,8),tag+Vector2(50,8),Color("365673"),4)
 		segment(tag+Vector2(-30,8),tag+Vector2(-30+80*progress,8),MINT,4)
 
+func _tool_top() -> float:
+	return 86. if s.jetpack_available else 76.
+
+func task_top() -> float:
+	var y := _tool_top()+62.
+	if s.stain>0.:
+		y += 46.
+	if s.oxygen<1. or s.submerged:
+		y += 46.
+	return y
+
 func tool_rect(mode: int) -> Rect2:
-	return Rect2(24+mode*47,549,44,60)
+	return Rect2(18+mode*51,_tool_top(),46,49)
+
+func ladder_rect() -> Rect2:
+	var count := 2 if tutorial or s.expedition_enabled else Rush.MODES.size()
+	return tool_rect(count)
 
 func tool_at(point: Vector2) -> int:
 	for mode in (2 if tutorial or s.expedition_enabled else Rush.MODES.size()):
@@ -570,47 +589,46 @@ func _belt_bar() -> void:
 			segment(tag+Vector2(-65,10),tag+Vector2(-65+130*progress,10),tint,2.)
 
 func _tool_bar() -> void:
-	panel(Rect2(14,510,205 if tutorial or s.expedition_enabled else 302,110),22)
-	var name_text: String = "Cubo azzurro" if building else Rush.MODES[s.mode]
-	title(name_text,Vector2(103,529),17,MINT,0,false)
-	title("B  Cambia",Vector2(174 if tutorial or s.expedition_enabled else 257,529),14,CREAM,0,false)
 	for mode in (2 if tutorial or s.expedition_enabled else Rush.MODES.size()):
 		var r := tool_rect(mode)
 		var p := r.get_center()
 		var active := mode==s.mode and not building
 		var empty: bool = Rush.is_gas_bomb(mode) and not s.gas_ammo[mode-Rush.GAS+1]
 		var wet := s.swimming and mode in [Rush.RAY,Rush.SUCTION]
-		var tint := YELLOW if active else Color("476183")
-		box(r,12,tint)
-		box(r.grow(-2),10,Color("224d65") if active else INK)
+		var tint := Color("ffd461") if active else Color("355674")
+		box(r,10,Color("08192de8"))
+		box(r.grow(-1),9,tint)
+		box(r.grow(-2.5),8,Color("254b62") if active else Color("102541e8"))
 		var icon := cube_icon if building and mode==Rush.RAY else mode_icons[mode]
-		draw_texture_rect(icon,Rect2(p-Vector2(19,23),Vector2(38,38)),false,Color(1.,1.,1.,.4 if empty or wet else 1.))
+		var has_ammo := mode in [Rush.NORMAL,Rush.OVERLOAD] or Rush.is_gas_bomb(mode)
+		var icon_size := 32. if has_ammo else 36.
+		var icon_center := p-Vector2(0,5 if has_ammo else 0)
+		draw_texture_rect(icon,Rect2(icon_center-Vector2.ONE*icon_size*.5,Vector2.ONE*icon_size),false,Color(1.,1.,1.,.4 if empty or wet else 1.))
 		if not pad:
-			box(Rect2(r.position-Vector2(1,2),Vector2(17,18)),5,tint if active else CREAM)
-			title(str(mode+1),r.position+Vector2(7,6),13,INK,0,false)
-		var text := ""
+			box(Rect2(r.position+Vector2(1,1),Vector2(15,16)),4,tint if active else CREAM)
+			title(str(mode+1),r.position+Vector2(8,9),12,INK,0,false)
+		var count := ""
 		if mode in [Rush.NORMAL,Rush.OVERLOAD]:
-			text = "×%d"%s.bombs
+			count = "×%d"%s.bombs
 			if s.bombs+s.active_bombs()<s.MAGAZINE:
-				stroke_arc(p-Vector2(0,4),19,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),30,MINT,2)
+				stroke_arc(icon_center,17,-PI/2,-PI/2+TAU*s.recharge/s.refill_seconds(),25,MINT,1.7)
 		elif Rush.is_gas_bomb(mode):
-			text = "×%d"%s.gas_ammo[mode-Rush.GAS+1]
+			count = "×%d"%s.gas_ammo[mode-Rush.GAS+1]
 		elif wet:
-			text = "—"
-		elif mode==Rush.RAY:
-			text = "Cubo" if building else "Raggio"
-			if s.boost_wait>0.:
-				stroke_arc(p-Vector2(0,4),19,-PI/2,-PI/2+TAU*(1-s.boost_wait/.95),30,MINT,2)
-		else:
-			text = "Aspira"
-			if active and (s.intake.collecting or s.intake.sealed):
-				text = "%d%%"%s.intake.fill
-		title(text,p+Vector2(0,20),15 if mode in [Rush.NORMAL,Rush.OVERLOAD] or Rush.is_gas_bomb(mode) else 12,Color("a7b9cc") if empty else CREAM,0,false)
+			count = "—"
+		elif mode==Rush.RAY and s.boost_wait>0.:
+			stroke_arc(p,18,-PI/2,-PI/2+TAU*(1-s.boost_wait/.95),25,MINT,1.7)
+		elif mode==Rush.SUCTION and active and (s.intake.collecting or s.intake.sealed):
+			count = "%d%%"%s.intake.fill
+		if not count.is_empty():
+			title(count,p+Vector2(0,15),13,Color("a7b9cc") if empty else CREAM,0,false)
 	if not s.swimming:
-		panel(Rect2(322,640,52,52),23)
-		draw_texture_rect(ladder_icon,Rect2(329,646,38,38),false)
-		box(Rect2(354,678,23,22),6,CREAM)
-		title("Y" if pad else "L",Vector2(365,688),15,NAVY,0,false)
+		var r := ladder_rect()
+		box(r,10,Color("355674e8"))
+		box(r.grow(-1.5),8,Color("102541e8"))
+		draw_texture_rect(ladder_icon,Rect2(r.get_center()-Vector2(17,17),Vector2(34,34)),false)
+		box(Rect2(r.position+Vector2(1,1),Vector2(15,16)),4,CREAM)
+		title("Y" if pad else "L",r.position+Vector2(8,9),12,INK,0,false)
 
 func hint(text: String, color := CREAM) -> void:
 	var w := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+46

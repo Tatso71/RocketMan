@@ -105,6 +105,10 @@ Il Biosonar indica solo animali già incontrati. **Predisposizione per il menu f
 
 ## Segnali in gioco
 
+Robbie mostra i suggerimenti e i commenti in un fumetto bianco rettangolare con angoli leggermente arrotondati, collegato alla testa. Durante il dialogo una piccola bocca animata appare sul suo schermo. I task e la loro celebrazione usano il pannello olografico compatto, con il ritratto di Robbie e il testo essenziale. Su Ocra il contatore dei diamanti nel portafoglio indica la raccolta corrente. Su Cenere il pannello rimane aperto. Sugli altri pianeti ogni task si richiude dopo cinque secondi in una linguetta con il progresso, cliccabile per riaprire o richiudere. Più task si impilano verticalmente sotto le armi. Il casco, i cuori e gli strumenti sono in alto a sinistra. Il portafoglio in alto a destra mostra le quantità fisiche dei cinque colori.
+
+La tuta contaminata emette piccoli sbuffi di fumo del colore della sostanza. Robbie alterna battute sulla tuta quando il pilota rimane sporco, con almeno 50 secondi tra una battuta e l’altra. Gli avvisi urgenti hanno priorità.
+
 Robbie annuncia ogni nuova voce una volta. Si prende gioco dell’astronauta anche in pericolo. Al 30% di aria chiede «Mi han detto che per voi umani respirare è abbastanza importante. Che ne dici di riemergere?». La battuta cambia a ogni immersione critica. A zero passa all’allarme diretto.
 
 Il lanciabombe resta color metallo per la bomba normale, riconoscibile dalla miccia. Con una bomba verde o viola la fascia si illumina di verde o fucsia. La scorta di ciascun tipo è sotto la sua icona.

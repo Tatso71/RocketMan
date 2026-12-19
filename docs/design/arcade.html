@@ -111,7 +111,7 @@
   <section id="blob">
     <span class="kicker">Fauna ostile</span>
     <h2>I blob e i loro attacchi</h2>
-    <p>Il Ladro visita le gallerie. Gli altri blob escono dalle tane. Anche quelli già in giro hanno la stessa probabilità del <strong><span data-field="chance"></span>%</strong> di portare una gemma. Qualsiasi specie può custodire tutti e cinque i colori. Guarda il nucleo per conoscere il <a href="#gemme">valore del premio</a>. Il vortice indica un nucleo vuoto.</p>
+    <p>Il Ladro visita le gallerie. Gli altri blob escono dalle tane. Anche quelli già in giro hanno la stessa probabilità del <strong><span data-field="chance"></span>%</strong> di portare una gemma. I colori disponibili dipendono dal pianeta. Guarda il nucleo per conoscere il <a href="#gemme">valore del premio</a>. Il vortice indica un nucleo vuoto.</p>
     <div class="scroll panel" tabindex="0" aria-label="Confronto dei tipi di blob">
       <table class="blobs">
         <thead><tr><th>Blob</th><th>Prima dell’attacco</th><th>Attacco</th></tr></thead>
@@ -181,7 +181,8 @@
     <span class="kicker">Economia della spedizione</span>
     <h2>Diamanti e valori per colore</h2>
     <p>Premi <kbd>Esc</kbd> per controllare i valori. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i diamanti blu che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
-    <p>Alla nascita, ogni famiglia ha il <strong><span data-field="chance"></span>%</strong> di probabilità di portare una gemma. Il gioco estrae il colore con un peso inversamente proporzionale al valore. Un blu è cinque volte più probabile di un verde. A ogni divisione del Corallo un solo figlio eredita il premio.</p>
+    <p>Alla nascita, ogni famiglia ha il <strong><span data-field="chance"></span>%</strong> di probabilità di portare una gemma. Il pianeta determina la distribuzione dei colori. Seleziona un pianeta per vedere le probabilità. Su Ocra escono solo blu e verdi. A ogni divisione del Corallo un solo figlio eredita il premio.</p>
+    <label>Pianeta <select id="gem-planet"></select></label>
     <div class="scroll panel" tabindex="0" aria-label="Probabilità delle gemme">
       <table class="rates">
         <thead><tr><th>Gemma</th><th>Rarità</th><th>Valore</th><th>Peso</th><th>Se il nucleo è pieno</th><th>Su tutte le nascite</th></tr></thead>

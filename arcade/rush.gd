@@ -562,7 +562,7 @@ func _spawn_blob(kind: String,p: Vector2,source: Blobs.Fissure,register_fissure:
 	var e := {"kind":kind,"p":p,"home":source.home if source else p,"dir":-1.0,"v":Vector2.ZERO,"phase":rng.randf_range(0,TAU),
 		"wait":.2,"charge":0.,"index":slot,"family":slot,
 		"splits":depth,"generation":0,"grace":0.,
-		"fissure":source,"gem":Gems.roll(_gem_rng)}
+		"fissure":source,"gem":Gems.roll(_gem_rng,"Cenere" if practice_enabled else world.planet)}
 	enemies.append(e)
 	if kind=="thief":
 		e.blink_offset = Vector2.ZERO

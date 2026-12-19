@@ -1,6 +1,6 @@
 extends RefCounted
 ## The story route on Ocra. Coordinates use metres with Y pointing upward.
-const GOAL := 50
+const GOAL := 100
 const ROOMS := [
 	Rect2i(-35,-4,34,3), Rect2i(-22,-10,36,3),
 	Rect2i(12,-16,23,3), Rect2i(-33,-23,66,3)

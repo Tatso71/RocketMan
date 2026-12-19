@@ -44,6 +44,10 @@ var bubbles: Array[Node3D] = []
 var swimming := false
 var climbing := false
 var projecting := false
+var speaking := false
+var mouth: Node3D
+const MOUTH_SHAPES := [Vector2(1.,.22),Vector2(.92,.9),Vector2(.62,1.15),Vector2(1.05,.48),
+	Vector2(.85,.96),Vector2(1.,.22),Vector2(.74,1.1),Vector2(1.04,.5)]
 var celebration := -1.
 var _eye_aperture := .46
 var _suit: Array[ShaderMaterial] = []
@@ -115,6 +119,15 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 			var blink := clampf((1.-cos(t*1.93+1.))*180.,.09,1.)
 			_eye_aperture = lerpf(_eye_aperture,1. if projecting else .46,.28)
 			head.scale.y = _eye_aperture if projecting else _eye_aperture*blink
+			if mouth:
+				mouth.visible = speaking and not projecting
+				head.position.y = lerpf(head.position.y,.045 if mouth.visible else 0.,.32)
+				if mouth.visible:
+					var syllable := posmod(floori(t*9.),8)
+					var shape: Vector2 = MOUTH_SHAPES[syllable]
+					mouth.scale = mouth.scale.lerp(Vector3(shape.x,shape.y,1.),.55)
+				else:
+					mouth.scale = Vector3(1.,.22,1.)
 			wings[0].rotation.z = sin(t*21.)*.28
 			wings[1].rotation.z = -sin(t*21.)*.28
 

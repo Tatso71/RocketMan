@@ -41,9 +41,9 @@ func build() -> void:
 	# as production orders in the classic campaign.
 	data.arcade = {
 		"currency":"blue_diamond", "icon":Icons.path("blue_diamond").trim_prefix("res://"),
-		"tutorial":{"planet":"Luna","required_banked_blue":OcraTutorial.BLUE_GOAL,
+		"tutorial":{"planet":"Cenere","required_banked_blue":OcraTutorial.BLUE_GOAL,
 			"spends_gems":false,"next_planet":"Ocra","can_return_after_departure":false},
-		"goal":Rush.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
+		"goal":Rush.GOAL, "ocra_story_goal":Rush.Expedition.GOAL, "study_cost":Rush.STUDY_COST, "upgrade_prices":Rush.COSTS,
 		"station":"Laboratorio di bordo", "tools":{}, "gem_economy":Rush.Gems.catalogue(),
 		"ingredients":{"action_only":true,"bank_at_hatch":true,"items":Rush.INGREDIENTS,
 			"overload":{"icon":Icons.path(Rush.MODE_ICONS[Rush.OVERLOAD]).trim_prefix("res://"),
@@ -271,9 +271,9 @@ func markdown() -> String:
 	var section: Array[String] = [
 		"## Spedizioni arcade", "",
 		"All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige ai lati della scala formano una base di atterraggio indistruttibile. Premi ↓ per scendere dalla scala o esplora la superficie.", "",
-		"Nel tutorial sulla Luna, Robbie guida la raccolta di %d diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo la Luna non è più visitabile nella spedizione." % arcade.tutorial.required_banked_blue, "",
-		"Sulla Luna e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede %d diamanti blu." % preload("res://arcade/ocra_expedition.gd").GOAL, "",
-		"Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Sulla Luna una scala laterale è già montata.", "",
+		"Nel tutorial su Cenere, Robbie guida la raccolta di %d diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo Cenere non è più visitabile nella spedizione." % arcade.tutorial.required_banked_blue, "",
+		"Su Cenere e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede %d diamanti blu." % preload("res://arcade/ocra_expedition.gd").GOAL, "",
+		"Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Su Cenere una scala laterale è già montata.", "",
 		"Parte delle vene di Ocra è sepolta sotto terreno scavabile. Nelle zone J, K e O si trovano anche nove diamanti blu liberi.", "",
 		"Ogni mappa di spedizione libera nasconde tre animali. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile in pausa. Se Luccivola fugge, segui la scia luminosa.", "",
 		"Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i %d diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente." % arcade.goal, "",
@@ -282,12 +282,17 @@ func markdown() -> String:
 		"Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, separati dal saldo e dalle bolle. Alla morte si perdono quelli in viaggio. Le ricette che li consumano restano da definire.", "",
 		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Sovraccarico** (6, caricatore condiviso con le bombe normali). Lancia durante la scarica. All’atterraggio ogni fungo colpito entro il raggio e senza ostacoli produce <img src=\"../../%s\" width=\"24\" alt=\"\"> **%d %s**." % [arcade.ingredients.overload.icon,arcade.ingredients.overload.output_icon,arcade.ingredients.overload.count,arcade.ingredients.items[arcade.ingredients.overload.output].to_lower()], "",
 		"### Diamanti dei blob", "",
-		"Ogni famiglia di blob ha il %d%% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il peso è inversamente proporzionale al valore in diamanti blu. Le probabilità in tabella includono anche le nascite senza premio." % roundi(arcade.gem_economy.gem_chance*100.), "",
+		"Ogni famiglia di blob ha il %d%% di probabilità di portare una gemma, anche alla rinascita. Il colore del premio è indipendente dalla specie. Il pianeta determina i pesi del colore. La seguente tabella mostra la distribuzione di Ocra, incluse le nascite senza premio." % roundi(arcade.gem_economy.gem_chance*100.), "",
 		"| Diamante | Rarità | Valore in blu | Peso su %d | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |" % arcade.gem_economy.weight_sum,
 		"| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
 	for gem: Dictionary in arcade.gem_economy.tiers:
 		section.append("| %s | %s | %d | %d | %s%% | %s | %s |" % [gem.name,gem.rarity,gem.value,gem.weight,
 			("%.2f"%(gem.chance*100.)).replace(".",","),gem.get("veins_per_100","—"),gem.get("pieces","—")])
+	section.append_array(["", "Distribuzione per pianeta quando il Blob contiene un diamante. I pianeti futuri sono parametrizzati in anticipo.", "",
+		"| Pianeta | Blu | Verde | Rosso | Viola | Giallo |", "| --- | ---: | ---: | ---: | ---: | ---: |"])
+	for planet in arcade.gem_economy.planet_weights:
+		var weights: Array = arcade.gem_economy.planet_weights[planet]
+		section.append("| %s | %d%% | %d%% | %d%% | %d%% | %d%% |" % ([planet]+weights))
 	section.append_array(["",
 		"Ogni colore estraibile rende in media %d diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono %d nella prima galleria e %d per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme)." % [arcade.gem_economy.value_per_100_per_ore,arcade.gem_economy.starter,arcade.gem_economy.trail], "",
 		"Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",

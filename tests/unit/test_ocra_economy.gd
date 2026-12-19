@@ -4,42 +4,53 @@ const Rush = preload("res://arcade/rush.gd")
 const Grid = Rush.Burrow
 const STEP := 1./60.
 
-func test_each_species_uses_the_same_inverse_rarity_draw() -> void:
+func test_each_species_uses_the_same_planet_rarity_draw() -> void:
 	var s := Rush.new("Viridia",71)
-	var expected := {"blue":60,"green":30,"red":20,"violet":15,"gold":12}
-	assert_dict(Rush.Gems.weights).is_equal(expected)
-	assert_int(Rush.Gems.total_weight).is_equal(137)
-	var counts := {}
+	var weights: Array = Rush.Gems.PLANET_WEIGHTS.Viridia
+	var colours := Rush.Gems.TIERS.keys()
 	var first := []
 	for kind in Rush.Blobs.NAMES:
 		var source: Rush.Blobs.Fissure = s.blobs.fissures[0]
 		var sequence := []
 		s._gem_rng.seed = 735
 		for i in 200:
-			var e := s.spawn_blob(kind,source.origin,source)
-			sequence.append(e.gem)
+			sequence.append(s.spawn_blob(kind,source.origin,source).gem)
 			s.enemies.pop_back()
 		if first.is_empty():
 			first = sequence
 		assert_array(sequence).is_equal(first)
 		assert_bool(sequence.has("")).is_true()
-		for colour in expected:
-			assert_bool(sequence.has(colour)).is_true()
-	# Measure the real spawn path, including empty cores, with one continuous RNG.
+		for i in colours.size():
+			assert_bool(sequence.has(colours[i])).is_equal(weights[i]>0)
+	var counts := {}
 	var holes := s.blobs.fissures
-	for i in 100000:
+	for i in 20000:
 		var hole := holes[i%holes.size()]
 		var e := s.spawn_blob(hole.kind,hole.origin,hole)
 		counts[e.gem] = counts.get(e.gem,0)+1
 		s.enemies.pop_back()
-	assert_int(counts[""]).is_between(49200,50800)
-	counts.erase("")
-	for kind in expected:
-		assert_float(counts[kind]/100000.).is_equal_approx(.5*expected[kind]/137.,.005)
-		assert_int(expected[kind]*Rush.Gems.TIERS[kind].value).is_equal(60)
-	var revenue := Rush.Gems.value(counts)/100000.
-	print("100000 births, gems ",counts," blue diamond equivalents per family ",revenue)
-	assert_float(revenue).is_equal_approx(150./137.,.025)
+	assert_float(counts[""]/20000.).is_equal_approx(.5,.015)
+	for i in colours.size():
+		assert_float(counts.get(colours[i],0)/20000.).is_equal_approx(.5*weights[i]/100.,.012)
+
+func test_every_planet_has_a_valid_gem_distribution() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 428
+	var atlas = preload("res://arcade/story/stellar_atlas.gd")
+	var colours := Rush.Gems.TIERS.keys()
+	for planet in atlas.PLANETS:
+		var weights: Array = Rush.Gems.PLANET_WEIGHTS[planet]
+		assert_int(weights.reduce(func(a,b): return a+b,0)).is_equal(100)
+		var counts := {}
+		for i in 10000:
+			var kind := Rush.Gems.roll(rng,planet)
+			counts[kind] = counts.get(kind,0)+1
+		for i in colours.size():
+			var observed: int = counts.get(colours[i],0)
+			if weights[i]==0:
+				assert_int(observed).is_zero()
+			else:
+				assert_float(observed/10000.).is_equal_approx(.5*weights[i]/100.,.015)
 
 func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
 	for planet in Grid.SITES:
