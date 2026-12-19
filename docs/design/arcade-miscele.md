@@ -41,12 +41,12 @@ Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedi
 
 ## Ingredienti e costi in diamanti
 
-Il [valore dei diamanti](../../arcade/gem_economy.gd) permette di confrontare le ricette. **Un diamante giallo vale due diamanti blu.** I prezzi sono espressi in diamanti blu equivalenti. Si può pagare anche con il ricavato di diamanti di altri colori.
+Il [valore dei diamanti](../../arcade/gem_economy.gd) permette di confrontare le ricette. **Un diamante verde vale due diamanti blu.** I prezzi sono espressi in diamanti blu equivalenti. Si può pagare anche con il ricavato di diamanti di altri colori.
 
 | Preparazione | Ingredienti per una bomba | Costo in diamanti equivalenti | Stato |
 | --- | --- | --- | --- |
-| Verde o viola pura | 100% del gas scelto | 2 blu oppure 1 giallo | Giocabile |
-| Ciascuna delle 24 miscele elencate sotto | 50% del primo gas e 50% del secondo | 2 blu oppure 1 giallo | Costo comune ipotetico di 2 diamanti blu |
+| Verde o viola pura | 100% del gas scelto | 2 blu oppure 1 verde | Giocabile |
+| Ciascuna delle 24 miscele elencate sotto | 50% del primo gas e 50% del secondo | 2 blu oppure 1 verde | Costo comune ipotetico di 2 diamanti blu |
 
 **Esempio di scelta su Viridia.** Con il 100% di viola, il 50% di verde e 2 diamanti blu puoi preparare una bomba viola per calmare il fungo a soffietto. Se introducessimo **Esca quieta**, potresti invece usarla per avvicinare Luccivola. Ti resterebbe il 50% di viola. In entrambi i casi, per attraversare la rete elettrica puoi aspettare la pausa tra due scariche.
 

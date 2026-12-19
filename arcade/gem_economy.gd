@@ -3,10 +3,10 @@ extends RefCounted
 ## A gem worth twice as much is half as common in a blob of any species.
 const TIERS := {
 	"blue":{"name":"Diamante blu","rarity":"Comune","value":1,"pieces":3},
-	"gold":{"name":"Diamante giallo","rarity":"Non comune","value":2,"pieces":4},
-	"violet":{"name":"Diamante viola","rarity":"Raro","value":3},
-	"red":{"name":"Diamante rosso","rarity":"Molto raro","value":4},
-	"green":{"name":"Diamante verde","rarity":"Rarissimo","value":5},
+	"green":{"name":"Diamante verde","rarity":"Non comune","value":2,"pieces":4},
+	"red":{"name":"Diamante rosso","rarity":"Raro","value":3},
+	"violet":{"name":"Diamante viola","rarity":"Molto raro","value":4},
+	"gold":{"name":"Diamante giallo","rarity":"Rarissimo","value":5},
 }
 const VALUE_PER_100 := 24 # Per mined colour, excluding loose diamonds and blobs.
 const STARTER := 4

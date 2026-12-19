@@ -185,8 +185,8 @@
 				},
 				{
 					"chance": 0.109489051094891,
-					"kind": "gold",
-					"name": "Diamante giallo",
+					"kind": "green",
+					"name": "Diamante verde",
 					"pieces": 4,
 					"rarity": "Non comune",
 					"value": 2,
@@ -195,24 +195,24 @@
 				},
 				{
 					"chance": 0.072992700729927,
-					"kind": "violet",
-					"name": "Diamante viola",
+					"kind": "red",
+					"name": "Diamante rosso",
 					"rarity": "Raro",
 					"value": 3,
 					"weight": 20
 				},
 				{
 					"chance": 0.0547445255474453,
-					"kind": "red",
-					"name": "Diamante rosso",
+					"kind": "violet",
+					"name": "Diamante viola",
 					"rarity": "Molto raro",
 					"value": 4,
 					"weight": 15
 				},
 				{
 					"chance": 0.0437956204379562,
-					"kind": "green",
-					"name": "Diamante verde",
+					"kind": "gold",
+					"name": "Diamante giallo",
 					"rarity": "Rarissimo",
 					"value": 5,
 					"weight": 12

@@ -158,14 +158,14 @@ func test_gas_and_new_crew_share_the_same_slot_until_docked() -> void:
 
 func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	var s := _run()
-	_take(s,"gold")
+	_take(s,"green")
 	_take(s,"blue")
 	s.gas_cargo.append({"color":2,"amount":100})
 	s.levels.cargo = 2
 	s.joined.mossback = 0
 	s.dock()
 	assert_bool(s.convert_gas(2)).is_true()
-	_take(s,"gold")
+	_take(s,"green")
 	_take(s,"blue")
 	assert_int(s.risk_count()).is_equal(2)
 	assert_int(s.risk_value()).is_equal(3)
@@ -180,7 +180,7 @@ func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 	assert_int(s.diamond_balance).is_equal(1)
 	assert_int(s.gems).is_equal(3)
 	assert_int(s.blue_available).is_equal(1)
-	assert_int(s.gem_counts.gold).is_equal(1)
+	assert_int(s.gem_counts.green).is_equal(1)
 	assert_int(s.gem_counts.blue).is_equal(1)
 	assert_bool(s.joined.has("mossback") and not s.joined.has("luccivola")).is_true()
 	assert_int(s.lost_crystals).is_equal(2)
@@ -304,7 +304,7 @@ func test_gas_and_diamonds_only_become_secure_at_dock() -> void:
 	s.diamond_balance = 48
 	s.aboard = {"luccivola":true,"mossback":true,"echofin":true}
 	s.joined = s.aboard.duplicate()
-	_take(s,"gold")
+	_take(s,"green")
 	_frame(s)
 	assert_int(s.banked_progress()).is_equal(48)
 	assert_bool(s.won).is_false()

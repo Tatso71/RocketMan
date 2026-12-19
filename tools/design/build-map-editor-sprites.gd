@@ -1,16 +1,19 @@
 extends SceneTree
-## Capture the real arcade Blob meshes for the detailed level editor.
+## Capture the actual gameplay models for the shared map-editor visual catalogue.
+const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const Blob = preload("res://arcade/cast/blob.gd")
-const SPECIES := ["red","green","violet","coral","egg","electric"]
-const TILE := 192
-const OUTPUT := "res://arcade/editor/blob_sprites.res"
+const Hazard = preload("res://arcade/hazard.gd")
+const HazardModel = preload("res://arcade/cast/hazard_model.gd")
+const Network = preload("res://arcade/electric_fungi.gd")
+const FungiModel = preload("res://arcade/cast/electric_fungi.gd")
+const Sculpt = preload("res://arcade/cast/sculpt.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
 	var view := SubViewport.new()
-	view.size = Vector2i(TILE,TILE)
+	view.size = Vector2i.ONE*Visuals.TILE
 	view.transparent_bg = true
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_4X
@@ -18,24 +21,61 @@ func run() -> void:
 	root.add_child(view)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 1.55
-	camera.position.z = 4.
 	view.add_child(camera)
-	var blob := Blob.new()
-	view.add_child(blob)
-	var sheet := Image.create_empty(TILE*SPECIES.size(),TILE,false,Image.FORMAT_RGBA8)
-	for i in SPECIES.size():
-		var kind: String = SPECIES[i]
-		blob.pose(.24,{"kind":kind,"p":Vector2.ZERO,"v":Vector2.ZERO,"generation":0,
-			"phase":.1,"gem":"","charge":0.,"grace":0.,"splits":1 if kind=="coral" else 0})
+	var ids := Visuals.model_ids()
+	var sheet := Image.create_empty(Visuals.TILE*ids.size(),Visuals.TILE,false,Image.FORMAT_RGBA8)
+	for i in ids.size():
+		var id := ids[i]
+		print("Capture ",id)
+		var model := _make_model(id,view,camera)
 		await process_frame
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw(false)
 		var frame := view.get_texture().get_image()
 		frame.convert(Image.FORMAT_RGBA8)
-		sheet.blit_rect(frame,Rect2i(Vector2i.ZERO,view.size),Vector2i(i*TILE,0))
+		if frame.get_used_rect().size==Vector2i.ZERO:
+			push_error("Sprite renderizzato vuoto: "+id)
+			quit(1)
+			return
+		sheet.blit_rect(frame,Rect2i(Vector2i.ZERO,view.size),Vector2i(i*Visuals.TILE,0))
+		model.queue_free()
+		await process_frame
 	var texture := ImageTexture.create_from_image(sheet)
-	var result := ResourceSaver.save(texture,OUTPUT,ResourceSaver.FLAG_COMPRESS)
-	print("Editor Blob sprite atlas: ",error_string(result))
+	texture.set_meta("model_ids",ids)
+	var result := ResourceSaver.save(texture,Visuals.MODEL_ATLAS,ResourceSaver.FLAG_COMPRESS)
+	print("Editor model sprite atlas: ",error_string(result)," · ",ids.size()," models")
 	view.queue_free()
 	await process_frame
 	quit(int(result!=OK))
+
+func _make_model(id: String, view: SubViewport, camera: Camera3D) -> Node3D:
+	camera.size = 1.65
+	camera.position = Vector3(0,0,6.)
+	if id.begins_with("enemy:"):
+		var kind := id.trim_prefix("enemy:")
+		var blob := Blob.new()
+		view.add_child(blob)
+		blob.pose(.24,{"kind":kind,"p":Vector2.ZERO,"v":Vector2.ZERO,"generation":0,
+			"phase":.1,"gem":"","charge":0.,"grace":0.,"arrival":0.,"splits":1 if kind=="coral" else 0})
+		return blob
+	if id==Visuals.ELECTRIC_FUNGUS:
+		var fungi := FungiModel.new()
+		view.add_child(fungi)
+		var field := Network.new([Vector2.ZERO])
+		field.exposed[0] = true
+		fungi.setup(field)
+		camera.size = 2.2
+		camera.position.y = -.25
+		return fungi
+	var hazard := Hazard.new(id.trim_prefix("hazard:"),Vector2.ZERO)
+	hazard.phase = Hazard.Phase.ACTIVE
+	hazard.age = .35
+	hazard.floor_depth = 1.6
+	hazard.stream_bottom = 1.6
+	var model := HazardModel.new()
+	view.add_child(model)
+	model.setup(hazard,Sculpt.new())
+	camera.position.y = .45
+	if hazard.kind==Hazard.LAVA:
+		camera.size = 3.2
+		camera.position.y = -.65
+	return model

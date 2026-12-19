@@ -1,5 +1,12 @@
 # Mappe arcade personalizzate
 
-L’editor delle mappe salva qui le modifiche locali ai livelli deterministici di Cenere, Ocra, Ferrum, Viridia e Nox. Il JSON contiene la versione del formato, l’identificatore della mappa, le celle del terreno modificate e, se cambiano, le scale aggiunte, i diamanti sciolti (blu e altri colori), i nemici con la scelta di rigenerazione e la posizione del cuore.
+Questa directory contiene le mappe ufficiali pubblicate dall’editor dei livelli di Cenere, Ocra, Ferrum, Viridia e Nox. Il JSON contiene le modifiche alla mappa deterministica, comprese scale, diamanti, nemici, fenditure, pericoli e cuore. Le nuove spedizioni applicano i dati prima di creare geometria e oggetti di gioco.
 
-Le nuove spedizioni arcade applicano questi dati prima di creare la geometria e gli oggetti di gioco. Il salvataggio esplicito dall’editor integra le modifiche nel progetto locale. Il launcher conserva le bozze non salvate durante la sessione.
+- **Salva** conserva la bozza in `user://map-drafts` anche dopo il riavvio.
+- **Prova** avvia le modifiche correnti in una spedizione temporanea.
+- **Push al gioco** pubblica la bozza qui, pronta per le nuove spedizioni.
+- **Pull dal gioco** recupera la versione ufficiale e sostituisce la bozza, previa conferma se diversa.
+
+I diamanti si posano liberamente oppure al centro della cella tenendo Shift o attivando SNAP. Le fenditure sono elementi indipendenti dai Blob posati. I pericoli utilizzano le stesse geometrie e connessioni del gioco. Le celle essenziali di Cenere restano protette.
+
+Il pannello Grafica usa il catalogo di icone condiviso e gli sprite dei modelli 3D. Per rigenerare questi ultimi, eseguire `sh tools/godot.sh -s res://tools/design/build-map-editor-sprites.gd` con un renderer grafico attivo.

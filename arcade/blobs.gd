@@ -94,6 +94,31 @@ static func half_size(e: Dictionary) -> Vector2:
 		return e.birth.half
 	return HALF[e.kind]*SIZES[e.generation]
 
+# The map editor treats a click as an approximate spawn point. Keep the
+# resulting body inside its selected cell and clear of neighbouring rock.
+static func placement(world: Burrow, point: Vector2, kind: String) -> Vector2:
+	if world.solid(point):
+		return Vector2.INF
+	var cell := Vector2i(point.floor())
+	var half: Vector2 = HALF[kind]
+	var preferred := point
+	if kind!="violet":
+		preferred.x = clampf(point.x,cell.x+half.x,cell.x+1.-half.x)
+		if world.cells.has(cell+Vector2i(0,-1)):
+			preferred.y = cell.y+half.y
+	if not world.blocked(preferred,half):
+		return preferred
+	var nearest := INF
+	var result := Vector2.INF
+	for x in [preferred.x,cell.x+.5,cell.x+half.x,cell.x+1.-half.x]:
+		for y in [preferred.y,cell.y+.5,cell.y+half.y,cell.y+1.-half.y]:
+			var candidate := Vector2(x,y)
+			var distance := candidate.distance_squared_to(preferred)
+			if distance<nearest and not world.blocked(candidate,half):
+				nearest = distance
+				result = candidate
+	return result
+
 # Each branch gets a contiguous slice of the family's mesh slots.
 # A split only activates the second half. No new nodes during combat.
 func reserve(depth: int) -> int:

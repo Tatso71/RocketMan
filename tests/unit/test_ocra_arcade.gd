@@ -167,7 +167,7 @@ func test_initial_blob_cores_predict_their_single_drop_even_after_returning_to_t
 	var run := Rush.new("Ocra",713)
 	run.loot.clear()
 	run.shatter(Vector2(3.5,-3.5),1.2)
-	assert_bool(run.loot.any(func(g): return g.kind not in ["blue","gold"])).is_false()
+	assert_bool(run.loot.any(func(g): return g.kind not in ["blue","green"])).is_false()
 	run.loot.clear()
 	var cores := run.enemies.map(func(e): return e.gem)
 	assert_bool(cores.has("") and cores.any(func(g): return not g.is_empty())).is_true()
@@ -207,9 +207,9 @@ func test_rare_gems_use_the_magnet_and_are_credited_only_on_pickup() -> void:
 	run.pos.x = .18
 	advance(run,60)
 	assert_array(run.loot).is_empty()
-	assert_int(run.gems).is_equal(4)
+	assert_int(run.gems).is_equal(3)
 	assert_int(run.gem_counts.red).is_equal(1)
-	assert_int(run.diamond_balance).is_equal(4)
+	assert_int(run.diamond_balance).is_equal(3)
 
 func test_colour_totals_count_each_pickup_once_and_ignore_spending() -> void:
 	var run := Rush.new()
@@ -230,9 +230,9 @@ func test_colour_totals_count_each_pickup_once_and_ignore_spending() -> void:
 	run.update_loot(STEP)
 	collected.gold = 1
 	assert_dict(run.gem_counts).is_equal(collected)
-	assert_int(run.gems).is_equal(18)
+	assert_int(run.gems).is_equal(17)
 	assert_bool(run.upgrade("magnet")).is_true()
-	assert_int(run.diamond_balance).is_equal(13)
+	assert_int(run.diamond_balance).is_equal(12)
 	assert_dict(run.gem_counts).is_equal(collected)
 
 func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
@@ -1250,7 +1250,7 @@ func test_magnet_draws_in_a_hovering_gem_before_awarding_it_once() -> void:
 	var run := in_gallery()
 	run.enemies.clear()
 	run.loot.clear()
-	run.drop(Vector2(1.5,-3.3),1,"gold")
+	run.drop(Vector2(1.5,-3.3),1,"green")
 	advance(run,120)
 	var start: Vector2 = run.loot[0].p
 	run.pos.x = .18
@@ -1300,7 +1300,7 @@ func test_diamonds_fly_apart_and_hover_until_the_player_approaches() -> void:
 		assert_vector(gem.v).is_equal(Vector2.ZERO)
 		assert_bool(run.world.solid(gem.p)).is_false()
 	var x: float = run.loot[0].p.x
-	var half := Rush.GEM_HALF.y*(1.2 if run.loot[0].kind=="gold" else 1.)
+	var half := Rush.GEM_HALF.y*(1.2 if run.loot[0].kind=="green" else 1.)
 	for tick in 120:
 		advance(run,1)
 		var bottom: float = run.loot[0].p.y+4.-half
@@ -1312,7 +1312,7 @@ func test_diamonds_fly_apart_and_hover_until_the_player_approaches() -> void:
 	advance(run,60,Vector2.RIGHT)
 	assert_int(run.gems).is_equal(11)
 	assert_int(run.gem_counts.blue).is_equal(3)
-	assert_int(run.gem_counts.gold).is_equal(4)
+	assert_int(run.gem_counts.green).is_equal(4)
 	assert_array(run.loot).is_empty()
 
 func test_removing_the_floor_drops_a_hovering_bonus_to_the_next_ledge() -> void:

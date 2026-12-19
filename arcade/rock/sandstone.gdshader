@@ -73,7 +73,7 @@ void fragment() {
 	vec2 step_uv = 1.0 / vec2(textureSize(deposits,0));
 	vec2 uv = (p.xy + map_origin) * step_uv;
 	vec3 mask = texture(deposits,uv).rgb;
-	vec3 halo = vec3(0.05,0.93,1.0)*mask.g + vec3(1.0,0.58,0.02)*mask.b;
+	vec3 halo = vec3(0.05,0.93,1.0)*mask.g + vec3(0.47,1.0,0.12)*mask.b;
 	float sun = dot(n, normalize(vec3(-0.49,0.88,0.44)));
 	if (int(round(UV.x)) == BLUE_CUBE) {
 		vec2 local = abs(fract(p.xy)-.5);

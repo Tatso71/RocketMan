@@ -19,6 +19,7 @@ func run() -> void:
 	launcher._start_editor()
 	var editor = launcher.map_editor
 	await process_frame
+	editor._reset_generated()
 	var canvas = editor.canvas
 	var start_offset: Vector2 = canvas.offset
 	var gesture := InputEventPanGesture.new()
@@ -70,6 +71,56 @@ func run() -> void:
 		editor._paint(Vector2i(points[i].floor()),true,points[i])
 		editor._finish_stroke()
 	check(editor.world.site.colored_diamonds.size()==4,"Four new colours plus blue are placed")
+	var before_recolor := Design.build_patch(editor.base,editor.world)
+	var recolor_point := points[0]+Vector2(.1,.05)
+	for replacement in [editor.GEM_GOLD,editor.GEM_RED,editor.GEM]:
+		editor.tool = replacement
+		editor._paint(Vector2i(recolor_point.floor()),true,recolor_point)
+		editor._finish_stroke()
+		var found: Dictionary = editor._nearest_gem(points[0],.3)
+		check(found.kind==editor.GEM_KINDS[replacement] and found.p.is_equal_approx(points[0]),"Replacing a diamond keeps its original position and updates its color")
+		var nearby: int = editor.world.site.diamonds.filter(func(p): return p.distance_to(points[0])<.3).size()+editor.world.site.colored_diamonds.filter(func(g): return g.p.distance_to(points[0])<.3).size()
+		check(nearby==1,"Recolor does not duplicate the diamond")
+	editor._undo()
+	check(editor._nearest_gem(points[0],.3).kind=="red","Undo restores the previous color")
+	editor._redo()
+	check(editor._nearest_gem(points[0],.3).kind=="blue","Redo reapplies the replacement")
+	editor._restore(before_recolor)
+	editor._select_section(1)
+	check(editor.snap_button.visible,"Snap is available in the diamond palette")
+	var snap_points: Array[Vector2] = []
+	for x in range(-34,29):
+		var candidate := Vector2(x+.5,-1.5)
+		if not editor.world.blocked(candidate,Vector2(.4,.4)) and not editor.world.site.diamonds.any(func(p): return p.distance_to(candidate)<.65):
+			snap_points.append(candidate)
+		if snap_points.size()==3:
+			break
+	check(snap_points.size()==3,"Find free cells for snapping")
+	if snap_points.size()==3:
+		for i in range(3):
+			editor.snap_button.button_pressed = i==1
+			press.shift_pressed = i==2
+			var clicked := snap_points[i]+Vector2(.32,-.05)
+			press.position = canvas.to_screen(clicked)
+			press.pressed = true
+			canvas._gui_input(press)
+			press.pressed = false
+			canvas._gui_input(press)
+			var expected := clicked if i==0 else snap_points[i]
+			check(editor.world.site.diamonds.any(func(p): return p.is_equal_approx(expected)),"Diamond placement mode %d"%i)
+		press.shift_pressed = false
+		editor.snap_button.button_pressed = true
+		editor.tool = editor.GEM_GREEN
+		var off_center := snap_points[0]+Vector2(.32,-.05)
+		press.position = canvas.to_screen(off_center)
+		press.pressed = true
+		canvas._gui_input(press)
+		press.pressed = false
+		canvas._gui_input(press)
+		check(editor._nearest_gem(off_center,.3).kind=="green" and editor._nearest_gem(snap_points[0],.3).is_empty(),"SNAP recolors a clicked off-center diamond without moving it")
+		editor._undo()
+		editor.snap_button.button_pressed = false
+	check(editor.snap_button.get_theme_stylebox("normal").bg_color!=editor.snap_button.get_theme_stylebox("pressed").bg_color,"Snap active and inactive backgrounds differ")
 	var heart := Vector2(-32.45,-2.45)
 	editor.tool = editor.HEART
 	editor._paint(Vector2i(heart.floor()),true,heart)
@@ -84,7 +135,6 @@ func run() -> void:
 			break
 	check(foe.is_finite(),"Find a free native enemy ledge")
 	editor.tool = editor.BLOB_GREEN
-	editor.respawn_toggle.button_pressed = false
 	editor._paint(Vector2i(foe.floor()),true,foe)
 	editor._finish_stroke()
 	check(editor.world.site.nests.size()==editor.base.site.nests.size()+1,"Native enemy is added: "+editor.status.text)
@@ -98,10 +148,42 @@ func run() -> void:
 	check(second.is_finite(),"Find a second ledge for a regenerating blob")
 	if second.is_finite():
 		editor.tool = editor.BLOB_RED
-		editor.respawn_toggle.button_pressed = true
 		editor._paint(Vector2i(second.floor()),true,second)
 		editor._finish_stroke()
-		check(editor.world.site.nests.size()==editor.base.site.nests.size()+2,"Regenerating enemy is added")
+		check(editor.world.site.nests.size()==editor.base.site.nests.size()+2,"A second single enemy is added")
+	var before_overlap := Design.build_patch(editor.base,editor.world)
+	editor.tool = editor.BLOB_GREEN
+	editor._paint(Vector2i(points[0].floor()),true,points[0])
+	editor._finish_stroke()
+	check(Design.build_patch(editor.base,editor.world)==before_overlap and "diamante" in editor.status.text,"A Blob cannot hide an existing loose diamond")
+	editor.tool = editor.GEM
+	editor._paint(Vector2i(foe.floor()),true,foe)
+	editor._finish_stroke()
+	check(Design.build_patch(editor.base,editor.world)==before_overlap and "Blob" in editor.status.text,"A diamond cannot be placed inside a Blob")
+	var airborne := Vector2(-24.5,-2.5)
+	editor.tool = editor.BLOB_GREEN
+	var wet_cell := Vector2i(airborne.floor())
+	editor.world.liquid.water[wet_cell] = 1.
+	editor.world.liquid.kinds[wet_cell] = 0
+	editor._paint(wet_cell,true,airborne)
+	editor._finish_stroke()
+	check(Design.build_patch(editor.base,editor.world)==before_overlap and "acqua" in editor.status.text,"The water warning is reserved for a genuinely submerged placement")
+	editor.world.liquid.water.erase(wet_cell)
+	editor.world.liquid.kinds.erase(wet_cell)
+	editor._paint(Vector2i(airborne.floor()),true,airborne)
+	editor._finish_stroke()
+	check(editor.world.site.nests.any(func(n): return n.p.is_equal_approx(airborne)),"A grounded species can be authored in free dry air")
+	var edge_click := Vector2(-1.05,-3.95)
+	editor.tool = editor.BLOB_CORAL
+	editor._paint(Vector2i(edge_click.floor()),true,edge_click)
+	editor._finish_stroke()
+	var edge_spawn := Rush.Blobs.placement(editor.world,edge_click,"coral")
+	check(edge_spawn.is_finite() and editor.world.site.nests.any(func(n): return n.kind=="coral" and n.p.is_equal_approx(edge_spawn)),"Coral placement snaps away from the floor and right wall")
+	check(is_equal_approx(edge_spawn.y,-4.+Rush.Blobs.HALF.coral.y),"The snapped Coral stands on the floor below the click")
+	editor.tool = editor.FISSURE
+	editor._paint(Vector2i(second.floor()),true,second)
+	editor._finish_stroke()
+	check(editor.world.fissure_positions.size()==1,"A fissure is placed independently of a Blob")
 	var patch := Design.build_patch(editor.base,editor.world)
 	var temporary := OS.get_environment("TMPDIR")
 	if temporary.is_empty():
@@ -115,7 +197,24 @@ func run() -> void:
 		check(game.loot.any(func(g): return g.kind==kind),"Game contains loose diamond "+kind)
 	check(game.heart_bonus.p.is_equal_approx(heart),"Game contains relocated heart")
 	check(game.enemies.any(func(e): return e.kind=="green" and e.fissure==null),"A single native enemy spawns without fissure")
-	check(game.enemies.any(func(e): return e.kind=="red" and e.fissure!=null and e.p.distance_to(second)<.01),"Regenerating enemy owns a fissure")
+	check(game.enemies.any(func(e): return e.kind=="red" and e.fissure==null and e.p.distance_to(second)<.01),"Second Blob is independent")
+	var falling := game.enemies.filter(func(e): return e.p.is_equal_approx(airborne))
+	check(falling.size()==1,"Saved airborne placement is preserved in the runtime")
+	if falling.size()==1:
+		for i in 60:
+			game.blobs.step(falling[0],game.world,game.pos,game.time,1./60.)
+		check(falling[0].p.y<airborne.y-.5 and not game.world.blocked(falling[0].p,Rush.Blobs.HALF.green),"Airborne Blob falls naturally without crossing the ground")
+	check(game.blobs.fissures.any(func(f): return f.origin.is_equal_approx(editor.world.fissure_positions[0]) and f.cooldown==0.),"Independent fissure starts empty and ready")
+	editor.tool = editor.NO_FISSURE
+	editor._paint(Vector2i(second.floor()),true,second)
+	editor._finish_stroke()
+	check(editor.world.fissure_positions.is_empty() and editor.world.site.nests.any(func(n): return n.p.is_equal_approx(second)),"Removing a fissure leaves the Blob")
+	editor._undo()
+	editor.tool = editor.NO_ENEMY
+	editor._paint(Vector2i(second.floor()),true,second)
+	editor._finish_stroke()
+	check(editor.world.fissure_positions.size()==1 and not editor.world.site.nests.any(func(n): return n.p.is_equal_approx(second)),"Removing the Blob leaves its separate fissure")
+	editor._undo()
 	var cenere := Rush.new("Ocra",1,2,true,false,false,{})
 	var ferrum := Rush.new("Ferrum",1,2,false,false,false,{})
 	check(Design.id_for(game.world)=="ocra" and Design.id_for(cenere.world)=="cenere" and Design.id_for(ferrum.world)=="ferrum","World IDs distinguish identical seeds")
@@ -160,6 +259,36 @@ func run() -> void:
 	launcher._return()
 	await process_frame
 	launcher.queue_free()
+	await process_frame
+	var workflow = load("res://arcade/editor/map_editor.tscn").instantiate()
+	workflow.draft_directory = directory.path_join("drafts")
+	workflow.published_directory = directory.path_join("published")
+	root.add_child(workflow)
+	await process_frame
+	check(workflow.push_button.disabled,"Generated world is aligned")
+	workflow.tool = desired
+	workflow._paint(cell,true)
+	workflow._finish_stroke()
+	check(not workflow.push_button.disabled,"An edit makes the draft diverge")
+	workflow._save()
+	check(Design.read(workflow.base,workflow.published_directory).is_empty(),"Save affects only the draft")
+	check(not Design.read(workflow.base,workflow.draft_directory).is_empty(),"Draft persisted to disk")
+	workflow._load_planet(1)
+	check(workflow.world.cells.get(cell,0)==desired and workflow.saved!=workflow.published,"Saved draft reopens independently")
+	workflow._push()
+	check(workflow.push_button.disabled and workflow._read_published()==workflow.saved,"Push publishes the draft and updates alignment")
+	workflow._load_planet(1)
+	check(workflow.push_button.disabled and workflow.published==workflow.saved,"Published alignment survives editor reload")
+	workflow.tool = initial
+	workflow._paint(cell,true)
+	workflow._finish_stroke()
+	workflow._save()
+	workflow._pull()
+	var confirmation = workflow.root_ui.get_child(workflow.root_ui.get_child_count()-1)
+	check(confirmation is ConfirmationDialog,"Pull asks before discarding changes")
+	confirmation.confirmed.emit()
+	check(workflow.world.cells.get(cell,0)==desired and workflow.push_button.disabled,"Pull restores the official map")
+	workflow.queue_free()
 	await process_frame
 	await create_timer(.2).timeout
 	print("MAP EDITOR: %d failures"%failures)

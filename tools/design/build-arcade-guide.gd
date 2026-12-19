@@ -16,7 +16,7 @@ func _map(s: Rush) -> Dictionary:
 		for x in range(g.LEFT,g.RIGHT):
 			# Show the enclosing rock, never hidden ore.
 			var material: int = g.cells.get(Vector2i(x,-d),0)
-			line += String.num_int64(g.STONE if material in [g.CYAN,g.GOLD] else material,16)
+			line += String.num_int64(g.STONE if g.ORES.has(material) else material,16)
 		m.cells.append(line)
 	for c: Vector2i in g.liquid.water:
 		m.water.append([c.x,-c.y,g.liquid.water[c],g.liquid.kinds[c]])
@@ -94,8 +94,9 @@ func _initialize() -> void:
 	for name in Rush.Burrow.SITES:
 		var m := _map(Rush.new(name,0,0))
 		data.maps.append(m)
-		var encounters := _rows(hazards.get_slice("### "+name,1),"Pericolo")
-		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[name]
+		var biome := Rush.Burrow.biome(name)
+		var encounters := _rows(hazards.get_slice("### "+biome,1),"Pericolo")
+		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[biome]
 		data.ideas[name] = encounters.filter(func(row): return not playable.has(row[0]))
 		if encounters.size()-data.ideas[name].size()!=playable.size():
 			push_error("Check playable encounters for "+name)

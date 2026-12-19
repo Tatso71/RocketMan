@@ -235,10 +235,35 @@ func _bolt(edge: Vector2i, frame: int, world) -> void:
 	offsets[edge] = samples
 	_frames[edge] = frame
 
+# Shared by the simulation and the level editor's connection preview.
+func _refresh_links(world) -> void:
+	var edges: Array[Vector2i] = []
+	for i in caps.size():
+		if not exposed[i]:
+			continue
+		var p := caps[i]
+		for j in i:
+			if exposed[j] and in_range(i,j) and world.clear_path(caps[j],p):
+				edges.append(Vector2i(j,i))
+	if edges!=candidates:
+		candidates = edges
+		var kept: Array[Vector2i] = []
+		for edge in candidates:
+			if not _redundant(edge):
+				kept.append(edge)
+		if kept!=links:
+			_reconnect(kept)
+			_frames.clear()
+
+func preview_links(world) -> Array[Vector2i]:
+	for i in caps.size():
+		exposed[i] = alive[i] and not world.solid(caps[i])
+	_refresh_links(world)
+	return links
+
 func step(s, dt: float) -> void:
 	_shock_lock = maxf(0.,_shock_lock-dt)
 	cooldown = maxf(0.,cooldown-dt)
-	var edges: Array[Vector2i] = []
 	for i in caps.size():
 		var p: Vector2 = caps[i]
 		exposed[i] = alive[i] and not s.world.solid(p)
@@ -252,18 +277,7 @@ func step(s, dt: float) -> void:
 				break
 		if not exposed[i]:
 			continue
-		for j in i:
-			if exposed[j] and in_range(i,j) and s.world.clear_path(caps[j],p):
-				edges.append(Vector2i(j,i))
-	if edges!=candidates:
-		candidates = edges
-		var kept: Array[Vector2i] = []
-		for edge in candidates:
-			if not _redundant(edge):
-				kept.append(edge)
-		if kept!=links:
-			_reconnect(kept)
-			_frames.clear()
+	_refresh_links(s.world)
 	for c in circuits:
 		_advance(s,c,dt)
 		if c.phase==Phase.ACTIVE:

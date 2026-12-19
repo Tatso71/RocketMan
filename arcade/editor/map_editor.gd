@@ -21,25 +21,38 @@ const BLOB_VIOLET := 32
 const BLOB_CORAL := 33
 const BLOB_EGG := 34
 const BLOB_ELECTRIC := 35
+const ELECTRIC_FUNGUS := 36
+const LAVA := 37
+const QUARTZ := 38
+const SPIKE := 39
+const SPORE_FUNGUS := 40
+const NO_HAZARD := 41
+const FISSURE := 42
+const NO_FISSURE := 43
+const Hazard = preload("res://arcade/hazard.gd")
+const Fungi = preload("res://arcade/electric_fungi.gd")
+const Visuals = preload("res://arcade/editor/visual_catalog.gd")
+const HAZARD_KINDS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
-const GEM_KINDS := {GEM:"blue",GEM_GOLD:"gold",GEM_VIOLET:"violet",GEM_RED:"red",GEM_GREEN:"green"}
+const GEM_KINDS := {GEM:"blue",GEM_GREEN:"green",GEM_RED:"red",GEM_VIOLET:"violet",GEM_GOLD:"gold"}
 const ENEMY_KINDS := {BLOB_RED:"red",BLOB_GREEN:"green",BLOB_VIOLET:"violet",BLOB_CORAL:"coral",BLOB_EGG:"egg",BLOB_ELECTRIC:"electric"}
 const SECTIONS := [
 	[[0,"Scava"],[1,"Roccia tenera"],[2,"Roccia dura"],[5,"Indistruttibile"],
 	[6,"Compatta"],[7,"Breccia"],[8,"Radici"],[9,"Spore"],[3,"Vena blu"],
-	[4,"Vena gialla"],[LADDER,"Scala"],[NO_LADDER,"Togli scala"]],
-	[[GEM,"Diamante blu"],[GEM_GOLD,"Diamante giallo"],[GEM_VIOLET,"Diamante viola"],
-	[GEM_RED,"Diamante rosso"],[GEM_GREEN,"Diamante verde"],[NO_GEM,"Togli diamante"]],
+	[Map.GREEN,"Vena verde"],[LADDER,"Scala"],[NO_LADDER,"Togli scala"]],
+	[],
 	[[BLOB_RED,"Blob Rosso"],[BLOB_GREEN,"Blob Verde"],[BLOB_VIOLET,"Blob Viola"],
-	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[NO_ENEMY,"Togli nemico"]],
-	[[HEART,"Sposta il cuore"]]
+	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
+	[[HEART,"Sposta il cuore"]],
+	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[LAVA,"Cascata di lava"],[QUARTZ,"Spuntoni di quarzo"],
+	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
 var section := 0
 var section_picker := OptionButton.new()
 var palette := GridContainer.new()
-var respawn_toggle := CheckButton.new()
+var snap_button := Button.new()
 var zoom_slider := HSlider.new()
 var zoom_label := Label.new()
 var hand_button := Button.new()
@@ -52,10 +65,13 @@ var planet_picker := OptionButton.new()
 var status := Label.new()
 var coordinates := Label.new()
 var summary := Label.new()
+var alignment := Label.new()
 var undo_button: Button
 var redo_button: Button
 var save_button: Button
 var test_button: Button
+var push_button: Button
+var pull_button: Button
 var return_button: Button
 var tools := ButtonGroup.new()
 var tool := 0
@@ -64,6 +80,9 @@ var undo_stack: Array[Dictionary] = []
 var redo_stack: Array[Dictionary] = []
 var stroke_before: Dictionary = {}
 var saved: Dictionary = {}
+var published: Dictionary = {}
+var draft_directory := Design.DRAFT_DIRECTORY
+var published_directory := Design.DIRECTORY
 var protected := {}
 var drafts := {}
 var trial_holder: Node
@@ -80,7 +99,31 @@ func _button(text: String, on_press: Callable) -> Button:
 	button.text = text
 	button.custom_minimum_size.y = 34
 	button.pressed.connect(on_press)
+	_style_button(button)
 	return button
+
+func _style_button(button: Button) -> void:
+	for state in ["normal","hover","pressed","hover_pressed","focus","disabled"]:
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(7)
+		style.bg_color = Color("20334b")
+		if state=="pressed" or state=="hover_pressed":
+			style.bg_color = Color("257b7b")
+		elif state=="hover":
+			style.bg_color = Color("334b64")
+		elif state=="disabled":
+			style.bg_color = Color("172232")
+		elif state=="focus":
+			style.draw_center = false
+			style.set_border_width_all(1)
+			style.border_color = Color("82fff0")
+		style.content_margin_left = 5.
+		style.content_margin_right = 5.
+		style.content_margin_top = 3.
+		style.content_margin_bottom = 3.
+		button.add_theme_stylebox_override(state,style)
+	button.add_theme_color_override("font_pressed_color",Color.WHITE)
+	button.add_theme_color_override("font_hover_pressed_color",Color.WHITE)
 
 func _build_ui() -> void:
 	add_child(root_ui)
@@ -105,6 +148,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size",22)
 	bar.add_child(title)
 	bar.add_child(_button("Launcher",_back_to_launcher))
+	bar.add_child(_button("Grafica",_visual_library))
 	for name in Design.WORLDS:
 		planet_picker.add_item(name)
 	planet_picker.selected = index
@@ -119,12 +163,18 @@ func _build_ui() -> void:
 	bar.add_child(undo_button)
 	bar.add_child(redo_button)
 	bar.add_child(_button("Inquadra mappa",func(): canvas.fit()))
-	save_button = _button("Salva mappa",_save)
+	save_button = _button("Salva",_save)
 	save_button.add_theme_color_override("font_color",Color("9bf0d1"))
 	bar.add_child(save_button)
-	test_button = _button("▶ Prova livello",_play)
+	test_button = _button("▶ Prova",_play)
 	test_button.add_theme_color_override("font_color",Color("ffe09c"))
 	bar.add_child(test_button)
+	push_button = _button("↑ Push al gioco",_push)
+	bar.add_child(push_button)
+	pull_button = _button("↓ Pull dal gioco",_pull)
+	bar.add_child(pull_button)
+	alignment.add_theme_font_size_override("font_size",16)
+	column.add_child(alignment)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation",10)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -140,7 +190,7 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Nemici autoctoni","Ricompense"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Nemici autoctoni","Ricompense","Pericoli"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
@@ -148,10 +198,12 @@ func _build_ui() -> void:
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
 	side.add_child(palette)
-	respawn_toggle.text = "Fenditura rigenerante"
-	respawn_toggle.button_pressed = true
-	respawn_toggle.hide()
-	side.add_child(respawn_toggle)
+	snap_button.text = "SNAP · centro cella"
+	snap_button.toggle_mode = true
+	snap_button.tooltip_text = "Aggancia i diamanti al centro. Shift lo attiva temporaneamente."
+	snap_button.toggled.connect(func(value): canvas.snap_gems=value; canvas.queue_redraw())
+	_style_button(snap_button)
+	side.add_child(snap_button)
 	_rebuild_palette()
 	var radius_row := HBoxContainer.new()
 	side.add_child(radius_row)
@@ -166,11 +218,13 @@ func _build_ui() -> void:
 	var grid := CheckButton.new()
 	grid.text = "Griglia"
 	grid.button_pressed = true
+	_style_button(grid)
 	grid.toggled.connect(func(value): canvas.grid=value; canvas.queue_redraw())
 	side.add_child(grid)
 	var objects := CheckButton.new()
 	objects.text = "Mostra oggetti e pericoli"
 	objects.button_pressed = true
+	_style_button(objects)
 	objects.toggled.connect(func(value): canvas.show_objects=value; canvas.queue_redraw())
 	side.add_child(objects)
 	side.add_child(_button("Ripristina mappa generata",_reset_generated))
@@ -191,6 +245,7 @@ func _build_ui() -> void:
 	map_column.add_child(zoom_bar)
 	hand_button.text = "Mano"
 	hand_button.toggle_mode = true
+	_style_button(hand_button)
 	hand_button.custom_minimum_size = Vector2(76,34)
 	hand_button.tooltip_text = "Trascina per spostare la mappa. Scorciatoia: Spazio + trascina."
 	hand_button.toggled.connect(func(value): canvas.set_pan_mode(value))
@@ -209,6 +264,7 @@ func _build_ui() -> void:
 	var detail_toggle := CheckButton.new()
 	detail_toggle.text = "Sprite"
 	detail_toggle.button_pressed = true
+	_style_button(detail_toggle)
 	detail_toggle.toggled.connect(func(value): canvas.detail=value; canvas.queue_redraw())
 	zoom_bar.add_child(detail_toggle)
 	canvas.zoom_changed.connect(func(value): zoom_slider.set_value_no_signal(value); zoom_label.text="%d px/m"%roundi(value))
@@ -234,7 +290,7 @@ func _select_section(next: int) -> void:
 	section = next
 	hand_button.button_pressed = false
 	section_picker.selected = next
-	tool = SECTIONS[section][0][0]
+	tool = _section_entries()[0][0]
 	_rebuild_palette()
 	_refresh()
 
@@ -242,27 +298,43 @@ func _tool_icon(id: int) -> String:
 	if GEM_KINDS.has(id):
 		var kind: String = GEM_KINDS[id]
 		return "blue_diamond" if kind=="blue" else "blob_"+kind
-	if id in [Map.CYAN,Map.GOLD]:
-		return "blue_diamond" if id==Map.CYAN else "blob_gold"
+	if Map.ORES.has(id):
+		return "blue_diamond" if id==Map.CYAN else "blob_"+Map.ORES[id]
 	if ENEMY_KINDS.has(id):
 		return "enemy:"+ENEMY_KINDS[id]
+	if id==FISSURE:
+		return "blob_fissure"
+	if id==ELECTRIC_FUNGUS:
+		return Visuals.ELECTRIC_FUNGUS
+	if HAZARD_KINDS.has(id):
+		return "hazard:"+HAZARD_KINDS[id]
 	match id:
 		LADDER, NO_LADDER: return "ladder"
 		HEART: return "arcade_heart"
 		Map.CORE: return "bedrock"
 		_: return ""
 
+func _section_entries() -> Array:
+	if section!=1:
+		return SECTIONS[section]
+	var entries := []
+	for kind in Map.Gems.TIERS:
+		entries.append([GEM_KINDS.find_key(kind),Map.Gems.TIERS[kind].name])
+	entries.append([NO_GEM,"Togli diamante"])
+	return entries
+
 func _rebuild_palette() -> void:
 	for child in palette.get_children():
 		palette.remove_child(child)
 		child.queue_free()
 	palette.columns = 2 if section==0 else 1
-	respawn_toggle.visible = section==2
-	for entry: Array in SECTIONS[section]:
+	snap_button.visible = section==1
+	for entry: Array in _section_entries():
 		var id: int = entry[0]
 		var b := Button.new()
 		b.text = entry[1]
 		b.toggle_mode = true
+		_style_button(b)
 		b.button_group = tools
 		b.custom_minimum_size = Vector2(126,29)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -270,13 +342,15 @@ func _rebuild_palette() -> void:
 		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
 		if ENEMY_KINDS.has(id) and world!=null:
 			b.disabled = world.practice_world or Blobs.PROFILES[Map.biome(world.planet)].weights.get(ENEMY_KINDS[id],0)<=0
-		if id in [NO_ENEMY,HEART] and world!=null:
+		if (id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or HAZARD_KINDS.has(id)) and world!=null:
 			b.disabled = world.practice_world
 		var icon_key := _tool_icon(id)
 		if not icon_key.is_empty():
 			b.icon = Canvas.sprite(icon_key)
 			b.add_theme_constant_override("icon_max_width",21)
 		if GEM_KINDS.has(id):
+			var tier: Dictionary = Map.Gems.TIERS[GEM_KINDS[id]]
+			b.tooltip_text = "%s · %d blu"%[tier.rarity,tier.value]
 			b.add_theme_color_override("font_color",Blobs.COLORS.get(GEM_KINDS[id],Color("f7c748") if id==GEM_GOLD else Color("83eaff")).lightened(.2))
 		elif Canvas.COLORS.has(id) and id!=0:
 			b.add_theme_color_override("font_color",Canvas.COLORS[id].lightened(.35))
@@ -289,30 +363,37 @@ func _new_world():
 
 func _switch_planet(next: int) -> void:
 	# Keep every planet's unsaved draft in memory during the editing session.
-	drafts[index] = {"patch":Design.build_patch(base,world),"undo":undo_stack.duplicate(true),"redo":redo_stack.duplicate(true)}
+	drafts[index] = {"patch":Design.build_patch(base,world),"saved":saved,"undo":undo_stack.duplicate(true),"redo":redo_stack.duplicate(true)}
 	_load_planet(next)
 
 func _load_planet(next: int) -> void:
 	index = next
 	planet_picker.selected = next
 	base = _new_world()
-	saved = Design.read(base)
+	published = _read_published()
+	var stored := Design.read(base,draft_directory)
 	world = _new_world()
+	Design.apply(world,published if stored.is_empty() else stored)
+	saved = Design.build_patch(base,world)
 	undo_stack.clear()
 	redo_stack.clear()
 	if drafts.has(index):
+		world = _new_world()
 		Design.apply(world,drafts[index].patch)
 		undo_stack.assign(drafts[index].undo)
 		redo_stack.assign(drafts[index].redo)
-	else:
-		Design.apply(world,saved)
 	_protect()
 	canvas.world = world
 	canvas.protected = protected
 	_rebuild_palette()
 	canvas.fit.call_deferred()
-	status.text = "Mappa %s · %s"%[Design.WORLDS[index],"generata" if saved.is_empty() else "modifiche salvate caricate"]
+	status.text = "Mappa %s · %s"%[Design.WORLDS[index],"versione ufficiale caricata" if stored.is_empty() else "bozza salvata caricata"]
 	_refresh()
+
+func _read_published() -> Dictionary:
+	var official = _new_world()
+	Design.apply(official,Design.read(base,published_directory))
+	return Design.build_patch(base,official)
 
 func _protect() -> void:
 	protected.clear()
@@ -341,12 +422,12 @@ func _cursor(cell: Vector2i) -> void:
 		return
 	coordinates.text = "X %+d m  /  Y %+d m%s"%[cell.x,cell.y,"  ·  Protetta" if protected.has(cell) else ""]
 
-func _paint(cell: Vector2i, first: bool, point := Vector2.INF) -> void:
+func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
 	if tool>=GEM:
 		if first:
-			_paint_cell(cell,point if point.is_finite() else Vector2(cell)+Vector2(.5,.5))
+			_paint_cell(cell,point if point.is_finite() else Vector2(cell)+Vector2(.5,.5),snap)
 		_refresh()
 		return
 	for dx in range(-brush_radius,brush_radius+1):
@@ -354,7 +435,7 @@ func _paint(cell: Vector2i, first: bool, point := Vector2.INF) -> void:
 			_paint_cell(cell+Vector2i(dx,dy))
 	_refresh()
 
-func _paint_cell(cell: Vector2i, point := Vector2.INF) -> void:
+func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	if tool==LADDER:
@@ -365,17 +446,32 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF) -> void:
 		world.ladders.erase(cell)
 		return
 	if GEM_KINDS.has(tool):
-		_place_gem(point,GEM_KINDS[tool])
+		var at := Vector2(cell)+Vector2(.5,.5) if snap or snap_button.button_pressed or Input.is_key_pressed(KEY_SHIFT) else point
+		_place_gem(point,GEM_KINDS[tool],at)
 		return
 	if tool==NO_GEM:
 		_erase_gem(point)
 		return
 	if ENEMY_KINDS.has(tool):
-		_place_enemy(cell,point,ENEMY_KINDS[tool])
+		_place_enemy(point,ENEMY_KINDS[tool])
 		return
 	if tool==NO_ENEMY:
 		if not world.practice_world:
 			_erase_enemy(point)
+		return
+	if tool==FISSURE or tool==NO_FISSURE:
+		if not world.practice_world:
+			if tool==FISSURE:
+				_place_fissure(cell,point)
+			else:
+				_erase_fissure(point)
+		return
+	if tool==ELECTRIC_FUNGUS or HAZARD_KINDS.has(tool):
+		_place_hazard(cell,point)
+		return
+	if tool==NO_HAZARD:
+		if not world.practice_world:
+			_erase_hazard(point)
 		return
 	if tool==HEART:
 		if world.practice_world:
@@ -400,6 +496,81 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF) -> void:
 		world.liquid.water.erase(cell)
 		world.liquid.kinds.erase(cell)
 
+func _place_hazard(cell: Vector2i, point: Vector2) -> void:
+	if world.practice_world:
+		status.text = "I pericoli del tutorial di Cenere restano invariati."
+		return
+	if world.solid(point):
+		status.text = "Scegli uno spazio libero."
+		return
+	if tool==ELECTRIC_FUNGUS:
+		for p in world.electric_caps:
+			if p.distance_to(point)<.65:
+				return
+		world.electric_caps.append(point)
+		var field := Fungi.new(world.electric_caps)
+		var last: int = world.electric_caps.size()-1
+		var linked := field.preview_links(world).any(func(edge): return edge.x==last or edge.y==last)
+		status.text = "Fungo elettrico posizionato." if linked else "Fungo isolato · aggiungi un altro entro 4,5 m, senza rocce in mezzo."
+		return
+	var kind: String = HAZARD_KINDS[tool]
+	var at := point
+	if kind==Hazard.LAVA:
+		# Vents belong to the background. Snap to the ceiling when immediately above.
+		if world.cells.has(cell+Vector2i(0,1)):
+			at = Vector2(cell.x+.5,cell.y+1.)
+		var mouth := at-Vector2(0,.01)
+		if world.reach(mouth,Vector2.UP,mouth.y-world.BOTTOM)<.5:
+			status.text = "Serve spazio sotto la fenditura della lava."
+			return
+	else:
+		at = Vector2(cell.x+.5,cell.y)
+		if not world.cells.has(cell+Vector2i(0,-1)):
+			status.text = "Questo pericolo richiede un pavimento."
+			return
+	for p: Vector2 in world.hazard_positions.get(kind,[]):
+		if p.distance_to(at)<.65:
+			return
+	if not world.hazard_positions.has(kind):
+		world.hazard_positions[kind] = []
+	world.hazard_positions[kind].append(at)
+	status.text = "Pericolo posizionato."
+	if kind==Hazard.SPIKE and not world.wet(at+Vector2(0,.1)):
+		status.text = "Spuntone posizionato · si attiva solamente quando è sommerso."
+
+func _erase_hazard(point: Vector2) -> void:
+	var nearest := 1.
+	var found_kind := ""
+	var found := -1
+	for i in world.electric_caps.size():
+		var distance := point.distance_to(world.electric_caps[i])
+		if distance<nearest:
+			nearest = distance
+			found_kind = Visuals.ELECTRIC_FUNGUS
+			found = i
+	for kind in world.hazard_positions:
+		var positions: Array = world.hazard_positions[kind]
+		for i in positions.size():
+			var p: Vector2 = positions[i]
+			var distance := point.distance_to(p)
+			if kind==Hazard.LAVA:
+				var mouth := p-Vector2(0,.01)
+				var depth: float = .01+world.reach(mouth,Vector2.UP,mouth.y-world.BOTTOM)
+				distance = minf(distance,point.distance_to(Geometry2D.get_closest_point_to_segment(point,p,p-Vector2(0,depth))))
+			if distance<nearest:
+				nearest = distance
+				found_kind = kind
+				found = i
+	if found<0:
+		return
+	if found_kind==Visuals.ELECTRIC_FUNGUS:
+		world.electric_caps.remove_at(found)
+	else:
+		world.hazard_positions[found_kind].remove_at(found)
+		if world.hazard_positions[found_kind].is_empty():
+			world.hazard_positions.erase(found_kind)
+	status.text = "Pericolo rimosso."
+
 func _fixed_object_at(c: Vector2i) -> bool:
 	var tile := Rect2(Vector2(c),Vector2.ONE)
 	var heart: Vector2 = world.site.heart
@@ -407,79 +578,155 @@ func _fixed_object_at(c: Vector2i) -> bool:
 		return true
 	for nest in world.site.nests:
 		var half: Vector2 = Blobs.HALF[nest.kind]
-		if tile.intersects(Rect2(nest.p-half,half*2.)) or Vector2i(nest.hole.floor())==c:
+		if tile.intersects(Rect2(nest.p-half,half*2.)) or (nest.get("respawn",true) and Vector2i(nest.hole.floor())==c):
+			return true
+	for p: Vector2 in world.fissure_positions:
+		if Vector2i(p.floor())==c:
 			return true
 	return false
 
-func _place_gem(point: Vector2, kind: String) -> void:
+func _place_gem(point: Vector2, kind: String, placement: Vector2) -> void:
+	var existing := _nearest_gem(point,.3)
+	if existing.is_empty() and not placement.is_equal_approx(point):
+		existing = _nearest_gem(placement,.3)
+	point = placement
+	if not existing.is_empty():
+		if existing.kind==kind:
+			return
+		point = existing.p
 	if world.blocked(point,Rush.GEM_HALF):
 		status.text = "Il diamante deve stare in uno spazio libero."
 		return
-	for p: Vector2 in world.site.diamonds:
-		if p.distance_to(point)<.3:
-			return
-	for gem in world.site.colored_diamonds:
-		if gem.p.distance_to(point)<.3:
-			return
+	if existing.is_empty():
+		var half := Rush.GEM_HALF*(1.2 if kind=="green" else 1.)
+		var bounds := Rect2(point-half,half*2.)
+		for nest in world.site.nests:
+			var blob_half: Vector2 = Blobs.HALF[nest.kind]
+			if bounds.intersects(Rect2(nest.p-blob_half,blob_half*2.)):
+				status.text = "Qui c'è già un Blob. Scegli un altro punto per il diamante."
+				return
+	if not existing.is_empty():
+		_remove_gem(existing)
 	if kind=="blue":
 		world.site.diamonds.append(point)
 	else:
 		world.site.colored_diamonds.append({"p":point,"kind":kind})
-	status.text = "Diamante sciolto posizionato."
+	status.text = "Colore del diamante aggiornato." if not existing.is_empty() else "Diamante sciolto posizionato."
+
+func _nearest_gem(point: Vector2, radius: float) -> Dictionary:
+	var nearest := radius
+	var found := {}
+	for i in world.site.diamonds.size():
+		var p: Vector2 = world.site.diamonds[i]
+		var distance := point.distance_to(p)
+		if distance<nearest:
+			nearest = distance
+			found = {"index":i,"p":p,"kind":"blue"}
+	for i in world.site.colored_diamonds.size():
+		var gem: Dictionary = world.site.colored_diamonds[i]
+		var distance := point.distance_to(gem.p)
+		if distance<nearest:
+			nearest = distance
+			found = {"index":i,"p":gem.p,"kind":gem.kind}
+	return found
+
+func _remove_gem(gem: Dictionary) -> void:
+	if gem.kind=="blue":
+		world.site.diamonds.remove_at(gem.index)
+	else:
+		world.site.colored_diamonds.remove_at(gem.index)
 
 func _erase_gem(point: Vector2) -> void:
-	var nearest := .65
-	var found := -1
-	var colored := false
-	for i in world.site.diamonds.size():
-		var distance: float = point.distance_to(world.site.diamonds[i])
-		if distance<nearest:
-			nearest = distance
-			found = i
-	for i in world.site.colored_diamonds.size():
-		var distance: float = point.distance_to(world.site.colored_diamonds[i].p)
-		if distance<nearest:
-			nearest = distance
-			found = i
-			colored = true
-	if found>=0:
-		if colored:
-			world.site.colored_diamonds.remove_at(found)
-		else:
-			world.site.diamonds.remove_at(found)
+	var gem := _nearest_gem(point,.65)
+	if not gem.is_empty():
+		_remove_gem(gem)
 
-func _place_enemy(cell: Vector2i, point: Vector2, kind: String) -> void:
+func _place_enemy(point: Vector2, kind: String) -> void:
 	if world.practice_world or Blobs.PROFILES[Map.biome(world.planet)].weights.get(kind,0)<=0:
 		status.text = "Specie non presente su questo pianeta."
 		return
 	var half: Vector2 = Blobs.HALF[kind]
-	var at := point
-	if kind!="violet":
-		at = Vector2(clampf(point.x,cell.x+half.x,cell.x+1.-half.x),cell.y+half.y)
-		if not world.cells.has(cell+Vector2i(0,-1)) or world.wet(at):
-			status.text = "Il Blob terrestre richiede un pavimento asciutto."
-			return
-	if world.blocked(at,half):
+	if not _nearest_gem(point,.3).is_empty():
+		status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
+		return
+	var at := Blobs.placement(world,point,kind)
+	if not at.is_finite():
 		status.text = "Spazio insufficiente per il Blob. Scava prima una cavità."
 		return
+	if kind!="violet" and world.wet(at):
+		status.text = "Il Blob terrestre non può essere posizionato nell'acqua."
+		return
+	var bounds := Rect2(at-half,half*2.)
+	for p: Vector2 in world.site.diamonds:
+		if bounds.intersects(Rect2(p-Rush.GEM_HALF,Rush.GEM_HALF*2.)):
+			status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
+			return
+	for gem in world.site.colored_diamonds:
+		var gem_half := Rush.GEM_HALF*(1.2 if gem.kind=="green" else 1.)
+		if bounds.intersects(Rect2(gem.p-gem_half,gem_half*2.)):
+			status.text = "Qui c'è già un diamante. Scegli un altro punto per il Blob."
+			return
 	for nest in world.site.nests:
 		if nest.p.distance_to(at)<1.:
 			status.text = "C'è già un nemico in questo punto."
 			return
-	world.site.nests.append({"kind":kind,"p":at,"hole":at,"respawn":respawn_toggle.button_pressed})
-	status.text = "Blob e fenditura posizionati." if respawn_toggle.button_pressed else "Blob singolo posizionato."
+	world.site.nests.append({"kind":kind,"p":at,"hole":at,"respawn":false})
+	var grounded: bool = world.blocked(at-Vector2(0,.01),half)
+	status.text = "Blob posizionato in aria: cadrà all'avvio." if kind!="violet" and not grounded else "Blob singolo posizionato."
 
 func _erase_enemy(point: Vector2) -> void:
 	var nearest := 1.
 	var found := -1
 	for i in world.site.nests.size():
 		var nest: Dictionary = world.site.nests[i]
-		var distance := minf(point.distance_to(nest.p),point.distance_to(nest.hole))
+		var distance: float = point.distance_to(nest.p)
 		if distance<nearest:
 			nearest = distance
 			found = i
 	if found>=0:
+		var nest: Dictionary = world.site.nests[found]
+		if nest.get("respawn",true):
+			world.fissure_positions.append(nest.hole)
 		world.site.nests.remove_at(found)
+
+func _place_fissure(cell: Vector2i, point: Vector2) -> void:
+	var at := point
+	if world.cells.has(cell+Vector2i(0,-1)):
+		at = Vector2(cell.x+.5,cell.y+.53)
+	if world.blocked(at,Vector2(.44,.45)) or world.wet(at):
+		status.text = "La fenditura richiede spazio libero e asciutto."
+		return
+	for p: Vector2 in world.fissure_positions:
+		if p.distance_to(at)<.85:
+			return
+	for nest in world.site.nests:
+		if nest.get("respawn",true) and nest.hole.distance_to(at)<.85:
+			return
+	world.fissure_positions.append(at)
+	status.text = "Fenditura indipendente posizionata."
+
+func _erase_fissure(point: Vector2) -> void:
+	var nearest := 1.
+	var found := -1
+	var paired := false
+	for i in world.fissure_positions.size():
+		var distance: float = point.distance_to(world.fissure_positions[i])
+		if distance<nearest:
+			nearest = distance
+			found = i
+	for i in world.site.nests.size():
+		var nest: Dictionary = world.site.nests[i]
+		var distance: float = point.distance_to(nest.hole)
+		if nest.get("respawn",true) and distance<nearest:
+			nearest = distance
+			found = i
+			paired = true
+	if found>=0:
+		if paired:
+			world.site.nests[found].respawn = false
+		else:
+			world.fissure_positions.remove_at(found)
+		status.text = "Fenditura rimossa."
 
 func _remove_gems(c: Vector2i) -> void:
 	for i in range(world.site.diamonds.size()-1,-1,-1):
@@ -526,13 +773,18 @@ func _refresh() -> void:
 	if world==null:
 		return
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
+	canvas.gem_brush = GEM_KINDS.has(tool)
 	canvas.brush_radius = 0 if tool>=GEM else brush_radius
-	canvas.queue_redraw()
+	canvas.refresh_hazards()
 	undo_button.disabled = undo_stack.is_empty()
 	redo_button.disabled = redo_stack.is_empty()
 	var patch := Design.build_patch(base,world)
-	var changed: bool = patch!=saved and not (saved.is_empty() and not Design.has_changes(patch))
-	save_button.text = "Salva mappa •" if changed else "Salva mappa"
+	var changed: bool = patch!=saved
+	var aligned: bool = patch==published
+	save_button.text = "Salva •" if changed else "Salva"
+	push_button.disabled = aligned
+	alignment.text = "%s   ·   %s   ·   %s"%[Design.WORLDS[index],"● Allineata al gioco" if aligned else "● Diversa dalla mappa ufficiale", "Modifiche da salvare" if changed else "Bozza salvata" if not aligned else "Nessuna modifica in sospeso"]
+	alignment.modulate = Color("8df0b8") if aligned and not changed else Color("ffc67a")
 	var blue: int = world.site.diamonds.size()
 	for material in world.cells.values():
 		if material==Map.CYAN:
@@ -543,13 +795,57 @@ func _refresh() -> void:
 
 func _save() -> void:
 	var patch := Design.build_patch(base,world)
-	var result := Design.save(base,patch)
+	var result := Design.save(base,patch,draft_directory)
 	if result==OK:
 		saved = patch
-		status.text = "Salvata · "+Design.path_for(base)
+		status.text = "Bozza salvata sul computer."
 	else:
 		status.text = "Salvataggio non riuscito · "+error_string(result)
 	_refresh()
+
+func _push() -> void:
+	var patch := Design.build_patch(base,world)
+	var result := Design.save(base,patch,draft_directory)
+	if result==OK:
+		saved = patch
+		result = Design.save(base,patch,published_directory)
+	if result==OK:
+		published = patch
+		status.text = "Mappa pubblicata. Disponibile dalle prossime spedizioni."
+	else:
+		status.text = "Pubblicazione non riuscita · "+error_string(result)
+	_refresh()
+
+func _pull() -> void:
+	published = _read_published()
+	if Design.build_patch(base,world)==published and saved==published:
+		status.text = "La mappa è già allineata al gioco."
+		_refresh()
+		return
+	var dialog := ConfirmationDialog.new()
+	dialog.title = "Recupera mappa ufficiale"
+	dialog.dialog_text = "Sostituire la bozza di %s con la mappa in gioco? Le modifiche non pubblicate andranno perse."%Design.WORLDS[index]
+	dialog.get_ok_button().text = "Sostituisci bozza"
+	root_ui.add_child(dialog)
+	dialog.confirmed.connect(_apply_pull)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+	dialog.get_cancel_button().grab_focus()
+
+func _apply_pull() -> void:
+	var patch := _read_published()
+	var result := Design.save(base,patch,draft_directory)
+	if result!=OK:
+		status.text = "Recupero non riuscito · "+error_string(result)
+		return
+	published = patch
+	saved = patch
+	undo_stack.clear()
+	redo_stack.clear()
+	stroke_before = {}
+	_restore(patch)
+	status.text = "Bozza aggiornata alla mappa ufficiale."
 
 func _play() -> void:
 	if trial_holder!=null:
@@ -584,19 +880,60 @@ func _end_trial() -> void:
 	root_ui.show()
 	status.text = "Prova terminata. La bozza è ancora aperta."
 
+func _visual_library() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Grafica del gioco · catalogo condiviso"
+	dialog.get_ok_button().text = "Chiudi"
+	var content := VBoxContainer.new()
+	content.custom_minimum_size = Vector2(740,480)
+	dialog.add_child(content)
+	var search := LineEdit.new()
+	search.placeholder_text = "Cerca un modello o un'icona…"
+	content.add_child(search)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	var ids := Visuals.model_ids()+Visuals.item_ids()
+	var cards: Array[Control] = []
+	for id in ids:
+		var card := VBoxContainer.new()
+		card.custom_minimum_size = Vector2(134,88)
+		grid.add_child(card)
+		cards.append(card)
+		var icon := TextureRect.new()
+		icon.texture = Visuals.texture(id)
+		icon.custom_minimum_size = Vector2(72,59)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		card.add_child(icon)
+		var label := Label.new()
+		label.text = id.replace("enemy:","Blob ").replace("hazard:","").replace("_"," ")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size",12)
+		card.add_child(label)
+	search.text_changed.connect(func(value: String):
+		for i in cards.size():
+			cards[i].visible = value.is_empty() or ids[i].to_lower().replace("_"," ").contains(value.to_lower())
+	)
+	root_ui.add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
 func _back_to_launcher() -> void:
 	if not launcher_requested.get_connections().is_empty():
 		launcher_requested.emit()
 		return
 	var changed := Design.build_patch(base,world)
-	var dirty: bool = changed!=saved and not (saved.is_empty() and not Design.has_changes(changed))
+	var dirty: bool = changed!=saved
 	for key in drafts:
 		if key!=index:
 			var draft: Dictionary = drafts[key].patch
-			# Keep the editor open when a planet has an unsaved draft.
-			var path: String = Design.DIRECTORY+"/"+Design.WORLDS[key].to_lower()+".json"
-			var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
-			if draft!=on_disk and not (on_disk=={} and not Design.has_changes(draft)):
+			if draft!=drafts[key].saved:
 				dirty = true
 	if dirty:
 		var dialog := ConfirmationDialog.new()

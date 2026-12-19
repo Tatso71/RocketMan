@@ -6,7 +6,7 @@ const STEP := 1./60.
 
 func test_each_species_uses_the_same_inverse_rarity_draw() -> void:
 	var s := Rush.new("Viridia",71)
-	var expected := {"blue":60,"gold":30,"violet":20,"red":15,"green":12}
+	var expected := {"blue":60,"green":30,"red":20,"violet":15,"gold":12}
 	assert_dict(Rush.Gems.weights).is_equal(expected)
 	assert_int(Rush.Gems.total_weight).is_equal(137)
 	var counts := {}
@@ -47,11 +47,11 @@ func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
 		var terrain := s.world.cells
 		var eligible := 0
 		for cell: Vector2i in terrain:
-			if cell.y< -1 and not s.world.site.lake.has_point(cell) and terrain[cell] in [Grid.DIRT,Grid.STONE,Grid.CYAN,Grid.GOLD]:
+			if cell.y< -1 and not s.world.site.lake.has_point(cell) and terrain[cell] in [Grid.DIRT,Grid.STONE,Grid.CYAN,Grid.GREEN]:
 				eligible += 1
 		assert_int(terrain.values().count(Grid.CYAN)).is_equal(roundi(eligible*.08))
-		assert_int(terrain.values().count(Grid.GOLD)).is_equal(roundi(eligible*.03))
-		assert_int(s.loot.size()).is_equal(22 if planet=="Ocra" else 20)
+		assert_int(terrain.values().count(Grid.GREEN)).is_equal(roundi(eligible*.03))
+		assert_int(s.loot.size()).is_equal(22 if Grid.biome(planet)=="Ocra" else 20)
 		assert_dict(Grid.new(Grid.SEEDS[planet],planet).cells).is_equal(terrain)
 
 func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
@@ -89,6 +89,9 @@ func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
 	assert_int(s.blue_available).is_zero()
 
 func test_coloured_diamonds_and_purchase_messages() -> void:
+	assert_array(Rush.Gems.TIERS.keys()).is_equal(["blue","green","red","violet","gold"])
+	assert_int(Rush.Gems.value({"blue":1,"green":1,"red":1,"violet":1,"gold":1})).is_equal(15)
+	assert_dict(Grid.ORES).is_equal({Grid.CYAN:"blue",Grid.GREEN:"green"})
 	var colors := {"blue":"blu","gold":"giallo","violet":"viola","red":"rosso","green":"verde"}
 	for kind in colors:
 		assert_str(Rush.Gems.TIERS[kind].name).is_equal("Diamante "+colors[kind])

@@ -24,7 +24,7 @@ el("vein-rule").textContent = "Ogni 100 celle ordinarie del sottosuolo sono prev
   ". Le quote sono arrotondate sul totale del pianeta. Ogni colore estraibile rende in media "+economy.value_per_100_per_ore+" diamanti blu per 100 celle.";
 el("gem-planets").innerHTML = guide.maps.map(m => {
   const mined = ores.reduce((sum,g) => sum + m.veins[g.kind]*g.pieces*g.value,0);
-  return '<tr><th scope="row">'+safe(m.name)+'</th>'+cells([m.loose,m.veins.blue,m.veins.gold,mined,m.actors.length,amount(m.actors.length*perFamily)])+'</tr>';
+  return '<tr><th scope="row">'+safe(m.name)+'</th>'+cells([m.loose,...ores.map(g => m.veins[g.kind]),mined,m.actors.length,amount(m.actors.length*perFamily)])+'</tr>';
 }).join("");
 function estimateIncome() {
   const blocks = Number(el("mined").value), families = Number(el("families").value);

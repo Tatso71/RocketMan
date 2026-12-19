@@ -96,7 +96,7 @@ func refresh(changed: Array[Vector2i]) -> void:
 func _stamp(pos: Vector2i) -> void:
 	var kind: int = _cells.get(pos, 0)
 	var blooms := kind > 0 and not _cells.has(pos + Vector2i.DOWN) and _garden(pos)
-	_mask.set_pixelv(pos + MASK_ORIGIN, Color(float(kind > 0),float(kind == 3),float(kind == 4),float(blooms)))
+	_mask.set_pixelv(pos + MASK_ORIGIN, Color(float(kind > 0),float(kind == Map.CYAN),float(kind == Map.GREEN),float(blooms)))
 
 
 func _garden(pos: Vector2i) -> bool:
@@ -424,8 +424,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var branch := crack.lerp(peak,_rng.randf_range(.26,.66)) + Vector3.BACK*.005
 	_tri(crack,crack.lerp(face[edge],.069)+Vector3.BACK*.006,branch,body*.38)
 	_tri(branch,branch.lerp(peak,.13),peak.lerp(face[edge],.28)+Vector3.BACK*.004,body*.42)
-	if kind == Map.CYAN or kind == Map.GOLD:
-		_vein(peak,face,kind==Map.GOLD,body)
+	if Map.ORES.has(kind):
+		_vein(peak,face,kind==Map.GREEN,body)
 	if top:
 		for i in _rng.randi_range(1,4):
 			var r := _rng.randf_range(.032,.122)
@@ -546,7 +546,9 @@ func _chip(p: Vector3, r: float, color: Color) -> void:
 
 # Narrow, tapered breaks in the rock, with a glimpse of a single cut stone.
 # The furthest endpoints sit on this block's own edge, never in the next cell.
-func _vein(peak: Vector3, face: PackedVector3Array, rare: bool, body: Color) -> void:
+func _vein(peak: Vector3, face: PackedVector3Array, green: bool, body: Color) -> void:
+	var middle := Color(.26,.64,.04,.1) if green else Color(.018,.21,.56,.1)
+	var bright := Color(.64,.99,.17,.1) if green else Color(.10,.84,1.,.1)
 	var start := _rng.randi_range(0,3)
 	var hub := Vector3(peak.x,peak.y,.748)
 	var first := _rng.randf_range(.18,.83)
@@ -570,21 +572,21 @@ func _vein(peak: Vector3, face: PackedVector3Array, rare: bool, body: Color) -> 
 			var v: Vector3 = n*width*widths[k+1]
 			_quad(a-u*1.6,a+u*1.6,b+v*1.6,b-v*1.6,Color("1a1328"))
 			var rise := Vector3.BACK*.006
-			_quad(a-u+rise,a+u+rise,b+v+rise,b-v+rise,Color(.018,.21,.56,.1))
+			_quad(a-u+rise,a+u+rise,b+v+rise,b-v+rise,middle)
 			var line := Vector3.BACK*.011
-			_tri(a-u*.5+line,a+u*.44+line,b+v*.27+line,Color(.10,.84,1.,.1))
+			_tri(a-u*.5+line,a+u*.44+line,b+v*.27+line,bright)
 			_tri(a-u*1.6,a-u*2.08,b-v*1.6,body.lightened(.18))
-	# A broken rim, a blue crown and two planes fading into the crevice.
+	# A broken rim, a crystal crown and two planes fading into the crevice.
 	var up := Vector3(skew.y,-skew.x,0)
-	var span := 1.16 if rare else .91
+	var span := 1.16 if green else .91
 	var center := hub+Vector3.BACK*.022
 	var a := center+up*.18*span
 	var b := center+skew*.117*span+up*.055
 	var c := center-up*.188*span
 	var d := center-skew*.137*span+up*.025
 	var cut := center+Vector3.BACK*.037+skew*.022
-	_tri(a,b,cut,Color(.42,.88,1.,.1))
-	_tri(b,c,cut,Color(.046,.45,.97,.1))
-	_tri(c,d,cut,Color(.01,.20,.71,.1))
-	_tri(d,a,cut,Color(.076,.65,1.,.1))
-	_tri(a,a.lerp(cut,.53)+Vector3.BACK*.006,b,Color(1.,.87,.35,.1) if rare else Color(.85,1.,1.,.1))
+	_tri(a,b,cut,Color(.74,1.,.37,.1) if green else Color(.42,.88,1.,.1))
+	_tri(b,c,cut,Color(.32,.85,.08,.1) if green else Color(.046,.45,.97,.1))
+	_tri(c,d,cut,Color(.08,.38,.07,.1) if green else Color(.01,.20,.71,.1))
+	_tri(d,a,cut,Color(.45,.95,.15,.1) if green else Color(.076,.65,1.,.1))
+	_tri(a,a.lerp(cut,.53)+Vector3.BACK*.006,b,Color(.90,1.,.64,.1) if green else Color(.85,1.,1.,.1))

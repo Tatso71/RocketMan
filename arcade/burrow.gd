@@ -4,7 +4,7 @@ extends RefCounted
 const DIRT := 1
 const STONE := 2
 const CYAN := 3
-const GOLD := 4
+const GREEN := 4
 const CORE := 5
 const COMPACT := 6
 const BRECCIA := 7
@@ -12,10 +12,11 @@ const ROOTS := 8
 const SPORES := 9
 const LANDING_PAD := 10
 const BLUE_CUBE := 11
+const Hazard = preload("res://arcade/hazard.gd")
 const ElectricFungi = preload("res://arcade/electric_fungi.gd")
 const Site = preload("res://arcade/sites.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
-const ORES := {GOLD:"gold",CYAN:"blue"}
+const ORES := {GREEN:"green",CYAN:"blue"}
 const Caverns = preload("res://arcade/caverns.gd")
 enum Tool { RAY, DASH, BOMB }
 const LEFT := -48
@@ -49,6 +50,9 @@ var liquid: Liquid
 var cells := {}
 var wear := {}
 var quartz_supports := {}
+var hazard_positions: Dictionary = {}
+var electric_caps: Array[Vector2] = []
+var fissure_positions: Array[Vector2] = []
 var resisted := {}
 var ladders := {}
 var site: Site
@@ -66,6 +70,9 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	site = Site.new(planet)
 	practice_world = training and planet=="Ocra"
 	expedition_world = expedition and planet=="Ocra"
+	if not practice_world and not expedition_world:
+		hazard_positions = Hazard.ENCOUNTERS[biome(planet)].duplicate(true)
+		electric_caps = ElectricFungi.positions(biome(planet))
 	if practice_world:
 		_setup_practice()
 		return
@@ -104,7 +111,7 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 		if cells.has(cell):
 			cells[cell] = CYAN
 	if cells.has(Vector2i(3,-4)):
-		cells[Vector2i(3,-4)] = GOLD
+		cells[Vector2i(3,-4)] = GREEN
 	_strata(seed_value,seams)
 	_enclose_lake()
 	for vault: Rect2i in ElectricFungi.VAULTS[biome(planet)]:
@@ -113,9 +120,9 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	for side in [-1,1]:
 		for i in range(1,PAD_BLOCKS_PER_SIDE+1):
 			cells[Vector2i(floori(SHAFT)+side*i,-1)] = LANDING_PAD
-	# Reserve a yellow vein on the approach to the forest roost within the quota.
+	# Reserve a green vein on the approach to the forest roost within the quota.
 	if planet=="Viridia" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
-		cells[Vector2i(23,-12)] = GOLD
+		cells[Vector2i(23,-12)] = GREEN
 	_place_veins(rng,seams)
 	var volumes := pools.duplicate()
 	var kinds := pool_kinds.duplicate()
@@ -197,7 +204,7 @@ func _place_veins(rng: RandomNumberGenerator, seams: Dictionary) -> void:
 	# Count ordinary underground cells only after the caves, gates and
 	# special materials have been cut. Hand-placed veins share this budget.
 	var eligible := 0
-	var fixed := {CYAN:0,GOLD:0}
+	var fixed := {CYAN:0,GREEN:0}
 	var available: Array[Vector2i] = []
 	for c: Vector2i in cells:
 		if c.y>=-1 or site.lake.has_point(c):

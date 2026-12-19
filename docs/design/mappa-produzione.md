@@ -33,10 +33,10 @@ Ogni famiglia di blob ha il 50% di probabilità di portare una gemma, anche alla
 | Diamante | Rarità | Valore in blu | Peso su 137 | Probabilità per nascita | Vene ogni 100 celle idonee | Gemme per vena |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Diamante blu | Comune | 1 | 60 | 21,90% | 8 | 3 |
-| Diamante giallo | Non comune | 2 | 30 | 10,95% | 3 | 4 |
-| Diamante viola | Raro | 3 | 20 | 7,30% | — | — |
-| Diamante rosso | Molto raro | 4 | 15 | 5,47% | — | — |
-| Diamante verde | Rarissimo | 5 | 12 | 4,38% | — | — |
+| Diamante verde | Non comune | 2 | 30 | 10,95% | 3 | 4 |
+| Diamante rosso | Raro | 3 | 20 | 7,30% | — | — |
+| Diamante viola | Molto raro | 4 | 15 | 5,47% | — | — |
+| Diamante giallo | Rarissimo | 5 | 12 | 4,38% | — | — |
 
 Ogni colore estraibile rende in media 24 diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
 

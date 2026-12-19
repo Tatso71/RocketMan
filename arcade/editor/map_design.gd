@@ -1,8 +1,10 @@
 extends RefCounted
 ## Local authored changes to the deterministic arcade terrain.
 const DIRECTORY := "res://arcade/maps"
+const DRAFT_DIRECTORY := "user://map-drafts"
 const VERSION := 1
 const Gems = preload("res://arcade/gem_economy.gd")
+const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const WORLDS := ["Cenere","Ocra","Ferrum","Viridia","Nox"]
 
@@ -82,6 +84,29 @@ static func apply(world, patch: Dictionary) -> void:
 		var p := Vector2(float(patch.heart[0]),float(patch.heart[1]))
 		if within(world,Vector2i(p.floor())) and not world.solid(p):
 			world.site.heart = p
+	if patch.has("electric_caps") and not world.practice_world:
+		world.electric_caps.clear()
+		for row in patch.electric_caps:
+			if row is Array and row.size()==2:
+				var p := Vector2(float(row[0]),float(row[1]))
+				if within(world,Vector2i(p.floor())):
+					world.electric_caps.append(p)
+	if patch.has("fissures") and not world.practice_world:
+		world.fissure_positions.clear()
+		for row in patch.fissures:
+			if row is Array and row.size()==2:
+				var p := Vector2(float(row[0]),float(row[1]))
+				if within(world,Vector2i(p.floor())):
+					world.fissure_positions.append(p)
+	if patch.has("hazards") and not world.practice_world:
+		world.hazard_positions.clear()
+		for row in patch.hazards:
+			if row is Array and row.size()==3 and Hazard.DELAY.has(row[0]):
+				var p := Vector2(float(row[1]),float(row[2]))
+				if within(world,Vector2i(p.floor())):
+					if not world.hazard_positions.has(row[0]):
+						world.hazard_positions[row[0]] = []
+					world.hazard_positions[row[0]].append(p)
 	# Editing explicit cells may alter waterfall lengths.
 	world._update_falls()
 
@@ -120,6 +145,22 @@ static func build_patch(base, edited) -> Dictionary:
 		patch["nests"] = nests
 	if edited.site.heart!=base.site.heart:
 		patch["heart"] = [edited.site.heart.x,edited.site.heart.y]
+	if edited.electric_caps!=base.electric_caps:
+		var caps: Array = []
+		for p: Vector2 in edited.electric_caps:
+			caps.append([p.x,p.y])
+		patch["electric_caps"] = caps
+	if edited.fissure_positions!=base.fissure_positions:
+		var fissures: Array = []
+		for p: Vector2 in edited.fissure_positions:
+			fissures.append([p.x,p.y])
+		patch["fissures"] = fissures
+	if edited.hazard_positions!=base.hazard_positions:
+		var hazards: Array = []
+		for kind in edited.hazard_positions:
+			for p: Vector2 in edited.hazard_positions[kind]:
+				hazards.append([kind,p.x,p.y])
+		patch["hazards"] = hazards
 	return patch
 
 static func has_changes(patch: Dictionary) -> bool:

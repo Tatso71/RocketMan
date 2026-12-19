@@ -74,17 +74,31 @@ func step(s, dt: float) -> void:
 # Start from the side the explorer approached. A missing support leaves
 # a gap in the rhythm without preventing the other crystals from rising.
 func _start_wave(s, base: Vector2) -> void:
-	for h in s.hazards:
-		if h.kind==QUARTZ and not h.gone and h.phase!=Phase.IDLE:
+	# A row is a connected group of crystals on roughly the same ledge.
+	# Independent rows (including a single crystal) have independent timing.
+	var row: Array = [self]
+	var index := 0
+	while index<row.size():
+		var member = row[index]
+		for h in s.hazards:
+			if h.kind!=QUARTZ or h.gone or row.has(h):
+				continue
+			if absf(h.origin.y-member.origin.y)>.25 or absf(h.origin.x-member.origin.x)>2.0:
+				continue
+			if not s.world.cells.has(h.support) or s.world.solid(h.origin+Vector2(0,.1)):
+				continue
+			row.append(h)
+		index += 1
+	for h in row:
+		if h.phase!=Phase.IDLE:
 			return
-	var row: Array = ENCOUNTERS[preload("res://arcade/burrow.gd").biome(s.world.planet)].get(QUARTZ,[])
-	var from_left: bool = s.pos.x<=row[1].x
-	for h in s.hazards:
-		if h.kind!=QUARTZ or h.gone or s.world.solid(h.origin+Vector2(0,.1)):
-			continue
+	row.sort_custom(func(a,b): return a.origin.x<b.origin.x)
+	var midpoint: float = (row.front().origin.x+row.back().origin.x)*.5
+	var from_left: bool = s.pos.x<=midpoint
+	for i in row.size():
+		var h = row[i]
 		h._enter(Phase.WARNING)
-		var index := row.find(h.origin)
-		h.age = -STAGGER*(index if from_left else row.size()-1-index)
+		h.age = -STAGGER*(i if from_left else row.size()-1-i)
 	s.emit("quartz",base)
 
 # Distances below the vent, shared by collision and the visible stream.

@@ -206,9 +206,9 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	var authored := preload("res://arcade/editor/map_design.gd")
 	authored.apply(world,authored.read(world) if map_patch==null else map_patch)
 	var biome := Burrow.biome(planet)
-	fungi = ElectricFungi.new([] if practice_enabled or expedition_enabled else ElectricFungi.positions(biome))
+	fungi = ElectricFungi.new(world.electric_caps)
 	fungi.step(self,0.)
-	var encounters: Dictionary = {} if practice_enabled or expedition_enabled else Hazard.ENCOUNTERS[biome]
+	var encounters: Dictionary = world.hazard_positions
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
@@ -236,6 +236,15 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		if e.fissure:
 			e.fissure.suspended = nest.kind=="violet"
 			e.fissure.origin = nest.hole
+	for origin in world.fissure_positions:
+		var suspended: bool = not world.cells.has(Vector2i(origin.floor())+Vector2i(0,-1))
+		var kind := blobs.roll_kind(planet,suspended and blobs.needs_flyer(world,origin))
+		if kind.is_empty():
+			continue
+		var fissure := Blobs.Fissure.new(kind,origin,blobs.reserve(Blobs.SPLITS[biome]))
+		fissure.suspended = suspended
+		fissure.cooldown = 0.
+		blobs.fissures.append(fissure)
 	if practice_enabled:
 		var training_blob := _spawn_blob("red",Burrow.PRACTICE_BLOB,null,false)
 		training_blob.practice_patrol = true
@@ -1389,7 +1398,7 @@ func _pull_gem(piece: Dictionary, dt: float, radius: float, upgrades: int) -> bo
 	return false
 
 func _gem_half(piece: Dictionary) -> Vector2:
-	return GEM_HALF*(1.2 if piece.kind=="gold" else 1.)
+	return GEM_HALF*(1.2 if piece.kind=="green" else 1.)
 
 func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER) -> void:
 	var p: Vector2 = piece.p

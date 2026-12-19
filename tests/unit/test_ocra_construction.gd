@@ -38,17 +38,17 @@ func test_a_cube_spends_one_blue_and_never_earns_back_points_or_loot() -> void:
 		assert_int(s.gem_counts.blue).is_equal(4)
 		assert_int(s.gems).is_equal(4)
 
-func test_lab_uses_other_diamond_balance_first_and_gold_cannot_buy_blue_cubes() -> void:
+func test_lab_uses_other_diamond_balance_first_and_green_cannot_buy_blue_cubes() -> void:
 	var s := _start(5)
 	s.pos = Rush.START
-	s.drop(s.pos,1,"gold")
+	s.drop(s.pos,1,"green")
 	s.loot[0].age = 1.
 	s.update_loot(STEP)
 	assert_bool(s.upgrade("magnet")).is_true()
 	assert_int(s.blue_available).is_equal(2)
 	assert_bool(s.build_cube(Vector2i(-2,0))).is_true()
 	assert_bool(s.build_cube(Vector2i(-3,0))).is_true()
-	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"gold"})
+	s.loot.append({"p":s.pos,"v":Vector2.ZERO,"age":0.,"kind":"green"})
 	s.update_loot(STEP)
 	assert_int(s.diamond_balance).is_equal(2)
 	assert_bool(s.build_cube(Vector2i(-11,0))).is_false()
