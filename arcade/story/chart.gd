@@ -321,9 +321,10 @@ func draw_world(h, i: int, p: Vector2, r: float, selected: bool) -> void:
 			ring.append(p+Vector2(cos(a)*(r+9.*scale),sin(a)*r*.27).rotated(-.3))
 		h.draw_polyline(ring,Color(c,.46),3.*scale,true)
 	if PLANETS[i]=="Cenere":
-		# Same 25% margin as the prologue's isolated disc, including its glow.
+		# The isolated disc uses map fill lighting and the same 25% margin as the cinematic.
 		var size := Vector2.ONE*r*2.5
-		h.draw_texture_rect(preload("res://arcade/story/planets/cenere.res"),Rect2(p-size*.5,size),false,Color(dim,dim,dim))
+		var light := dim*.8
+		h.draw_texture_rect(preload("res://arcade/story/planets/cenere.res"),Rect2(p-size*.5,size),false,Color(light,light,light))
 	elif r>100.:
 		# A smooth limb hides the enlarged pixel edge of the atlas texture.
 		var limb := PackedVector2Array()

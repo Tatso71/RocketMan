@@ -11,6 +11,7 @@ uniform float focal = 1.302545;
 uniform float ocra_range = 22000.;
 uniform bool training_planet = false;
 uniform bool isolated_disc = false;
+uniform float isolated_fill : hint_range(0., 1.) = 0.;
 
 
 float hash(vec2 p) {
@@ -139,7 +140,14 @@ vec3 training_surface(vec3 n, float t, vec3 sun) {
 	float grit = dot(weights,vec3(noise(point.yz*96.),noise(point.zx*96.),noise(point.xy*96.)));
 	gray *= (.92+.13*grit)*clamp(1.+h*9.,.79,1.12);
 	float ambient = clamp(1.+h*6.,.76,1.);
-	return gray*(pow(direct,.73)*1.21+.035*ambient)+vec3(.014,.02,.031);
+	float lighting = pow(direct,.73)*1.21+.035*ambient;
+	if (isolated_disc) {
+		// Fill the night side for the stellar map while keeping crater relief.
+		vec3 fill_dir = rotate_lunar(normalize(vec3(-.4,.15,1.)),spin);
+		float fill = .45*ambient+.13*max(0.,dot(normal,fill_dir))+.60*lighting;
+		lighting = mix(lighting,fill,isolated_fill);
+	}
+	return gray*lighting+vec3(.014,.02,.031);
 }
 
 vec3 planet(vec3 bg,vec2 v,float radius,float t,vec3 sun) {
