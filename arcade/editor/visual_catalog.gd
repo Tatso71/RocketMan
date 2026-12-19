@@ -4,10 +4,15 @@ const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const TILE := 192
+const ROCK_TILE := 96
+const BRECCIA_ATLAS := "res://arcade/editor/breccia_sprites.res"
+const BRECCIA_BIOMES := ["Ocra","Cenere","Viridia","Nox"]
 const MODEL_ATLAS := "res://arcade/editor/model_sprites.res"
 const ELECTRIC_FUNGUS := "hazard:electric_fungus"
 static var _atlas: Texture2D
 static var _textures: Dictionary = {}
+static var _breccia_atlas: Texture2D
+static var _breccia_tiles: Dictionary = {}
 
 static func model_ids() -> Array[String]:
 	var ids: Array[String] = []
@@ -43,3 +48,22 @@ static func texture(id: String) -> Texture2D:
 	tile.region = Rect2(index*TILE,0,TILE,TILE)
 	_textures[id] = tile
 	return tile
+
+static func breccia_texture(planet: String, training: bool, variant: int) -> Texture2D:
+	var biome := "Cenere" if training else ("Ocra" if planet=="Ferrum" else planet)
+	var row := BRECCIA_BIOMES.find(biome)
+	if row<0:
+		row = 0
+	var key := Vector2i(variant,row)
+	if _breccia_tiles.has(key):
+		return _breccia_tiles[key]
+	if _breccia_atlas==null:
+		if not ResourceLoader.exists(BRECCIA_ATLAS):
+			return null
+		_breccia_atlas = load(BRECCIA_ATLAS)
+	var texture := AtlasTexture.new()
+	texture.atlas = _breccia_atlas
+	texture.region = Rect2(Vector2(key)*ROCK_TILE,Vector2.ONE*ROCK_TILE)
+	texture.filter_clip = true
+	_breccia_tiles[key] = texture
+	return texture

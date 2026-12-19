@@ -2,6 +2,7 @@ extends SceneTree
 const Design = preload("res://arcade/editor/map_design.gd")
 const Map = preload("res://arcade/burrow.gd")
 const Rush = preload("res://arcade/rush.gd")
+const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -21,6 +22,13 @@ func run() -> void:
 	await process_frame
 	editor._reset_generated()
 	var canvas = editor.canvas
+	for row in Visuals.BRECCIA_BIOMES.size():
+		var biome: String = Visuals.BRECCIA_BIOMES[row]
+		for variant in 4:
+			var tile := Visuals.breccia_texture(biome,biome=="Cenere",variant) as AtlasTexture
+			check(tile!=null and tile.region==Rect2(Vector2(variant,row)*Visuals.ROCK_TILE,Vector2.ONE*Visuals.ROCK_TILE),
+				"Breccia uses the gameplay capture for %s variant %d"%[biome,variant])
+	check(Visuals.breccia_texture("Ferrum",false,0)==Visuals.breccia_texture("Ocra",false,0),"Ferrum uses the same terrain biome as Ocra")
 	var start_offset: Vector2 = canvas.offset
 	var gesture := InputEventPanGesture.new()
 	gesture.delta = Vector2(2.,-3.)

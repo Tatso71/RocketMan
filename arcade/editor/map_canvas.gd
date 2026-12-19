@@ -182,17 +182,22 @@ func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 	draw_rect(rect,COLORS.get(material,Color.WHITE))
 	if not detail or scale_px<17. or material==Map.LANDING_PAD:
 		return
+	var variant := posmod(hash(cell),4)
+	var alpha := smoothstep(17.,36.,scale_px)
+	if material==Map.BRECCIA:
+		var breccia := Visuals.breccia_texture(world.planet,world.practice_world,variant)
+		if breccia:
+			draw_texture_rect(breccia,rect,false,Color(1.,1.,1.,alpha))
+		return
 	var row := 0
-	if material in [Map.STONE,Map.COMPACT,Map.BRECCIA] or world.practice_world:
+	if material in [Map.STONE,Map.COMPACT] or world.practice_world:
 		row = 1
 	elif material==Map.CORE or world.planet=="Nox":
 		row = 2
 	elif material in [Map.ROOTS,Map.SPORES] or world.planet=="Viridia":
 		row = 3
 	var tile_size := Vector2(Rocks.get_size())/4.
-	var variant := posmod(hash(cell),4)
 	var source := Rect2(Vector2(variant,row)*tile_size+Vector2.ONE*3.,tile_size-Vector2.ONE*6.)
-	var alpha := smoothstep(17.,36.,scale_px)
 	var tint := Color(1.,1.,1.,alpha)
 	if material==Map.CORE:
 		tint = Color(.72,.79,1.,alpha)

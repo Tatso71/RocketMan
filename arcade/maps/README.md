@@ -12,3 +12,5 @@ I diamanti si posano liberamente oppure al centro della cella tenendo Shift o at
 Le scale seguono le celle libere effettive della mappa. Editor, caricamento della mappa e costruzione in gioco usano lo stesso controllo per le celle delle scale.
 
 Il pannello Grafica usa il catalogo di icone condiviso e gli sprite dei modelli 3D. Per rigenerare questi ultimi, eseguire `sh tools/godot.sh -s res://tools/design/build-map-editor-sprites.gd` con un renderer grafico attivo.
+
+La Breccia usa quattro campioni del terreno 3D per bioma, acquisiti con lo stesso shader del gioco. Rigenerarli con `sh tools/godot.sh -s res://tools/design/build-map-editor-breccia.gd` con un renderer grafico attivo.
