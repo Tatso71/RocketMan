@@ -4,6 +4,7 @@ const Cabin = preload("res://arcade/vista/cabin.gd")
 const Text = preload("res://arcade/story/text.gd")
 const Comms = preload("res://arcade/robbie_comms.gd")
 const CONFIG := "user://prologue.cfg"
+const Cut = preload("res://arcade/story/prologue_cut.gd")
 const DEFAULT_CUT = preload("res://arcade/story/prologue_cut.tres")
 var settings_path := CONFIG
 var opening := 11.
@@ -145,6 +146,7 @@ func _ready() -> void:
 	fade.color = Color.BLACK
 	fade.size = SIZE
 	add_child(fade)
+	sound.bus = &"Effects"
 	add_child(sound)
 	_controls()
 	_replay()
@@ -185,18 +187,7 @@ func _build_ship() -> void:
 	cabin.lander.position = Vector3(0,-Cabin.HULL_CENTER,0)
 
 func _load_cut() -> void:
-	for section in ["shots","dialogue","ship_caption","dialogue_counter"]:
-		var shipped: Dictionary = DEFAULT_CUT.get(section).duplicate(true)
-		for key in shipped:
-			cfg.set_value(section,key,shipped[key])
-	if settings_path.is_empty():
-		return
-	var overrides := ConfigFile.new()
-	if overrides.load(settings_path)!=OK:
-		return
-	for section in overrides.get_sections():
-		for key in overrides.get_section_keys(section):
-			cfg.set_value(section,key,overrides.get_value(section,key))
+	cfg = DEFAULT_CUT.configuration(settings_path)
 
 func _controls() -> void:
 	_load_cut()
@@ -241,8 +232,6 @@ func _controls() -> void:
 	editor.theme = editor_theme
 	for setting in [
 		["title_start",1.05,0.,60.],["title_length",8.31,1.,60.],
-		["portal_rise",2.1,.5,20.],["portal_close",1.25,.25,20.],
-		["rise_curve",3.,0.,3.],["close_curve",3.,0.,3.],
 		["departure_delay",0.,0.,30.],["departure_length",5.2,1.5,20.],["departure_pitch",6.,0.,16.],
 		["ship_caption_speaker",1.,0.,1.],["ship_caption_delay",0.,0.,30.],["ship_caption_length",4.,.5,20.],["launch_length",2.2,.5,15.],["ship_turns",2.,0.,3.],["pan_angle",48.13,38.,56.],["pan_delay",0.,0.,30.]
 	]:
@@ -253,11 +242,12 @@ func _controls() -> void:
 	var saved_caption = cfg.get_value("ship_caption",Text.language,"")
 	if saved_caption is String:
 		ship_caption = saved_caption.left(140)
-	var previous_hold := _read_number(
-		{"hold":cfg.get_value("shots","portal_hold",.85)},"hold",.85,0.,20.)
-	portal_length = _read_number(
-		{"length":cfg.get_value("shots","portal_length",portal_rise+previous_hold+portal_close)},
-		"length",4.2,portal_rise+portal_close,60.)
+	var timings := Cut.portal_settings(cfg)
+	portal_rise = timings.rise
+	portal_close = timings.close
+	portal_length = timings.length
+	rise_curve = timings.rise_curve
+	close_curve = timings.close_curve
 	opening = _read_number({"opening":cfg.get_value("shots","opening",11.)},"opening",11.,5.,60.)
 	var timeline_row := HBoxContainer.new()
 	timeline_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -659,12 +649,7 @@ func _curve_options(row: HBoxContainer,selected: int,changed: Callable) -> void:
 	row.add_child(options)
 
 func _portal_progress(t: float, curve: int) -> float:
-	var progress := clampf(t,0.,1.)
-	match curve:
-		1: return progress*progress
-		2: return 1.-(1.-progress)*(1.-progress)
-		3: return smoothstep(0.,1.,progress)
-		_: return progress
+	return Cut.portal_progress(t,curve)
 
 func _read_number(data: Dictionary,key: String,fallback: float,minimum: float,maximum: float) -> float:
 	var value = data.get(key,fallback)

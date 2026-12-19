@@ -4,6 +4,8 @@
 
 [Capacità del personaggio illustrate e proposta per l’editor delle mappe](capacita-personaggio.html)
 
+[Menu iniziale, difficoltà e ripresa della storia](menu-iniziale.md)
+
 La campagna proposta parte dalla Luna e prosegue su **Ocra**, poi Viridia. Il radar rileva i pianeti vicini e la batteria limita i salti. Il diario descrive il nuovo ordine; le precedenti schede di lavoro e il modello di verifica conservano l’ordine precedente e richiedono riallineamento. Il prototipo runtime mantiene la propria progressione.
 
 [Schede di lavoro](manuale-lavoro.html) · [Schede in PDF](Manuale-di-lavoro.pdf) · [Racconto completo](casa.html)

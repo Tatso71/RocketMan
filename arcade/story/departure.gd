@@ -31,6 +31,7 @@ func _ready() -> void:
 	layer = 50
 	map_music.stream = preload("res://arcade/music/stellar_ambient.res")
 	map_music.volume_db = -12.
+	map_music.bus = &"Music"
 	add_child(map_music)
 	var sky := ColorRect.new()
 	sky.size = SIZE

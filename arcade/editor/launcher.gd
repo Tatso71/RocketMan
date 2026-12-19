@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Local development hub for the independent arcade experience.
 const Director = preload("res://arcade/story/director.tscn")
+const Title = preload("res://arcade/story/title_menu.tscn")
 const Editor = preload("res://arcade/editor/map_editor.tscn")
 const Game = preload("res://arcade/ocra.tscn")
 const Design = preload("res://arcade/editor/map_design.gd")
@@ -97,6 +98,9 @@ func _prepare() -> void:
 
 func _start_story(mode: String) -> void:
 	_prepare()
+	if mode=="story":
+		session.add_child(Title.instantiate())
+		return
 	var director = Director.instantiate()
 	session.add_child(director)
 	if mode=="chart":

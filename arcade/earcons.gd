@@ -35,6 +35,7 @@ var last_chime := -1.0
 func _ready() -> void:
 	var theme_path: String = PLANET_THEMES.get(planet,"")
 	music.volume_db = -13.5
+	music.bus = &"Music"
 	add_child(music)
 	if not theme_path.is_empty():
 		music.stream = load(theme_path)
@@ -42,9 +43,11 @@ func _ready() -> void:
 	music.stream_paused = muted
 	chart_music.stream = CHART_THEME
 	chart_music.volume_db = -12.
+	chart_music.bus = &"Music"
 	add_child(chart_music)
 	for i in 12:
 		var player := AudioStreamPlayer.new()
+		player.bus = &"Effects"
 		add_child(player)
 		voices.append(player)
 	patch("jump",310,780,0.19)
@@ -97,6 +100,7 @@ func _ready() -> void:
 	patch("construct",520,1360,.16)
 	patch("mode",315,592,.075,.05)
 	add_child(suction)
+	suction.bus = &"Effects"
 	patch("intake",158.,158.,.5,.42,true)
 	suction.stream = bank.intake
 	patch("sample",460,955,.19,.04)

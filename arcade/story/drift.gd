@@ -5,13 +5,17 @@ const HEIGHT := 720.
 var cue := 0.
 var turn := 0.
 var clock := 0.
+var density := 235
+var chip_count := 14
+var intensity := 1.
+var drift_angle := 0.
 var motes: Array[Vector3] = []
 var halo := GradientTexture2D.new()
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7134
-	for i in 235:
+	for i in density:
 		motes.append(Vector3(rng.randf()*WIDTH,rng.randf()*HEIGHT,rng.randf()))
 	halo.width = 64
 	halo.height = 64
@@ -35,19 +39,20 @@ func _draw() -> void:
 		var m := motes[i]
 		var depth := m.z*m.z
 		var speed := 86.+depth*382.
-		var p := Vector2(fposmod(m.x-speed*drift+60.,WIDTH+120.)-60.,
-			fposmod(m.y+speed*(.04+.08*sin(i))*drift+50.,HEIGHT+100.)-50.)
-		var dim := 1.-smoothstep(455.,539.,p.y)*smoothstep(283.,448.,p.x)*(1.-smoothstep(4.8,5.5,cue))
+		var velocity := Vector2(-1.,.04+.08*sin(i)).rotated(drift_angle)*speed
+		var p := Vector2(fposmod(m.x+velocity.x*drift+60.,WIDTH+120.)-60.,
+			fposmod(m.y+velocity.y*drift+50.,HEIGHT+100.)-50.)
+		var dim := intensity*(1.-smoothstep(455.,539.,p.y)*smoothstep(283.,448.,p.x)*(1.-smoothstep(4.8,5.5,cue)))
 		if dim<.01:
 			continue
-		if i<14:
+		if i<chip_count:
 			_chip(p,2.+depth*12.,i,dim)
 			continue
 		var radius := .6+depth*2.7
 		var tint := Color("acd9ff") if i%4 else Color("ffcd90")
 		tint.a = dim*(.23+.14*sin(clock*2.+i)+.15*depth)
 		var smear := speed*(.012+.039*sin(PI*push))
-		var tail := p+Vector2(smear,-.08*smear)
+		var tail := p+Vector2(smear,-.08*smear).rotated(drift_angle)
 		draw_line(p,tail,Color(tint,tint.a*.42),radius*.74,true)
 		var size := Vector2(radius*4.+smear*.42,radius*4.)
 		draw_texture_rect(halo,Rect2(p-size*.5,size),false,tint)
@@ -55,7 +60,7 @@ func _draw() -> void:
 	# Sparks carried out of the throat by the ship's wake.
 	var age := cue-7.
 	if age>0. and age<1.6:
-		for i in 84:
+		for i in mini(84,motes.size()):
 			var dir := Vector2.from_angle(i*2.4)
 			var distance := (age+.13)*(.4+motes[i].z)*720.
 			var end := Vector2(812,317)+dir*distance

@@ -12,6 +12,10 @@ uniform float ocra_range = 22000.;
 uniform bool training_planet = false;
 uniform bool isolated_disc = false;
 uniform float isolated_fill : hint_range(0., 1.) = 0.;
+uniform bool title_orbit = false;
+uniform sampler2D earth_map : source_color, filter_linear_mipmap, repeat_enable;
+uniform float title_pullback : hint_range(0., 1.) = 0.;
+uniform float title_suction : hint_range(0., 1.) = 0.;
 
 
 float hash(vec2 p) {
@@ -282,8 +286,70 @@ vec3 space_view(vec2 screen_uv) {
 	return bg;
 }
 
+vec3 earth_orbit(vec2 uv) {
+	vec2 p = uv*vec2(1.777778,1.);
+	vec2 hole = vec2(1.55,.43);
+	vec2 d = p-hole;
+	float distance_to_hole = length(d);
+	vec2 direction = d/max(.001,distance_to_hole);
+	// Sampling stars further out pulls their apparent positions into the throat.
+	float grab = title_suction*portal_power*.12*exp(-distance_to_hole*4.8);
+	vec2 star_uv = p+vec2(seconds*.00045,0.)+direction*grab;
+	// Near Earth the sky is clear, with only distant stars and the local debris.
+	vec3 bg = vec3(.003,.005,.012)+stars(star_uv,42.,.58)*.56+
+		stars(star_uv,17.,1.16)*.74+stars(star_uv,6.,1.8)*.48;
+	vec2 centre = mix(vec2(.13,.46),vec2(.17,.48),title_pullback);
+	float radius = mix(.85,.70,title_pullback);
+	vec2 disc = (p-centre)/radius;
+	float radial = length(disc);
+	vec3 sun = normalize(vec3(.78,.45,.65));
+	float rim_light = .22+.78*smoothstep(-.4,.75,dot(normalize(vec2(disc.x,-disc.y)+vec2(.0001)),sun.xy));
+	float altitude = max(0.,radial-1.);
+	bg += vec3(.10,.55,1.)*rim_light*(.79*exp(-altitude*60.)+.37*exp(-altitude*13.));
+	if (radial<1.002) {
+		vec3 n = vec3(disc.x,-disc.y,sqrt(max(0.,1.-radial*radial)));
+		// Tilt the north Atlantic toward the camera, with Italy visible to the right.
+		float tilt = radians(43.);
+		vec3 geography = vec3(n.x,n.y*cos(tilt)+n.z*sin(tilt),n.z*cos(tilt)-n.y*sin(tilt));
+		float longitude = atan(geography.x,geography.z)/6.283185+.383333+seconds*.00024;
+		float latitude = acos(clamp(geography.y,-1.,1.))/3.141593;
+		vec2 surface = vec2(longitude,latitude);
+		vec3 albedo = texture(earth_map,surface).rgb;
+		albedo = mix(albedo,vec3(dot(albedo,vec3(.2126,.7152,.0722))),.08);
+		// A separate rolling cloud layer makes the globe read as a living planet.
+		vec2 weather = surface*vec2(12.,6.)+vec2(seconds*.004,0.);
+		float flow = dust(weather*.54);
+		float cover = dust(weather+vec2(flow*2.7,-flow*1.6));
+		float mediterranean = length((surface-vec2(.535,.267))*vec2(2.,1.));
+		float clouds = smoothstep(.47,.71,cover)*.82*mix(.18,1.,smoothstep(.035,.11,mediterranean));
+		albedo = mix(albedo,vec3(.83,.88,.92),clouds);
+		float light = max(0.,dot(n,sun));
+		vec3 body = albedo*(.13+.92*pow(light,.70))+vec3(.009,.025,.055)*light;
+		float fresnel = pow(1.-n.z,3.8);
+		body += vec3(.10,.47,1.)*fresnel*(.30+1.55*light);
+		bg = mix(bg,body,1.-smoothstep(.998,1.002,radial));
+	}
+	if (portal_power>.001) {
+		// Sparse radial streaks accelerate inward as the Sfera loses its grip.
+		float sector = (atan(d.y,d.x)+3.141593)*8.276057;
+		float lane = floor(sector);
+		float offset = hash(vec2(lane,17.));
+		float phase = fract(seconds*(1.15+1.6*offset)+hash(vec2(lane,83.)));
+		float head = mix(.14,.66,pow(1.-phase,1.48));
+		float side = abs(fract(sector)-mix(.22,.78,offset));
+		float radial_offset = (distance_to_hole-head)/(.022+.065*title_suction);
+		float streak = exp(-pow(side/.062,2.)-radial_offset*radial_offset);
+		float visible = smoothstep(.11,.18,distance_to_hole)*(1.-smoothstep(.52,.74,distance_to_hole));
+		bg += vec3(.46,.79,1.)*streak*visible*title_suction*(.20+.65*offset);
+		bg = vortex(bg,d/.68,portal_power,seconds);
+	}
+	return bg;
+}
+
 void fragment() {
-	if (isolated_disc) {
+	if (title_orbit) {
+		COLOR = vec4(earth_orbit(UV),1.);
+	} else if (isolated_disc) {
 		vec2 disc = (UV-.5)*2.5;
 		vec3 sun = normalize(vec3(.83,-.65,.25));
 		vec3 body = planet(vec3(0.),disc,1.,0.,sun);

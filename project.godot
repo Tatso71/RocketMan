@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="RocketMan"
-run/main_scene="res://arcade/story/director.tscn"
+run/main_scene="res://arcade/story/title_menu.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="RocketMan"
 config/features=PackedStringArray("4.6")
