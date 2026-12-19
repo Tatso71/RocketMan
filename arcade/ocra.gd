@@ -59,6 +59,8 @@ var shake := 0.0
 var frame_time := 0.0
 var old_aa: int
 var active := true
+var map_preview := false
+var map_patch: Variant = null
 var album_loaded := false
 var album_retry_at := 0.
 var input_disabled := false
@@ -74,7 +76,7 @@ func _ready() -> void:
 		destination = "Ferrum"
 	hud.ocra_departed = ocra_departed
 	var training := training_requested and destination=="Ocra"
-	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery,expedition_requested)
+	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery,expedition_requested,map_patch)
 	if training:
 		hud.tutorial = hud.Tutorial.new()
 		s.tutorial_guiding = true
@@ -158,7 +160,7 @@ func _ready() -> void:
 		rock.vertex_color_use_as_albedo = true
 		rock.cull_mode = BaseMaterial3D.CULL_DISABLED
 		outcrops.finish(self,"Surface rock",rock)
-	if training:
+	if training or not s.world.ladders.is_empty():
 		draw_ladders()
 	_start_passage(false)
 
@@ -650,6 +652,9 @@ func restart(planet := destination, orbital_landing := false) -> void:
 	active = false
 	var next = load("res://arcade/ocra.tscn").instantiate()
 	next.destination = planet
+	next.map_preview = map_preview
+	if map_preview and planet==destination:
+		next.map_patch = map_patch
 	next.depart_ocra = depart_ocra
 	var leaving_moon := hud.tutorial!=null and hud.tutorial.battery_charged
 	next.ocra_departed = ocra_departed or leaving_moon
@@ -706,7 +711,7 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
-	if menu and hud.page=="chart" and hud.chart.test_click(event,get_tree()):
+	if not map_preview and menu and hud.page=="chart" and hud.chart.test_click(event,get_tree()):
 		hud.queue_redraw()
 		return
 	if menu and hud.page=="chart" and hud.chart.handle(event):
@@ -925,7 +930,7 @@ func _process(dt: float) -> void:
 		hud.queue_redraw()
 	if not active or hud.paused or s.ended or input_disabled:
 		return
-	if not album_loaded:
+	if not map_preview and not album_loaded:
 		album_loaded = true
 		if s.album.open_profile(Rush.Album.FILE)!=OK:
 			push_warning("Album non leggibile. Il file originale resta intatto.")
@@ -936,7 +941,7 @@ func _process(dt: float) -> void:
 	while frame_time>=STEP and not s.ended and not hud.in_transit:
 		frame_time -= STEP
 		controls()
-	if s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
+	if not map_preview and s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
 		push_warning("Impossibile salvare le scoperte dell’album.")
 		album_retry_at = s.time+5.
 	if not hud.in_transit:

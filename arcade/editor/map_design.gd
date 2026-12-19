@@ -1,0 +1,140 @@
+extends RefCounted
+## Local authored changes to the deterministic arcade terrain.
+const DIRECTORY := "res://arcade/maps"
+const VERSION := 1
+const Gems = preload("res://arcade/gem_economy.gd")
+const Blobs = preload("res://arcade/blobs.gd")
+const WORLDS := ["Cenere","Ocra","Ferrum","Viridia","Nox"]
+
+static func id_for(world) -> String:
+	return "cenere" if world.practice_world else ("ocra" if world.expedition_world else world.planet.to_lower() if world.planet!="Ocra" else "ocra-sandbox")
+
+static func path_for(world, directory := DIRECTORY) -> String:
+	return directory+"/"+id_for(world)+".json"
+
+static func read(world, directory := DIRECTORY) -> Dictionary:
+	var file := path_for(world,directory)
+	if not FileAccess.file_exists(file):
+		return {}
+	var json: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	if not json is Dictionary or json.get("version")!=VERSION or json.get("world")!=id_for(world):
+		push_error("Mappa non riconosciuta: "+file)
+		return {}
+	return json
+
+static func cell_at(row: Array) -> Vector2i:
+	return Vector2i(int(row[0]),int(row[1]))
+
+static func within(world, cell: Vector2i) -> bool:
+	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
+	var right: int = world.PRACTICE_RIGHT if world.practice_world else world.RIGHT-1
+	var bottom: int = -9 if world.practice_world else world.BOTTOM
+	return cell.x>=left and cell.x<=right and cell.y>=bottom and cell.y<world.CEILING
+
+static func apply(world, patch: Dictionary) -> void:
+	if patch.is_empty():
+		return
+	for row in patch.get("terrain",[]):
+		if not row is Array or row.size()!=3:
+			continue
+		var cell := cell_at(row)
+		var material := int(row[2])
+		if not within(world,cell) or material<0 or material>11:
+			continue
+		if material==0:
+			world.cells.erase(cell)
+		else:
+			world.cells[cell] = material
+		if material!=0:
+			world.liquid.water.erase(cell)
+			world.liquid.kinds.erase(cell)
+	world.liquid.wake()
+	if patch.has("ladders"):
+		world.ladders.clear()
+		for row in patch.ladders:
+			if row is Array and row.size()==2:
+				var cell := cell_at(row)
+				if within(world,cell) and not world.cells.has(cell):
+					world.ladders[cell] = true
+	if patch.has("diamonds"):
+		world.site.diamonds.clear()
+		for row in patch.diamonds:
+			if row is Array and row.size()==2:
+				var p := Vector2(float(row[0]),float(row[1]))
+				if within(world,Vector2i(p.floor())) and not world.cells.has(Vector2i(p.floor())):
+					world.site.diamonds.append(p)
+	if patch.has("colored_diamonds"):
+		world.site.colored_diamonds.clear()
+		for row in patch.colored_diamonds:
+			if row is Array and row.size()==3 and Gems.TIERS.has(row[2]) and row[2]!="blue":
+				var p := Vector2(float(row[0]),float(row[1]))
+				if within(world,Vector2i(p.floor())) and not world.solid(p):
+					world.site.colored_diamonds.append({"p":p,"kind":row[2]})
+	if patch.has("nests") and not world.practice_world:
+		world.site.nests.clear()
+		for row in patch.nests:
+			if row is Array and row.size()==6 and Blobs.HALF.has(row[0]) and row[0]!="thief":
+				var p := Vector2(float(row[1]),float(row[2]))
+				var hole := Vector2(float(row[3]),float(row[4]))
+				if within(world,Vector2i(p.floor())):
+					world.site.nests.append({"kind":row[0],"p":p,"hole":hole,"respawn":bool(row[5])})
+	if patch.has("heart") and patch.heart is Array and patch.heart.size()==2:
+		var p := Vector2(float(patch.heart[0]),float(patch.heart[1]))
+		if within(world,Vector2i(p.floor())) and not world.solid(p):
+			world.site.heart = p
+	# Editing explicit cells may alter waterfall lengths.
+	world._update_falls()
+
+static func build_patch(base, edited) -> Dictionary:
+	var terrain: Array = []
+	var keys: Dictionary = base.cells.duplicate()
+	keys.merge(edited.cells)
+	var ordered: Array = keys.keys()
+	ordered.sort()
+	for c: Vector2i in ordered:
+		var material: int = edited.cells.get(c,0)
+		if material!=base.cells.get(c,0):
+			terrain.append([c.x,c.y,material])
+	var ladders: Array = []
+	var ladder_keys: Array = edited.ladders.keys()
+	ladder_keys.sort()
+	for c: Vector2i in ladder_keys:
+		ladders.append([c.x,c.y])
+	var gems: Array = []
+	for p: Vector2 in edited.site.diamonds:
+		gems.append([p.x,p.y])
+	var patch := {"version":VERSION,"world":id_for(base),"terrain":terrain}
+	if edited.ladders!=base.ladders:
+		patch["ladders"] = ladders
+	if edited.site.diamonds!=base.site.diamonds:
+		patch["diamonds"] = gems
+	if edited.site.colored_diamonds!=base.site.colored_diamonds:
+		var colors: Array = []
+		for gem in edited.site.colored_diamonds:
+			colors.append([gem.p.x,gem.p.y,gem.kind])
+		patch["colored_diamonds"] = colors
+	if edited.site.nests!=base.site.nests:
+		var nests: Array = []
+		for nest in edited.site.nests:
+			nests.append([nest.kind,nest.p.x,nest.p.y,nest.hole.x,nest.hole.y,nest.get("respawn",true)])
+		patch["nests"] = nests
+	if edited.site.heart!=base.site.heart:
+		patch["heart"] = [edited.site.heart.x,edited.site.heart.y]
+	return patch
+
+static func has_changes(patch: Dictionary) -> bool:
+	return not patch.get("terrain",[]).is_empty() or patch.size()>3
+
+static func save(world, patch: Dictionary, target_directory := DIRECTORY) -> Error:
+	var directory := ProjectSettings.globalize_path(target_directory)
+	var result := DirAccess.make_dir_recursive_absolute(directory)
+	if result!=OK:
+		return result
+	var path := ProjectSettings.globalize_path(path_for(world,target_directory))
+	var temporary := path+".tmp"
+	var file := FileAccess.open(temporary,FileAccess.WRITE)
+	if file==null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(patch,"\t")+"\n")
+	file.close()
+	return DirAccess.rename_absolute(temporary,path)

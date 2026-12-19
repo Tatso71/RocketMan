@@ -10,6 +10,7 @@ var gas_zones: Array[Rect2] = []
 var gas_kinds: Array[int] = []
 var nests: Array[Dictionary] = []
 var diamonds: Array[Vector2] = []
+var colored_diamonds: Array[Dictionary] = []
 var heart: Vector2
 var roost: Vector2
 var den: Vector2

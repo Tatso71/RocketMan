@@ -192,7 +192,7 @@ var jetpack_available := true
 var jetpack_pickup := Vector2.INF
 const VIRIDIA_JETPACK := Vector2(-1.5,.65)
 
-func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false, map_patch: Variant = null) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
@@ -203,6 +203,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
+	var authored := preload("res://arcade/editor/map_design.gd")
+	authored.apply(world,authored.read(world) if map_patch==null else map_patch)
 	var biome := Burrow.biome(planet)
 	fungi = ElectricFungi.new([] if practice_enabled or expedition_enabled else ElectricFungi.positions(biome))
 	fungi.step(self,0.)
@@ -230,15 +232,18 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 				continue
 			if nest.kind!="violet":
 				at.y = floorf(at.y)+Blobs.HALF[kind].y
-		var e := spawn_blob(kind,at)
-		e.fissure.suspended = nest.kind=="violet"
-		e.fissure.origin = nest.hole
+		var e := _spawn_blob(kind,at,null,nest.get("respawn",true))
+		if e.fissure:
+			e.fissure.suspended = nest.kind=="violet"
+			e.fissure.origin = nest.hole
 	if practice_enabled:
 		var training_blob := _spawn_blob("red",Burrow.PRACTICE_BLOB,null,false)
 		training_blob.practice_patrol = true
 	thief.slot = blobs.reserve(0)
 	for p in world.site.diamonds:
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
+	for gem in world.site.colored_diamonds:
+		loot.append({"p":gem.p,"v":Vector2.ZERO,"age":0.0,"kind":gem.kind})
 
 func friend(kind: String, p: Vector2) -> void:
 	friends.append({"kind":kind,"p":p,"home":p,"spawn":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.,

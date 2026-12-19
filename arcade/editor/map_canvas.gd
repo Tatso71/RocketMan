@@ -1,0 +1,314 @@
+extends Control
+## A metre-gridded top-down editing surface. The simulation has Y pointing up.
+signal painted(cell: Vector2i, first: bool, point: Vector2)
+signal zoom_changed(pixels_per_metre: float)
+signal stroke_finished
+signal cursor_changed(cell: Vector2i)
+const Map = preload("res://arcade/burrow.gd")
+const Hazard = preload("res://arcade/hazard.gd")
+const Icons = preload("res://scripts/data/item_icon_catalog.gd")
+const EnemyAtlas = preload("res://arcade/editor/blob_sprites.res")
+const ENEMY_SPRITES := ["red","green","violet","coral","egg","electric"]
+static var enemy_textures: Dictionary = {}
+const Rocks = preload("res://assets/terrain/rock-atlas-v1.png")
+const Blobs = preload("res://arcade/blobs.gd")
+const Fungi = preload("res://arcade/electric_fungi.gd")
+const COLORS := {
+	0:Color("101c30"),1:Color("a06440"),2:Color("746b69"),3:Color("29b9dc"),
+	4:Color("e9b64b"),5:Color("293f61"),6:Color("895b54"),7:Color("b8a698"),
+	8:Color("736749"),9:Color("b672a2"),10:Color("e2d6c3"),11:Color("529ed5")
+}
+var world
+var scale_px := 10.
+var offset := Vector2.ZERO
+var hover := Vector2i(-999,-999)
+var painting := false
+var panning := false
+var pan_mode := false
+var pan_button := MOUSE_BUTTON_NONE
+var space_held := false
+var previous := Vector2i.ZERO
+var grid := true
+var show_objects := true
+var brush_radius := 0
+var brush_icon := ""
+var brush_tint := Color.WHITE
+var hover_point := Vector2.INF
+var detail := true
+var fit_px := 10.
+var protected := {}
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true
+	resized.connect(func(): queue_redraw())
+
+func fit() -> void:
+	if world==null or size.x<=0.:
+		return
+	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
+	var right: int = world.PRACTICE_RIGHT+1 if world.practice_world else world.RIGHT
+	var bottom: int = -9 if world.practice_world else world.BOTTOM
+	var extent := Vector2(right-left,world.CEILING-bottom)
+	scale_px = maxf(2.,minf((size.x-64.)/extent.x,(size.y-52.)/extent.y))
+	offset = size*.5-Vector2((left+right)*.5,-(bottom+world.CEILING)*.5)*scale_px
+	fit_px = scale_px
+	zoom_changed.emit(scale_px)
+	queue_redraw()
+
+func to_screen(p: Vector2) -> Vector2:
+	return offset+Vector2(p.x,-p.y)*scale_px
+
+func cell_rect(c: Vector2i) -> Rect2:
+	return Rect2(to_screen(Vector2(c)+Vector2(0,1)),Vector2.ONE*scale_px)
+
+func cell_at(p: Vector2) -> Vector2i:
+	var v := world_at(p)
+	return Vector2i(v.floor())
+
+func world_at(p: Vector2) -> Vector2:
+	return (p-offset)/scale_px*Vector2(1,-1)
+
+func zoom_at(pos: Vector2, factor: float) -> void:
+	var next := clampf(scale_px*factor,2.,240.)
+	offset = pos-(pos-offset)*next/scale_px
+	scale_px = next
+	zoom_changed.emit(scale_px)
+	queue_redraw()
+
+func set_pan_mode(value: bool) -> void:
+	pan_mode = value
+	mouse_default_cursor_shape = Control.CURSOR_DRAG if pan_mode or space_held else Control.CURSOR_CROSS
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey or event.keycode!=KEY_SPACE:
+		return
+	var over := Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position())
+	if over or space_held:
+		space_held = event.pressed
+		set_pan_mode(pan_mode)
+		get_viewport().set_input_as_handled()
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		zoom_at(event.position,event.factor)
+		accept_event()
+		return
+	if event is InputEventPanGesture:
+		offset -= event.delta*24.
+		queue_redraw()
+		accept_event()
+		return
+	if event is InputEventMouseButton:
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_LEFT,MOUSE_BUTTON_WHEEL_RIGHT]:
+			var horizontal: bool = event.button_index in [MOUSE_BUTTON_WHEEL_LEFT,MOUSE_BUTTON_WHEEL_RIGHT]
+			var positive: bool = event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_LEFT]
+			if horizontal or (OS.get_name()=="macOS" and not (event.meta_pressed or event.ctrl_pressed)):
+				var amount := (36. if positive else -36.)*maxf(.2,event.factor)
+				offset += Vector2(amount,0) if horizontal else Vector2(0,amount)
+				queue_redraw()
+			else:
+				zoom_at(event.position,1.18 if positive else 1./1.18)
+		elif event.button_index==pan_button and not event.pressed:
+			panning = false
+			pan_button = MOUSE_BUTTON_NONE
+			set_pan_mode(pan_mode)
+		elif event.pressed and (event.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE] or
+				(event.button_index==MOUSE_BUTTON_LEFT and (pan_mode or space_held or Input.is_key_pressed(KEY_SPACE)))):
+			panning = true
+			pan_button = event.button_index
+			mouse_default_cursor_shape = Control.CURSOR_DRAG
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				painting = true
+				previous = cell_at(event.position)
+				painted.emit(previous,true,world_at(event.position))
+			elif painting:
+				painting = false
+				stroke_finished.emit()
+		accept_event()
+	elif event is InputEventMouseMotion:
+		if panning:
+			offset += event.relative
+		hover = cell_at(event.position)
+		hover_point = world_at(event.position)
+		cursor_changed.emit(hover)
+		if not panning and painting and hover!=previous:
+			var steps := maxi(absi(hover.x-previous.x),absi(hover.y-previous.y))
+			for i in range(1,steps+1):
+				var point := Vector2i(Vector2(previous).lerp(Vector2(hover),float(i)/steps).round())
+				painted.emit(point,false,Vector2(point)+Vector2(.5,.5))
+			previous = hover
+		queue_redraw()
+		accept_event()
+
+func _world_rect(rect: Rect2) -> Rect2:
+	return Rect2(to_screen(Vector2(rect.position.x,rect.end.y)),rect.size*scale_px)
+
+func _marker(p: Vector2, color: Color, shape: String) -> void:
+	var at := to_screen(p)
+	var r := clampf(scale_px*.34,2.,16.)
+	if shape=="diamond":
+		draw_colored_polygon(PackedVector2Array([at+Vector2(0,-r),at+Vector2(r*.75,0),at+Vector2(0,r),at-Vector2(r*.75,0)]),color)
+	else:
+		draw_circle(at,r,color)
+		draw_arc(at,r,0,TAU,16,Color("111a2b"),1.,true)
+
+static func sprite(id: String) -> Texture2D:
+	if id.begins_with("enemy:"):
+		var kind := id.trim_prefix("enemy:")
+		if not enemy_textures.has(kind):
+			var index := ENEMY_SPRITES.find(kind)
+			if index<0:
+				return null
+			var atlas := AtlasTexture.new()
+			atlas.atlas = EnemyAtlas
+			atlas.region = Rect2(index*192,0,192,192)
+			enemy_textures[kind] = atlas
+		return enemy_textures[kind]
+	return Icons.texture(id)
+
+func _icon(p: Vector2, id: String, diameter: float, tint := Color.WHITE) -> void:
+	var texture := sprite(id)
+	if texture==null:
+		return
+	var center := to_screen(p)
+	draw_texture_rect(texture,Rect2(center-Vector2.ONE*diameter*.5,Vector2.ONE*diameter),false,tint)
+
+func _gem(p: Vector2, kind: String) -> void:
+	var color: Color = Blobs.COLORS.get(kind,Color("f7c748") if kind=="gold" else Color("4deaff"))
+	if not detail or scale_px<18.:
+		_marker(p,color,"diamond")
+		return
+	var r := clampf(scale_px*.28,5.,34.)
+	_icon(p,"blue_diamond" if kind=="blue" else "blob_"+kind,r*2.)
+
+func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
+	draw_rect(rect,COLORS.get(material,Color.WHITE))
+	if not detail or scale_px<17. or material==Map.LANDING_PAD:
+		return
+	var row := 0
+	if material in [Map.STONE,Map.COMPACT,Map.BRECCIA] or world.practice_world:
+		row = 1
+	elif material==Map.CORE or world.planet=="Nox":
+		row = 2
+	elif material in [Map.ROOTS,Map.SPORES] or world.planet=="Viridia":
+		row = 3
+	var tile_size := Vector2(Rocks.get_size())/4.
+	var variant := posmod(hash(cell),4)
+	var source := Rect2(Vector2(variant,row)*tile_size+Vector2.ONE*3.,tile_size-Vector2.ONE*6.)
+	var alpha := smoothstep(17.,36.,scale_px)
+	var tint := Color(1.,1.,1.,alpha)
+	if material==Map.CORE:
+		tint = Color(.72,.79,1.,alpha)
+	draw_texture_rect_region(Rocks,rect,source,tint)
+	if material in [Map.CYAN,Map.GOLD]:
+		draw_rect(rect,Color(COLORS[material],.22*alpha))
+		_gem(Vector2(cell)+Vector2(.5,.5),"blue" if material==Map.CYAN else "gold")
+		draw_rect(rect,Color(COLORS[material],.7),false,maxf(1.,scale_px*.035))
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO,size),Color("0b1321"))
+	if world==null:
+		return
+	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
+	var right: int = world.PRACTICE_RIGHT+1 if world.practice_world else world.RIGHT
+	var bottom: int = -9 if world.practice_world else world.BOTTOM
+	var bounds := _world_rect(Rect2(left,bottom,right-left,world.CEILING-bottom))
+	draw_rect(bounds,Color("20304a"))
+	draw_rect(_world_rect(Rect2(left,bottom,right-left,-bottom)),COLORS[0])
+	var visible := Rect2(Vector2.ZERO,size)
+	for c: Vector2i in world.cells:
+		var rect := cell_rect(c)
+		if not visible.intersects(rect):
+			continue
+		_rock(rect,c,world.cells[c])
+	for c: Vector2i in world.liquid.water:
+		if world.cells.has(c):
+			continue
+		var rect := _world_rect(Rect2(Vector2(c),Vector2(1.,world.liquid.water[c])))
+		draw_rect(rect,[Color("3577c6"),Color("82bc42"),Color("c13b91")][world.liquid.kinds[c]])
+	if grid and scale_px>=7.:
+		for x in range(left,right+1):
+			draw_line(to_screen(Vector2(x,bottom)),to_screen(Vector2(x,world.CEILING)),Color("ffffff19"))
+		for y in range(bottom,world.CEILING+1):
+			draw_line(to_screen(Vector2(left,y)),to_screen(Vector2(right,y)),Color("ffffff19"))
+	for c: Vector2i in protected:
+		var rect := cell_rect(c)
+		draw_rect(rect,Color("e8bb6530"))
+		if scale_px>12.:
+			draw_rect(rect,Color("ffd88b88"),false,1.)
+	for x in range(left,right):
+		for y in range(-7,0):
+			var c := Vector2i(x,y)
+			if world.fixed_ladder(c):
+				_draw_ladder(c)
+	for c: Vector2i in world.ladders:
+		_draw_ladder(c)
+	if show_objects:
+		for p: Vector2 in world.site.diamonds:
+			_gem(p,"blue")
+		for gem in world.site.colored_diamonds:
+			_gem(gem.p,gem.kind)
+		for item in world.site.nests:
+			_enemy(item.p,item.kind,item.get("respawn",true))
+		if world.practice_world:
+			_enemy(Map.PRACTICE_BLOB,"red",false)
+		if detail and scale_px>=18.:
+			_icon(world.site.heart,"arcade_heart",scale_px*.68)
+		else:
+			_marker(world.site.heart,Color("ff87aa"),"diamond")
+		for pool: Rect2 in world.gas_zones:
+			draw_rect(_world_rect(pool),Color("c176dc30"))
+		for fall: Rect2 in world.falls:
+			draw_rect(_world_rect(fall),Color("70b9ee55"))
+		if not world.practice_world and not world.expedition_world:
+			for positions in Hazard.ENCOUNTERS[Map.biome(world.planet)].values():
+				for p: Vector2 in positions:
+					_marker(p,Color("ffaf48"),"circle")
+			for p: Vector2 in Fungi.positions(Map.biome(world.planet)):
+				_marker(p,Color("ccabff"),"circle")
+			for p: Vector2 in [world.site.roost,world.site.den,world.pools[1].get_center()]:
+				_marker(p,Color("8ce19b"),"circle")
+	# Permanent landing platform is visible even at overview zoom.
+	var ship := to_screen(Vector2(Map.SHAFT,1.4))
+	draw_circle(ship,maxf(4.,scale_px*1.35),Color("ecb35a"))
+	draw_circle(ship,maxf(2.,scale_px*.72),Color("25384d"))
+	var font := ThemeDB.fallback_font
+	draw_string(font,ship+Vector2(8,-maxf(8.,scale_px*1.3)),"Nave",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("fbe5b6"))
+	for x in range(left,right+1,5 if world.practice_world else 10):
+		var p := to_screen(Vector2(x,0))
+		draw_string(font,p+Vector2(3,-5),str(x),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("a0b7ce"))
+	for y in range(bottom,0,2 if world.practice_world else 5):
+		var p := to_screen(Vector2(left,y))
+		draw_string(font,p+Vector2(4,-3),str(y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("b1c6db"))
+	draw_rect(bounds,Color("658299"),false,1.)
+	if hover.x!=-999 and not pan_mode and not space_held and not panning:
+		var rect := cell_rect(hover-Vector2i(brush_radius,0)).grow(0.)
+		rect = Rect2(rect.position-Vector2(0,brush_radius*scale_px),Vector2.ONE*scale_px*(2*brush_radius+1))
+		draw_rect(rect,Color("6fe9ff"),false,2.)
+		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
+			_icon(hover_point,brush_icon,minf(scale_px*.8,70.),Color(brush_tint,.6))
+
+func _enemy(p: Vector2, kind: String, respawn: bool) -> void:
+	if not detail or scale_px<18.:
+		_marker(p,Blobs.COLORS.get(kind,Color("f97487")),"circle")
+		return
+	var diameter := clampf(scale_px*1.40,14.,230.)
+	if respawn:
+		_icon(p,"blob_fissure",diameter*.82,Color(1.,1.,1.,.75))
+	_icon(p,"enemy:"+kind,diameter)
+	if respawn:
+		draw_circle(to_screen(p)+Vector2(diameter*.37,diameter*.30),maxf(2.,diameter*.09),Color("ffbe75"))
+
+func _draw_ladder(c: Vector2i) -> void:
+	var r := cell_rect(c)
+	var a := r.position+Vector2(r.size.x*.25,0)
+	var b := r.position+Vector2(r.size.x*.75,0)
+	var tint := Color("f6c563")
+	draw_line(a,a+Vector2(0,r.size.y),tint,maxf(1.,scale_px*.085))
+	draw_line(b,b+Vector2(0,r.size.y),tint,maxf(1.,scale_px*.085))
+	for i in 3:
+		var y := (i+.5)*r.size.y/3.
+		draw_line(a+Vector2(0,y),b+Vector2(0,y),tint,maxf(1.,scale_px*.07))
