@@ -6,7 +6,7 @@
 
 [Menu iniziale, difficoltà e ripresa della storia](menu-iniziale.md)
 
-La campagna proposta parte dalla Luna e prosegue su **Ocra**, poi Viridia. Il radar rileva i pianeti vicini e la batteria limita i salti. Il diario descrive il nuovo ordine; le precedenti schede di lavoro e il modello di verifica conservano l’ordine precedente e richiedono riallineamento. Il prototipo runtime mantiene la propria progressione.
+La storia giocabile parte da Cenere e prosegue su Ocra. Il diario conserva anche proposte precedenti.
 
 [Schede di lavoro](manuale-lavoro.html) · [Schede in PDF](Manuale-di-lavoro.pdf) · [Racconto completo](casa.html)
 
@@ -18,15 +18,11 @@ Apri la [guida interattiva al game design Arcade](arcade.html) direttamente dal 
 
 Per le spedizioni arcade consulta [Tipi di blob e attacchi](ocra-blob.md), [Gas, bolle e pericoli](ocra-gas-e-pericoli.md) e [Animali e poteri](ocra-poteri.md). Il [catalogo di gas e miscele](arcade-miscele.md) distingue gli effetti giocabili da 12 gas e 24 combinazioni da sperimentare. La sezione [Ingredienti raccoglibili](arcade-miscele.md#ingredienti-raccoglibili) descrive come produrre e depositare i pezzetti di funghi elettrici maledetti. Consulta anche l’[atlante](arcade.html#atlante) e le [ricette proposte per la cintura](arcade.html#pozioni). La [prova di volo](arcade.html#volo) illustra il [progetto del Designer](ocra-volo.md) ed è separata dalle spedizioni. La simulazione dei costi nella guida lascia invariati i prezzi di gioco.
 
-Per sapere **cosa si costruisce con cosa nel prototipo attuale**, consulta la [mappa di produzione](mappa-produzione.md): ingredienti, risultati, postazioni, tempi, energia, sblocchi e indice inverso. E' generata dalle ricette runtime; le idee future sono separate. I [dati strutturati](../../design/generated/production-map.json) preparano la futura guida del computer di bordo, non ancora implementata.
+La [mappa di produzione](mappa-produzione.md) e i [dati strutturati](../../design/generated/production-map.json) descrivono diamanti, ingredienti, ricette e potenziamenti delle spedizioni Arcade.
 
-Direzione attuale: [scavo manuale, logistica automatica e futura squadra di Robbie](robbie-logistica-futura.md). Filoni puri e assistente automatico sono nel prototipo; la fabbricazione di piu assistenti resta da sviluppare.
+## Archivio di progettazione
 
-Direzione idraulica del 14 novembre: [valvole blu e tubi sullo sfondo](../superpowers/specs/2026-11-14-blue-valve-pipes-design.md). La valvola si monta direttamente sulla roccia adiacente all'acqua senza perforazione o orientamento; tubi acqua gratuiti, pompe su tratti diritti, serre e contenitori a capacita finita. Le miscele sono rinviate. Questa specifica sostituisce il precedente circuito con prese da perforare e terminali configurabili; il README distingue lo stato runtime dalle proposte del catalogo completo.
-
-Dal 13 novembre [posare una sagoma e' un ordine completo](../superpowers/specs/2026-11-13-project-orders-design.md) nella variante umano: Robbie raccoglie e scarica alla nave, fa preparare solo i componenti mancanti del primo progetto, consegna e monta. La coda segue rigorosamente l'ordine di posa; il primo progetto bloccato mostra il motivo concreto e ferma i successivi finche viene sbloccato o annullato. Si riusano scorte pronte e uscite gia pagate, anche manuali, prima di ordinare il fabbisogno residuo arrotondato ai lotti esistenti. Nessuna scorta minima o produzione per progetti successivi. Il computer serve a controllare coda e scorte o anticipare facoltativamente ordini manuali; Robbie pilotabile resta manuale. La [direzione manuale del 12 novembre](../superpowers/specs/2026-11-12-production-orders-design.md) e' storica e superata per l'umano. La futura guida consultabile delle catene di ricette e' distinta dal computer di produzione gia' disponibile.
-
-Aggiornamento runtime del 10 novembre 2026: il prototipo attivo usa [scavo libero e componenti](../../docs/superpowers/specs/2026-11-10-scavo-libero-componenti-design.md), con ricette in `design/v1/prototype_components.json`. Terra e pietra non sono risorse di carico; il laboratorio produce componenti e le strutture si montano sul posto. Le vecchie ricette di cubi nei cataloghi completi restano proposte storiche, non il contratto della partita attuale. Le scale sono gratuite anche nel catalogo completo.
+Le sezioni successive documentano la vecchia campagna industriale e proposte di design. Le indicazioni sul prototipo e le sue schermate si riferiscono alla versione storica.
 
 Versione 1.0 del 24 ottobre 2026. Destinatario: AI incaricata di implementare il gioco. I cataloghi definiscono il progetto completo; non attestano che le funzionalità siano già presenti nel runtime. Le quantità sono valori iniziali di bilanciamento.
 

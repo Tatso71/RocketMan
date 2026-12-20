@@ -289,7 +289,8 @@ func run() -> void:
 	check(launcher.map_editor==editor and editor.world.cells.get(cell,0)==desired,"Launcher retains editor draft")
 	launcher._return()
 	launcher._start_story("story")
-	check(launcher.session.get_child(0).active_scene==&"prologue","Launcher opens full story")
+	var title = launcher.session.get_child(0)
+	check(title.scene_file_path=="res://arcade/story/title_menu.tscn" and title.play_button.is_visible_in_tree(),"Launcher opens the title menu")
 	launcher._return()
 	await process_frame
 	launcher._start_story("cutscene")

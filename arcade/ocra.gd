@@ -13,7 +13,6 @@ const Waterworks = preload("res://arcade/rock/waterworks.gd")
 const Vista = preload("res://arcade/vista/surface.gd")
 const Instruments = preload("res://arcade/instruments.gd")
 const Earcons = preload("res://arcade/earcons.gd")
-const CLASSIC := "res://scenes/app/game_root.tscn"
 const STEP := 1.0/60
 const PASSAGE_SECONDS := 1.36
 const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
@@ -613,7 +612,7 @@ func select(index: int) -> void:
 		else:
 			restart(hud.destinations()[index-1])
 		return
-	if hud.page.is_empty() and hud.labels()[index]=="Torna alla carta stellare":
+	if hud.page.is_empty() and index==hud.labels().size()-1:
 		var here: String = "Cenere" if hud.tutorial else destination
 		hud.chart.begin(here)
 		hud.chart.local_action_enabled = true
@@ -624,11 +623,12 @@ func select(index: int) -> void:
 		hud.selected = 1+hud.chart.start
 		hud.queue_redraw()
 		return
-	var action: int = index
-	if hud.tutorial or s.expedition_enabled:
-		action = [6,1,4][index] if s.ended else [0,1,2,4][index]
-	elif s.ended:
-		action = [5 if s.won else 6,1,3,4][index]
+	var action := index
+	if s.ended:
+		if index==0:
+			action = 4 if s.won and not (hud.tutorial or s.expedition_enabled) else 5
+		elif index==2:
+			action = 3
 	match action:
 		0: pause_run(false)
 		1: restart()
@@ -638,13 +638,9 @@ func select(index: int) -> void:
 			hud.selected = 0
 			hud.queue_redraw()
 		4:
-			active = false
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			get_tree().change_scene_to_file(CLASSIC)
-		5:
 			s.continue_exploring()
 			pause_run(false)
-		6:
+		5:
 			s.respawn()
 			center = s.pos+Vector2(.65,1.10)
 			_start_passage(false)

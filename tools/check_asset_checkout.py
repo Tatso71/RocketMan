@@ -21,7 +21,12 @@ def main() -> int:
     if result.returncode:
         print(result.stderr, file=sys.stderr)
         return 1
-    paths = result.stdout.splitlines()
+    # LFS also lists files from HEAD that have been staged for deletion.
+    # An unstaged missing asset is still in the index and must fail the check.
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=ROOT, text=True,
+    ).split("\0"))
+    paths = [name for name in result.stdout.splitlines() if name in tracked]
     invalid = []
     for name in paths:
         path = ROOT / name

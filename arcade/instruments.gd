@@ -748,14 +748,14 @@ func labels() -> Array:
 		options.append(chart.Text.line("MAP_OPEN"))
 		return options
 	if tutorial or s.expedition_enabled:
-		return ["Riparti dalla nave","Ricomincia","Campagna classica","Torna alla carta stellare"] if s.ended else [
-			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Campagna classica","Torna alla carta stellare"]
+		return ["Riparti dalla nave","Ricomincia","Torna alla carta stellare"] if s.ended else [
+			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Torna alla carta stellare"]
 	if s.ended:
-		var options := ["Rigioca","Cambia pianeta","Campagna classica"]
+		var options := ["Rigioca","Cambia pianeta"]
 		options.push_front("Continua a esplorare" if s.won else "Riparti dalla nave")
 		options.append("Torna alla carta stellare")
 		return options
-	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Campagna classica","Torna alla carta stellare"]
+	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Torna alla carta stellare"]
 
 func button(index: int) -> Rect2:
 	if page=="chart":
