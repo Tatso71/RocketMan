@@ -137,7 +137,7 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 ## Pericoli giocabili e proposte
 
-Il prototipo comprende cinque tipi di pericolo autoctono. Ferrum ospita quarzi e lava, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi e cascate pulisci-tuta sono elementi ambientali trasversali. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+Il prototipo comprende quattro tipi di pericolo autoctono. Ferrum ospita gli spuntoni di quarzo, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
 ### Ocra sandbox · Terrazze di ambra oggi su Ferrum
 
@@ -148,7 +148,7 @@ Il prototipo comprende cinque tipi di pericolo autoctono. Ferrum ospita quarzi e
 | Spuntoni di quarzo | Le punte vibrano e scattano in sequenza lungo una terrazza. | Avanzare dietro l’onda o scavare un passaggio sotto il bordo. | Attirare Luccivola col verde verso il tratto sicuro prima di attraversare. |
 | Cascata di lava | La fenditura pulsa per 1,35 s, poi la lava cade fino al primo blocco. | Aspettare sul ripiano, scavare sopra la sorgente o costruire una copertura. | Richiamare col verde i blob lontano dal passaggio. |
 
-**Giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
+**Elemento ambientale giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
 
 ### Nox · Foresta di micelio
 

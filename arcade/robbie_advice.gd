@@ -170,7 +170,9 @@ func lines(s: Rush, pad: bool) -> Array:
 		return AIR_LINES[_air_line]
 	if topic=="discovery":
 		var id := s.album.announcements[0]
-		var greeting := "Nuovo ostacolo memorizzato!" if Rush.Album.DANGERS.has(id) else "Ehi, nuova specie memorizzata!"
+		var greeting := "Nuovo ostacolo memorizzato!" if Rush.Album.NATIVE_HAZARDS.has(id) else "Ehi, nuova specie memorizzata!"
+		if Rush.Album.ENVIRONMENT.has(id):
+			greeting = "Nuovo elemento ambientale memorizzato!"
 		var progress := "Album   %d / %d"%[s.album.found.size(),s.album.names.size()]
 		return [s.album.names[id],greeting,_quip if _quip!="" else progress]
 	if topic=="refill":

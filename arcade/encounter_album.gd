@@ -9,8 +9,9 @@ const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossbac
 const HAZARDS := {
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
-const DANGERS := {
-	"electric_fungi":"Fungo elettrico","lava":Hazard.LAVA,"quartz":Hazard.QUARTZ,
+const ENVIRONMENT := {"lava":Hazard.LAVA}
+const NATIVE_HAZARDS := {
+	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }
 var names := PETS.duplicate()
@@ -23,7 +24,8 @@ func _init() -> void:
 	for kind in Blobs.NAMES:
 		names[kind] = "Blob "+Blobs.NAMES[kind]
 	names["pepe"] = "Pepe"
-	names.merge(DANGERS)
+	names.merge(NATIVE_HAZARDS)
+	names.merge(ENVIRONMENT)
 
 static func enemy_id(e: Dictionary) -> String:
 	if e.has("birth") or e.get("stage","")=="egg":

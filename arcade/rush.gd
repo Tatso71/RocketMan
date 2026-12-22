@@ -558,7 +558,7 @@ func _object_signals() -> Array[Dictionary]:
 		for i in fungi.caps.size():
 			if fungi.alive[i] and fungi.exposed[i]:
 				found.append({"p":fungi.caps[i]})
-	elif Album.DANGERS.has(sonar_target):
+	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
 				found.append({"p":h.origin})

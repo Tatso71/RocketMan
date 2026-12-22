@@ -43,7 +43,7 @@ Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slo
 
 ## Proposte per prove future
 
-- [ ] **Casco illuminante.** Sbloccare con un potenziamento del casco un cono di luce direzionale per esplorare gli ambienti estremamente bui, in particolare Ombra. Livello, costo e condizioni di utilizzo da definire.
+- [ ] **Casco illuminante.** Su [Ombra](ombra.md#la-torcia-segue-la-mira) il fascio segue il mouse e si accende o spegne con F. Sono previsti grandangolo, lente di profondità, flash e filtro ultravioletto. Sblocco, costi e rapporto con la pila da definire.
 
 - Misurare quanto tempo richiede il rientro e quante volte il giocatore perde il percorso. Valutare scorciatoie permanenti all’interno della singola spedizione.
 - Provare due posti in squadra solo quando la scelta offre alternative utili. Verificare che ogni lago rimanga accessibile con un solo compagno.

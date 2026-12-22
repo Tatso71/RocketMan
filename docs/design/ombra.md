@@ -11,6 +11,33 @@ La prima volta che Elio illumina il cristallo sulla sponda opposta, vede una fil
 - **Sotto la volta.** Un raschio e la polvere che cade anticipano il movimento sopra Elio. Il primo incontro lascia il tempo di fermarsi. Il fascio rivela solo un frammento della creatura. La proposta per questo incontro è Falce, il predatore della volta.
 - **Al ritorno.** Riconosci il bivio dal gruppo di cristalli biforcuti. Luccivola lascia una scia breve e facoltativa. I cristalli ambientali sono ancorati alla parete di fondo e si distinguono dalle gemme raccoglibili per la base opaca e le punte irregolari.
 
+## La torcia segue la mira
+
+**Design di Ombra · da implementare.** Muovi il mouse per orientare il casco e l’arma verso lo stesso punto. Con il clic sinistro spari dove stai guardando. Quando smetti di sparare la torcia resta accesa. Premi **F** per spegnerla e di nuovo **F** per riaccenderla. Puoi continuare a mirare e sparare al buio. Il movimento è indipendente dalla mira.
+
+Il centro intenso del fascio dà luce diretta. Ai margini la luce di taglio rivela sagome e provoca reazioni diverse. Fuori dal cono resta quasi tutto buio, salvo le piccole zone illuminate dai cristalli. L’alone agli stivali resta visibile anche a torcia spenta e non attiva i pericoli. Scavare apre una linea di luce, ricostruire un blocco la interrompe.
+
+### Una scelta sotto la volta
+
+Stai sparando alla parete quando cade polvere. Interrompi il tiro e alzi la mira. Falce ritira gli artigli. Torni alla breccia e vedi un’ala passare nel fascio. Quanto tempo puoi permetterti di stare al buio?
+
+**Variante da provare per Vespro.** Se lo attiri fino al casco, le ali coprono la lampada. Spegni la torcia con F per qualche istante, aspetta che si stacchi e riaccendila per controllare la volta. L’appoggio resta visibile. Prima insegna separatamente a respingere Falce e ad allontanare Vespro. Nel primo incontro combinato lascia il tempo di riaccendere la luce prima dello scatto di Falce.
+
+## Torcia base e quattro potenziamenti
+
+La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di batteria. Anche con tutti i potenziamenti, guardare la volta significa perdere di vista una parte del cammino.
+
+| Potenziamento | Che cosa cambia per chi gioca |
+|---|---|
+| Lente grandangolare | Allarga la visione periferica. Puoi scorgere un bordo di lato mentre tieni la mira sul soffitto. |
+| Lente di profondità | Allunga il fascio. Dal bordo di un pozzo puoi controllare un appiglio più lontano. |
+| Flash | Un lampo a 360° rivela per un istante lo spazio attorno a Elio. Prima di ripeterlo devi attendere la ricarica. |
+| Filtro ultravioletto | Fa emergere tracce biologiche e dettagli del mimetismo, come il profilo vivo alla base di Falsoquarzo. |
+
+**Regole da provare.** Il grandangolo potrebbe attirare Vespro mentre respingi Falce. Mantieni invariata la fascia che provoca reazioni e usa la periferia aggiuntiva solo per vedere. Anche il flash serve solo a orientarsi. Non respinge Falce e non attira Vespro. Nessun potenziamento vede attraverso le pareti.
+
+La [pila del prototipo](ocra-poteri.md) estende già il raggio della luce del casco. Resta da decidere come collegarla alla lente di profondità, insieme a costi, ordine di sblocco, comando e ricarica del flash.
+
 ## Prova di leggibilità
 
 Per la prima prova il [casco illuminante](ocra-poteri.md) è disponibile a bordo prima di scendere e non si scarica. Costo e sblocco nella campagna restano aperti. Il fascio si arresta sul primo ostacolo. Le luci dei cristalli non si sovrappongono e non attraversano la roccia.
@@ -28,3 +55,6 @@ Al minimo zoom, punta la torcia all’indietro sul bordo del pozzo. Devi poter a
 Solo il fascio del casco provoca queste risposte. Cristalli, Luccivola e lampi delle armi non tengono Falce bloccato. Se Elio scava via il suo appiglio, Falce interrompe il colpo e si ritira. Se manca un nuovo appiglio, lascia libera la stanza.
 
 **Prova senza audio.** Metti Luccivola e Falce nella stessa inquadratura. Osserva se il giocatore distingue la scia dalle due punte che si aprono e se riesce a evitare il colpo, ritrovare il bordo e attraversare prima del ritorno di Falce. Ripeti dopo avere scavato la volta.
+
+
+**Prova con i potenziamenti.** Ripeti la scena sotto la volta prima con la torcia base, poi con tutte le migliorie. Verifica che il solo margine aggiunto dal grandangolo non richiami Vespro. Attiva il flash durante la preparazione di Falce e controlla che serva ancora puntargli la torcia negli occhi. Richiudi la breccia e verifica che anche in ultravioletto le tracce dietro la parete spariscano.

@@ -1,5 +1,5 @@
 extends RefCounted
-## Native hazards use fixed encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+## Native hazards and environmental lava vents share fixed encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
 const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
 const QUARTZ := "Spuntoni di quarzo"

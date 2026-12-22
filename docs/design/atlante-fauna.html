@@ -119,8 +119,9 @@ section>.godot{font-size:16px;margin-bottom:12px}
 <article class="danger"><strong>Bolle di gas</strong><p>Osserva il colore. Con l’aspiratore puoi raccogliere il gas e portarlo alla nave per le bombe.</p></article>
 <article class="danger"><strong>Sacche di liquidi</strong><p>Prima di scavare sotto una sacca d’acqua o di acido, guarda dove finirà il liquido. La riserva è limitata.</p></article>
 <article class="danger"><strong>Cascate pulisci-tuta</strong><p>Passa sotto il getto per lavare la tuta. La cascata reagisce allo scavo. Controlla il percorso dell’acqua prima di cambiare il terreno.</p></article>
+<article class="danger"><strong>Cascate di lava</strong><p>Su Ferrum la fenditura pulsa prima della colata. Aspetta la pausa oppure costruisci una copertura. Il contatto è letale anche durante lo scatto.</p></article>
 </div>
-<p>La cascata di lava è un <a href="#pericoli">pericolo autoctono</a>. Il gas è una risorsa trasversale e può entrare nelle ricette insieme agli ingredienti locali.</p>
+<p>La lava può comparire su più pianeti e non fornisce un ingrediente esclusivo. Il gas è una risorsa trasversale e può entrare nelle ricette insieme agli ingredienti locali.</p>
 <h3>Robbie · Da progettare</h3><p>Robbie annota ogni prima scoperta. Una volta potenziato, confronta gli appunti e ti propone una ricetta appena riconosce una combinazione utile. Livello richiesto e ricette da definire.</p>
 </section><section id="pericoli" hidden></section><section id="overview" hidden><h2>Tutta la grafica</h2></section></div></main>
 <footer>Ritratti dal catalogo delle 36 specie. Le sezioni illustrano gli habitat e i percorsi indicativi. Le destinazioni in progetto descrivono il design futuro. <a href="viridia-proposta.md">Appunti su Viridia</a></footer>
@@ -187,6 +188,18 @@ function nativeCard(i){
 }
 const shadowPanel=`<div id="Ombra-pericoli">
  <h3>Pericoli autoctoni di Ombra</h3>
+ <p><strong>Mouse</strong> per mirare e illuminare, <strong>clic sinistro</strong> per sparare, <strong>F</strong> per spegnere o riaccendere la torcia. Anche da fermo puoi spostare la luce dal terreno al soffitto. L’alone sugli stivali resta acceso.</p>
+ <h3>Torcia del casco · Design previsto</h3>
+ <p>Il fascio base è corto e stretto, senza consumo di batteria. Il centro illumina direttamente, i bordi danno luce di taglio. La roccia ferma la luce finché non apri una breccia.</p>
+ <div class="grid">
+ <article class="danger"><strong>Lente grandangolare</strong><p>Vedi meglio ai lati mentre controlli la volta.</p></article>
+ <article class="danger"><strong>Lente di profondità</strong><p>Il fascio arriva più lontano nei pozzi.</p></article>
+ <article class="danger"><strong>Flash</strong><p>Un lampo a 360° per orientarti. Devi aspettare che si ricarichi.</p></article>
+ <article class="danger"><strong>Filtro ultravioletto</strong><p>Rivela tracce biologiche e indizi di mimetismo.</p></article>
+ </div>
+ <p>Da provare con Falce e Vespro insieme. Il flash e la periferia aggiunta dal grandangolo aiutano a vedere senza attivare i pericoli. Il buio rimane anche con tutte le migliorie.</p>
+ <h3>Confronta le reazioni</h3>
+ <p>Seleziona la luce che raggiunge ciascun pericolo. Nella variante da provare, Vespro può coprire la lampada con le ali. Spegnila per farlo staccare, poi riaccendila per controllare Falce.</p>
  <label for="beam">Torcia del casco</label>
  <select id="beam"><option>Fuori dal fascio</option><option>Luce di taglio</option><option>Luce diretta</option></select>
  <div aria-live="polite">
@@ -197,13 +210,12 @@ const shadowPanel=`<div id="Ombra-pericoli">
  </div></div>`;
 const dangers=[
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
- ['Cascata di lava','Ferrum','La fenditura pulsa prima della colata. Un blocco può deviare il getto.'],
  ['Spuntoni di quarzo','Ferrum','I cristalli vibrano e scattano dal terreno in sequenza.'],
  ['Fungo a soffietto','Nox','Il cappello si gonfia e spruzza spore che contaminano la tuta.'],
  ['Spuntoni di fondale','Abisso','Gli anelli si stringono prima che le punte emergano dal fondo sommerso.']
 ];
 const sketches=[
- ['Pianta a scatto','Le foglie si chiudono e spingono Elio di lato.'],
+ ['Agave a scatto · Proposta per Ocra','Le foglie si comprimono e lanciano Elio verso un ripiano.'],
  ['Liane spinose','Invadono a turno le due metà della galleria.'],
  ['Spuntoni velenosi','Variante alla base delle liane. Il contatto contamina la tuta.'],
  ['Sifone','Aprendo un diaframma si libera una corrente che trascina Elio.'],
@@ -220,7 +232,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
 <h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
 <div class="grid">${[3,0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],i===3?'Approvato nel design':'Proposta')).join('')}</div>
-<h3>Proposte precedenti · Assegnazioni da decidere</h3>
+<h3>Proposte · Assegnazioni da confermare</h3>
 <div class="grid">${sketches.map(([title,description])=>dangerCard(title,description)).join('')}</div>`;
 const stages=[
  ['ready','Pronta','Superficie e sottosuolo disponibili in Godot.'],
@@ -255,6 +267,8 @@ for(const [name,color,status,description,path,animals] of worlds){
  ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
  ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
  ${name==='Ombra'?`<h3>Esplorare al buio</h3>
+ <p>Il mouse orienta insieme casco e arma. Clic sinistro per sparare, F per accendere o spegnere la torcia. Puoi arretrare tenendo la luce puntata sulla volta.</p>
+ <p><a href="#Ombra-pericoli">Torcia, potenziamenti e reazioni alla luce ↗</a></p>
  <p>Un alone debole attorno agli stivali rivela il bordo del blocco anche quando punti la torcia altrove. La roccia ferma il fascio. Apri una breccia e la luce entra nella stanza accanto.</p>
  <p>Al bivio, memorizza la forma dei cristalli. Al ritorno, Luccivola può aiutarti a riconoscere il passaggio con una breve scia. Il resto della grotta rimane al buio.</p>`:''}
  </figure>`:''}
@@ -275,6 +289,11 @@ for(const [name,color,status,description,path,animals] of worlds){
  <figure data-label="Pericoli autoctoni">
  ${name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
  <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>'}</div></div>`}
+ ${name==='Ocra'?`<h3>Agave a scatto · Proposta per Ocra</h3>
+ <a href="ocra-agave-scatto.png"><img src="ocra-agave-scatto.png" alt="Agave a riposo, compressa sotto Elio e distesa al lancio verso le gemme"></a>
+ <p>Quando Elio sale sulla foglia centrale, le foglie si abbassano e vibrano. Puoi scendere prima dello scatto oppure lasciarti lanciare verso i diamanti.</p>
+ <p>La prima pianta punta a un ripiano sicuro. Se scavi sotto le radici e la perdi, puoi ancora raggiungere la nicchia con una scala. Ingrediente proposto per il primo scatto di ogni pianta · fibra d’agave.</p>`:''}
+ ${name==='Ferrum'?'<p>La cascata di lava si trova fra gli <a href="#ambiente">elementi ambientali</a>.</p>':''}
  <p class="inventory"><a href="#pericoli">Elenco completo e proposte da assegnare ↗</a></p>
  </figure>
  </div>

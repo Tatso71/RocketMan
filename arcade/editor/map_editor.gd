@@ -30,6 +30,7 @@ const NO_HAZARD := 41
 const FISSURE := 42
 const NO_FISSURE := 43
 const BLOB_THIEF := 44
+const NO_LAVA := 45
 const NO_CREATURE := 59
 const CREATURE_BASE := 60
 const NO_GADGET := 49
@@ -37,7 +38,7 @@ const GADGET_BASE := 50
 const Hazard = preload("res://arcade/hazard.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
-const NATIVE_HAZARD_KINDS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
+const ENCOUNTER_TOOLS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
@@ -51,9 +52,10 @@ const SECTIONS := [
 	[[BLOB_RED,"Blob Rosso"],[BLOB_GREEN,"Blob Verde"],[BLOB_VIOLET,"Blob Viola"],
 	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
-	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[LAVA,"Cascata di lava"],[QUARTZ,"Spuntoni di quarzo"],
+	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,"Spuntoni di quarzo"],
 	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
+const ENVIRONMENT_TOOLS := [[LAVA,"Cascata di lava"],[NO_LAVA,"Togli lava"]]
 var section := 0
 var section_picker := OptionButton.new()
 var palette := GridContainer.new()
@@ -195,7 +197,7 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
@@ -304,8 +306,8 @@ func _tool_icon(id: int) -> String:
 		return "blob_fissure"
 	if id==ELECTRIC_FUNGUS:
 		return Visuals.ELECTRIC_FUNGUS
-	if NATIVE_HAZARD_KINDS.has(id):
-		return "hazard:"+NATIVE_HAZARD_KINDS[id]
+	if ENCOUNTER_TOOLS.has(id):
+		return "hazard:"+ENCOUNTER_TOOLS[id]
 	match id:
 		LADDER, NO_LADDER: return "ladder"
 		HEART: return "arcade_heart"
@@ -328,6 +330,8 @@ func _section_entries() -> Array:
 			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(_gadgets()[i])])
 		rewards.append([NO_GADGET,"Togli gadget"])
 		return rewards
+	if section==7:
+		return ENVIRONMENT_TOOLS
 	if section!=1:
 		return SECTIONS[section]
 	var entries := []
@@ -355,7 +359,7 @@ func _rebuild_palette() -> void:
 		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
 		if BLOB_KINDS.has(id) and world!=null:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
-		if (section in [3,5,6] or id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or NATIVE_HAZARD_KINDS.has(id)) and world!=null:
+		if (section in [3,5,6,7] or id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
 		if id==ELECTRIC_FUNGUS and world!=null and world.planet!=Fungi.HOME:
 			b.disabled = true
@@ -517,12 +521,12 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 			else:
 				_erase_fissure(point)
 		return
-	if tool==ELECTRIC_FUNGUS or NATIVE_HAZARD_KINDS.has(tool):
+	if tool==ELECTRIC_FUNGUS or ENCOUNTER_TOOLS.has(tool):
 		_place_hazard(cell,point)
 		return
-	if tool==NO_HAZARD:
+	if tool in [NO_HAZARD,NO_LAVA]:
 		if not world.practice_world:
-			_erase_hazard(point)
+			_erase_hazard(point,tool==NO_LAVA)
 		return
 	if tool==HEART:
 		if world.practice_world:
@@ -567,7 +571,7 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		var linked := field.preview_links(world).any(func(edge): return edge.x==last or edge.y==last)
 		status.text = "Fungo elettrico posizionato." if linked else "Fungo isolato · aggiungi un altro entro 4,5 m, senza rocce in mezzo."
 		return
-	var kind: String = NATIVE_HAZARD_KINDS[tool]
+	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
 	if kind==Hazard.LAVA:
 		# Vents belong to the background. Snap to the ceiling when immediately above.
@@ -588,21 +592,23 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if not world.hazard_positions.has(kind):
 		world.hazard_positions[kind] = []
 	world.hazard_positions[kind].append(at)
-	status.text = "Pericolo posizionato."
+	status.text = "Cascata di lava posizionata." if kind==Hazard.LAVA else "Pericolo posizionato."
 	if kind==Hazard.SPIKE and not world.wet(at+Vector2(0,.1)):
 		status.text = "Spuntone posizionato · si attiva solamente quando è sommerso."
 
-func _erase_hazard(point: Vector2) -> void:
+func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 	var nearest := 1.
 	var found_kind := ""
 	var found := -1
-	for i in world.electric_caps.size():
+	for i in range(0 if lava_only else world.electric_caps.size()):
 		var distance := point.distance_to(world.electric_caps[i])
 		if distance<nearest:
 			nearest = distance
 			found_kind = Visuals.ELECTRIC_FUNGUS
 			found = i
 	for kind in world.hazard_positions:
+		if (kind==Hazard.LAVA)!=lava_only:
+			continue
 		var positions: Array = world.hazard_positions[kind]
 		for i in positions.size():
 			var p: Vector2 = positions[i]
@@ -623,7 +629,7 @@ func _erase_hazard(point: Vector2) -> void:
 		world.hazard_positions[found_kind].remove_at(found)
 		if world.hazard_positions[found_kind].is_empty():
 			world.hazard_positions.erase(found_kind)
-	status.text = "Pericolo rimosso."
+	status.text = "Cascata di lava rimossa." if lava_only else "Pericolo rimosso."
 
 func _fixed_object_at(c: Vector2i) -> bool:
 	var tile := Rect2(Vector2(c),Vector2.ONE)
