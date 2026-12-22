@@ -73,6 +73,8 @@ func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/nox_wall.png"))
 	elif planet=="Viridia":
+		_material.set_shader_parameter("wall_tint",Vector3(.78,.89,.97))
+		_material.set_shader_parameter("wall_contrast",.14)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/viridia_roots.png"))
 	_material.set_shader_parameter("training",training)

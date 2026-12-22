@@ -5,6 +5,8 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 // shadows on the cave wall, even when the sun is behind the ceiling.
 uniform sampler2D deposits : filter_linear, repeat_disable;
 uniform bool illustrated_wall;
+uniform vec3 wall_tint = vec3(1.0);
+uniform float wall_contrast = 0.0;
 uniform bool ochre;
 uniform bool ferrum;
 uniform sampler2D wall_art : source_color, filter_linear_mipmap, repeat_disable;
@@ -175,6 +177,10 @@ void fragment() {
 				float shade = 1. - .48*roof - .32*floor_ao - .23*wall;
 				ALBEDO *= .24;
 				color = color*.19 + (OUTPUT_IS_SRGB ? backdrop : pow(backdrop,vec3(.4545))) * max(.12,shade) * .63;
+				color *= wall_tint;
+				// Scale all channels together to preserve the petrol tint in the shadows.
+				float wall_luma = dot(color,vec3(.2126,.7152,.0722));
+				color *= 1.0 + wall_contrast * (2.0 * smoothstep(.06,.43,wall_luma) - 1.0);
 			}
 		} else {
 			vec3 tint = mix(vec3(1.,0.54,0.26), vec3(0.51,0.75,1.), smoothstep(7.,23.,-p.y));
