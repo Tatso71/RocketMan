@@ -36,6 +36,14 @@ La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di 
 
 **Regole da provare.** Il grandangolo potrebbe attirare Vespro mentre respingi Falce. Mantieni invariata la fascia che provoca reazioni e usa la periferia aggiuntiva solo per vedere. Anche il flash serve solo a orientarsi. Non respinge Falce e non attira Vespro. Nessun potenziamento vede attraverso le pareti.
 
+### Luce e cristalli nell’editor
+
+Il cursore **Buio** vale per il singolo livello. A 0% resta la luce normale, al 95% rimane il 5% di luce ambiente come nella prova di Ombra, al 100% restano solo le sorgenti locali. Sopra lo 0% è disponibile la torcia del casco (**F**). Per mantenere leggibile la griglia, l’editor limita l’oscuramento dell’anteprima. Usa **Prova** per vedere la luce effettiva.
+
+Il **Cristallo di Ombra** è flora autoctona. Il **Falsoquarzo** è un pericolo autoctono che imita la pianta. Nell’editor i due pennelli sono nelle rispettive categorie e restano disponibili sulle altre mappe per le prove. Scegli una cella libera e asciutta sulla parete di fondo. Usa **Togli flora** per il cristallo e **Togli pericolo** per il Falsoquarzo. La bozza conserva posizioni e buio.
+
+L’album registra la prima reazione visibile all’avvicinamento. Per il Falsoquarzo conta anche la reazione al fascio diretto. Il biosonar può cercare ciascuna specie dopo la scoperta.
+
 ### Comandi nella prova
 
 La grotta usa grafica e musica di Nox su una mappa separata. Dal portello, vai a destra fino al cristallo e scendi la scala. Apri la parete a destra con il raggio. Con **Maiusc + clic sinistro** puoi richiudere un foro con un cubo. La prova fornisce 24 diamanti blu e non modifica la campagna.

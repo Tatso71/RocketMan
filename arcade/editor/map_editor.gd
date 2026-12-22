@@ -31,6 +31,13 @@ const FISSURE := 42
 const NO_FISSURE := 43
 const BLOB_THIEF := 44
 const NO_LAVA := 45
+const CRYSTAL := 46
+const MIMIC := 47
+const ERASE_CRYSTAL := 48
+const CRYSTAL_ICONS := {CRYSTAL:Design.CRYSTAL, MIMIC:Design.MIMIC}
+var darkness := HSlider.new()
+var darkness_label := Label.new()
+var dragging_darkness := false
 const NO_CREATURE := 59
 const CREATURE_BASE := 60
 const NO_GADGET := 49
@@ -53,9 +60,10 @@ const SECTIONS := [
 	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
 	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,Hazard.QUARTZ_NAME],
-	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
+	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[MIMIC,"Falsoquarzo · Ombra"],[NO_HAZARD,"Togli pericolo"]]
 ]
 const ENVIRONMENT_TOOLS := [[LAVA,"Cascata di lava"],[NO_LAVA,"Togli lava"]]
+const FLORA_TOOLS := [[CRYSTAL,"Cristallo di Ombra"],[ERASE_CRYSTAL,"Togli flora"]]
 var section := 0
 var section_picker := OptionButton.new()
 var palette := GridContainer.new()
@@ -197,10 +205,26 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali","Flora autoctona"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
+	darkness_label.add_theme_font_size_override("font_size",14)
+	side.add_child(darkness_label)
+	darkness.min_value = 0
+	darkness.max_value = 100
+	darkness.step = 1
+	darkness.custom_minimum_size.y = 24
+	darkness.tooltip_text = "0% luce normale · 95% come Ombra · 100% nessuna luce ambientale"
+	darkness.drag_started.connect(func():
+		dragging_darkness = true
+		if stroke_before.is_empty():
+			stroke_before = Design.build_patch(base,world))
+	darkness.drag_ended.connect(func(_changed):
+		dragging_darkness = false
+		_finish_stroke())
+	darkness.value_changed.connect(_change_darkness)
+	side.add_child(darkness)
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
@@ -282,6 +306,21 @@ func _build_ui() -> void:
 	summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(summary)
 
+func _change_darkness(value: float) -> void:
+	if world==null or world.darkness==int(value):
+		return
+	if stroke_before.is_empty():
+		stroke_before = Design.build_patch(base,world)
+	world.darkness = int(value)
+	_show_darkness()
+	if not dragging_darkness:
+		_finish_stroke()
+
+func _show_darkness() -> void:
+	darkness.set_value_no_signal(world.darkness)
+	darkness_label.text = "Buio %d%%  ·  Luce residua %d%%"%[world.darkness,100-world.darkness]
+	canvas.queue_redraw()
+
 func _select_section(next: int) -> void:
 	section = next
 	hand_button.button_pressed = false
@@ -291,6 +330,8 @@ func _select_section(next: int) -> void:
 	_refresh()
 
 func _tool_icon(id: int) -> String:
+	if CRYSTAL_ICONS.has(id):
+		return CRYSTAL_ICONS[id]
 	if id>=CREATURE_BASE:
 		return "pet:"+str(Rush.NAMES.keys()[id-CREATURE_BASE])
 	if id>=GADGET_BASE and id<NO_CREATURE:
@@ -330,6 +371,8 @@ func _section_entries() -> Array:
 			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(_gadgets()[i])])
 		rewards.append([NO_GADGET,"Togli gadget"])
 		return rewards
+	if section==8:
+		return FLORA_TOOLS
 	if section==7:
 		return ENVIRONMENT_TOOLS
 	if section!=1:
@@ -359,8 +402,10 @@ func _rebuild_palette() -> void:
 		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
 		if BLOB_KINDS.has(id) and world!=null:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
-		if (section in [3,5,6,7] or id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
+		if (section in [3,5,6] or id in [MIMIC,NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if id in [CRYSTAL,MIMIC]:
+			b.tooltip_text = "Si ritrae quando ti avvicini" + (" e con la luce diretta" if id==MIMIC else "")
 		if id==ELECTRIC_FUNGUS and world!=null and world.planet!=Fungi.HOME:
 			b.disabled = true
 			b.tooltip_text = "Pericolo esclusivo di " + Fungi.HOME
@@ -458,6 +503,31 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	var plant: String = world.crystals.get(cell,"")
+	if tool==ERASE_CRYSTAL or (tool==NO_HAZARD and plant==Design.MIMIC):
+		if plant==Design.CRYSTAL and tool==ERASE_CRYSTAL:
+			world.crystals.erase(cell)
+			status.text = "Cristallo rimosso."
+		elif plant==Design.MIMIC and tool==NO_HAZARD:
+			world.crystals.erase(cell)
+			status.text = "Falsoquarzo rimosso."
+		return
+	if plant!="" and CRYSTAL_ICONS.get(tool,"")!=plant:
+		status.text = "Usa Togli pericolo per il Falsoquarzo." if plant==Design.MIMIC else "Usa Togli flora per il cristallo."
+		return
+	if CRYSTAL_ICONS.has(tool):
+		if tool==MIMIC and world.practice_world:
+			return
+		if world.cells.has(cell) or world.rung(cell) or world.wet(center) or _fixed_object_at(cell) or world.gadget_positions.find_key(center)!=null or not _nearest_gem(center,.7).is_empty():
+			status.text = "Scegli una cella libera e asciutta."
+			return
+		for at: Vector2 in world.creature_positions.values():
+			if Vector2i(at.floor())==cell:
+				status.text = "Rimuovi prima la creatura."
+				return
+		world.crystals[cell] = CRYSTAL_ICONS[tool]
+		status.text = ("Falsoquarzo" if tool==MIMIC else "Cristallo") + " sulla parete di fondo. Premi Prova per vedere la luce."
+		return
 	for species in world.creature_positions:
 		if Vector2i(world.creature_positions[species].floor())==cell:
 			if tool==NO_CREATURE:
@@ -822,6 +892,7 @@ func _redo() -> void:
 func _refresh() -> void:
 	if world==null:
 		return
+	_show_darkness()
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.gem_brush = GEM_KINDS.has(tool)
 	canvas.brush_radius = 0 if tool>=GEM else brush_radius

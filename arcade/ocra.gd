@@ -144,10 +144,13 @@ func _ready() -> void:
 	add_child(layer)
 	hud.s = s
 	layer.add_child(hud)
-	if hud.torch:
-		lamp.visible = false
-		hud.torch.setup(self)
-		hud.pointer = Vector2(920,405)
+	if s.world.darkness>0 or not s.world.crystals.is_empty():
+		if not hud.torch:
+			hud.torch = Instruments.HelmetLight.new()
+		hud.torch.setup(self,s.world)
+		if hud.torch.enabled:
+			lamp.visible = false
+			hud.pointer = Vector2(920,405)
 	hero = actor("hero")
 	hero.add_child(shock)
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
@@ -716,7 +719,7 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
-	if hud.torch and not menu and event is InputEventKey and event.pressed and not event.echo:
+	if hud.uses_torch() and not menu and event is InputEventKey and event.pressed and not event.echo:
 		if hud.torch.command(event.keycode,s.time):
 			hud.started = true
 			return
@@ -783,8 +786,8 @@ func _input(event: InputEvent) -> void:
 				_change_mode(hud.tool_at(event.position))
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif event is InputEventMouseMotion and (s.mode==Rush.SUCTION or hud.torch) and not hud.building:
-			if hud.torch:
+		elif event is InputEventMouseMotion and (s.mode==Rush.SUCTION or hud.uses_torch()) and not hud.building:
+			if hud.uses_torch():
 				hud.started = true
 			hud.pointing = true
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -815,7 +818,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	if not hud.torch or hud.pad or menu:
+	if not hud.uses_torch() or hud.pad or menu:
 		hud.pointing = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var k: int = event.keycode if event is InputEventKey else KEY_NONE
@@ -920,7 +923,7 @@ func controls() -> void:
 		s.winding = 0.
 		s.belt.use(s,queued.belt)
 		fire = false
-	if not cube.is_finite() and ((hud.torch and not hud.pad) or (click and fire) or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
+	if not cube.is_finite() and ((hud.uses_torch() and not hud.pad) or (click and fire) or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
 	elif aim==Vector2.ZERO and (fire or dash):
 		aim = movement

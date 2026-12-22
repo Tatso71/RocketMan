@@ -10,7 +10,11 @@ const HAZARDS := {
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
+const CRYSTAL := "ombra_crystal"
+const MIMIC := "false_quartz"
+const NATIVE_FLORA := {CRYSTAL:"Cristallo di Ombra"}
 const NATIVE_HAZARDS := {
+	MIMIC:"Falsoquarzo",
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }
@@ -26,6 +30,7 @@ func _init() -> void:
 	names["pepe"] = "Pepe"
 	names.merge(NATIVE_HAZARDS)
 	names.merge(ENVIRONMENT)
+	names.merge(NATIVE_FLORA)
 
 static func enemy_id(e: Dictionary) -> String:
 	if e.has("birth") or e.get("stage","")=="egg":
@@ -38,7 +43,12 @@ func observe(s, id: String, center: Vector2, half: Vector2) -> void:
 	var gap: Vector2 = ((center-s.pos).abs()-s.HALF-half).max(Vector2.ZERO)
 	if gap.length_squared()>REACH*REACH or not s.world.clear_path(s.pos,center):
 		return
-	found[id] = s.world.planet
+	record(id,s.world.planet)
+
+func record(id: String, planet: String) -> void:
+	if not names.has(id) or found.has(id):
+		return
+	found[id] = planet
 	announcements.append(id)
 	dirty = true
 

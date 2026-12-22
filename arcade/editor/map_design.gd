@@ -4,6 +4,8 @@ const DIRECTORY := "res://arcade/maps"
 const DRAFT_DIRECTORY := "user://map-drafts"
 const VERSION := 1
 const Album = preload("res://arcade/encounter_album.gd")
+const CRYSTAL := Album.CRYSTAL
+const MIMIC := Album.MIMIC
 const Belt = preload("res://arcade/belt.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
@@ -56,6 +58,15 @@ static func apply(world, patch: Dictionary) -> void:
 			world.liquid.water.erase(cell)
 			world.liquid.kinds.erase(cell)
 	world.liquid.wake()
+	if typeof(patch.get("darkness")) in [TYPE_INT,TYPE_FLOAT]:
+		world.darkness = clampi(int(patch.darkness),0,100)
+	if patch.get("crystals") is Array:
+		world.crystals.clear()
+		for row in patch.crystals:
+			if row is Array and row.size()==3 and row[2] in [CRYSTAL,MIMIC]:
+				var c := cell_at(row)
+				if within(world,c) and not world.cells.has(c):
+					world.crystals[c] = row[2]
 	if patch.has("ladders"):
 		world.ladders.clear()
 		for row in patch.ladders:
@@ -150,6 +161,14 @@ static func build_patch(base, edited) -> Dictionary:
 	for p: Vector2 in edited.site.diamonds:
 		gems.append([p.x,p.y])
 	var patch := {"version":VERSION,"world":id_for(base),"terrain":terrain}
+	if edited.darkness!=base.darkness:
+		patch.darkness = edited.darkness
+	if edited.crystals!=base.crystals:
+		patch.crystals = []
+		var positions: Array = edited.crystals.keys()
+		positions.sort()
+		for c: Vector2i in positions:
+			patch.crystals.append([c.x,c.y,edited.crystals[c]])
 	if edited.ladders!=base.ladders:
 		patch["ladders"] = ladders
 	if edited.site.diamonds!=base.site.diamonds:

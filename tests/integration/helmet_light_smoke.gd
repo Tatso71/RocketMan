@@ -64,31 +64,31 @@ func run() -> void:
 	check(light.illuminated(s,far),"Lente di profondità")
 	s.aim = Vector2.RIGHT
 	light.sync(s,s.pos,.5)
-	check(light.power[light.MIMIC]<.2,"Falsoquarzo esposto")
+	check(light.clusters[2].power<.2,"Falsoquarzo esposto")
 	check(s.build_cube(Vector2i(2,-4)),"Ricostruzione muro")
 	game.render_run(2.)
-	check(not light.illuminated(s,point) and light.depths.get_pixel(0,0).r<1.4 and light.power[light.MIMIC]==1., "Luce bloccata dal cubo")
+	check(not light.illuminated(s,point) and light.depths.get_pixel(0,0).r<1.4 and light.clusters[2].power==1., "Luce bloccata dal cubo")
 	light.lit = false
-	s.pos = light.CRYSTALS[1]+Vector2(2.,.32)
+	s.pos = light.sources[1]+Vector2(2.,.32)
 	var cluster = light.clusters[1]
 	light.sync(s,s.pos,.07)
 	check(cluster.heights.y>39.,"Balzo iniziale")
 	s.pos.x += .55
 	light.sync(s,s.pos,.15)
-	check(light.power[1]==0. and light.power[0]==1.,"Solo il cristallo vicino resta ritratto")
+	check(cluster.power==0. and light.clusters[0].power==1.,"Solo il cristallo vicino resta ritratto")
 	s.pos.x += .5
 	light.sync(s,s.pos,.48)
-	check(is_equal_approx(light.power[1],1./3.),"Prima punta")
+	check(is_equal_approx(cluster.power,1./3.),"Prima punta")
 	light.sync(s,s.pos,.50)
-	check(is_equal_approx(light.power[1],2./3.),"Seconda punta")
+	check(is_equal_approx(cluster.power,2./3.),"Seconda punta")
 	s.pos.x -= 1.
 	light.sync(s,s.pos,.07)
 	check(cluster.heights.y==0.,"La punta ancora nascosta non deve saltare")
 	light.sync(s,s.pos,.9)
-	check(cluster.heights==Vector3.ZERO and light.power[1]==0.,"Riemersione interrotta")
+	check(cluster.heights==Vector3.ZERO and cluster.power==0.,"Riemersione interrotta")
 	s.pos.x += 1.
 	light.sync(s,s.pos,1.9)
-	check(light.power[1]==1. and cluster.heights==cluster.HEIGHTS,"Tre punte riemerse")
+	check(cluster.power==1. and cluster.heights==cluster.HEIGHTS,"Tre punte riemerse")
 	game.queue_free()
 	await create_timer(.2).timeout
 	print("Prova torcia ", "FALLITA" if failed else "OK")

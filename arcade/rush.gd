@@ -564,6 +564,10 @@ func _object_signals() -> Array[Dictionary]:
 		for i in fungi.caps.size():
 			if fungi.alive[i] and fungi.exposed[i]:
 				found.append({"p":fungi.caps[i]})
+	elif sonar_target==Album.MIMIC or Album.NATIVE_FLORA.has(sonar_target):
+		for cell: Vector2i in world.crystals:
+			if world.crystals[cell]==sonar_target and not world.cells.has(cell):
+				found.append({"p":Vector2(cell)+Vector2(.5,.3)})
 	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:

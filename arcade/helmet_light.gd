@@ -1,8 +1,15 @@
 extends RefCounted
 
 const SAMPLES := 768
-const CRYSTALS := [Vector2(-2.78,.32),Vector2(-5.4,-4.65),Vector2(4.95,-4.62),Vector2(-2.7,-9.6)]
-const MIMIC := 2
+const Design = preload("res://arcade/editor/map_design.gd")
+var trial := false
+var enabled := false
+var sources: Array[Vector2] = []
+var mimics := {}
+var visible: Array[int] = []
+var glows: SubViewport
+var lamps := {}
+var revision := 0
 const FLASH_SECONDS := .62
 const COOLDOWN := 4.
 const CORE := .96
@@ -16,19 +23,35 @@ var last_flash := -COOLDOWN
 var dirty := true
 var eye := Vector2.INF
 const GLOW_RADIUS := 2.45
-var withdrawn := [false,false,false,false]
+var withdrawn: Array[bool] = []
 const CrystalMotion = preload("res://arcade/crystal_motion.gd")
 var clusters: Array[CrystalMotion] = []
-var power := Vector4.ONE
+
 var reach := 5.2
-var mask := SubViewport.new()
+var mask: SubViewport
 var material := ShaderMaterial.new()
-var depths := Image.create(SAMPLES,1+CRYSTALS.size(),false,Image.FORMAT_RF)
+var depths := Image.create(SAMPLES,1,false,Image.FORMAT_RF)
 var rays := ImageTexture.create_from_image(depths)
 
-func setup(parent: Node) -> void:
-	for i in CRYSTALS.size():
+func setup(parent: Node, world) -> void:
+	enabled = world.darkness>0
+	lit = enabled
+	for c: Vector2i in world.crystals:
+		if world.crystals[c]==Design.MIMIC:
+			mimics[sources.size()] = true
+		sources.append(Vector2(c)+Vector2(.5,.3))
+	for i in sources.size():
+		withdrawn.append(false)
 		clusters.append(CrystalMotion.new())
+	if not enabled:
+		return
+	mask = SubViewport.new()
+	glows = SubViewport.new()
+	glows.disable_3d = true
+	glows.size = Vector2i(640,360)
+	glows.transparent_bg = true
+	glows.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	parent.add_child(glows)
 	for i in SAMPLES:
 		axes.append(Vector2.from_angle((i+.5)*TAU/SAMPLES))
 	mask.disable_3d = true
@@ -40,8 +63,8 @@ func setup(parent: Node) -> void:
 	plane.size = mask.size
 	material.shader = preload("res://arcade/helmet_light.gdshader")
 	material.set_shader_parameter("rays",rays)
-	material.set_shader_parameter("glow_radius",GLOW_RADIUS)
-	material.set_shader_parameter("crystals",PackedVector2Array(CRYSTALS))
+	material.set_shader_parameter("ambient_darkness",world.darkness*.01)
+	material.set_shader_parameter("glows",glows.get_texture())
 	plane.material = material
 	mask.add_child(plane)
 
@@ -57,38 +80,70 @@ func command(key: int, now: float) -> bool:
 		_: return false
 	return true
 
-func _cast(world, source: Vector2, row: int, maximum: float) -> void:
-	for i in SAMPLES:
-		var dir := axes[i]
-		depths.set_pixel(i,row,Color(world.reach(source,dir,maximum),0,0))
+# Draw each visible halo once in a small light buffer. The full-screen pass
+# samples it once regardless of how many crystals the map contains.
+func _glow(world, i: int, focus: Vector2) -> void:
+	var lamp: ColorRect = lamps.get(i)
+	if not lamp:
+		lamp = ColorRect.new()
+		lamp.size = Vector2.ONE*GLOW_RADIUS*2.*glows.size.y/12.6
+		lamp.material = ShaderMaterial.new()
+		lamp.material.shader = preload("res://arcade/crystal_glow.gdshader")
+		lamp.material.set_shader_parameter("radius",GLOW_RADIUS)
+		glows.add_child(lamp)
+		lamps[i] = lamp
+	if lamp.get_meta("revision",-1)!=revision:
+		var shadow := Image.create(256,1,false,Image.FORMAT_RF)
+		for j in 256:
+			var dir := axes[3*j+1]
+			shadow.set_pixel(j,0,Color(world.reach(sources[i],dir,GLOW_RADIUS),0,0))
+		lamp.material.set_shader_parameter("shadow",ImageTexture.create_from_image(shadow))
+		lamp.set_meta("revision",revision)
+	lamp.position = (Vector2(glows.size)-lamp.size)*.5+(sources[i]-focus)*Vector2(1,-1)*glows.size.y/12.6
+	lamp.material.set_shader_parameter("power",clusters[i].power)
+	lamp.show()
 
 func illuminated(s, p: Vector2, direct := false) -> bool:
 	var edge := CORE if direct else (.50 if wide else .87)
 	return lit and eye.distance_to(p)<reach and eye.direction_to(p).dot(direction)>=edge and s.world.clear_path(eye,p)
 
 func sync(s, focus: Vector2, dt: float, target := Vector2.INF) -> void:
-	mask.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var origin: Vector2 = s.pos+Vector2(.16*s.facing,.42)
-	if dirty:
-		for i in CRYSTALS.size():
-			_cast(s.world,CRYSTALS[i],i+1,GLOW_RADIUS)
-	if dirty or origin!=eye:
-		eye = origin
-		_cast(s.world,eye,0,10.)
-		rays.update(depths)
-		dirty = false
+	if enabled:
+		mask.render_target_update_mode = SubViewport.UPDATE_ONCE
+		glows.render_target_update_mode = SubViewport.UPDATE_ONCE
+		if dirty:
+			revision += 1
+		if dirty or origin!=eye:
+			for i in SAMPLES:
+				depths.set_pixel(i,0,Color(s.world.reach(origin,axes[i],10.),0,0))
+			rays.update(depths)
+		for i in visible:
+			lamps[i].hide()
+	eye = origin
+	dirty = false
+	visible.clear()
 	direction = s.aim
 	if target.is_finite() and s.pos.distance_to(target)>.7:
 		direction = eye.direction_to(target)
 	reach = s.belt.lamp_range(3 if deep else 0)
-	for i in CRYSTALS.size():
-		var p: Vector2 = CRYSTALS[i]
+	var bounds := Rect2(focus-Vector2(11.2,6.3),Vector2(22.4,12.6)).grow(GLOW_RADIUS)
+	for i in sources.size():
+		var p := sources[i]
+		if not bounds.has_point(p) or s.world.solid(p):
+			continue
+		visible.append(i)
 		var threshold := 2.8 if withdrawn[i] else 2.3
 		withdrawn[i] = s.pos.distance_to(p)<threshold and s.world.clear_path(s.pos,p)
-		var hide: bool = withdrawn[i] or (i==MIMIC and illuminated(s,p,true))
+		var mimic := mimics.has(i)
+		var hide: bool = withdrawn[i] or (enabled and mimic and illuminated(s,p,true))
+		if hide and not trial and dt>0. and bounds.grow(-GLOW_RADIUS).has_point(p):
+			s.album.record(Design.MIMIC if mimic else Design.CRYSTAL,s.world.planet)
 		clusters[i].advance(hide,dt)
-		power[i] = clusters[i].power
-	material.set_shader_parameter("crystal_power",power)
+		if enabled:
+			_glow(s.world,i,focus)
+	if not enabled:
+		return
 	material.set_shader_parameter("focus",focus)
 	material.set_shader_parameter("pilot",s.pos)
 	material.set_shader_parameter("eye",eye)
@@ -100,7 +155,7 @@ func sync(s, focus: Vector2, dt: float, target := Vector2.INF) -> void:
 	material.set_shader_parameter("flash",1.-smoothstep(.06,FLASH_SECONDS,s.time-last_flash))
 
 func _cluster(h, i: int) -> void:
-	var p: Vector2 = CRYSTALS[i]
+	var p: Vector2 = sources[i]
 	if h.s.world.solid(p):
 		return
 	var base: Vector2 = h.screen(p)+Vector2(0,16)
@@ -118,16 +173,16 @@ func _cluster(h, i: int) -> void:
 		h.fill_shape([root,knee,tip,knee+side,root+side],Color("d886ff"))
 		h.fill_shape([knee-side,tip,knee+side,knee],Color("fff0ff"))
 	h.fill_shape([base+Vector2(-21,2),base+Vector2(-10,-5),base+Vector2(12,-4),base+Vector2(18,3)],Color("442f78"))
-	if i==MIMIC and ultraviolet and illuminated(h.s,p):
+	if mimics.has(i) and ultraviolet and illuminated(h.s,p):
 		for j in 5:
 			h.disc(base+Vector2((j-2)*6,abs(j-2)*2-6),2.6,Color("65fff0"))
 
 func draw(h) -> void:
 	if not eye.is_finite():
 		return
-	for i in CRYSTALS.size():
+	for i in visible:
 		_cluster(h,i)
-	if ultraviolet and lit:
+	if trial and ultraviolet and lit:
 		for i in 16:
 			var p := Vector2(-1.+i*.47,-4.6+.12*sin(i*.7))
 			if illuminated(h.s,p):
@@ -135,12 +190,13 @@ func draw(h) -> void:
 				h.halo(point,12,Color("42ffce95"))
 				h.disc(point,2.4,Color("7dffce"))
 				h.disc(point+Vector2(4,-2),1.6,Color("dcffef"))
-	h.draw_texture_rect(mask.get_texture(),Rect2(0,0,1280,720),false)
+	if enabled:
+		h.draw_texture_rect(mask.get_texture(),Rect2(0,0,1280,720),false)
 	# Keep the tiny chips readable even as their own light goes out.
-	for i in clusters.size():
-		if not h.s.world.solid(CRYSTALS[i]):
-			clusters[i].debris(h,h.screen(CRYSTALS[i])+Vector2(0,16))
-	if h.paused or h.in_transit or h.s.ended:
+	for i in visible:
+		if not h.s.world.solid(sources[i]):
+			clusters[i].debris(h,h.screen(sources[i])+Vector2(0,16))
+	if not enabled or h.paused or h.in_transit or h.s.ended:
 		return
 	var wait := maxf(0.,last_flash+COOLDOWN-h.s.time)
 	var labels := ["F   Torcia","G   Grandangolo","H   Profondità","U   Ultravioletto","V   Flash" if wait<=0. else "V   %.1f s"%wait]

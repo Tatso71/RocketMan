@@ -11,6 +11,8 @@
 
 ## Designer
 
+- Quando lavoriamo sul design di un pianeta, ricorda a Paolo di definire anche la flora autoctona, le sue reazioni e come scoprirla nell’album. Verifica i pennelli nell’editor e distingui le piante dai pericoli che le imitano.
+
 - Per le idee di gioco e le modifiche a trama, mondi, personaggi, grafica, meccaniche e progressione, coinvolgi il sottoagente `designer` descritto in [.codex/agents/designer.toml](.codex/agents/designer.toml). Riusa lo stesso agente per le proposte successive nella sessione. Chiedigli di valutare sia le idee dell'utente sia le scelte dell'assistente, prima di consolidarle nel gioco.
 - Passagli la richiesta, le scelte ancora aperte e il contesto della modalità interessata. Se la delega non è disponibile, applica direttamente le istruzioni del ruolo.
 - Riporta all'utente le obiezioni sostanziali con il motivo, una soluzione concreta e come provarla. Distingui sempre la visione documentata dal gioco attuale. Il Designer consiglia e mette alla prova le idee. L'ultima parola sul design spetta all'utente.

@@ -9,7 +9,11 @@ func _ready() -> void:
 	s.blue_available = 24
 	s.diamond_balance = 24
 	s.gem_counts["blue"] = 24
-	hud.torch = preload("res://arcade/helmet_light.gd").new()
+	hud.torch = Instruments.HelmetLight.new()
+	hud.torch.trial = true
+	s.world.darkness = 95
+	hud.torch.sources = [Vector2(-2.78,.32),Vector2(-5.4,-4.65),Vector2(4.95,-4.62),Vector2(-2.7,-9.6)]
+	hud.torch.mimics[2] = true
 	super()
 
 func _build_cave(w: Map) -> void:

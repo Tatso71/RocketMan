@@ -265,6 +265,9 @@ func _draw() -> void:
 			continue
 		var rect := _world_rect(Rect2(Vector2(c),Vector2(1.,world.liquid.water[c])))
 		draw_rect(rect,[Color("3577c6"),Color("82bc42"),Color("c13b91")][world.liquid.kinds[c]])
+	# Keep editing possible even with no ambient light in the playable scene.
+	if world.darkness>0:
+		draw_rect(bounds,Color(.015,.022,.065,world.darkness*.006))
 	if grid and scale_px>=7.:
 		for x in range(left,right+1):
 			draw_line(to_screen(Vector2(x,bottom)),to_screen(Vector2(x,world.CEILING)),Color("ffffff19"))
@@ -304,6 +307,8 @@ func _draw() -> void:
 		for fall: Rect2 in world.falls:
 			draw_rect(_world_rect(fall),Color("70b9ee55"))
 		_hazards()
+		for c: Vector2i in world.crystals:
+			_icon(Vector2(c)+Vector2(.5,.45),world.crystals[c],maxf(10.,scale_px*.92))
 		for species in world.creature_positions:
 			var at: Vector2 = world.creature_positions[species]
 			if detail and scale_px>=18.:
@@ -329,7 +334,7 @@ func _draw() -> void:
 		draw_rect(rect,Color("6fe9ff"),false,2.)
 		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
 			var blob_brush := brush_icon.begins_with("enemy:")
-			var centered := blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
+			var centered := brush_icon in ["ombra_crystal","false_quartz"] or blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
 			var point := Vector2(hover)+Vector2(.5,.5) if centered else hover_point
 			var diameter := clampf(scale_px*1.40,14.,230.) if blob_brush else minf(scale_px*.8,70.)
 			_icon(point,brush_icon,diameter,Color(brush_tint,.6))

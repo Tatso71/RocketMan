@@ -51,6 +51,9 @@ var cells := {}
 var wear := {}
 var quartz_supports := {}
 var hazard_positions: Dictionary = {}
+var darkness := 0
+# The crystal roots are on the back wall. Excavating the foreground does not remove them.
+var crystals := {} # Vector2i -> icon ID
 var electric_caps: Array[Vector2] = []
 var gadget_positions := {}
 var creature_positions := {}

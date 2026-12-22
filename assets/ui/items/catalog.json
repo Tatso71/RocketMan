@@ -146,6 +146,14 @@
       "name": "Base di atterraggio",
       "path": "assets/ui/items/landing_pad.svg"
     },
+    "ombra_crystal": {
+      "name": "Cristallo di Ombra",
+      "path": "assets/ui/items/ombra_crystal.svg"
+    },
+    "false_quartz": {
+      "name": "Falsoquarzo",
+      "path": "assets/ui/items/false_quartz.svg"
+    },
     "blue_cube": {
       "name": "Cubo di cristallo blu",
       "path": "assets/ui/items/blue_cube.svg"

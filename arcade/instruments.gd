@@ -434,8 +434,11 @@ func _expedition_task() -> Array:
 		return ["Torna alla Sfera.", "Ricarica la batteria."]
 	return ["Raccogli %d"%Rush.Expedition.GOAL]
 
+func uses_torch() -> bool:
+	return torch!=null and torch.enabled
+
 func _planet_task_list() -> Array:
-	if torch:
+	if torch and torch.trial:
 		return []
 	if s.expedition_enabled:
 		var phase := 2 if s.expedition_returned else (1 if s.blue_available>=Rush.Expedition.GOAL else 0)
@@ -885,18 +888,20 @@ func _album() -> void:
 	panel(Rect2(20,96,290,528),26)
 	title("Album",Vector2(80,125),23,YELLOW)
 	title("%d / %d"%[book.found.size(),book.names.size()],Vector2(245,125),18,MINT)
-	var y := 153.
+	var groups := {"sporello":"ANIMALI","thief":"AVVERSARI",Rush.Album.MIMIC:"PERICOLI AUTOCTONI",
+		"lava":"AMBIENTE",Rush.Album.CRYSTAL:"FLORA AUTOCTONA"}
+	var spacing := 421. / (book.names.size()+groups.size())
+	var y := 149.
 	for id in book.names:
-		if id in ["sporello","thief","electric_fungi"]:
-			var group: String = {"sporello":"ANIMALI","thief":"AVVERSARI","electric_fungi":"OSTACOLI"}[id]
-			title(group,Vector2(165,y),12,MINT,0,false)
-			y += 21.
+		if groups.has(id):
+			title(groups[id],Vector2(165,y),12,MINT,0,false)
+			y += spacing
 		var known := book.found.has(id)
 		disc(Vector2(43,y),4.,MINT if known else Color("50647f"))
 		title(book.names[id] if known else "???",Vector2(144,y),14,CREAM if known else Color("879cb4"),0,false)
 		if known:
 			title(book.found[id],Vector2(262,y),12,MINT,0,false)
-		y += 21.
+		y += spacing
 	segment(Vector2(40,578),Vector2(290,578),Color("375774"),1.5)
 	title("Il radar riconosce le voci scoperte.",Vector2(165,600),14,MINT,0,false)
 
@@ -925,7 +930,7 @@ func menu() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
 	var location: String = "CENERE    /    PIANETA MORTO" if tutorial else s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper()
-	if torch:
+	if torch and torch.trial:
 		location = "OMBRA    /    PROVA TORCIA"
 	title(location,Vector2(640,141),19,MINT,0,false)
 	var caption := ("Squadra al completo!" if s.won else "Energia esaurita") if s.ended else "Pausa"
