@@ -162,6 +162,14 @@ Se resti a portata, lo Scorpiondino ti punge allo scadere del secondo anche se h
 
 **Prova di gioco.** Predisponi una prima tana con spazio per arretrare. Confronta un singolo impulso e il fuoco continuo sulla pietra. In entrambi i casi la puntura deve partire dopo un secondo. Ripeti senza audio e verifica che il giallo e la vibrazione della coda bastino per mirare. Prova separatamente la schivata, il colpo al pungiglione e la distruzione al primo impulso con raggio potenziato.
 
+**Ocra · [Sputaspine](atlante-fauna.html#Ocra-sputaspine) · Design da implementare.** A riposo è un cactus tondeggiante, arancione, con aculei color avorio. Quando Elio si avvicina, il corpo si contrae e vibra per un breve intervallo. La contrazione deve essere leggibile anche senza audio.
+
+**Scarica radiale.** Al termine della vibrazione tutti gli aculei partono insieme dal centro della pianta lungo raggi fissi a 360°. Ogni aculeo si ferma sul primo blocco solido. Un salto sopra il cactus può esporre Elio alle spine dirette verso l’alto. Una parete costruita in tempo lo protegge.
+
+**Ricrescita.** Dopo la scarica la pianta resta inerme, anche al contatto. Gli aculei ricrescono gradualmente. Solo a ricrescita completa può iniziare un nuovo ciclo. Se Elio è ancora vicino, la contrazione e la vibrazione devono durare quanto la prima volta.
+
+**Prova.** Avvicinati da entrambi i lati e dall’alto. Verifica che la scarica mantenga le stesse direzioni. Ripeti dietro una parete, poi attraversa la pianta spoglia e fermati vicino fino alla ricrescita completa. Nessun danno da contatto durante la ricrescita e nessuna seconda scarica senza preavviso. Distanza di attivazione, durata della vibrazione e tempo di ricrescita da tarare. Ingrediente proposto · aculeo cavo.
+
 ### Ocra sandbox · Terrazze di ambra oggi su Ferrum
 
 **Giocabile · Cristallo baionetta.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.

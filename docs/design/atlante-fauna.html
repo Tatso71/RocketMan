@@ -235,6 +235,8 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <p>Design da implementare. Un falso diamante brilla al centro della pianta. Le foglie si chiudono verso il centro solo quando prendi l’esca.</p>
 <h3><a href="#Ocra-scorpione">Ocra · Scorpiondino ↗</a></h3>
 <p>Design da implementare. Al primo colpo senti il sonaglio e vedi la coda. Hai un secondo per spostarti o colpire il pungiglione.</p>
+<h3><a href="#Ocra-sputaspine">Ocra · Sputaspine ↗</a></h3>
+<p>Design da implementare. Si contrae e vibra prima di sparare in tutte le direzioni. Durante la ricrescita degli aculei è inerme.</p>
 <h3>Proposte · Assegnazioni da confermare</h3>
 <div class="grid">${sketches.map(([title,description])=>dangerCard(title,description)).join('')}</div>`;
 const stages=[
@@ -302,7 +304,11 @@ for(const [name,color,status,description,path,animals] of worlds){
  <a href="ocra-scorpione-rame.png"><img src="ocra-scorpione-rame.png" alt="Pavimento intatto, coda che emerge al primo colpo e Scorpiondino che punge dopo un secondo"></a>
  <p><strong>«Trrrr!»</strong> Al primo colpo la pietra si incrina. Il pungiglione giallo si illumina e la coda vibra come quella di un serpente a sonagli.</p>
  <p><strong>Hai un secondo.</strong> Esci dalla portata della coda o spara al pungiglione per farlo ritirare. Se resti fermo, ti punge anche se smetti di scavare. Continuare a sparare alla pietra non cambia il tempo che hai.</p>
- <p>Se il raggio potenziato distrugge la tana al primo colpo, lo Scorpiondino fugge. Ingrediente proposto · veleno di rame.</p>`:''}
+ <p>Se il raggio potenziato distrugge la tana al primo colpo, lo Scorpiondino fugge. Ingrediente proposto · veleno di rame.</p>
+ <h3 id="Ocra-sputaspine">Sputaspine · Ocra</h3>
+ <a href="ocra-sputaspine.png"><img style="max-width:480px;margin:auto" src="ocra-sputaspine.png" alt="Elio si avvicina allo Sputaspine a riposo nella galleria di Ocra"></a>
+ <p><strong>Design da implementare.</strong> Quando ti avvicini, lo Sputaspine si contrae e vibra. Cerca riparo dietro una roccia o costruisci una parete. Gli aculei partono tutti insieme in ogni direzione, anche verso l’alto.</p>
+ <p><strong>Passa quando è spoglio.</strong> Finché gli aculei non sono ricresciuti del tutto, puoi sfiorarlo senza danni. Se sei ancora vicino, lo vedrai contrarsi e vibrare di nuovo prima della prossima scarica.</p>`:''}
  ${name==='Ferrum'?'<p>La cascata di lava si trova fra gli <a href="#ambiente">elementi ambientali</a>.</p>':''}
  <p class="inventory"><a href="#pericoli">Elenco completo e proposte da assegnare ↗</a></p>
  </figure>
