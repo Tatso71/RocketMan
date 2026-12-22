@@ -193,6 +193,8 @@ func test_death_rolls_back_only_the_trip_and_allows_recapture() -> void:
 
 func test_blue_spent_on_cubes_is_not_debited_again_on_loss() -> void:
 	var s := _run()
+	s.belt.discover("builder")
+	s.belt.equip(s,"builder",0)
 	_take(s,"blue")
 	s.dock()
 	_take(s,"blue")

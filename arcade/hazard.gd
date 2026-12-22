@@ -2,7 +2,8 @@ extends RefCounted
 ## Native hazards and environmental lava vents share fixed encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
 const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
-const QUARTZ := "Spuntoni di quarzo"
+const QUARTZ := "Spuntoni di quarzo" # Shared map and sprite key.
+const QUARTZ_NAME := "Cristallo baionetta"
 const LAVA := "Cascata di lava"
 const HALF_STREAM := .42
 const POUR := 2.4
@@ -171,7 +172,7 @@ func _spike(s, base: Vector2) -> void:
 			var height := extension()*.96
 			if height>.12 and absf(s.pos.x-base.x)<.29+s.HALF.x and s.pos.y-s.HALF.y<origin.y+height and s.world.clear_path(base,s.pos):
 				if kind==QUARTZ:
-					s._hurt(1.,Vector2(0,5.),"Ti hanno colpito gli spuntoni di quarzo")
+					s._hurt(1.,Vector2(0,5.),"Ti ha colpito un cristallo baionetta")
 				else:
 					s._hurt(.5,Vector2(0,5.),"Hai toccato gli spuntoni sul fondale")
 		Phase.REST:

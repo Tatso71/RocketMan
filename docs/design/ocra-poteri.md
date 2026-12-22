@@ -35,6 +35,8 @@ La cintura parte vuota. Nell’editor, in **Gadgets**, puoi inserire un gadget p
 
 La lista di bordo mostra solo i gadget consegnati. Ogni ritrovamento viaggia in una bolla che il Ladro può rubare. Se muori prima del deposito, il gadget torna nel punto di ritrovamento. Monta il jetpack in uno dei tre slot per volare tenendo premuto il salto in aria.
 
+**Crea blocchi** occupa uno slot. Con Maiusc + clic sinistro (LT + X sul controller) spendi un diamante blu per posare un cubo. È disattivato su Cenere e nella spedizione iniziale di Ocra. Nella prova di Ombra è già montato.
+
 Nel menu **Creature** puoi posare o spostare una creatura per specie. Echofin vive in acqua, le altre specie richiedono una cella asciutta.
 
 Montaggio e potenziamento avvengono a bordo. Scorte, cariche, livelli e slot si conservano tra pianeti nella stessa partita.
@@ -43,7 +45,7 @@ Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slo
 
 ## Proposte per prove future
 
-- [ ] **Casco illuminante.** Su [Ombra](ombra.md#la-torcia-segue-la-mira) il fascio segue il mouse e si accende o spegne con F. Sono previsti grandangolo, lente di profondità, flash e filtro ultravioletto. Sblocco, costi e rapporto con la pila da definire.
+- [ ] **Casco illuminante.** Su [Ombra](ombra.md#la-torcia-segue-la-mira) il fascio segue il mouse e si accende o spegne con F. Nel launcher «Ombra · Prova torcia» sono già provabili grandangolo, lente di profondità, flash e filtro ultravioletto. Sblocco, costi e rapporto con la pila da definire.
 
 - Misurare quanto tempo richiede il rientro e quante volte il giocatore perde il percorso. Valutare scorciatoie permanenti all’interno della singola spedizione.
 - Provare due posti in squadra solo quando la scelta offre alternative utili. Verificare che ogni lago rimanga accessibile con un solo compagno.

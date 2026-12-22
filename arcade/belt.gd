@@ -6,7 +6,7 @@ const PAD := ["X","Y","B"]
 const SLOT_COST := [0,5,10]
 const UPGRADE_COST := [5,10]
 var unlocked := [true,false,false]
-var levels := {"cloak":1,"recall":1,"heal":1,"magnet":1,"sonar":1,"lamp":1,"jetpack":1}
+var levels := {"cloak":1,"recall":1,"heal":1,"magnet":1,"sonar":1,"lamp":1,"jetpack":1,"builder":1}
 const CLOAK_SECONDS := 8.
 const MAX_CHARGES := 3
 var charges := 0
@@ -29,9 +29,11 @@ const RECIPES := {
 		"effect":"Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album."},
 	"lamp":{"name":"Pila luce elmetto","cost":0,"icon":"helmet_cell","short":"Pila",
 		"effect":"Passiva. Aumenta il raggio della luce del casco senza consumare cariche."},
+	"builder":{"name":"Crea blocchi","cost":0,"icon":"blue_cube","short":"Blocchi",
+		"effect":"Maiusc + clic o LT + X per posare un blocco al costo di un diamante blu."},
 }
 var slots: Array[String] = ["","",""]
-var stock := {"cloak":0,"recall":0,"heal":0,"magnet":0,"sonar":0,"lamp":0,"jetpack":0}
+var stock := {"cloak":0,"recall":0,"heal":0,"magnet":0,"sonar":0,"lamp":0,"jetpack":0,"builder":0}
 var cloak := 0.
 var recall := 0.
 var arriving := false
@@ -51,9 +53,14 @@ func unlock(s, slot: int) -> bool:
 	unlocked[slot] = true
 	return true
 
+static func upgrade_prices(kind: String) -> Array:
+	if kind=="builder":
+		return []
+	return JETPACK_COSTS if kind=="jetpack" else UPGRADE_COST
+
 func price(kind: String) -> int:
 	var level: int = levels[kind]
-	var costs := JETPACK_COSTS if kind=="jetpack" else UPGRADE_COST
+	var costs := upgrade_prices(kind)
 	return costs[level-1] if level<=costs.size() else 0
 
 func upgrade(s, kind: String) -> bool:
@@ -77,6 +84,7 @@ func lamp_range(level: int) -> float:
 
 func description(kind: String, level: int) -> String:
 	match kind:
+		"builder": return "1 blu per blocco · Maiusc + clic"
 		"jetpack": return "Ricarica in %.1f s"%JETPACK_REFILL[level-1]
 		"cloak": return "Invisibile ai Blob per %d s"%int(cloak_seconds(level))
 		"recall": return "Rientro in %.1f s da fermo"%recall_seconds(level)
@@ -175,6 +183,9 @@ func use(s, slot: int) -> void:
 		var target: String = targets[(targets.find(s.sonar_target)+1)%targets.size()]
 		if s.set_sonar_target(target):
 			s.emit("belt",s.pos,"Biosonar · "+str(s.album.names.get(target,"Creature conosciute")))
+		return
+	if slots[slot]=="builder":
+		s.emit("belt",s.pos,"Crea blocchi · Maiusc + clic o LT + X")
 		return
 	if slots[slot]=="jetpack":
 		s.emit("belt",s.pos,"Jetpack · Tieni premuto il salto in aria")

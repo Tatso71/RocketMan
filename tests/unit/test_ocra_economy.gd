@@ -67,6 +67,8 @@ func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
 
 func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
 	var s := Rush.new("Nox",37)
+	s.belt.discover("builder")
+	s.belt.equip(s,"builder",0)
 	s.loot.clear()
 	var prizes := {"electric":"red","red":"green","violet":"gold","green":"violet"}
 	for kind in prizes:

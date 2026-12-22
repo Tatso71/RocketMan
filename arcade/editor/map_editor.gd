@@ -52,7 +52,7 @@ const SECTIONS := [
 	[[BLOB_RED,"Blob Rosso"],[BLOB_GREEN,"Blob Verde"],[BLOB_VIOLET,"Blob Viola"],
 	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
-	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,"Spuntoni di quarzo"],
+	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,Hazard.QUARTZ_NAME],
 	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
 const ENVIRONMENT_TOOLS := [[LAVA,"Cascata di lava"],[NO_LAVA,"Togli lava"]]
@@ -965,7 +965,7 @@ func _visual_library() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card.add_child(icon)
 		var label := Label.new()
-		label.text = id.replace("enemy:","Blob ").replace("hazard:","").replace("_"," ")
+		label.text = id.replace(Hazard.QUARTZ,Hazard.QUARTZ_NAME).replace("enemy:","Blob ").replace("hazard:","").replace("_"," ")
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size",12)

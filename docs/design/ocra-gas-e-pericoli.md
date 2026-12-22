@@ -131,21 +131,44 @@ Le seguenti idee sono alternative da discutere. Il primo giro serve a valutare r
 | Animali | Luccivola e Mossback si avvicinano alla nube se possono raggiungerla nel loro habitat. | Echofin rallenta la fuga. Per catturarlo devi comunque raggiungerlo con una bolla libera. |
 | Blob | I piccoli del Corallo inseguono la nube. Puoi attirarli in una nicchia prima di risalire. | Dimezza la velocità dei blob nella nube e interrompe la carica dell’Elettrico. Il contatto resta pericoloso. |
 | Tane | Il richiamo interessa solo i blob già usciti. Anticipare le nascite faciliterebbe la raccolta ripetuta di gemme. | La tana resta inattiva per 15 secondi, abbastanza per rientrare con il carico. |
-| Piante e funghi | Le foglie della pianta a scatto si distendono e diventano un appoggio. | La pianta si richiude per lasciarti passare. |
+| Piante e funghi | Interazione con l’agave da definire. | Il gas viola calma il fungo a soffietto. |
 
 Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo del Corallo e l’interruzione della scarica elettrica. Le pareti fermano il richiamo. I varchi del lago, la breccia, la base e il nucleo conservano le proprie regole. Su Abisso, dove il gas naturale è solo viola, la cattura deve restare possibile senza esca verde.
 
 ## Pericoli giocabili e proposte
 
-Il prototipo comprende quattro tipi di pericolo autoctono. Ferrum ospita gli spuntoni di quarzo, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+Il prototipo comprende quattro tipi di pericolo autoctono. Ferrum ospita il Cristallo baionetta, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+
+**Ocra · [Agave infame](atlante-fauna.html#Ocra-pericoli) · Design da implementare.** Il falso diamante occupa il centro dello sprite, davanti alla foglia centrale e a metà altezza della rosetta. Un filo cortissimo e sottilissimo, quasi invisibile, lo collega al cuore della pianta. L’agave imita spesso una gemma preziosa, gialla nel concept, ma può imitare anche i blu e i verdi di Ocra.
+
+**Attacco.** Il morso scatta sempre e solo quando Elio prende il falso diamante con il contatto diretto di raccolta. Passare davanti alla pianta, sfiorare le foglie e raccogliere i diamanti veri vicini è sicuro. Nell’istante della presa l’agave ritira il filo e chiude le foglie verso l’alto e verso il centro, intorno alle gambe di Elio. La pianta resta radicata. Il morso è confinato al centro della rosetta, senza estensione laterale né preavviso. Un solo colpo, senza spinta. Danno da tarare.
+
+**Riarmo.** Dopo il morso l’esca resta nascosta finché Elio non si allontana del tutto. Il magnete e Robbie ignorano il falso diamante. L’esca non entra nello zaino e non conta per le riparazioni. Scavare via le radici elimina pianta ed esca senza provocare il morso. Fibra d’agave proposta come ingrediente, raccolta da definire.
+
+**Prova.** Piazza due diamanti veri vicino alla pianta lasciando spazio per raccoglierli senza toccare l’esca. Passa davanti all’agave da entrambi i lati e raccogli le gemme anche con il magnete. Il saldo deve includere solo quelle vere. Prendi l’esca e resta fermo. Verifica un solo morso e saldo invariato. Allontanati e torna davanti alla pianta. Il secondo morso deve aspettare una nuova presa.
+
+**Ocra · [Scorpiondino](atlante-fauna.html#Ocra-scorpione) · Design da implementare.** La tana occupa un normale blocco di roccia dura che richiede due colpi di raggio base. Prima del primo colpo ha le stesse dimensioni, la stessa superficie e le stesse venature dei blocchi vicini. Nessuna crepa speciale lo tradisce.
+
+![Tana indistinguibile dal pavimento, pungiglione esposto e attacco allo scadere di un secondo](ocra-scorpione-rame.png)
+
+Al primo colpo la pietra si incrina. Spunta la coda di rame, il pungiglione giallo si illumina e vibra con un **«trrrr» secco e metallico**, come la coda di un serpente a sonagli. Da quel momento hai **un secondo** per reagire.
+
+- **Spostati** fuori dalla portata della coda. Allo scadere del secondo lo Scorpiondino colpisce a vuoto.
+- **Spara al pungiglione** esposto. La coda si ritira, il sonaglio tace e la puntura è annullata.
+
+Se resti a portata, lo Scorpiondino ti punge allo scadere del secondo anche se hai rilasciato il fuoco. Se continui a sparare alla roccia e la rompi, la coda resta esposta nello stesso punto. I colpi sul blocco non anticipano, azzerano o annullano il conto alla rovescia. Solo un colpo sul pungiglione interrompe l’attacco. Se la roccia è ancora intatta al momento dello scatto, lo Scorpiondino la sfonda uscendo.
+
+**Raggio potenziato.** Se il primo colpo distrugge il blocco in un solo impulso, lo Scorpiondino fugge senza attaccare. Questa eccezione vale solo prima che sia iniziato il sonaglio. Ingrediente proposto per le bombe · veleno di rame. Raccolta e danno da definire.
+
+**Prova di gioco.** Predisponi una prima tana con spazio per arretrare. Confronta un singolo impulso e il fuoco continuo sulla pietra. In entrambi i casi la puntura deve partire dopo un secondo. Ripeti senza audio e verifica che il giallo e la vibrazione della coda bastino per mirare. Prova separatamente la schivata, il colpo al pungiglione e la distruzione al primo impulso con raggio potenziato.
 
 ### Ocra sandbox · Terrazze di ambra oggi su Ferrum
 
-**Giocabile · Spuntoni di quarzo.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.
+**Giocabile · Cristallo baionetta.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
-| Spuntoni di quarzo | Le punte vibrano e scattano in sequenza lungo una terrazza. | Avanzare dietro l’onda o scavare un passaggio sotto il bordo. | Attirare Luccivola col verde verso il tratto sicuro prima di attraversare. |
+| Cristallo baionetta | Le punte vibrano e scattano in sequenza lungo una terrazza. | Avanzare dietro l’onda o scavare un passaggio sotto il bordo. | Attirare Luccivola col verde verso il tratto sicuro prima di attraversare. |
 | Cascata di lava | La fenditura pulsa per 1,35 s, poi la lava cade fino al primo blocco. | Aspettare sul ripiano, scavare sopra la sorgente o costruire una copertura. | Richiamare col verde i blob lontano dal passaggio. |
 
 **Elemento ambientale giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
@@ -157,7 +180,6 @@ La vegetazione reagisce al passaggio. **Giocabile · Fungo a soffietto.** A est 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
 | Fungo a soffietto | Il cappello si gonfia, sbuffa spore contaminanti e si affloscia. | Passare subito dopo lo sbuffo o scavare nel ramo parallelo. | Il viola calma il fungo per un ciclo. |
-| Pianta a scatto | Le foglie si piegano verso il movimento. Si chiudono, spingono di lato e si riaprono. | Innescare la chiusura dal bordo e passare alla riapertura. | Il verde distende le foglie per formare un appoggio temporaneo. |
 | Liane spinose | I germogli si tendono tra due pareti e invadono a turno metà del corridoio. | Cambiare lato al ritrarsi delle spine o seguire l’anello esterno. | Il viola tiene le spine ritratte per un passaggio. |
 
 Provare anche una fila di spuntoni velenosi indistruttibili alla base delle liane. Al contatto aumenta la contaminazione. Il giocatore può costruire una passerella di cubi blu o aggirare le radici. Il fungo si gonfia appena lo si sfiora, con un breve intervallo per arretrare prima dello sbuffo. Tenere le piante mobili distinte dalle cortine permanenti del lago, dove restano valide le due soluzioni già previste, Sporello oppure Filtro 2.

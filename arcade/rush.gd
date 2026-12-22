@@ -203,6 +203,9 @@ const Expedition = preload("res://arcade/ocra_expedition.gd")
 var expedition_enabled := false
 var expedition_returned := false
 var practice_enabled := false
+var builder_available: bool:
+	get: return belt.slots.has("builder") and belt.available(self,"builder")
+
 var jetpack_available: bool:
 	get: return belt.slots.has("jetpack") and not practice_enabled
 var gadget_cargo: Array[Dictionary] = []
@@ -213,7 +216,7 @@ func carrying_gadget(kind: String) -> bool:
 func gadget_visible(kind: String) -> bool:
 	return not belt.found.has(kind) and not carrying_gadget(kind)
 
-func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false, map_patch: Variant = null) -> void:
+func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false, map_patch: Variant = null, build_trial := Callable()) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
@@ -225,7 +228,10 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
 	var authored := preload("res://arcade/editor/map_design.gd")
-	authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	if build_trial.is_valid():
+		build_trial.call(world)
+	else:
+		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
 	var biome := Burrow.biome(planet)
 	fungi = ElectricFungi.new(world.electric_caps)
 	fungi.step(self,0.)
@@ -1074,6 +1080,8 @@ func _cube_contact(center: Vector2) -> Vector2:
 func cube_issue(cell: Vector2i) -> String:
 	if practice_enabled or expedition_enabled:
 		return "Costruzione non disponibile in questa spedizione"
+	if not builder_available:
+		return "Monta Crea blocchi sulla cintura"
 	if swimming:
 		return "In acqua solo bombe"
 	var target := Vector2(cell)+Vector2(.5,.5)

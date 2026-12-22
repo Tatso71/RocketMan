@@ -10,7 +10,7 @@ func _map(s: Rush) -> Dictionary:
 		"water":[], "acid":g.pool_kinds.size()-g.pool_kinds.count(0), "actors":[], "friends":[], "gates":[],
 		"heart":[g.site.heart.x,-g.site.heart.y],"hazards":[]}
 	for h in s.hazards:
-		m.hazards.append([h.origin.x,-h.origin.y,h.kind,h.DELAY[h.kind]])
+		m.hazards.append([h.origin.x,-h.origin.y,Rush.Hazard.QUARTZ_NAME if h.kind==Rush.Hazard.QUARTZ else h.kind,h.DELAY[h.kind]])
 	for d in range(1,1-g.BOTTOM):
 		var line := ""
 		for x in range(g.LEFT,g.RIGHT):
@@ -97,7 +97,7 @@ func _initialize() -> void:
 		var biome := Rush.Burrow.biome(name)
 		var encounters := _rows(hazards.get_slice("### "+biome,1),"Pericolo")
 		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[biome]
-		data.ideas[name] = encounters.filter(func(row): return not playable.has(row[0]))
+		data.ideas[name] = encounters.filter(func(row): return not playable.has(Rush.Hazard.QUARTZ if row[0]==Rush.Hazard.QUARTZ_NAME else row[0]))
 		if encounters.size()-data.ideas[name].size()!=playable.size():
 			push_error("Check playable encounters for "+name)
 			quit(1)

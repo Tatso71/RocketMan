@@ -57,7 +57,7 @@ Distribuzione per pianeta quando il Blob contiene un diamante. I pianeti futuri 
 
 Ogni colore estraibile rende in media 24 diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono 4 nella prima galleria e 2 per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme).
 
-Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
+Monta Crea blocchi sulla cintura. Su Cenere e nella spedizione iniziale di Ocra la costruzione è disattivata. Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.
 
 Ogni cubo costa 1 diamante blu. Il laboratorio usa prima il valore degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato.
 
@@ -119,6 +119,7 @@ Il + verde apre la conferma del livello successivo. Il jetpack ha un terzo poten
 - <img src="../../assets/ui/items/arcade_magnet.svg" width="24" alt=""> **Magnete** · Riutilizzabile. Passivo. Estende di 0,60 m il raggio di raccolta mentre è equipaggiato. Livelli · Raccolta a +0.60 m → Raccolta a +1.20 m → Raccolta a +1.80 m
 - <img src="../../assets/ui/items/biosonar.svg" width="24" alt=""> **Biosonar** · Riutilizzabile. Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album. Livelli · Distanze e bersagli → + nome della specie → Tutte le creature
 - <img src="../../assets/ui/items/helmet_cell.svg" width="24" alt=""> **Pila luce elmetto** · Riutilizzabile. Passiva. Aumenta il raggio della luce del casco senza consumare cariche. Livelli · Luce a 6.7 m → Luce a 8.2 m → Luce a 9.7 m
+- <img src="../../assets/ui/items/blue_cube.svg" width="24" alt=""> **Crea blocchi** · Riutilizzabile. Maiusc + clic o LT + X per posare un blocco al costo di un diamante blu. Livelli · 1 blu per blocco · Maiusc + clic
 
 Sparare o scattare interrompe il mimetismo. Il Teletrasporto nave ha tre cariche al primo deposito. Seleziona uno slot e scegli Monta. Riporlo o spostarlo conserva le cariche. Movimento e danni interrompono la preparazione senza consumare cariche. Al rientro il portello conferma il carico. A zero cariche seleziona Ricarica teletrasporto nel popup per acquistare una ricarica completa al prezzo indicato. Il pagamento in diamanti gialli è una proposta.
 

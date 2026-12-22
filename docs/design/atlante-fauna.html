@@ -210,12 +210,11 @@ const shadowPanel=`<div id="Ombra-pericoli">
  </div></div>`;
 const dangers=[
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
- ['Spuntoni di quarzo','Ferrum','I cristalli vibrano e scattano dal terreno in sequenza.'],
+ ['Cristallo baionetta','Ferrum','Esclusivo di Ferrum. Le punte di quarzo vibrano ed emergono in sequenza dal terreno. Aspetta che rientrino o sorvolale.'],
  ['Fungo a soffietto','Nox','Il cappello si gonfia e spruzza spore che contaminano la tuta.'],
  ['Spuntoni di fondale','Abisso','Gli anelli si stringono prima che le punte emergano dal fondo sommerso.']
 ];
 const sketches=[
- ['Agave a scatto · Proposta per Ocra','Le foglie si comprimono e lanciano Elio verso un ripiano.'],
  ['Liane spinose','Invadono a turno le due metà della galleria.'],
  ['Spuntoni velenosi','Variante alla base delle liane. Il contatto contamina la tuta.'],
  ['Sifone','Aprendo un diaframma si libera una corrente che trascina Elio.'],
@@ -226,12 +225,16 @@ function dangerCard(title,description,where=''){
 }
 const register=document.getElementById('pericoli');
 register.innerHTML=`<h2>Pericoli autoctoni</h2>
-<p>Nel design ogni pericolo autoctono appartiene a un solo pianeta e fornisce un ingrediente unico per le bombe insieme al gas. Le collocazioni sotto descrivono il prototipo. Restano da definire gli ingredienti oltre ai frammenti di fungo elettrico.</p><p>I blob e Pepe, che nasce dal Blob Egg, restano tra i pericoli generici. Il numero accanto ai pianeti conta solo gli amici.</p>
+<p>I pericoli autoctoni attaccano, feriscono o fuggono. Non offrono aiuto a Elio. Nel design ogni pericolo autoctono appartiene a un solo pianeta e fornisce un ingrediente unico per le bombe insieme al gas. Le collocazioni sotto descrivono il prototipo. Restano da definire gli ingredienti oltre ai frammenti di fungo elettrico.</p><p>I blob e Pepe, che nasce dal Blob Egg, restano tra i pericoli generici. Il numero accanto ai pianeti conta solo gli amici.</p>
 <h3>Già in Godot · Mappe di base</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,where)).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
 <h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
 <div class="grid">${[3,0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],i===3?'Approvato nel design':'Proposta')).join('')}</div>
+<h3><a href="#Ocra-pericoli">Ocra · Agave infame ↗</a></h3>
+<p>Design da implementare. Un falso diamante brilla al centro della pianta. Le foglie si chiudono verso il centro solo quando prendi l’esca.</p>
+<h3><a href="#Ocra-scorpione">Ocra · Scorpiondino ↗</a></h3>
+<p>Design da implementare. Al primo colpo senti il sonaglio e vedi la coda. Hai un secondo per spostarti o colpire il pungiglione.</p>
 <h3>Proposte · Assegnazioni da confermare</h3>
 <div class="grid">${sketches.map(([title,description])=>dangerCard(title,description)).join('')}</div>`;
 const stages=[
@@ -288,11 +291,18 @@ for(const [name,color,status,description,path,animals] of worlds){
  </figure>
  <figure data-label="Pericoli autoctoni">
  ${name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
- <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>'}</div></div>`}
- ${name==='Ocra'?`<h3>Agave a scatto · Proposta per Ocra</h3>
- <a href="ocra-agave-scatto.png"><img src="ocra-agave-scatto.png" alt="Agave a riposo, compressa sotto Elio e distesa al lancio verso le gemme"></a>
- <p>Quando Elio sale sulla foglia centrale, le foglie si abbassano e vibrano. Puoi scendere prima dello scatto oppure lasciarti lanciare verso i diamanti.</p>
- <p>La prima pianta punta a un ripiano sicuro. Se scavi sotto le radici e la perdi, puoi ancora raggiungere la nicchia con una scala. Ingrediente proposto per il primo scatto di ogni pianta · fibra d’agave.</p>`:''}
+ <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
+ ${name==='Ocra'?`<h3>Agave infame · Ocra</h3>
+ <a href="ocra-agave-infame.png"><img src="ocra-agave-infame.png" alt="Un falso diamante giallo brilla al centro della rosetta. Elio prende l’esca al centro e le foglie si richiudono attorno alle sue gambe."></a>
+ <p>Un diamante giallo brilla al centro dell’agave. Se guardi bene, un filo sottilissimo lo lega al cuore della pianta.</p>
+ <p>Puoi passarle davanti e raccogliere i diamanti veri sparsi fra le foglie. Solo quando prendi quello falso le foglie si chiudono verso il centro, attorno alle tue gambe. Ai lati sei al sicuro. Il morso è immediato e lo zaino resta com’era.</p>
+ <p>Puoi aggirarla o scavare sotto le radici. Ingrediente proposto · fibra d’agave. Raccolta da definire.</p>
+ <h3 id="Ocra-scorpione">Scorpiondino · Ocra</h3>
+ <p>Design da implementare. La tana sembra un qualsiasi blocco di roccia dura da due colpi.</p>
+ <a href="ocra-scorpione-rame.png"><img src="ocra-scorpione-rame.png" alt="Pavimento intatto, coda che emerge al primo colpo e Scorpiondino che punge dopo un secondo"></a>
+ <p><strong>«Trrrr!»</strong> Al primo colpo la pietra si incrina. Il pungiglione giallo si illumina e la coda vibra come quella di un serpente a sonagli.</p>
+ <p><strong>Hai un secondo.</strong> Esci dalla portata della coda o spara al pungiglione per farlo ritirare. Se resti fermo, ti punge anche se smetti di scavare. Continuare a sparare alla pietra non cambia il tempo che hai.</p>
+ <p>Se il raggio potenziato distrugge la tana al primo colpo, lo Scorpiondino fugge. Ingrediente proposto · veleno di rame.</p>`:''}
  ${name==='Ferrum'?'<p>La cascata di lava si trova fra gli <a href="#ambiente">elementi ambientali</a>.</p>':''}
  <p class="inventory"><a href="#pericoli">Elenco completo e proposte da assegnare ↗</a></p>
  </figure>

@@ -135,6 +135,19 @@
 					"quantity": 1,
 					"refill_cost": 0,
 					"source": "level"
+				},
+				{
+					"effect": "Maiusc + clic o LT + X per posare un blocco al costo di un diamante blu.",
+					"icon": "assets/ui/items/blue_cube.svg",
+					"levels": [
+						"1 blu per blocco · Maiusc + clic"
+					],
+					"name": "Crea blocchi",
+					"output": "blue_cube",
+					"prices": [],
+					"quantity": 1,
+					"refill_cost": 0,
+					"source": "level"
 				}
 			],
 			"slots": 3,

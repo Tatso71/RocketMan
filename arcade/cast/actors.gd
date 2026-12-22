@@ -62,7 +62,7 @@ func make(kind: String, look := -1) -> Node3D:
 	return a
 
 func sync_belt(a: Puppet, slots: Array[String], cloaked: bool) -> void:
-	const COLORS := {"cloak":"66ffbd","recall":"b497ff","heal":"ff5070","magnet":"51e4ff","sonar":"7aff77","lamp":"ffcf51"}
+	const COLORS := {"cloak":"66ffbd","recall":"b497ff","heal":"ff5070","magnet":"51e4ff","sonar":"7aff77","lamp":"ffcf51","builder":"339aff","jetpack":"ff9842"}
 	for i in a.belt_lights.size():
 		var insert := a.belt_lights[i]
 		insert.visible = not slots[i].is_empty()

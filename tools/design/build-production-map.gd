@@ -65,7 +65,7 @@ func build() -> void:
 	var belt := Rush.Belt.new()
 	for key in Rush.Belt.RECIPES:
 		var supply: Dictionary = Rush.Belt.RECIPES[key]
-		var prices := Rush.Belt.JETPACK_COSTS if key=="jetpack" else Rush.Belt.UPGRADE_COST
+		var prices := Rush.Belt.upgrade_prices(key)
 		var descriptions := []
 		for level in range(1,prices.size()+2):
 			descriptions.append(belt.description(key,level))
@@ -108,7 +108,7 @@ func markdown() -> String:
 		section.append("| %s | %d%% | %d%% | %d%% | %d%% | %d%% |" % ([planet]+weights))
 	section.append_array(["",
 		"Ogni colore estraibile rende in media %d diamanti blu ogni 100 celle ordinarie del sottosuolo. Le quote si arrotondano sul totale del pianeta e includono le vene iniziali. Le gemme libere sono %d nella prima galleria e %d per ogni scia. [Simula la resa delle spedizioni](arcade.html#gemme)." % [arcade.gem_economy.value_per_100_per_ore,arcade.gem_economy.starter,arcade.gem_economy.trail], "",
-		"Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",
+		"Monta Crea blocchi sulla cintura. Su Cenere e nella spedizione iniziale di Ocra la costruzione è disattivata. Tieni premuto Maiusc e punta una cella libera e asciutta entro la portata del raggio. Il tratteggio azzurro indica dove puoi costruire. Usa il clic sinistro per posare un cubo alla volta. Sul controller usa LT e X. Lo scatto si attiva con Ctrl o RB.", "",
 		"Ogni cubo costa %d diamante blu. Il laboratorio usa prima il valore degli altri colori. Il mirino mostra quanti blu restano disponibili. Puoi chiudere un foro o costruire una passerella. Distruggere il cubo non restituisce diamanti e non assegna punti. Il totale raccolto per la missione resta invariato." % arcade.blue_cube.blue_cost, "",
 		"Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.", "",
 		"<img src=\"../../%s\" width=\"24\" alt=\"\"> **Elettrico** · Entro %.1f metri carica un raggio." % [arcade.blob_electric.icon,arcade.blob_electric.range], "",

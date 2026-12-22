@@ -61,6 +61,8 @@ var healing_progress := -1. # Only active while boarding with a partial heart.
 var heart_fill: float:
 	get:
 		return smoothstep(.16,.76,healing_progress) if healing_progress>=0. else -1.
+const HelmetLight = preload("res://arcade/helmet_light.gd")
+var torch: HelmetLight
 var pad := false
 var muted := false
 var toast := ""
@@ -296,6 +298,8 @@ func _draw() -> void:
 		menu()
 		return
 	super()
+	if torch:
+		torch.draw(self)
 	if tutorial:
 		var clear := not in_transit and not paused and not s.ended and advice.topic.is_empty() and tutorial.health_hint_until<=s.time and not showing_task_completion()
 		tutorial_projection.draw(self,s,tutorial,clear)
@@ -431,6 +435,8 @@ func _expedition_task() -> Array:
 	return ["Raccogli %d"%Rush.Expedition.GOAL]
 
 func _planet_task_list() -> Array:
+	if torch:
+		return []
 	if s.expedition_enabled:
 		var phase := 2 if s.expedition_returned else (1 if s.blue_available>=Rush.Expedition.GOAL else 0)
 		var short := "Batteria carica" if phase==2 else ("Torna alla nave" if phase==1 else "%d / %d"%[s.blue_available,Rush.Expedition.GOAL])
@@ -919,6 +925,8 @@ func menu() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color("060e27a9"))
 	panel(Rect2(328,96,624,528),42)
 	var location: String = "CENERE    /    PIANETA MORTO" if tutorial else s.world.planet.to_upper()+"    /    "+Rush.Burrow.SITES[s.world.planet].to_upper()
+	if torch:
+		location = "OMBRA    /    PROVA TORCIA"
 	title(location,Vector2(640,141),19,MINT,0,false)
 	var caption := ("Squadra al completo!" if s.won else "Energia esaurita") if s.ended else "Pausa"
 	if page=="planets":

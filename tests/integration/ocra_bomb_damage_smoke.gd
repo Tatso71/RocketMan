@@ -23,6 +23,8 @@ func blast(s: Rush, p: Vector2) -> void:
 
 func _initialize() -> void:
 	var s := Rush.new("Ocra",1,2,false,false,false,{})
+	s.belt.discover("builder")
+	s.belt.equip(s,"builder",0)
 	s.enemies.clear()
 	s.loot.clear()
 	s.heart_bonus.clear()

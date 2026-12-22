@@ -13,7 +13,7 @@ La prima volta che Elio illumina il cristallo sulla sponda opposta, vede una fil
 
 ## La torcia segue la mira
 
-**Design di Ombra · da implementare.** Muovi il mouse per orientare il casco e l’arma verso lo stesso punto. Con il clic sinistro spari dove stai guardando. Quando smetti di sparare la torcia resta accesa. Premi **F** per spegnerla e di nuovo **F** per riaccenderla. Puoi continuare a mirare e sparare al buio. Il movimento è indipendente dalla mira.
+**Prototipo giocabile dal launcher con «Ombra · Prova torcia».** Muovi il mouse per orientare il casco e l’arma verso lo stesso punto. Con il clic sinistro spari dove stai guardando. Quando smetti di sparare la torcia resta accesa. Premi **F** per spegnerla e di nuovo **F** per riaccenderla. Puoi continuare a mirare e sparare al buio. Il movimento è indipendente dalla mira.
 
 Il centro intenso del fascio dà luce diretta. Ai margini la luce di taglio rivela sagome e provoca reazioni diverse. Fuori dal cono resta quasi tutto buio, salvo le piccole zone illuminate dai cristalli. L’alone agli stivali resta visibile anche a torcia spenta e non attiva i pericoli. Scavare apre una linea di luce, ricostruire un blocco la interrompe.
 
@@ -35,6 +35,22 @@ La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di 
 | Filtro ultravioletto | Fa emergere tracce biologiche e dettagli del mimetismo, come il profilo vivo alla base di Falsoquarzo. |
 
 **Regole da provare.** Il grandangolo potrebbe attirare Vespro mentre respingi Falce. Mantieni invariata la fascia che provoca reazioni e usa la periferia aggiuntiva solo per vedere. Anche il flash serve solo a orientarsi. Non respinge Falce e non attira Vespro. Nessun potenziamento vede attraverso le pareti.
+
+### Comandi nella prova
+
+La grotta usa grafica e musica di Nox su una mappa separata. Dal portello, vai a destra fino al cristallo e scendi la scala. Apri la parete a destra con il raggio. Con **Maiusc + clic sinistro** puoi richiudere un foro con un cubo. La prova fornisce 24 diamanti blu e non modifica la campagna.
+
+| Tasto | Effetto nella prova |
+|---|---|
+| F | Accende o spegne la torcia senza consumare carica. |
+| G | Alterna grandangolo e cono stretto. Solo il centro fa ritrarre il Falsoquarzo oltre la parete. |
+| H | Alterna la portata base di 5,2 m e quella di 9,7 m. |
+| U | Attiva il filtro UV per vedere la pista e i punti luminosi alla base del Falsoquarzo. |
+| V | Produce un lampo anche a torcia spenta. Si ricarica in 4 secondi. |
+
+Se Elio arriva a meno di 2,3 m senza pareti in mezzo, le punte fanno un balzo e si ritirano in 0,2 secondi sollevando sassolini. Resta un bagliore alla base. A 2,8 m le punte attendono 0,4 secondi e riemergono una alla volta, a intervalli di mezzo secondo. Ogni punta impiega 0,42 secondi a distendersi. Ognuna ripristina un terzo della luce mancante. Se Elio si riavvicina, le punte già emerse si ritraggono e le altre restano nascoste. Il Falsoquarzo reagisce anche alla luce diretta da lontano.
+
+I valori servono al confronto in questa scena. Falsoquarzo è un campione visivo senza danno. Il secondo pozzo conduce a un Blob. Gli altri abitanti di Ombra restano proposte.
 
 La [pila del prototipo](ocra-poteri.md) estende già il raggio della luce del casco. Resta da decidere come collegarla alla lente di profondità, insieme a costi, ordine di sblocco, comando e ricarica del flash.
 

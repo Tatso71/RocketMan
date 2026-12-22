@@ -11,7 +11,7 @@ const HAZARDS := {
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
 const NATIVE_HAZARDS := {
-	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ,
+	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }
 var names := PETS.duplicate()

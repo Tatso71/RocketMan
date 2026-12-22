@@ -62,6 +62,14 @@ func run() -> void:
 	await process_frame
 	game.advance_passage(game.PASSAGE_SECONDS)
 	var s = game.s
+	check(not s.builder_available,"Costruzione assente senza gadget")
+	s.world.gadget_positions.builder = s.pos
+	s.tick(game.STEP,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(s.carrying_gadget("builder") and not s.builder_available,"Crea blocchi in bolla")
+	check(s.dock() and not s.builder_available,"Il deposito non monta il gadget")
+	check(s.belt.equip(s,"builder",0) and s.builder_available,"Crea blocchi equipaggiato")
+	check(s.belt.store(s,0) and not s.builder_available,"Crea blocchi smontato")
+	check(s.belt.equip(s,"builder",0),"Rimonta il gadget")
 	var diamond := Vector2(-2.5,.28)
 	s.loot.append({"p":diamond,"v":Vector2.ZERO,"age":0.,"kind":"blue"})
 	game.render_run(game.STEP)

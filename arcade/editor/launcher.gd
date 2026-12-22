@@ -42,6 +42,7 @@ func _ready() -> void:
 	_add_button(panel,"Editor cutscene",func(): _start_story("cutscene"))
 	_add_button(panel,"Carta stellare",func(): _start_story("chart"))
 	_add_button(panel,"Editor livelli",_start_editor)
+	_add_button(panel,"Ombra · Prova torcia",_start_ombra)
 	var trial := HBoxContainer.new()
 	panel.add_child(trial)
 	for name in Design.PLAYABLE:
@@ -108,6 +109,10 @@ func _start_story(mode: String) -> void:
 		director.game_root.get_child(0).map_preview = true
 	elif mode=="cutscene":
 		director._open_editor()
+
+func _start_ombra() -> void:
+	_prepare()
+	session.add_child(preload("res://arcade/ombra_trial.tscn").instantiate())
 
 func _start_planet() -> void:
 	_prepare()

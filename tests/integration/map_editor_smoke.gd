@@ -45,6 +45,12 @@ func run() -> void:
 	editor.tool = editor.NO_GADGET
 	editor._paint_cell(reward)
 	check(editor.world.gadget_positions.is_empty(),"Rimozione gadget")
+	editor.tool = editor.GADGET_BASE+editor._gadgets().find("builder")
+	editor._paint_cell(reward)
+	var builder := Rush.new("Ocra",77,1,false,true,true,Design.build_patch(editor.base,editor.world))
+	check(builder.world.gadget_positions.get("builder")==Vector2(8.5,1.5),"Crea blocchi nella mappa")
+	editor.tool = editor.NO_GADGET
+	editor._paint_cell(reward)
 	editor.tool = editor.GADGET_BASE+editor._gadgets().find("jetpack")
 	editor._paint_cell(reward)
 	var jet := Rush.new("Ocra",77,1,false,true,true,Design.build_patch(editor.base,editor.world))

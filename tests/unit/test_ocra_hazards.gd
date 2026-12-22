@@ -81,17 +81,17 @@ func test_spikes_do_not_hit_through_rock_and_detach_with_the_floor() -> void:
 	assert_float(s.hearts).is_equal(3.)
 
 func test_last_half_heart_records_the_hazard_that_struck() -> void:
-	for planet in ["Ocra","Abisso"]:
+	for planet in ["Ferrum","Abisso"]:
 		var s := Rush.new(planet)
 		s.hearts = .5
-		if planet=="Ocra":
+		if planet=="Ferrum":
 			s.pos = Vector2(17.5,-4.+Rush.HALF.y)
 		else:
 			s.pos = Vector2(-12.,-18.33)
 		advance(s,95)
 		assert_float(s.hearts).is_equal(0.)
 		assert_float(s.last_hearts).is_equal(.5)
-		assert_str(s.death_cause).contains("quarzo" if planet=="Ocra" else "spuntoni")
+		assert_str(s.death_cause).contains("cristallo baionetta" if planet=="Ferrum" else "spuntoni")
 
 func test_wall_between_gas_bomb_and_fungus_preserves_the_puff() -> void:
 	var s := Rush.new("Nox")
@@ -170,7 +170,7 @@ func test_quartz_can_end_a_trip_but_never_hits_through_the_roof() -> void:
 	s.hearts = 1.
 	advance(s,65)
 	assert_float(s.hearts).is_zero()
-	assert_str(s.death_cause).contains("quarzo")
+	assert_str(s.death_cause).contains("cristallo baionetta")
 
 func test_quartz_support_survives_nine_pulses_then_releases_the_spike() -> void:
 	for level in [1,4]:

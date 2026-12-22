@@ -6,6 +6,8 @@ const STEP := 1./60.
 
 func _start(blue := 4) -> Rush:
 	var s := Rush.new()
+	s.belt.discover("builder")
+	s.belt.equip(s,"builder",0)
 	s.enemies.clear()
 	s.loot.clear()
 	for i in blue:

@@ -8,7 +8,7 @@ const READ_TIMES := {"cloud_pink":9., "trail":9., "acid":8., "spit":8., "cloud":
 const LINES := {
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
 	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
-	"quartz":["Il quarzo trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
+	"quartz":["Il cristallo baionetta trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
 	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
 	"air":["Ossigeno esaurito!","Nuota verso la superficie","o cerca una sacca d’aria."],
 	"cloud":["Il gas verde. Bel travestimento!","Il residuo riduce la spinta del jetpack."],

@@ -144,6 +144,10 @@ func _ready() -> void:
 	add_child(layer)
 	hud.s = s
 	layer.add_child(hud)
+	if hud.torch:
+		lamp.visible = false
+		hud.torch.setup(self)
+		hud.pointer = Vector2(920,405)
 	hero = actor("hero")
 	hero.add_child(shock)
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
@@ -683,6 +687,12 @@ func toggle_audio() -> void:
 func _queue_fire(modifier: bool) -> void:
 	queued.fire = true
 	if (modifier or Input.is_key_pressed(KEY_SHIFT)) and not s.practice_enabled and not s.expedition_enabled:
+		if not s.builder_available:
+			queued.erase("fire")
+			wait_fire_release = true
+			hud.toast = "Monta Crea blocchi sulla cintura"
+			hud.toast_time = 1.5
+			return
 		queued.cube = hud.world_pointer()
 
 func _use_slot(slot: int) -> void:
@@ -706,6 +716,10 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
+	if hud.torch and not menu and event is InputEventKey and event.pressed and not event.echo:
+		if hud.torch.command(event.keycode,s.time):
+			hud.started = true
+			return
 	if hud.page=="belt" and Instruments.Lab.scroll_input(hud,event):
 		return
 	if not map_preview and menu and hud.page=="chart" and hud.chart.test_click(event,get_tree()):
@@ -769,7 +783,9 @@ func _input(event: InputEvent) -> void:
 				_change_mode(hud.tool_at(event.position))
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif event is InputEventMouseMotion and s.mode==Rush.SUCTION and not hud.building:
+		elif event is InputEventMouseMotion and (s.mode==Rush.SUCTION or hud.torch) and not hud.building:
+			if hud.torch:
+				hud.started = true
 			hud.pointing = true
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		elif event is InputEventMouseButton and event.pressed:
@@ -790,7 +806,7 @@ func _input(event: InputEvent) -> void:
 		pad_id = event.device
 	elif event is InputEventKey:
 		hud.pad = false
-		if event.keycode==KEY_SHIFT and not menu and not s.expedition_enabled and not s.practice_enabled:
+		if event.keycode==KEY_SHIFT and not menu and s.builder_available:
 			hud.pointer = get_viewport().get_mouse_position()
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if event.pressed else Input.MOUSE_MODE_VISIBLE
@@ -799,8 +815,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	hud.pointing = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if not hud.torch or hud.pad or menu:
+		hud.pointing = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var k: int = event.keycode if event is InputEventKey else KEY_NONE
 	var b: int = event.button_index if event is InputEventJoypadButton else -1
 	if k == KEY_M or (menu and b == JOY_BUTTON_Y):
@@ -876,7 +893,7 @@ func controls() -> void:
 	# A release can be consumed by another window. Only the click itself
 	# keeps a snapshot of the modifier until the next simulation tick.
 	var was_building := hud.building
-	hud.building = (Input.is_key_pressed(KEY_SHIFT) or trigger) and not s.expedition_enabled and not s.practice_enabled
+	hud.building = (Input.is_key_pressed(KEY_SHIFT) or trigger) and s.builder_available
 	if was_building and not hud.building and not hud.pointing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cube := Vector2.INF
@@ -903,7 +920,7 @@ func controls() -> void:
 		s.winding = 0.
 		s.belt.use(s,queued.belt)
 		fire = false
-	if not cube.is_finite() and ((click and fire) or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
+	if not cube.is_finite() and ((hud.torch and not hud.pad) or (click and fire) or (hud.pointing and (fire or dash or s.mode==Rush.SUCTION))):
 		aim = (hud.pointer-hud.screen(s.pos))*Vector2(1,-1)
 	elif aim==Vector2.ZERO and (fire or dash):
 		aim = movement
@@ -971,6 +988,8 @@ func consume() -> void:
 	springs.sync_bursts(s.gas_bursts,s.world,not s.changed.is_empty())
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
+		if hud.torch:
+			hud.torch.dirty = true
 		grass.refresh(s.world)
 		springs.update_terrain(s.world)
 		s.changed.clear()
@@ -1163,6 +1182,8 @@ func render_run(dt: float) -> void:
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)
+	if hud.torch:
+		hud.torch.sync(s,focus,dt,Vector2.INF if hud.pad or hud.in_transit else hud.world_pointer())
 
 func onscreen(p: Vector2) -> bool:
 	return absf(p.x-center.x)<12.4 and absf(p.y-center.y)<7.5
