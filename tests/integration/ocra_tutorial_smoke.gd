@@ -25,7 +25,7 @@ func _initialize() -> void:
 	check(not s.build_cube(Vector2i(-7,1)),"Cube construction is disabled on Cenere")
 	s.select_mode(Rush.SUCTION)
 	check(s.mode==Rush.RAY,"The gas intake is disabled on Cenere")
-	check(not s.jetpack_available and not s.jetpack_pickup.is_finite(),"Cenere has no jetpack")
+	check(not s.jetpack_available and s.world.gadget_positions.is_empty(),"Cenere has no jetpack")
 	check(s.world.fixed_ladder(Vector2i(Map.SIDE_LADDER_X,-7)),"The side ladder reaches the lower gallery")
 	check(not s.world.cells.has(Vector2i(-2,-5)),"The climbing shaft is open")
 	for x in range(-1,6):
@@ -112,11 +112,13 @@ func _initialize() -> void:
 	check(s.hearts==2.,"Docking fills only the partial heart")
 	var regular := Rush.new("Ocra",1,2)
 	check(not regular.practice_enabled and regular.jetpack_available,"Free expedition retains the jetpack")
-	var second := Rush.new("Viridia",1,2,false,true)
-	check(not second.jetpack_available and second.jetpack_pickup.is_finite(),"The second story level has a jetpack to find")
-	second.pos = second.jetpack_pickup
+	var second := Rush.new("Nox",1,2,false,true)
+	check(not second.jetpack_available and second.world.gadget_positions.has("jetpack"),"The second story level has a jetpack to find")
+	second.pos = second.world.gadget_positions.jetpack
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
-	check(second.jetpack_available and not second.jetpack_pickup.is_finite(),"Picking up the jetpack enables flight")
+	check(not second.jetpack_available and second.carrying_gadget("jetpack"),"Jetpack in bolla")
+	second.pos = second.START
+	check(second.dock() and not second.jetpack_available and second.belt.equip(second,"jetpack",0),"Jetpack disponibile dopo il deposito")
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,true,true,false,false,false)
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,true,false,false,false)
 	check(second.thrust,"The recovered jetpack can be used")

@@ -315,7 +315,7 @@ func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 
 func test_night_sites_are_distinct_playable_expeditions() -> void:
 	var ocra := Rush.new()
-	for name in ["Viridia","Nox"]:
+	for name in ["Nox","Abisso"]:
 		var run := Rush.new(name)
 		assert_str(run.world.planet).is_equal(name)
 		assert_bool(run.world.cells==ocra.world.cells).is_false()
@@ -331,6 +331,7 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 
 func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 	var run := Rush.new()
+	run.levels.team = 3
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	run.diamond_balance = Rush.STUDY_COST*3
 	for f in run.friends:
@@ -560,7 +561,7 @@ func test_jetpack_refills_while_coasting_and_on_the_ground() -> void:
 	assert_float(run.fuel).is_equal(1.0)
 
 func test_jetpack_refills_on_a_ladder_and_underwater_even_with_echofin() -> void:
-	var run := Rush.new("Nox")
+	var run := Rush.new("Abisso")
 	install_test_ladder(run)
 	run.enemies.clear()
 	run.pos = Vector2(run.world.SHAFT,-2.)
@@ -571,7 +572,7 @@ func test_jetpack_refills_on_a_ladder_and_underwater_even_with_echofin() -> void
 	run.pos = run.world.pools[0].get_center()
 	run.vel = Vector2.ZERO
 	run.fuel = 0.
-	run.levels.jetpack = 4
+	run.belt.levels.jetpack = 4
 	run.squad.append("echofin")
 	advance(run,60)
 	assert_bool(run.swimming and run.submerged and not run.thrust).is_true()
@@ -611,7 +612,7 @@ func test_holding_jump_through_a_landing_restarts_with_a_normal_jump() -> void:
 
 func test_held_jump_launches_from_a_pool_with_empty_fuel_and_clogged_suit() -> void:
 	for kind in [0,1,2]:
-		var run := Rush.new("Nox")
+		var run := Rush.new("Abisso")
 		run.enemies.clear()
 		run.loot.clear()
 		# Open a vertical escape route above a six-metre pool. Isolate it
@@ -660,10 +661,10 @@ func test_jetpack_refill_improves_in_lab_and_only_with_active_echofin() -> void:
 		assert_float(run.fuel).is_equal_approx(1.2/seconds,.001)
 		assert_bool(run.toggle_companion("echofin")).is_true()
 		if seconds>1.7:
-			assert_bool(run.upgrade("jetpack")).is_true()
+			assert_bool(run.belt.upgrade(run,"jetpack")).is_true()
 	assert_int(run.diamond_balance).is_zero()
 	run.diamond_balance = 50
-	assert_bool(run.upgrade("jetpack")).is_false()
+	assert_bool(run.belt.upgrade(run,"jetpack")).is_false()
 
 func test_damage_has_a_grace_period_and_loss_stops_the_run() -> void:
 	var run := Rush.new()
@@ -764,7 +765,7 @@ func _dig_to(run: Rush, x: int, depth: int) -> void:
 		if run.grounded and run.world.cells.get(Vector2i(x,floori(run.pos.y)-1))==Rush.Burrow.BRECCIA:
 			advance(run,15,Vector2.ZERO,Vector2(0,-1),false,false,true)
 		else:
-			# Stay on the narrow dry path between Nox's reservoirs.
+			# Stay on the narrow dry path between Abisso's reservoirs.
 			var down := Vector2(0,-1)
 			advance(run,1,Vector2.ZERO,down if x>=33 else _defend(run,down),true)
 	for i in 63:
@@ -791,7 +792,7 @@ func _climb_out(run: Rush) -> void:
 func _mine_and_bank(run: Rush, x: int) -> void:
 	_dig_to(run,x,18)
 	if run.swimming:
-		# Nox's last seam opens into the shallow end of a water shaft.
+		# Abisso's last seam opens into the shallow end of a water shaft.
 		advance(run,180,Vector2(0,1))
 		assert_bool(run.swimming and not run.submerged).is_true()
 		for i in 240:
@@ -809,18 +810,18 @@ func _complete_route(run: Rush) -> void:
 	var site := run.world.site
 	var planet := run.world.planet
 	if planet!="Ocra":
-		_mine_and_bank(run,-3 if planet=="Nox" else 3)
+		_mine_and_bank(run,-3 if planet=="Abisso" else 3)
 	_dig_to(run,floori(site.den.x),roundi(-site.den.y))
 	assert_bool(run.transporting(run.friends[1].kind)).is_true()
 	_climb_out(run)
 	_walk_to(run,Rush.Burrow.SHAFT)
 	assert_bool(run.dock()).is_true()
-	if planet=="Viridia":
+	if planet=="Nox":
 		assert_bool(run.study("sporello")).is_true()
 		assert_bool(run.toggle_companion("sporello")).is_true()
 	else:
 		assert_bool(run.upgrade("ray")).is_true()
-	var fly_x := -25 if planet=="Nox" else floori(site.roost.x)
+	var fly_x := -25 if planet=="Abisso" else floori(site.roost.x)
 	_dig_to(run,fly_x,ceili(-site.roost.y)+1)
 	assert_bool(run.friends[0].seen).is_true()
 	assert_bool(run.joined.has("luccivola")).is_false()
@@ -835,7 +836,7 @@ func _complete_route(run: Rush) -> void:
 	_climb_out(run)
 	_walk_to(run,Rush.Burrow.SHAFT)
 	assert_bool(run.dock()).is_true()
-	var left := planet!="Nox"
+	var left := planet!="Abisso"
 	var x := site.lake.position.x-2 if left else site.lake.end.x+2
 	_dig_to(run,x,2-site.lake.end.y)
 	advance(run,60)
@@ -845,7 +846,7 @@ func _complete_route(run: Rush) -> void:
 	advance(run,60 if left else 71,dir)
 	advance(run,52,Vector2(0,-1))
 	assert_bool(run.joined.has("echofin")).is_true()
-	assert_int(run.diamond_balance).is_equal(run.gems-Rush.STUDY_COST if planet=="Viridia" else run.gems-Rush.COSTS[0])
+	assert_int(run.diamond_balance).is_equal(run.gems-Rush.STUDY_COST if planet=="Nox" else run.gems-Rush.COSTS[0])
 	assert_bool(run.won).is_false()
 	_return_from_lake(run,x)
 	assert_int(run.aboard.size()).is_equal(3)
@@ -1366,7 +1367,7 @@ func test_upgraded_radar_filters_the_three_nearest_live_caps_in_straight_line() 
 	assert_str(run.sonar_target).is_equal(Rush.ANIMALS)
 	run.levels.sonar = 2
 	assert_bool(run.set_sonar_target("electric_fungi")).is_false()
-	run.album.found["electric_fungi"] = "Viridia"
+	run.album.found["electric_fungi"] = "Nox"
 	run.pos = Vector2.ZERO
 	run.fungi = Rush.ElectricFungi.new([Vector2(12,0),Vector2(3,4),Vector2(7,0),Vector2(2,0)])
 	run.fungi.exposed.fill(true)
@@ -1383,7 +1384,7 @@ func test_upgraded_radar_filters_the_three_nearest_live_caps_in_straight_line() 
 func test_radar_tracks_lava_source_between_eruptions_and_skips_missing_targets() -> void:
 	var run := Rush.new()
 	run.levels.sonar = 2
-	run.album.found = {"lava":"Ocra","quartz":"Ocra","spikes":"Nox"}
+	run.album.found = {"lava":"Ocra","quartz":"Ocra","spikes":"Abisso"}
 	run.set_sonar_target("lava")
 	var mouth: Vector2 = Rush.Hazard.ENCOUNTERS["Ocra"][Rush.Hazard.LAVA][0]
 	run.pos = mouth+Vector2(6,8)

@@ -204,7 +204,7 @@ func test_blue_spent_on_cubes_is_not_debited_again_on_loss() -> void:
 	assert_int(s.diamond_balance).is_equal(1)
 	assert_int(s.gems).is_equal(1)
 
-func test_independent_radius_upgrades_and_ten_slots_max() -> void:
+func test_independent_radius_upgrades_and_three_slots_max() -> void:
 	var s := _run()
 	s.diamond_balance = 500
 	var original: float = s.bomb_radius()
@@ -214,10 +214,51 @@ func test_independent_radius_upgrades_and_ten_slots_max() -> void:
 	assert_float(s.vacuum_reach()).is_equal(intake)
 	assert_bool(s.upgrade("vacuum")).is_true()
 	assert_float(s.vacuum_reach()).is_greater(intake)
-	for i in 9:
+	for i in 2:
 		assert_bool(s.upgrade("cargo")).is_true()
-	assert_int(s.levels.cargo).is_equal(10)
+	assert_int(s.levels.cargo).is_equal(3)
 	assert_bool(s.upgrade("cargo")).is_false()
+
+func test_team_capacity_is_independent_from_bubbles() -> void:
+	var s := Rush.new("Ocra",1,2,false,false,true,{})
+	s.diamond_balance = 30
+	for kind in ["luccivola","mossback","echofin"]:
+		s.joined[kind] = s.joined.size()
+		s.dock()
+	assert_int(s.squad.size()).is_equal(1)
+	assert_bool(s.toggle_companion("mossback")).is_false()
+	assert_bool(s.upgrade("cargo")).is_true()
+	assert_bool(s.toggle_companion("mossback")).is_false()
+	assert_bool(s.upgrade("team")).is_true()
+	assert_bool(s.toggle_companion("mossback")).is_true()
+	assert_bool(s.toggle_companion("echofin")).is_false()
+	assert_bool(s.upgrade("team")).is_true()
+	assert_int(s.levels.cargo).is_equal(2)
+	assert_bool(s.upgrade("cargo")).is_true()
+	assert_bool(s.toggle_companion("echofin")).is_true()
+	assert_int(s.cargo_used()).is_zero()
+	assert_int(s.diamond_balance).is_zero()
+
+func test_mixed_bubbles_share_capacity_and_only_bank_at_ship() -> void:
+	var s := _run()
+	s.diamond_balance = 15
+	s.gadget_cargo.append({"gadget":"lamp","p":s.pos})
+	_take(s,Rush.FUNGUS_PIECE)
+	assert_int(s.loot.size()).is_equal(1)
+	assert_bool(s.upgrade("cargo")).is_true()
+	s.update_loot(STEP)
+	_take(s,Rush.FUNGUS_PIECE)
+	assert_int(s.cargo_used()).is_equal(2)
+	assert_bool(s.upgrade("cargo")).is_true()
+	assert_int(s.diamond_balance).is_zero()
+	s.joined[s.friends[0].kind] = 0
+	assert_int(s.cargo_used()).is_equal(3)
+	assert_bool(s.belt.found.has("lamp")).is_false()
+	assert_bool(s.dock()).is_true()
+	assert_int(s.cargo_used()).is_zero()
+	assert_int(s.belt.stock.lamp).is_equal(1)
+	assert_int(s.stored_ingredients[Rush.FUNGUS_PIECE]).is_equal(2)
+	assert_bool(s.aboard.has(s.friends[0].kind)).is_true()
 
 func test_q_only_detonates_the_normal_projectile_and_never_the_prepared_gas() -> void:
 	var s := _run()

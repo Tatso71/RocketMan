@@ -18,6 +18,7 @@ for(const planet of Object.keys(economy.planet_weights)) {
 }
 planetSelect.value = "Ocra";
 function rates(planet) {
+  if (planet==="Abisso") planet="Nox";
   return economy.tiers.map((g,i) => ({...g,weight:economy.planet_weights[planet][i],chance:economy.gem_chance*economy.planet_weights[planet][i]/100}));
 }
 function familyValue(planet) {
@@ -58,7 +59,7 @@ el("quick-slots").innerHTML = guide.modes.map((name,i) =>
 // A key activates a slot. The player can equip the recipes in any order.
 const beltNotes = {
   cloak: "I colpi già partiti possono ancora ferirti. Sparare o scattare interrompe il mimetismo.",
-  recall: "Se ti muovi o subisci danni, conservi l’oggetto e il richiamo si interrompe. Altrimenti riappari al portello ed entri come di consueto.",
+  recall: "Hai tre cariche. Se ti muovi o subisci danni, il teletrasporto si interrompe senza consumare una carica. Altrimenti riappari al portello ed entri come di consueto.",
   heal: "Anche un solo quarto di cuore mancante basta per attivarla. A salute piena resta nella cintura."
 };
 el("belt-recipes").innerHTML = Object.entries(beltNotes).map(([id,note]) => {
@@ -75,11 +76,11 @@ const samples = {
     ["Silice", "Scava le vene chiare nei terrazzamenti. La prima vena si trova vicino alla scala della nave."],
     ["Biomassa vegetale", "Devia una cascata verso le radici di un cactus secco. Quando si apre il fiore, raccogli la polpa."]
   ],
-  Viridia: [
+  Nox: [
     ["Resina", "Libera una radice dalla roccia e raccogli le gocce che affiorano sulla corteccia."],
     ["Enzimi", "Avvicinati al fungo per fargli liberare le spore. Schiva la nube e raccogli il campione prima che il cappello si richiuda. Se lo manchi, riprova al ciclo successivo."]
   ],
-  Nox: [
+  Abisso: [
     ["Silicato oscuro", "Segui le venature blu sulle pareti dei pozzi. Le prime si trovano sopra il livello dell’acqua."],
     ["Perla mnemonica", "Individua il bagliore sul fondo del pozzo. Puoi immergerti da un ripiano asciutto o scavare uno scarico laterale per far scendere l’acqua."]
   ]
@@ -94,7 +95,8 @@ const doses = [
   {name:"Polarizzatore", price:6, base:1, step:"Fai colpire il campione da una scarica del Blob Elettrico.", effect:"Triplica la portata del magnete per 8 s. Le pareti continuano a bloccare i cristalli."},
   {name:"Schiuma pulente", price:4, base:1, step:"Risciacqua il campione sotto una cascata.", effect:"Azzera la contaminazione della tuta."}
 ];
-let recipeSite = guide.maps.find(m => m.name==="Nox");
+samples.Ferrum = samples.Ocra;
+let recipeSite = guide.maps.find(m => m.name==="Abisso");
 const picks = [1,2,3].map(n=>el("dose-"+n));
 const doseName = d => d.id ? guide.belt[d.id].name : d.name;
 function doseIngredients(items) {
@@ -158,9 +160,9 @@ el("gas-targets").innerHTML = guide.gasIdeas.map(([target, ...effects]) =>
 
 // The same species can live on multiple Arcade planets independently of the campaign.
 const gifts = {
-  luccivola: "Apre le radici su Ocra e Nox. Estende il richiamo del magnete, soprattutto per le gemme appena liberate.",
+  luccivola: "Apre le radici su Ocra e Abisso. Estende il richiamo del magnete, soprattutto per le gemme appena liberate.",
   mossback: "Estende di 0,8 m il raggio di scavo delle bombe.",
-  sporello: "Apre i varchi di spore di Viridia e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi.",
+  sporello: "Apre i varchi di spore di Nox e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi.",
   echofin: "Il jetpack passa da 2,25 a 3,15 s di volo e si ricarica il 20% più velocemente."
 };
 guide.catalogue.forEach(([name, origin], i) => {
@@ -220,9 +222,10 @@ el("gates").innerHTML = rows(guide.maps.map(m => [m.name, ...m.gates.map(g => la
 const liquid = ["#26c8fd","#bdff41","#fa53ba"];
 const terrain = {
   Ocra:["#ae6038","#773d42","Scava tra i terrazzamenti e costruisci scale per ritrovare la strada verso la nave."],
-  Viridia:["#266663","#194352","Sfrutta le cascate tra le volte della foresta per lavare la tuta dopo le nubi di gas."],
-  Nox:["#213e75","#202b53","Cerca un ripiano asciutto prima di immergerti. Il casco ha "+guide.oxygen+" secondi di aria."]
+  Nox:["#266663","#194352","Sfrutta le cascate tra le volte della foresta per lavare la tuta dopo le nubi di gas."],
+  Abisso:["#213e75","#202b53","Cerca un ripiano asciutto prima di immergerti. Il casco ha "+guide.oxygen+" secondi di aria."]
 };
+terrain.Ferrum = terrain.Ocra;
 let siteIndex = 0;
 function draw(index) {
   siteIndex = index;
@@ -320,9 +323,10 @@ guide.maps.forEach((m,index)=>{
   button.textContent = m.name;
   button.addEventListener("click",()=>draw(index));
   el("planets").append(button);
+  if (m.name==="Ferrum" || !m.hazards.length) return;
   const [,,name,delay] = m.hazards[0];
   const card = el("encounter-"+m.name);
-  card.textContent = m.name+" · "+name;
+  card.textContent = (m.name==="Ocra"?"Ferrum":m.name)+" · "+name;
   const route = el("show-"+m.name);
   route.textContent = "Atlante · "+it(delay)+" s di preavviso";
   route.addEventListener("click",()=>{el("reveal").checked=true; draw(index)});

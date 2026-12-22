@@ -1,5 +1,5 @@
 extends RefCounted
-## Fixed cave encounters. Heights use the same metre grid as the excavated cells.
+## Native hazards use fixed encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
 const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
 const QUARTZ := "Spuntoni di quarzo"
@@ -9,9 +9,10 @@ const POUR := 2.4
 const COOL := 2.6
 const STAGGER := .26
 const ENCOUNTERS := {
+	"Viridia":{},
 	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
-	"Viridia":{FUNGUS:[Vector2(17.5,-15)]},
-	"Nox":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
+	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
+	"Abisso":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
 const DELAY := {FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3

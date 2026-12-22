@@ -22,11 +22,11 @@ L’esploratore ha tre cuori divisi in quarti. Il Ladro ruba senza ferire. L’u
 
 <img src="../../assets/ui/items/blob_thief.svg" width="64" alt="Blob Ladro">
 
-Il Ladro è un visitatore separato dalle famiglie delle tane. Può arrivare se trasporti almeno una bolla, se una creatura selvatica è in vista entro 6 m oppure se esplori Nox. Il portello e il mantello impediscono nuovi arrivi. Compare un solo Ladro alla volta, con lo stesso preavviso degli altri blob.
+Il Ladro compare solo dove lo piazzi in **Pericoli generici** nell’editor. Puoi inserirne uno per mappa. Una seconda posa lo sposta. Non rinasce dalle fenditure. Il portello e il mimetismo impediscono il furto.
 
 A pancia vuota insegue le bolle a 4,6 m/s. Se ha una bolla da raggiungere può teletrasportarsi alle tue spalle. Un anello rosa indica l’arrivo per 0,45 s. Se ti giri, attivi il mantello, raggiungi la nave o blocchi l’arrivo, il salto si annulla. Dopo il salto deve aspettare 0,3 s prima di rubare e 5 s prima di saltare ancora. Con il bottino fugge a 4,8 m/s senza teletrasporto.
 
-Quando raggiunge una bolla a distanza di presa, il Ladro la ingloba. Conserva la creatura o la quantità esatta di gas, anche per un campione parziale. Compagni equipaggiati e carico depositato sono al sicuro. Ogni 0,32 s cerca una via di fuga fra i passaggi asciutti, favorendo svolte al riparo e gallerie con più uscite. Il segnalatore indica il bottino fuori schermo.
+Quando raggiunge una bolla a distanza di presa, il Ladro la ingloba. Conserva il gadget, la creatura o la quantità esatta di gas, anche per un campione parziale. Compagni equipaggiati e carico depositato sono al sicuro. Ogni 0,32 s cerca una via di fuga fra i passaggi asciutti, favorendo svolte al riparo e gallerie con più uscite. Il segnalatore indica il bottino fuori schermo.
 
 La barra sopra la testa perde un terzo a colpo. Dopo 0,85 s senza colpi la barra diventa turchese e si riempie in 1,15 s. Un nuovo colpo interrompe la cura. Tieni il raggio puntato su di lui per tre impulsi consecutivi.
 
@@ -48,7 +48,7 @@ Solo il morso in volo costa ¼ di cuore. Pepe rimbalza via, cerca di mantenere 3
 | --- | ---: | ---: | ---: | --- |
 | Adulto | 1 | 100% | 100% | Tutti |
 | Prima divisione | 2 | 70% | 130% | Tutti |
-| Seconda divisione | 4 | 49% | 169% | Viridia e Nox |
+| Seconda divisione | 4 | 49% | 169% | Nox e Abisso |
 
 Ogni figlio si divide solo quando viene colpito. Le due metà partono in direzioni opposte e rispettano la roccia. Per 0,4 s dopo la separazione restano innocue e invulnerabili. Questo intervallo lascia al giocatore il tempo di cambiare posizione e impedisce al fulmine di colpire i figli nella stessa scarica. Con la taglia si riduce anche l’ingombro, così i piccoli possono attraversare passaggi bassi.
 
@@ -56,9 +56,9 @@ Lo scattista si abbassa per 0,25 s e recupera per 1 s. Il saltatore aspetta altr
 
 ## Tane nella roccia
 
-I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Il Ladro compare separatamente. Ogni tana ospita una famiglia alla volta. Alla morte dell’ultimo membro la tana estrae di nuovo specie e attesa secondo i [pesi del pianeta](../../README.md). Il Blob Egg ha il 5% su Ocra, il 10% su Viridia e il 15% su Nox. Le tane sospese sopra acqua o salti profondi ammettono solo il Viola. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
+I blob presenti all’arrivo sono usciti dalle stesse tane poco prima dell’atterraggio. Il Ladro compare separatamente. Ogni tana ospita una famiglia alla volta. Alla morte dell’ultimo membro la tana estrae di nuovo specie e attesa secondo i [pesi del pianeta](../../README.md). Il Blob Egg ha il 5% su Ocra, il 10% su Nox e il 15% su Abisso. Le tane sospese sopra acqua o salti profondi ammettono solo il Viola. Per interrompere la nascita puoi coprire il foro con un cubo, allagarlo o togliere l’appoggio ai tipi terrestri.
 
-La tana è una crepa buia. I bordi seguono la geologia locale, dall’arenaria di Ocra al muschio di Viridia e al basalto violaceo di Nox. Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta al 30% della taglia, si gonfia oltre la larghezza normale e si assesta con due rimbalzi in circa un secondo. Diventa pericoloso alla fine dei 1,5 s di preavviso.
+La tana è una crepa buia. I bordi seguono la geologia locale, dall’arenaria di Ocra al muschio di Nox e al basalto violaceo di Abisso. Un rumore breve e qualche scheggia annunciano l’uscita. Il blob spunta al 30% della taglia, si gonfia oltre la larghezza normale e si assesta con due rimbalzi in circa un secondo. Diventa pericoloso alla fine dei 1,5 s di preavviso.
 
 La nascita richiede visuale libera, distanza fra 3 e 8 m e dislivello entro 4,5 m. Al portello, sulla scala fissa e sotto la cascata le tane restano inattive. Finché si vedono solo le schegge puoi interrompere l’uscita avvicinandoti o nascondendoti. Appena spunta il corpo, il blob è un bersaglio e completa i rimbalzi anche se ti avvicini. Puoi colpirlo nell’aria. Conserva la stessa probabilità di portare una gemma e il Corallo si divide come di consueto.
 
@@ -75,5 +75,5 @@ Ogni famiglia sconfitta vale 75 punti. Per il Corallo arrivano quando cade l’u
 ## Prove in partita
 
 - **Ocra, prima scala.** Apri la breccia sulla sinistra e cerca il Corallo nella stanza asciutta. Colpiscilo vicino alla parete e osserva le due traiettorie. A destra della scala, nella stanza della nube verde, osserva invece la tana del Viola.
-- **Viridia, galleria a est della nave.** Separa una sola metà del Corallo. Confronta il profilo dei due piccoli tondi con quello del gemello che può ancora dividersi.
-- **Nox, galleria occidentale a 8 m di profondità.** Lascia separare entrambe le metà, individua il portatore se c’è una gemma e prova a recuperarla prima di sconfiggere gli altri.
+- **Nox, galleria a est della nave.** Separa una sola metà del Corallo. Confronta il profilo dei due piccoli tondi con quello del gemello che può ancora dividersi.
+- **Abisso, galleria occidentale a 8 m di profondità.** Lascia separare entrambe le metà, individua il portatore se c’è una gemma e prova a recuperarla prima di sconfiggere gli altri.

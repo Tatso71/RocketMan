@@ -11,7 +11,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	for planet in ["Cenere","Ocra","Ferrum","Viridia","Nox"]:
+	for planet in preload("res://arcade/editor/map_design.gd").PLAYABLE:
 		var game = load("res://arcade/ocra.tscn").instantiate()
 		game.training_requested = planet=="Cenere"
 		game.destination = "Ocra" if game.training_requested else planet

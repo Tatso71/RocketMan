@@ -50,6 +50,17 @@ func run() -> void:
 func _make_model(id: String, view: SubViewport, camera: Camera3D) -> Node3D:
 	camera.size = 1.65
 	camera.position = Vector3(0,0,6.)
+	if id.begins_with("pet:"):
+		var pet = preload("res://arcade/cast/actors.gd").new().make(id.trim_prefix("pet:"),0)
+		view.add_child(pet)
+		camera.size = 1.38
+		camera.position.y = .07
+		var light := DirectionalLight3D.new()
+		pet.add_child(light)
+		light.rotation_degrees = Vector3(-35,-30,0)
+		light.light_energy = 1.5
+		pet.pose(.35,Vector2.ZERO,1,false,false,Vector2.ZERO,0.,0.,0.)
+		return pet
 	if id.begins_with("enemy:"):
 		var kind := id.trim_prefix("enemy:")
 		var blob := Blob.new()

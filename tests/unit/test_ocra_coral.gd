@@ -69,7 +69,7 @@ func test_overlapping_siblings_make_space_against_a_wall() -> void:
 		assert_float(e.p.x).is_greater(5.33)
 
 func test_two_splits_stop_at_four_and_preserve_the_original_prize() -> void:
-	for planet in ["Viridia","Nox"]:
+	for planet in ["Nox","Abisso"]:
 		for carries in [true,false]:
 			var s := chamber(planet,carries)
 			for count in [2,4,0]:
@@ -110,7 +110,7 @@ func test_children_separate_at_a_wall_without_instant_contact_damage() -> void:
 	assert_float(s.hearts).is_equal(2.75)
 
 func test_a_second_pulse_can_fork_to_the_landed_pair_and_still_reach_the_smallest() -> void:
-	var s := chamber("Nox")
+	var s := chamber("Abisso")
 	s.lightning()
 	advance(s,27)
 	s.pulse_wait = 0.
@@ -124,7 +124,7 @@ func test_a_second_pulse_can_fork_to_the_landed_pair_and_still_reach_the_smalles
 	assert_int(s.enemies.size()).is_less(4)
 
 func test_small_fragments_fit_low_passages_and_run_faster_after_each_split() -> void:
-	var s := chamber("Nox")
+	var s := chamber("Abisso")
 	var speeds := []
 	for stage in 3:
 		if s.enemies.is_empty():

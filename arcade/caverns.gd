@@ -64,9 +64,9 @@ func _sculpt(room: Rect2i, rock: Dictionary) -> void:
 			continue
 		var d := absi(i-peak)
 		var height := int(d<=w/7)+int(d==0 and w>=7 and seed%3!=0)
-		if _planet=="Viridia":
+		if _planet=="Nox":
 			height = int(mini(d,absi(i-(w-1-peak)))<=(1 if w>=9 else 0))
-		elif _planet=="Nox":
+		elif _planet=="Abisso":
 			height = int(d==0)+int(w>8 and (i+seed)%5==0)
 		for j in range(1,height+1):
 			if not _cut(top+Vector2i(0,j),room,local,rock):
@@ -84,12 +84,12 @@ func _sculpt(room: Rect2i, rock: Dictionary) -> void:
 			var bottom := room.position+Vector2i(i,-1)
 			if not _near_approach(bottom) and _cut(bottom,room,local,rock):
 				submerged[bottom] = pool
-	if room.position.y>=-4 or (h<5 and (pool>=0 or seed%3==0 or _planet=="Nox")):
+	if room.position.y>=-4 or (h<5 and (pool>=0 or seed%3==0 or _planet=="Abisso")):
 		return
 	for j in range(0,h-1,4):
 		var side := 1 if (seed+j/4)%2==0 else -1
 		var level := j+mini(h-j-2,1+(seed+j)%2)
-		var span := 2 if _planet=="Viridia" or (h>5 and j%8==0) else 1
+		var span := 2 if _planet=="Nox" or (h>5 and j%8==0) else 1
 		for k in range(level,mini(level+span,h-1)):
 			var wall := Vector2i(room.end.x if side>0 else room.position.x-1,room.position.y+k)
 			for l in range(2 if h>5 and k==level and j%8==4 else 1):

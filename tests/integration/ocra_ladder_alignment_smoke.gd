@@ -60,7 +60,7 @@ func _initialize() -> void:
 		var s := Rush.new(planet,1,2,false,false,false,{})
 		s.enemies.clear()
 		s.hazards.clear()
-		s.jetpack_available = false
+		s.belt.store(s,0)
 		var shaft := floori(Map.SHAFT)
 		for x in range(shaft-Map.PAD_BLOCKS_PER_SIDE,shaft+Map.PAD_BLOCKS_PER_SIDE+1):
 			check(s.world.cells.get(Vector2i(x,-1))==Map.LANDING_PAD,"Continuous landing pad on "+planet)

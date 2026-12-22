@@ -1,6 +1,24 @@
 # RocketMan Specifica di contenuti e sistemi
 
+[Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi e cascate pulisci-tuta possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta e a un ingrediente esclusivo. La cascata di lava appartiene a questa categoria. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
+
+**Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia e Nox hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.
+
 **Tre colpi sul vetro** · [Diario di spedizione](diario.html) · [Diario in PDF](Diario-di-spedizione.pdf)
+
+[Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
+
+## Direzione visiva dei pianeti
+
+[Ombra · Torcia del casco e cristalli](ombra.md) · [Concept di superficie e sottosuolo](atlante-fauna.html#Ombra)
+
+Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di gioco e le illustrazioni di riferimento. Seleziona un’immagine per aprirla nella scheda del pianeta. I comandi e le creature raffigurati nelle illustrazioni sono indicativi. Su Cenere, Ocra, Viridia, Ferrum e Nox la stessa vista include il sottosuolo ripreso nel gioco. Le mappe degli habitat e i ritratti descrivono gli incontri previsti. Gadget e ritrovamenti verranno definiti per ciascun mondo.
+
+**Paesaggi incontaminati.** Rocce, piante, ghiaccio e fenomeni atmosferici raccontano il pianeta. Le uniche tracce tecnologiche in superficie e nelle grotte sono quelle portate dal giocatore. I fari sono strutture orbitali. Anche su Pelagia le riserve d’acqua sono cavità naturali.
+
+**Cascate dinamiche.** Ogni getto visibile deve avere una sorgente raggiungibile nel livello. La colonna d’acqua si ferma sul primo blocco solido, scende quando lo scavi e si accorcia se costruisci un ripiano. Il getto lava la tuta e intercetta i proiettili acidi. Sul fondale usare roccia, foschia e vegetazione. Rappresentare le sacche finite con una superficie orizzontale.
+
+[Viridia · Set grafico e prima mappa della foresta](viridia-proposta.md)
 
 [Capacità del personaggio illustrate e proposta per l’editor delle mappe](capacita-personaggio.html)
 

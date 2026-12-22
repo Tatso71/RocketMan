@@ -32,13 +32,17 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 
 **Granate e contraccolpo.** Una granata normale colpisce anche il pilota se si trova entro il raggio di scavo più mezzo metro e senza rocce di protezione. Il danno aumenta con la vicinanza, da un quarto di cuore fino a un cuore. Il pilota perde il 20% dei diamanti fisici in viaggio, almeno uno se ne trasporta e al massimo otto. Volano nella direzione opposta all’esplosione e sono recuperabili dopo 0,8 secondi. Su Cenere il danno massimo è mezzo cuore e può cadere al massimo un diamante. Robbie reagisce con «Hey, stai cercando di ucciderti? O di fare fuori me?».
 
+**TODO · Robbie prende in carico i ritrovamenti.** Quando raccogli un gadget, una creatura o un ingrediente, mostra Robbie che aggancia la bolla e conferma con un gesto o una breve battuta che la porterà alla nave. Distingui la raccolta dal deposito al portello.
+
+**TODO · Teletrasporto alla nave.** Creare un effetto di smaterializzazione ispirato a Star Trek. Fasci verticali di luce e particelle luminose scompongono il pilota e le bolle in viaggio. Al portello le particelle si ricompongono fino a rendere di nuovo visibili il pilota e il carico. Se il richiamo si interrompe, la tuta torna subito visibile.
+
 **TODO · Reazione e statistiche.** Aggiungere un'animazione del pilota scagliato all'indietro, con atterraggio sul sedere e risistemazione. Prevedere la statistica umoristica «Bomba in faccia», contando i colpi subiti dalle proprie granate.
 
 | Fase | Azione e risultato | Feedback |
 | --- | --- | --- |
 | Scegliere | Seleziona l’aspiratore con B. Il colore dipende dalla nube inquadrata. Le quattro cariche sono riservate alle bombe normali. | L’imbuto si apre e il cono indica la zona raggiungibile. |
 | Aspirare | Tieni premuto il fuoco e segui la nube. Lo strumento preleva solo gas naturale in vista. Da vicino riempi la bolla più in fretta. La nube sporca la tuta solo se la tocchi col corpo. | Il vortice prende il colore della nube. La percentuale sulla bolla e sull’aspiratore indica quanto hai raccolto. |
-| Trasportare | Una bolla di gas o un animale occupa un posto. Il carico parte da 1 e arriva a 10. Cristalli, compagni già studiati in squadra e bombe pronte hanno contatori propri. | Piccolo riquadro con posti occupati e contenuto. Anche con tutti i posti occupati puoi completare una bolla con gas dello stesso colore. Al 100% la bolla si chiude. Rilascia e premi di nuovo per iniziarne un’altra. Se manca spazio il gas rimane nella nube. |
+| Trasportare | Ogni gadget, animale appena raccolto o boccetta di gas occupa una bolla. Gli ingredienti dello stesso tipo viaggiano insieme in una sola bolla. Cristalli, compagni già studiati in squadra e bombe pronte hanno contatori propri. | Piccolo riquadro con posti occupati e contenuto. Anche con tutti i posti occupati puoi completare una bolla con gas dello stesso colore. Al 100% la bolla si chiude. Rilascia e premi di nuovo per iniziarne un’altra. Se manca spazio il gas rimane nella nube. |
 | Depositare | Entra nella nave. Alla chiusura del portello, il carico e i cristalli passano a bordo e tutti i posti si liberano. Le quantità dello stesso colore si sommano tra più rientri. | Riepilogo di cristalli, animali e gas depositati. Le abilità da studiare restano nascoste. |
 | Preparare | Nel laboratorio scegli il colore e conferma. **1 bolla al 100% + 2 diamanti blu → 1 bomba a gas dello stesso colore.** | Il laboratorio indica quanto gas manca. Se il gas o i diamanti blu sono insufficienti, il saldo resta intatto. Il gas avanzato rimane in deposito. |
 | Usare | Seleziona la bomba preparata e lanciala. La nube si dissolve in 4 s e non si può aspirare. | Il colore della nube mostra quale gas è stato liberato. |
@@ -49,7 +53,7 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 
 **Sconfitta.** Alla perdita dell’ultimo cuore il riepilogo indica la causa. Riparti a bordo sullo stesso pianeta. Perdi le bolle in viaggio e i cristalli temporanei raccolti dall’ultimo deposito. I cristalli persi scompaiono definitivamente. Gli animali in viaggio tornano alle tane. A bordo restano i depositi precedenti, gli studi e i potenziamenti. Durante il gioco la GUI mostra sempre quanti cristalli rischi di perdere.
 
-**Potenziamenti.** Il laboratorio mostra il livello attuale e l’effetto dell’acquisto successivo. Il carico cresce di un posto alla volta da 1 a 10. Il potenziamento dell’aspiratore aumenta la portata da 2 a 2,35, 2,70 e 3,05 metri e allarga il cono da 40° a 44°, 48° e 52°. Il raggio delle bombe normali ha un potenziamento separato. L’Officina riduce i tempi di ricarica. Mossback aumenta il raggio di scavo anche al massimo livello. La [mappa di produzione](mappa-produzione.md) riporta i prezzi di prova.
+**Potenziamenti.** Il laboratorio mostra il livello attuale e l’effetto dell’acquisto successivo. La prima bolla è gratuita. A bordo seleziona le bolle in alto per sbloccare la seconda con 5 diamanti blu equivalenti e la terza con 10. Il potenziamento dell’aspiratore aumenta la portata da 2 a 2,35, 2,70 e 3,05 metri e allarga il cono da 40° a 44°, 48° e 52°. Il raggio delle bombe normali ha un potenziamento separato. L’Officina riduce i tempi di ricarica. Mossback aumenta il raggio di scavo anche al massimo livello. La [mappa di produzione](mappa-produzione.md) riporta i prezzi di prova.
 
 ## Selezione, mira e lancio
 
@@ -58,10 +62,10 @@ Clicca un’icona o premi **1** per il raggio, **2** per la bomba normale, **3**
 Con il raggio tieni premuto il **clic sinistro** o **X sul pad** per scavare a impulsi. Con il lanciabombe e le varianti, tieni premuto lo stesso comando, regola la mira mentre la barretta si riempie e rilascia per lanciare. La bomba descrive un arco e può rimbalzare sul terreno.
 
 - **Normale.** Premi **Q** per farla esplodere, anche mentre è in volo. Puoi aspettare il rimbalzo per raggiungere una parete oltre uno spigolo.
-- **Aspiratore.** Tieni premuto il **clic sinistro** o **X sul pad**. Puoi muoverti e usare il jetpack. Il gas entra direttamente nella bolla sulla tuta. Puoi interrompere il flusso per difenderti o cambiare angolo. Sott’acqua l’aspiratore si ferma.
+- **Aspiratore.** Tieni premuto il **clic sinistro** o **X sul pad**. Puoi muoverti e usare il jetpack. Il gas entra nella bolla che segue Robbie. Puoi interrompere il flusso per difenderti o cambiare angolo. Sott’acqua l’aspiratore si ferma.
 
   Al bordo del cono puoi raccogliere circa il 30% al secondo. A distanza ravvicinata puoi arrivare al 55%. Segui il bordo della nube mentre si ritira e ondeggia. Puoi tenere premuto fino al 100% restando fuori. Sporello protegge la tuta e il filtro rallenta la contaminazione.
-- **Bomba a gas verde o viola.** Il lancio consuma una bomba preparata. All’atterraggio esplode e libera per quattro secondi una nube che si ferma contro la roccia. L’aspiratore raccoglie solo il gas naturale. Su Viridia il gas viola fa afflosciare il fungo a soffietto, anche durante il gonfiore. Gli animali e i blob continuano a muoversi normalmente.
+- **Bomba a gas verde o viola.** Il lancio consuma una bomba preparata. All’atterraggio esplode e libera per quattro secondi una nube che si ferma contro la roccia. L’aspiratore raccoglie solo il gas naturale. Su Nox il gas viola fa afflosciare il fungo a soffietto, anche durante il gonfiore. Gli animali e i blob continuano a muoversi normalmente.
 
 ### Movimento al lancio
 
@@ -129,13 +133,13 @@ Le seguenti idee sono alternative da discutere. Il primo giro serve a valutare r
 | Tane | Il richiamo interessa solo i blob già usciti. Anticipare le nascite faciliterebbe la raccolta ripetuta di gemme. | La tana resta inattiva per 15 secondi, abbastanza per rientrare con il carico. |
 | Piante e funghi | Le foglie della pianta a scatto si distendono e diventano un appoggio. | La pianta si richiude per lasciarti passare. |
 
-Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo del Corallo e l’interruzione della scarica elettrica. Le pareti fermano il richiamo. I varchi del lago, la breccia, la base e il nucleo conservano le proprie regole. Su Nox, dove il gas naturale è solo viola, la cattura deve restare possibile senza esca verde.
+Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo del Corallo e l’interruzione della scarica elettrica. Le pareti fermano il richiamo. I varchi del lago, la breccia, la base e il nucleo conservano le proprie regole. Su Abisso, dove il gas naturale è solo viola, la cattura deve restare possibile senza esca verde.
 
 ## Pericoli giocabili e proposte
 
-Nelle [tre mappe](arcade.html#atlante) sono giocabili **quattro incontri**. Ocra ne ospita due, Viridia e Nox uno ciascuna. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+Il prototipo comprende cinque tipi di pericolo autoctono. Ferrum ospita quarzi e lava, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi e cascate pulisci-tuta sono elementi ambientali trasversali. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
-### Ocra · Terrazze di ambra
+### Ocra sandbox · Terrazze di ambra oggi su Ferrum
 
 **Giocabile · Spuntoni di quarzo.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.
 
@@ -146,7 +150,7 @@ Nelle [tre mappe](arcade.html#atlante) sono giocabili **quattro incontri**. Ocra
 
 **Giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
 
-### Viridia · Foresta di micelio
+### Nox · Foresta di micelio
 
 La vegetazione reagisce al passaggio. **Giocabile · Fungo a soffietto.** A est oltre la nube verde, sul ripiano a 15 m, il fungo si gonfia in 0,7 s e sporca la tuta del 48% entro 1,3 m, poi riposa 3 s. Una parete ferma le spore. Il filtro riduce la dose e Sporello la annulla. La nube viola preparata interrompe anche uno sbuffo in carica e il riposo dura fino a 3 s dopo la sua scomparsa. Scavando il terreno sotto al fungo lo rimuovi.
 
@@ -158,9 +162,9 @@ La vegetazione reagisce al passaggio. **Giocabile · Fungo a soffietto.** A est 
 
 Provare anche una fila di spuntoni velenosi indistruttibili alla base delle liane. Al contatto aumenta la contaminazione. Il giocatore può costruire una passerella di cubi blu o aggirare le radici. Il fungo si gonfia appena lo si sfiora, con un breve intervallo per arretrare prima dello sbuffo. Tenere le piante mobili distinte dalle cortine permanenti del lago, dove restano valide le due soluzioni già previste, Sporello oppure Filtro 2.
 
-### Nox · Abissi d’ombra
+### Abisso · Abissi d’ombra
 
-La minaccia principale è perdere la strada verso l’aria. Nox ospita nubi naturali viola. Usare il gas sui ripiani asciutti e mantenere l’inseguimento di Luccivola risolvibile senza esca verde. **Giocabili · Spuntoni di fondale.** A 19 m nel primo pozzo occidentale due punte si alzano di quasi un metro. Ogni anello si stringe per 1 s e la punta emerge per 0,75 s. Un contatto costa mezzo cuore. Restano ritratte all’asciutto e spariscono se scavi il sostegno. Prima di introdurre un sifone, verificare che lo scavo non allaghi la nicchia di arrivo.
+La minaccia principale è perdere la strada verso l’aria. Abisso ospita nubi naturali viola. Usare il gas sui ripiani asciutti e mantenere l’inseguimento di Luccivola risolvibile senza esca verde. **Giocabili · Spuntoni di fondale.** A 19 m nel primo pozzo occidentale due punte si alzano di quasi un metro. Ogni anello si stringe per 1 s e la punta emerge per 0,75 s. Un contatto costa mezzo cuore. Restano ritratte all’asciutto e spariscono se scavi il sostegno. Prima di introdurre un sifone, verificare che lo scavo non allaghi la nicchia di arrivo.
 
 | Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
 | --- | --- | --- | --- |
@@ -172,7 +176,7 @@ Mantenere una nicchia respirabile al termine di ogni corrente anche dopo lo scav
 
 ## Verifiche prima di estendere il sistema
 
-1. **Un posto basta.** Completare ciascun sito con 50 diamanti blu confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Nox raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
+1. **Un posto basta.** Completare ciascun sito con 50 diamanti blu confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Abisso raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
 2. **Il pieno si capisce.** Con un animale nell’unico posto, provare ad aspirare una nube. Verificare che il gas resti nella grotta. Dopo il deposito, tornare, aspirare e interrompere. Verificare che due depositi del 60% e del 40% permettano una sola conversione.
 3. **La perdita è leggibile.** Con due posti o più, perdere l’ultimo cuore trasportando gas, un animale e un diamante verde a 48/50. Verificare che il riepilogo corrisponda alle perdite e che la nave conservi il 48/50. Ritrovare l’animale alla tana e raccogliere due nuovi diamanti blu. Verificare la vittoria al deposito.
 4. **I varchi tengono.** Provare i raggi massimi e Mossback accanto al nucleo, alla base e a ciascun ingresso del lago. Verificare che l’aspiratore rispetti i varchi e che lo sbuffo della bomba a gas lasci intatti gli ostacoli e i bersagli vicini.

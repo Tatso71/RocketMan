@@ -146,7 +146,7 @@ func _open_editor_from_game() -> void:
 	if track!=Track.GAME or not game_root.get_child_count():
 		return
 	var game = game_root.get_child(0)
-	if game.input_disabled or not game.active:
+	if game.input_disabled or not game.active or (game.hud.paused and not game.aboard):
 		return
 	_suspend_game(game)
 	_open_scene(&"prologue")

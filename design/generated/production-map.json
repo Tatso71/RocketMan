@@ -5,34 +5,148 @@
 		"belt": {
 			"cloak_seconds": 8.0,
 			"max_recall": 1,
+			"recall_charges": 3,
 			"recall_seconds": 2.5,
 			"recipes": [
 				{
-					"cost": 4,
+					"effect": "Tieni premuto il salto in aria per volare. Rilascia per ricaricare.",
+					"icon": "assets/ui/items/jetpack.svg",
+					"levels": [
+						"Ricarica in 3.2 s",
+						"Ricarica in 2.6 s",
+						"Ricarica in 2.1 s",
+						"Ricarica in 1.7 s"
+					],
+					"name": "Jetpack",
+					"output": "jetpack",
+					"prices": [
+						5,
+						10,
+						15
+					],
+					"quantity": 1,
+					"refill_cost": 0,
+					"source": "level"
+				},
+				{
 					"effect": "I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.",
 					"icon": "assets/ui/items/belt_cloak.svg",
+					"levels": [
+						"Invisibile ai Blob per 8 s",
+						"Invisibile ai Blob per 10 s",
+						"Invisibile ai Blob per 12 s"
+					],
 					"name": "Mimetismo",
 					"output": "belt_cloak",
-					"quantity": 1
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 4,
+					"source": "level"
 				},
 				{
-					"cost": 7,
-					"effect": "Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.",
+					"effect": "Fermo all’asciutto per 2,5 s. Rientri con tutto il carico.",
 					"icon": "assets/ui/items/belt_recall.svg",
-					"name": "Richiamo",
+					"levels": [
+						"Rientro in 2.5 s da fermo",
+						"Rientro in 2.0 s da fermo",
+						"Rientro in 1.5 s da fermo"
+					],
+					"name": "Teletrasporto nave",
 					"output": "belt_recall",
-					"quantity": 1
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 7,
+					"source": "level"
 				},
 				{
-					"cost": 8,
 					"effect": "Ripristina tutti e tre i cuori. Usala quando sei ferito.",
 					"icon": "assets/ui/items/belt_heal.svg",
+					"levels": [
+						"Ripristina tutti i cuori",
+						"Cura e scudo per 1 s",
+						"Cura e scudo per 2 s"
+					],
 					"name": "Ricarica totale",
 					"output": "belt_heal",
-					"quantity": 1
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 8,
+					"source": "level"
+				},
+				{
+					"effect": "Passivo. Estende di 0,60 m il raggio di raccolta mentre è equipaggiato.",
+					"icon": "assets/ui/items/arcade_magnet.svg",
+					"levels": [
+						"Raccolta a +0.60 m",
+						"Raccolta a +1.20 m",
+						"Raccolta a +1.80 m"
+					],
+					"name": "Magnete",
+					"output": "arcade_magnet",
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 0,
+					"source": "level"
+				},
+				{
+					"effect": "Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album.",
+					"icon": "assets/ui/items/biosonar.svg",
+					"levels": [
+						"Distanze e bersagli",
+						"+ nome della specie",
+						"Tutte le creature"
+					],
+					"name": "Biosonar",
+					"output": "biosonar",
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 0,
+					"source": "level"
+				},
+				{
+					"effect": "Passiva. Aumenta il raggio della luce del casco senza consumare cariche.",
+					"icon": "assets/ui/items/helmet_cell.svg",
+					"levels": [
+						"Luce a 6.7 m",
+						"Luce a 8.2 m",
+						"Luce a 9.7 m"
+					],
+					"name": "Pila luce elmetto",
+					"output": "helmet_cell",
+					"prices": [
+						5,
+						10
+					],
+					"quantity": 1,
+					"refill_cost": 0,
+					"source": "level"
 				}
 			],
-			"slots": 3
+			"slots": 3,
+			"unlock": [
+				0,
+				5,
+				10
+			],
+			"upgrades": [
+				5,
+				10
+			]
 		},
 		"blob_coral": {
 			"grace_seconds": 0.4,
@@ -49,9 +163,10 @@
 				1.69
 			],
 			"split_depth": {
+				"Abisso": 2,
 				"Nox": 2,
 				"Ocra": 1,
-				"Viridia": 2
+				"Viridia": 1
 			}
 		},
 		"blob_egg": {
@@ -72,7 +187,7 @@
 			"icon": "assets/ui/items/blob_fissure.svg",
 			"max_residents": 1,
 			"profiles": {
-				"Nox": {
+				"Abisso": {
 					"rest": [
 						8,
 						12
@@ -84,6 +199,20 @@
 						"green": 20,
 						"red": 10,
 						"violet": 20
+					}
+				},
+				"Nox": {
+					"rest": [
+						10,
+						14
+					],
+					"weights": {
+						"coral": 15,
+						"egg": 10,
+						"electric": 5,
+						"green": 35,
+						"red": 20,
+						"violet": 15
 					}
 				},
 				"Ocra": {
@@ -102,15 +231,15 @@
 				},
 				"Viridia": {
 					"rest": [
-						10,
-						14
+						12,
+						16
 					],
 					"weights": {
-						"coral": 15,
+						"coral": 20,
 						"egg": 10,
-						"electric": 5,
-						"green": 35,
-						"red": 20,
+						"electric": 0,
+						"green": 10,
+						"red": 45,
 						"violet": 15
 					}
 				}
@@ -121,10 +250,8 @@
 			"heal_delay": 0.85,
 			"heal_time": 1.15,
 			"icon": "assets/ui/items/blob_thief.svg",
-			"levels": [
-				"Nox"
-			],
-			"range": 6.0
+			"max_per_map": 1,
+			"source": "editor"
 		},
 		"blue_cube": {
 			"blue_cost": 1,
@@ -136,14 +263,7 @@
 		"bomb_step_m": 0.38,
 		"cargo_prices": [
 			5,
-			6,
-			7,
-			8,
-			9,
-			10,
-			11,
-			12,
-			13
+			10
 		],
 		"currency": "blue_diamond",
 		"echofin_rate": 1.2,
@@ -341,6 +461,7 @@
 				"icon": "assets/ui/items/overload_bomb.svg",
 				"output": "cursed_fungus",
 				"output_icon": "assets/ui/items/cursed_fungus.svg",
+				"planet": "Nox",
 				"shared_magazine": true,
 				"source": "discharging_fungus"
 			}
@@ -375,71 +496,62 @@
 			0
 		],
 		"lake_access": {
-			"Nox": {
+			"Abisso": {
 				"companion": "luccivola",
 				"ray": 2
+			},
+			"Nox": {
+				"companion": "sporello",
+				"filter": 2
 			},
 			"Ocra": {
 				"companion": "luccivola",
 				"ray": 2
-			},
-			"Viridia": {
-				"companion": "sporello",
-				"filter": 2
 			}
 		},
+		"local_orbit_cost": 0,
 		"ocra_story_goal": 100,
 		"pressure_margin_m": 1.5,
-		"slots_max": 10,
+		"robbie": {
+			"delay_seconds": [
+				2.5,
+				1.75,
+				1.0
+			],
+			"prices": [
+				5,
+				10,
+				15
+			],
+			"range_m": 1.0
+		},
+		"slots_max": 3,
 		"station": "Laboratorio di bordo",
 		"study_cost": 5,
+		"team_prices": [
+			5,
+			10
+		],
 		"tools": {
 			"bomb": {
 				"icon": "assets/ui/items/arcade_bomb.svg",
 				"name": "Bombe"
 			},
-			"cargo": {
-				"icon": "assets/ui/items/bubble_pack.svg",
-				"name": "Carico"
-			},
-			"filter": {
-				"icon": "assets/ui/items/suit_filter.svg",
-				"name": "Filtro tuta"
-			},
-			"jetpack": {
-				"icon": "assets/ui/items/jetpack.svg",
-				"name": "Jetpack"
-			},
-			"ladder": {
-				"icon": "assets/ui/items/ladder.svg",
-				"name": "Scala"
-			},
-			"magnet": {
-				"icon": "assets/ui/items/arcade_magnet.svg",
-				"name": "Magnete"
-			},
 			"ray": {
 				"icon": "assets/ui/items/arc_ray.svg",
 				"name": "Raggio"
 			},
-			"sonar": {
-				"icon": "assets/ui/items/biosonar.svg",
-				"name": "Biosonar"
-			},
 			"vacuum": {
 				"icon": "assets/ui/items/gas_intake.svg",
 				"name": "Aspiratore"
-			},
-			"workshop": {
-				"icon": "assets/ui/items/ship_workshop.svg",
-				"name": "Officina nave"
 			}
 		},
 		"tutorial": {
-			"can_return_after_departure": false,
+			"can_return_after_departure": true,
 			"next_planet": "Ocra",
 			"planet": "Cenere",
 			"required_banked_blue": 8,
+			"required_on_first_visit_only": true,
 			"spends_gems": false
 		},
 		"upgrade_prices": [

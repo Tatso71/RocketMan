@@ -1,5 +1,7 @@
 extends "res://arcade/sparks.gd"
 
+var preferences := preload("res://arcade/story/menu_settings.gd").new()
+var board := preload("res://arcade/ship_board.gd").new()
 const Lab = preload("res://arcade/laboratory.gd")
 const NAVY := Color("102541")
 const INK := Color("07172b")
@@ -30,7 +32,20 @@ var cube_icon: Texture2D
 var ladder_icon: Texture2D
 var tool_icons := {}
 var mode_icons: Array[Texture2D] = []
+var belt_top := 0
+var belt_pan := 0.
+var belt_drag := false
+var belt_grab := 0.
+var belt_slot := -1
+var upgrade_kind := ""
 var belt_icons := {}
+
+func belt_items() -> Array:
+	var items := Rush.Belt.RECIPES.keys().filter(func(k): return s.belt.found.has(k))
+	if s.expedition_enabled:
+		items = items.filter(func(k): return s.belt.available(s,k))+items.filter(func(k): return not s.belt.available(s,k))
+	return items
+
 var belt_message := ""
 var belt_until := 0.
 var drop_icon: Texture2D
@@ -271,6 +286,12 @@ func _draw() -> void:
 	_panels.begin_draw()
 	if not s:
 		return
+	if page in board.HOME or page=="belt":
+		board.draw(self)
+		if page=="belt": Lab.draw_belt(self)
+		return
+	if page=="departure":
+		return
 	if page=="chart" and not orbital_origin.is_empty():
 		menu()
 		return
@@ -318,10 +339,12 @@ func _draw() -> void:
 			var entrance := task_entrance() if (tutorial or s.expedition_enabled) and advice.topic.is_empty() else -1.
 			comms.draw(self,s,message,completion,entrance,tutorial!=null or s.expedition_enabled)
 		_tool_bar()
-		if not tutorial and not s.expedition_enabled:
+		if not tutorial:
+			draw_bubbles()
 			_belt_bar()
+			_team_bar()
 		if s.belt.recall>0.:
-			hint("Richiamo   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
+			hint("Teletrasporto   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
 		elif s.time<belt_until:
 			hint(belt_message,YELLOW)
 		elif building:
@@ -515,21 +538,59 @@ func tool_at(point: Vector2) -> int:
 			return mode
 	return -1
 
+func draw_bubbles(aboard := false) -> void:
+	var used := s.cargo_used()
+	if not aboard and not used:
+		return
+	if not aboard:
+		title("TRASPORTO",Vector2(311,67),12,Color("98ebff"),2,false)
+	for i in (Rush.MAX_BUBBLES if aboard else used):
+		var p := Vector2(265+46*i if aboard else 311+46*(i-(used-1)*.5),35)
+		var locked: bool = i>=s.levels.cargo
+		var tint := Color("637b98") if locked else MINT if i<used else Color("75e4ff")
+		disc(p,19.,Color("0a1f34"))
+		disc(p,16.,Color(tint,.32 if i<used else .08))
+		stroke_arc(p,18.,0.,TAU,32,tint,1.6)
+		stroke_arc(p,14.,3.8,4.55,9,Color(tint,.85),2.)
+		if locked:
+			draw_texture_rect_region(board.ART,Rect2(p-Vector2(7,8),Vector2(14,16)),Rect2(255,169,31,35))
+			if aboard:
+				jewel(p+Vector2(-9,27),6.,.6,"blue")
+				title(str(Rush.CARGO_COSTS[i-1]),p+Vector2(6,27),13,YELLOW,0,false)
+		else:
+			if i<used:
+				disc(p,8.,MINT)
+			else:
+				title(str(i+1),p,14,tint,0,false)
+			if aboard:
+				title("Libera",p+Vector2(0,27),11,tint,0,false)
+
 func belt_rect(slot: int) -> Rect2:
-	return Rect2(24+slot*95,638,90,60)
+	return Rect2(390+slot*96,20,90,59)
 
 func belt_at(point: Vector2) -> int:
-	if tutorial or s.expedition_enabled:
+	if tutorial:
 		return -1
 	for i in Rush.Belt.SIZE:
 		if belt_rect(i).has_point(point):
 			return i
 	return -1
 
+func _team_bar() -> void:
+	box(Rect2(390,85,234,44),9,INK)
+	title("SQUADRA",Vector2(436,107),14,CREAM,0,false)
+	for i in 3:
+		var p := Vector2(598-46*i,105)
+		var locked: bool = i>=s.levels.team
+		draw_line(p+Vector2(-17,20),p+Vector2(17,20),Color("577894") if locked else board.CYAN,2.)
+		if locked:
+			draw_texture_rect_region(board.ART,Rect2(p-Vector2(7,8),Vector2(14,16)),Rect2(255,169,31,35))
+		elif i<s.squad.size():
+			draw_texture_rect(board.Visuals.texture("pet:"+s.squad[i]),Rect2(p-Vector2(21,21),Vector2(42,42)),false)
+		else:
+			title("+",p,20,board.CYAN,0,false)
+
 func _belt_bar() -> void:
-	panel(Rect2(14,621,302,86),20)
-	box(Rect2(117,613,96,23),10,INK)
-	title("CINTURA",Vector2(165,624),13,MINT,0,false)
 	for i in Rush.Belt.SIZE:
 		var kind: String = s.belt.slots[i]
 		var r := belt_rect(i)
@@ -538,21 +599,29 @@ func _belt_bar() -> void:
 		var edge := YELLOW if focus else (Color("41617e") if kind.is_empty() else Color("50bcbc"))
 		box(r,12,edge)
 		box(r.grow(-2),10,INK)
+		if not s.belt.unlocked[i]:
+			draw_texture_rect_region(board.ART,Rect2(p-Vector2(11,13),Vector2(22,25)),Rect2(255,169,31,35),Color("98a9be"))
+			continue
 		if kind.is_empty():
 			title("+",p-Vector2(0,8),22,Color("6987a5"),0,false)
 		else:
-			draw_texture_rect(belt_icons[kind],Rect2(p-Vector2(14,27),Vector2(39,39)),false)
+			draw_texture_rect(belt_icons[kind],Rect2(p-Vector2(8 if pad else 16,26),Vector2(35,35)),false)
 		var key: String = "RT+"+Rush.Belt.PAD[i] if pad else Rush.Belt.KEYS[i]
 		var w := 35 if pad else 19
 		box(Rect2(r.position-Vector2(1,1),Vector2(w,19)),5,YELLOW if focus else CREAM)
 		title(key,r.position+Vector2(w*.5-1,8),11 if pad else 14,INK,0,false)
 		var caption: String = "Libero" if kind.is_empty() else Rush.Belt.RECIPES[kind].short
-		title(caption,p+Vector2(0,18),13,Color("a7b9cc") if kind.is_empty() else CREAM,0,false)
+		if kind=="recall":
+			caption += " "+s.belt.charge_label()
+			if not s.belt.charges:
+				box(r.grow(-2),10,Color("07172b88"))
+				edge = Color("ff9386")
+		title(caption,p+Vector2(0,18),13,edge if kind=="recall" else (Color("a7b9cc") if kind.is_empty() else CREAM),0,false)
 	if s.belt.cloak>0. or s.belt.recall>0.:
 		var at := screen(s.pos)
 		var recall := s.belt.recall>0.
 		var tint := Color("ceb6ff") if recall else MINT
-		var progress := 1.-s.belt.recall/Rush.Belt.RECALL_SECONDS if recall else s.belt.cloak/Rush.Belt.CLOAK_SECONDS
+		var progress := 1.-s.belt.recall/s.belt.recall_seconds(s.belt.levels.recall) if recall else s.belt.cloak/s.belt.cloak_seconds(s.belt.levels.cloak)
 		if recall:
 			halo(at,75.,Color(tint,.45))
 			stroke_arc(at,49.,0.,TAU,48,INK,5.)
@@ -649,12 +718,12 @@ func guidance() -> void:
 			_marker(screen(target),s.pos.distance_to(target),"Varco",MINT,placed)
 		elif s.near_gate<0:
 			title("Varco",screen(target)-Vector2(0,66),16,MINT,4,false)
-	if s.sonar_target!=Rush.ANIMALS and not Rush.NAMES.has(s.sonar_target):
+	if s.active_target()!=Rush.ANIMALS and not Rush.NAMES.has(s.active_target()):
 		_object_guidance(placed)
 		return
 	for f in s.signals():
 		var at := screen(f.p)
-		var label: String = Rush.NAMES[f.kind] if s.levels.sonar>=3 else ""
+		var label: String = Rush.NAMES[f.kind] if s.sonar_level()>=3 else ""
 		if not f.seen:
 			# Report a search area, never a pinpoint through rock.
 			at = screen(f.p.snapped(Vector2.ONE*4.))
@@ -667,7 +736,7 @@ func guidance() -> void:
 			if not label.is_empty():
 				title(label,at-Vector2(0,74),15,CREAM,4,false)
 		else:
-			var d := s.pos.distance_to(f.p) if s.levels.sonar>=2 else -1.
+			var d := s.pos.distance_to(f.p) if s.sonar_level()>=2 else -1.
 			_marker(at,d,label,YELLOW,placed)
 
 const SONAR_LABELS := {"electric_fungi":"Fungo ⚡","lava":"Lava","quartz":"Quarzo",
@@ -727,18 +796,12 @@ func destinations() -> Array:
 	return [s.world.planet] if ocra_departed else Rush.Burrow.FREE_SITES
 
 func labels() -> Array:
-	if page=="expedition_ship":
-		return ["Torna alla spedizione",chart.Text.line("ORBIT_LAUNCH")]
-	if page=="training_ship":
-		var options := ["Torna fuori"]
-		options.append(chart.Text.line("TRAINING_TAKEOFF" if tutorial.battery_charged else "ORBIT_TRIAL"))
-		return options
+	if page in board.HOME:
+		return board.labels(self)
 	if page=="chart":
 		return chart.labels()
-	if page=="lab":
-		return ["Torna alla spedizione"]+s.friends+Rush.TOOLS.keys()+["Verde","Viola","Ordine armi","Cintura",chart.Text.line("ORBIT_LAUNCH")]
 	if page=="belt":
-		return ["Laboratorio"]+Rush.Belt.RECIPES.keys()+s.belt.slots
+		return Lab.labels(self)
 	if page=="order":
 		return ["Laboratorio"]+s.order
 	if page=="planets":
@@ -747,23 +810,23 @@ func labels() -> Array:
 			options.append(planet+"    ·    "+Rush.Burrow.SITES[planet])
 		options.append(chart.Text.line("MAP_OPEN"))
 		return options
-	if tutorial or s.expedition_enabled:
-		return ["Riparti dalla nave","Ricomincia","Torna alla carta stellare"] if s.ended else [
-			"Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Torna alla carta stellare"]
-	if s.ended:
-		var options := ["Rigioca","Cambia pianeta"]
-		options.push_front("Continua a esplorare" if s.won else "Riparti dalla nave")
-		options.append("Torna alla carta stellare")
-		return options
-	return ["Riprendi","Ricomincia","Audio  ·  " + ("no" if muted else "sì"),"Cambia pianeta","Torna alla carta stellare"]
+	if not s.ended:
+		return ["Riprendi","Audio  ·  "+("no" if muted else "sì"),
+			"‹     Musica     %d%%     ›"%roundi(preferences.music*100.),
+			"‹     Effetti sonori     %d%%     ›"%roundi(preferences.effects*100.)]
+	var options := ["Riparti dalla nave","Ricomincia"]
+	if not tutorial and not s.expedition_enabled:
+		options = ["Continua a esplorare" if s.won else "Riparti dalla nave","Rigioca","Cambia pianeta"]
+	options.append(chart.Text.line("MAP_INSPECT"))
+	return options
 
 func button(index: int) -> Rect2:
 	if page=="chart":
 		return chart.button(index)
 	if page=="belt":
-		return Lab.belt_button(index)
-	if page=="lab":
-		return Lab.button(index)
+		return Lab.button(self,index)
+	if page in board.HOME:
+		return board.button(index)
 	if page=="order":
 		return Rect2(417,581,446,46) if index==0 else Rect2(365,170+(index-1)*66,550,54)
 	if labels().size()>5:
@@ -772,16 +835,18 @@ func button(index: int) -> Rect2:
 
 func _order_menu() -> void:
 	draw_rect(Rect2(0,0,1280,720),Color("040922"))
-	panel(Rect2(295,48,690,624),34)
+	_album()
+	_gem_prices()
+	panel(Rect2(320,48,640,624),34)
 	title("Ordine armi",Vector2(640,101),32,YELLOW)
-	title("B cambia strumento. I gas esauriti vengono saltati.",Vector2(640,144),17,MINT,0,false)
+	title("B cambia strumento." if s.expedition_enabled else "B cambia strumento. I gas esauriti vengono saltati.",Vector2(640,144),17,MINT,0,false)
 	for i in labels().size():
 		var r := button(i)
 		var cy := r.get_center().y
 		var ink := INK if selected==i else CREAM
 		box(r,17,YELLOW if selected==i else Color("203e5c"))
 		if i==0:
-			title("Torna al laboratorio",Vector2(640,cy),19,ink)
+			title("Torna alla nave",Vector2(640,cy),19,ink)
 			continue
 		var mode: int = s.order[i-1]
 		title(str(i),Vector2(404,cy),19,ink)
@@ -844,52 +909,9 @@ func _gem_prices() -> void:
 	_ingredients(488.)
 	title("Valore a rischio · %d blu"%s.risk_value(),Vector2(1114,450),16,MINT,0,false)
 
-func _training_ship() -> void:
-	draw_rect(Rect2(0,0,1280,720),Color("060e27bd"))
-	panel(Rect2(328,116,624,420),35)
-	title("ROBBIE  ·  NAVE",Vector2(640,163),20,MINT)
-	if tutorial.battery_charged:
-		title("Batteria cosmica ricaricata",Vector2(640,223),33,YELLOW)
-		comms.check_mark(self,Vector2(640,193),maxf(0.,celebration_progress()),13.)
-		title("Possiamo partire per Ocra.",Vector2(640,276),21,CREAM)
-		title("Troppo caldo per un secondo atterraggio.",Vector2(640,311),18,CREAM,0,false)
-	else:
-		title("Ricarica cosmica",Vector2(640,223),33,YELLOW)
-		title("%d / %d diamanti blu a bordo"%[s.blue_available,Tutorial.BLUE_GOAL],Vector2(640,274),21,CREAM)
-		title(chart.Text.line("ORBIT_TRIAL_HINT"),Vector2(640,311),18,CREAM,0,false)
-	var options := labels()
-	for i in options.size():
-		var rect := button(i)
-		box(rect,18,YELLOW if selected==i else Color("1e3d5a"))
-		title(options[i],rect.get_center(),20,INK if selected==i else CREAM,0,false)
-	segment(Vector2(369,454),Vector2(911,454),Color("375774"),1.5)
-	title(tutorial.ship_health_note(),Vector2(640,479),17,MINT,0,false)
-	title("I cuori del tutto persi restano vuoti.",Vector2(640,506),16,CREAM,0,false)
-
 func menu() -> void:
-	if page=="expedition_ship":
-		draw_rect(Rect2(0,0,1280,720),Color("060e27bd"))
-		panel(Rect2(328,116,624,420),35)
-		title("ROBBIE  ·  NAVE",Vector2(640,163),20,MINT)
-		title("Ricarica cosmica completa" if s.expedition_returned else "Ricarica cosmica",Vector2(640,223),30,YELLOW)
-		title("%d / %d diamanti blu a bordo"%[s.blue_available,Rush.Expedition.GOAL],Vector2(640,275),21,CREAM)
-		title("Esplora con raggio, granate e scale.",Vector2(640,311),18,CREAM,0,false)
-		for i in labels().size():
-			var rect := button(i)
-			box(rect,18,YELLOW if selected==i else Color("1e3d5a"))
-			title(labels()[i],rect.get_center(),20,INK if selected==i else CREAM,0,false)
-		return
-	if page=="training_ship":
-		_training_ship()
-		return
 	if page=="chart":
 		chart.draw(self,orbital_origin.is_empty())
-		return
-	if page=="belt":
-		Lab.draw_belt(self)
-		return
-	if page=="lab":
-		Lab.draw(self)
 		return
 	if page=="order":
 		_order_menu()
@@ -902,7 +924,7 @@ func menu() -> void:
 	if page=="planets":
 		caption = "Scegli il pianeta"
 	title(caption,Vector2(640,194),39,YELLOW,4)
-	if not s.ended or s.won or page=="planets":
+	if s.won or page=="planets":
 		title("%d punti    •    %d blocchi" % [s.score,s.dug],Vector2(640,242),18,CREAM,0,false)
 	if page=="planets":
 		title("Scegli dove iniziare una nuova spedizione.",Vector2(640,279),19,MINT,0,false)
@@ -914,18 +936,14 @@ func menu() -> void:
 		else:
 			_defeat()
 	else:
-		_album()
-		_gem_prices()
-		title("Saldo sulla nave     ·     %s"%Rush.Gems.amount(s.diamond_balance-s.risk_value()),Vector2(640,272),17,MINT,0,false)
-		if s.jetpack_available:
-			title("Leva sinistra  ·  Muovi      A  ·  Salta e vola      RB  ·  Scatto" if pad else "WASD  ·  Muovi      Spazio  ·  Salta e vola      Ctrl  ·  Scatto",Vector2(640,300),16,CREAM,0,false)
-		else:
-			title("Leva sinistra  ·  Muovi      A  ·  Salta" if pad else "WASD  ·  Muovi      Spazio  ·  Salta",Vector2(640,300),16,CREAM,0,false)
-		title("B  Cambia     X  Carica e lancia     LB  Esplodi" if pad else "1–6  Seleziona     Clic  Usa     Q  Esplodi bombe normali",Vector2(640,322),16,CREAM,0,false)
-		title("Y  Scala    •    LT + X  Cubo blu    •    In acqua solo bombe" if pad else "L  Scala    •    Maiusc + clic  Cubo blu    •    B  Cambia",Vector2(640,343),16,MINT,0,false)
+		title("IMPOSTAZIONI AUDIO",Vector2(640,257),17,MINT)
+		title("Entra nella nave per modificare l’armamento.",Vector2(640,300),17,CREAM,0,false)
 	var options := labels()
 	for i in options.size():
 		var rect := button(i)
 		box(rect,18,YELLOW if selected==i else Color("1e3d5a"))
 		title(options[i],rect.get_center()-Vector2(0,1),19,INK if selected==i else CREAM,0,false)
+	if not s.ended:
+		title("← →   Volume      A   Conferma" if pad else "← →   Volume      Esc   Riprendi",Vector2(640,559),15,Color("b2cadd"),0,false)
+		return
 	title("A   Conferma       Y   Audio" if pad else "↑ ↓   Seleziona       Invio   Conferma       M   Audio",Vector2(640,589),15,Color("b2cadd"),0,false)

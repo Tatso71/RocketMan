@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680">
+<defs>
+<pattern id="rock" width="32" height="26" patternUnits="userSpaceOnUse"><rect width="32" height="26" fill="#204b49"/><path d="M0 12L15 0 32 9 23 26 7 26Z" fill="#285a54" stroke="#35695e"/></pattern>
+<pattern id="leaf" width="28" height="24" patternUnits="userSpaceOnUse"><path d="M3 19Q1 3 19 2Q21 15 3 19" fill="#59ac45"/><path d="M4 19L16 5" stroke="#c1df68"/></pattern>
+</defs>
+<rect width="1100" height="680" fill="#102b37"/>
+<g font-family="system-ui,sans-serif" fill="#e1f3df">
+<text x="35" y="46" font-size="29" font-weight="bold">VIRIDIA · Foresta delle radici</text>
+<text x="35" y="74" font-size="15" fill="#9dc7bc">Proposta di livello · sezione laterale · percorsi indicativi</text>
+<rect x="35" y="140" width="825" height="465" rx="8" fill="url(#rock)"/>
+<rect x="35" y="95" width="825" height="45" fill="#3c8582"/>
+<path d="M35 140H860" stroke="#a2d954" stroke-width="8"/>
+<path d="M35 95H860V140H35Z" fill="url(#leaf)" opacity=".8"/>
+<g fill="none" stroke="#b48b4e" stroke-linecap="round">
+<path d="M150 140Q150 185 190 220T220 315M150 160Q120 201 85 210M150 170Q185 180 245 185" stroke-width="12"/>
+<path d="M640 140Q625 188 575 225T545 315M640 165Q710 185 770 235M640 175Q610 210 590 275" stroke-width="15"/>
+</g>
+<g fill="#102b37" stroke="#689a70" stroke-width="3">
+<path d="M335 140H385V208L485 208 485 252 378 252 378 365 470 365 470 414 355 414 355 510 480 510 480 554 300 554 300 420 150 420 150 365 300 365 300 252 215 252 215 208 335 208Z"/>
+<path d="M485 208H565V260H610V315H735V369H566V303H485Z"/>
+<path d="M470 365H565V414H675V468H530V414H470Z"/>
+<path d="M480 510H610V468H663V556H480Z"/>
+</g>
+<g fill="#24abbc" stroke="#8be5de" stroke-width="2">
+<path d="M222 237H294V249H222Z"/><path d="M574 346H727V366H574Z"/><path d="M537 450H666V465H537Z"/>
+</g>
+<g stroke="#e4bc6c" stroke-width="3" stroke-dasharray="4 5">
+<path d="M342 145V240M339 252V402M328 421V540M590 270V354"/>
+</g>
+<path d="M362 158V230H320V388H190M320 388H441V532" stroke="#d3ed88" stroke-width="4" fill="none" stroke-dasharray="8 6"/>
+<g fill="#63e6ed" stroke="#d5ffff"><path d="M180 372l9 13-9 13-9-13Z"/><path d="M431 519l9 13-9 13-9-13Z"/><path d="M635 330l9 13-9 13-9-13Z"/></g>
+<g fill="#c1f17a" font-size="17" font-weight="bold"><text x="349" y="122">NAVE</text></g>
+<g fill="#ffda91" font-size="17" font-weight="bold">
+<circle cx="260" cy="228" r="13" fill="#163a40"/><text x="254" y="234">A</text>
+<circle cx="181" cy="402" r="13" fill="#163a40"/><text x="175" y="408">B</text>
+<circle cx="406" cy="389" r="13" fill="#163a40"/><text x="400" y="395">C</text>
+<circle cx="642" cy="448" r="13" fill="#163a40"/><text x="636" y="454">D</text>
+<circle cx="389" cy="535" r="13" fill="#163a40"/><text x="383" y="541">E</text>
+</g>
+<g font-size="15">
+<text x="882" y="120" font-weight="bold" fill="#ffda91">Zone di gioco</text>
+<text x="882" y="152">A · Radici alte</text><text x="882" y="173" fill="#a5c9bb">Prime liane</text>
+<text x="882" y="210">B · Giardino basso</text><text x="882" y="231" fill="#a5c9bb">Compagno vegetale</text>
+<text x="882" y="268">C · Nodo centrale</text><text x="882" y="289" fill="#a5c9bb">Scala e bivio</text>
+<text x="882" y="326">D · Bacino</text><text x="882" y="347" fill="#a5c9bb">Acqua finita</text>
+<text x="882" y="384">E · Camera profonda</text><text x="882" y="405" fill="#a5c9bb">Gemme e ritorno</text>
+<text x="882" y="468" fill="#c9e78b">··· Percorso suggerito</text>
+<text x="882" y="494" fill="#66e5ed">◆ Gemme</text>
+<text x="882" y="520" fill="#e4bc6c">┆ Scale da costruire</text>
+<text x="882" y="546" fill="#8be5de">▰ Acqua</text>
+</g>
+<text x="35" y="638" font-size="15" fill="#9dc7bc">Chiome sul fondale, radici ai bordi dei passaggi. Mantieni liberi i varchi e prevedi una risalita alternativa.</text>
+<text x="35" y="661" font-size="13" fill="#9dc7bc">Schema di progettazione · non ancora una mappa caricabile in Godot</text>
+</g>
+</svg>

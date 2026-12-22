@@ -18,6 +18,68 @@ func test_robbie_does_not_change_sides_when_aiming_in_place() -> void:
 		s._follow_buddy(1./60.)
 	assert_float(s.buddy.x).is_greater(.7)
 
+func test_formation_ignores_aim_and_limits_speed_on_reversal() -> void:
+	var s := Rush.new("Nox",1,2,false,true,false,{})
+	var dt := 1./60.
+	s.pos = Vector2(0,5)
+	s.buddy = s.pos+Vector2(-1.65,.46)
+	s.levels.team = 3
+	s.levels.cargo = 3
+	for f in s.friends:
+		f.p = s.pos+s.squad_offset(s.squad.size())
+		s.joined[f.kind] = s.squad.size()
+		s.aboard[f.kind] = true
+		s.squad.append(f.kind)
+	s.gadget_cargo.append({"gadget":"lamp","p":s._bubble_target(0)})
+	s.pending_ingredients[Rush.FUNGUS_PIECE] = 1
+	s.gas_cargo.append({"color":1,"amount":50})
+	var previous := []
+	var fastest := 0.
+	for i in 180:
+		s.facing = 1. if i%2 else -1.
+		s.vel.x = -4. if i>=60 or i%10<5 else 4.
+		s._follow_buddy(dt)
+		s.update_friends(dt)
+		var points := [s.buddy,s.gadget_cargo[0].p,s.thief.gas_position(s,0),s.ingredient_flights[Rush.FUNGUS_PIECE].p]
+		for f in s.friends:
+			points.append(f.p)
+		if previous:
+			for j in points.size():
+				fastest = maxf(fastest,points[j].distance_to(previous[j])/dt)
+		if i==59:
+			for p in points:
+				assert_float(p.x).is_less(0.)
+		previous = points
+	assert_float(fastest).is_less(8.51)
+	for p in previous:
+		assert_float(p.x).is_greater(0.)
+
+func test_jump_reaches_squad_and_bubbles_in_order() -> void:
+	var s := Rush.new("Nox",1,2,false,true,false,{})
+	s.levels.team = 3
+	s.levels.cargo = 3
+	s.enemies.clear()
+	for f in s.friends:
+		f.p = s.pos+s.squad_offset(s.squad.size())
+		s.joined[f.kind] = s.squad.size()
+		s.aboard[f.kind] = true
+		s.squad.append(f.kind)
+	for kind in ["lamp","magnet","sonar"]:
+		s.gadget_cargo.append({"gadget":kind,"p":s._bubble_target(s.gadget_cargo.size())})
+	var peaks := [0,0,0,0,0,0]
+	var heights := [0.,0.,0.,0.,0.,0.]
+	var followers := s.friends+s.gadget_cargo
+	for i in 90:
+		s.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,i==0,false,false,false,false)
+		for j in followers.size():
+			if followers[j].p.y>heights[j]:
+				heights[j] = followers[j].p.y
+				peaks[j] = i
+	for j in [1,2,4,5]:
+		assert_int(peaks[j]).is_greater(peaks[j-1])
+	assert_bool(s.grounded).is_true()
+	assert_float(s._tail_age).is_less_equal(0.)
+
 func test_pink_stain_gets_its_own_longer_explanation() -> void:
 	var s := Rush.new()
 	var guide := Advice.new()
@@ -57,15 +119,19 @@ func test_robbie_recommends_the_nearest_cleaning_source() -> void:
 func test_tutorial_pilot_holds_a_valid_station_for_a_moving_target() -> void:
 	var s := Rush.new("Ocra",1,2,true)
 	var pilot := Pilot.new()
-	var target := Vector2(2,-2.5)
+	const Guide = preload("res://arcade/ocra_tutorial.gd")
+	for cell: Vector2i in s.world.PRACTICE_DIG_CELLS:
+		s.shatter(Vector2(cell)+Vector2(.5,.5),.1)
+	var target := s.world.PRACTICE_BLOB
+	var station_hint := Guide.new().guide_station(s,Guide.Lesson.FIRE,target)
 	for i in 600:
-		pilot.step(s,4,target,Vector2(-1,-3),1./60.)
+		pilot.step(s,Guide.Lesson.FIRE,target,station_hint,1./60.)
 		if pilot.ready:
 			break
 	assert_bool(pilot.ready).is_true()
 	var station := s.buddy
 	for i in 120:
-		pilot.step(s,4,target+Vector2(.6 if i%2 else 0.,0),Vector2(-1,-3),1./60.)
+		pilot.step(s,Guide.Lesson.FIRE,target+Vector2(.6 if i%2 else 0.,0),station_hint,1./60.)
 	assert_float(s.buddy.distance_to(station)).is_less(.03)
 
 func test_robbie_explains_the_empty_jetpack_on_surfacing() -> void:
@@ -159,7 +225,7 @@ func test_species_record_requires_a_close_unobstructed_encounter_and_persists() 
 	assert_int(s.album.save()).is_equal(OK)
 	s.album.observe(s,"quartz",s.pos,body)
 	assert_int(s.album.save()).is_equal(OK)
-	var other := Rush.new("Nox")
+	var other := Rush.new("Abisso")
 	assert_int(other.album.open_profile(path)).is_equal(OK)
 	assert_str(other.album.found.get("red","")).is_equal("Ocra")
 	assert_bool(other.album.found.has("quartz")).is_true()
@@ -167,7 +233,7 @@ func test_species_record_requires_a_close_unobstructed_encounter_and_persists() 
 	assert_int(DirAccess.remove_absolute(path)).is_equal(OK)
 
 func test_album_distinguishes_pepe_from_the_egg_and_records_an_idle_cap() -> void:
-	var s := Rush.new()
+	var s := Rush.new("Nox")
 	var e := {"kind":"egg"}
 	assert_str(Rush.Album.enemy_id(e)).is_equal("egg")
 	e.stage = "egg"

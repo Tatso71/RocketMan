@@ -1,12 +1,13 @@
 extends RefCounted
 ## Editor visuals derive from the same registered icons and model families used in the game.
+const Album = preload("res://arcade/encounter_album.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const TILE := 192
 const ROCK_TILE := 96
 const BRECCIA_ATLAS := "res://arcade/editor/breccia_sprites.res"
-const BRECCIA_BIOMES := ["Ocra","Cenere","Viridia","Nox"]
+const BRECCIA_BIOMES := ["Ocra","Cenere","Nox","Abisso"]
 const MODEL_ATLAS := "res://arcade/editor/model_sprites.res"
 const ELECTRIC_FUNGUS := "hazard:electric_fungus"
 static var _atlas: Texture2D
@@ -16,6 +17,8 @@ static var _breccia_tiles: Dictionary = {}
 
 static func model_ids() -> Array[String]:
 	var ids: Array[String] = []
+	for kind in Album.PETS:
+		ids.append("pet:"+kind)
 	for kind in Blobs.NAMES:
 		ids.append("enemy:"+kind)
 	for kind in Hazard.DELAY:
@@ -31,7 +34,7 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
-	if not id.begins_with("enemy:") and not id.begins_with("hazard:"):
+	if not id.begins_with("pet:") and not id.begins_with("enemy:") and not id.begins_with("hazard:"):
 		return Icons.texture(id)
 	if _textures.has(id):
 		return _textures[id]

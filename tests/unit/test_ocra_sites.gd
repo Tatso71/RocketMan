@@ -118,13 +118,13 @@ func test_three_different_wild_sites() -> void:
 		var s := Rush.new(planet)
 		var grid := s.world
 		assert_int(s.enemies.size()).is_greater_equal(58)
-		if planet=="Nox":
+		if planet=="Abisso":
 			assert_int(grid.pools.filter(func(pool): return pool.size.y>10.).size()).is_greater_equal(7)
-		if planet=="Viridia":
+		if planet=="Nox":
 			assert_int(grid.gas_zones.size()).is_greater_equal(12)
 		assert_int(grid.pool_kinds.count(1)+grid.pool_kinds.count(2)).is_greater_equal(10)
 		assert_int(s.friends.size()).is_equal(3)
-		assert_bool(s.friends[1].kind=="sporello").is_equal(planet=="Viridia")
+		assert_bool(s.friends[1].kind=="sporello").is_equal(planet=="Nox")
 		for f in s.friends:
 			assert_float(s.pos.distance_to(f.p)).is_greater(11.)
 			assert_bool(f.get("seen",true)).is_false()
@@ -169,7 +169,7 @@ func test_cave_contours_break_up_the_room_boxes_without_hollowing_out_the_planet
 		assert_bool(grid.cells==Map.new(Map.SEEDS[planet],planet).cells).is_true()
 
 func test_deep_pools_have_submerged_side_pockets_and_still_water() -> void:
-	var grid := Map.new(Map.SEEDS.Nox,"Nox")
+	var grid := Map.new(Map.SEEDS.Abisso,"Abisso")
 	for pool in grid.pools:
 		if pool.size.y<10.:
 			continue
@@ -221,7 +221,7 @@ func test_gates_keep_their_seal_until_the_right_visit() -> void:
 			assert_bool(grid.cells.has(gate)).is_true()
 			if grid.cells[gate]!=Map.COMPACT:
 				seal = i
-		var key := "sporello" if planet=="Viridia" else "luccivola"
+		var key := "sporello" if planet=="Nox" else "luccivola"
 		var cell: Vector2i = grid.gates[seal]
 		s.pos = Vector2(cell)+Vector2(-.5 if seal==0 else 1.5,1.)
 		s.update_friends(STEP)
@@ -260,7 +260,7 @@ func test_a_blast_on_the_roof_reveals_a_side_entrance_but_cannot_breach_the_lake
 		assert_bool(s.signals().has(s.friends[2])).is_false()
 
 func test_spore_filter_opens_both_passages_and_sporello_only_filters_natural_clouds() -> void:
-	var s := Rush.new("Viridia")
+	var s := Rush.new("Nox")
 	s.diamond_balance = s.price("filter")
 	assert_bool(s.upgrade("filter")).is_true()
 	for i in 2:
@@ -280,7 +280,7 @@ func test_spore_filter_opens_both_passages_and_sporello_only_filters_natural_clo
 	assert_float(s.stain).is_greater(before)
 
 func test_oxygen_follows_helmet_and_only_costs_hearts_when_empty() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Abisso")
 	s.enemies.clear()
 	var water: Rect2 = s.world.pools[0]
 	s.pos = Vector2(water.get_center().x,water.end.y-.15)
@@ -307,7 +307,7 @@ func test_oxygen_follows_helmet_and_only_costs_hearts_when_empty() -> void:
 	assert_float(s.hearts).is_equal(1.)
 
 func test_last_heart_identifies_oxygen_even_when_stained_and_touching_a_blob() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Abisso")
 	s.enemies.clear()
 	s.pos = s.world.pools[0].get_center()
 	s.stain = 1.

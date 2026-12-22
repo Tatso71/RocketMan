@@ -159,7 +159,7 @@ func _spring(zone: Zone, planet: String) -> MeshInstance3D:
 		Vector3(-.71,.13,-.20),Vector3(-.47,.26,-.16),Vector3(-.09,.18,-.26),
 		Vector3(.26,.30,-.21),Vector3(.66,.16,-.18),Vector3(.84,.13,-.05),
 		Vector3(1.06,.27,.15),Vector3(1.38,.26,.20),Vector3(1.66,.47,.47)])
-	var face := Color("392941") if planet in ["Ocra","Ferrum"] else Color("171940" if planet=="Nox" else "142843")
+	var face := Color("392941") if planet in ["Ocra","Ferrum"] else Color("171940" if planet=="Abisso" else "142843")
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(zone.area.get_center())
 	var g := Facets.new()

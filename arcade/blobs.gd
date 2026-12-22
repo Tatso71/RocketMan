@@ -1,4 +1,5 @@
 extends RefCounted
+## Generic threats, including Egg and its spider. Spawn weights vary by planet.
 
 const Burrow = preload("res://arcade/burrow.gd")
 const Spider = preload("res://arcade/spider.gd")
@@ -11,7 +12,7 @@ const WINDUP := .7
 const LOCK := .3
 const RECOVERY := 1.5
 const FLASH_TIME := .14
-const SPLITS := {"Ocra":1,"Viridia":2,"Nox":2}
+const SPLITS := {"Viridia":1,"Ocra":1,"Nox":2,"Abisso":2}
 const SIZES := [1.,.70,.49]
 const SPEEDS := [1.,1.3,1.69]
 const SPLIT_GRACE := .4
@@ -19,9 +20,10 @@ const MIST_RADIUS := .58
 const BEAD_RADIUS := .15
 # Relative weights per new family, with a rest range in seconds.
 const PROFILES := {
+	"Viridia":{"rest":[12,16],"weights":{"egg":10,"red":45,"green":10,"violet":15,"coral":20,"electric":0}},
 	"Ocra":{"rest":[12,16],"weights":{"egg":5,"red":45,"green":25,"violet":15,"coral":10,"electric":0}},
-	"Viridia":{"rest":[10,14],"weights":{"egg":10,"red":20,"green":35,"violet":15,"coral":15,"electric":5}},
-	"Nox":{"rest":[8,12],"weights":{"egg":15,"red":10,"green":20,"violet":20,"coral":15,"electric":20}},
+	"Nox":{"rest":[10,14],"weights":{"egg":10,"red":20,"green":35,"violet":15,"coral":15,"electric":5}},
+	"Abisso":{"rest":[8,12],"weights":{"egg":15,"red":10,"green":20,"violet":20,"coral":15,"electric":20}},
 }
 const FORM_SECONDS := 1.5
 const FIRST_VISIBLE := .09

@@ -4,18 +4,18 @@
 
 ## Già giocabile
 
-Ogni spedizione nasconde tre animali. Il Biosonar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
+Cenere non ospita animali. Su Ocra nella storia Luccivola si unisce gratis quando la porti a bordo. Nelle spedizioni libere trovi tre amici su Ferrum e Nox, quattro su Viridia. Il Biosonar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
 
 Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 diamanti blu e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
 
 | Compagno | Dove vive | Effetto in squadra |
 | --- | --- | --- |
-| Luccivola | Tutti e tre i siti | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
-| Mossback | Ocra e Nox | Aumenta il raggio di scavo delle bombe. |
-| Sporello | Viridia | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
-| Echofin | Tutti e tre i laghi | Porta l’autonomia da 2,25 a 3,15 secondi e aumenta del 20% la velocità di ricarica. |
+| Luccivola | Tutti i siti con fauna | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
+| Mossback | Ferrum e Viridia | Aumenta il raggio di scavo delle bombe. |
+| Sporello | Nox e Viridia | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
+| Echofin | Laghi delle spedizioni libere | Porta l’autonomia da 2,25 a 3,15 secondi e aumenta del 20% la velocità di ricarica. |
 
-Si possono portare tutti e tre gli amici del sito. I poteri agiscono ognuno sul proprio sistema. Con Mossback e Luccivola uno scoppio apre più roccia e il magnete richiama le gemme appena uscite. Lo stesso richiamo funziona con il raggio. Questa regola evita di progettare una mossa per ognuna delle 630 coppie possibili del catalogo. I cristalli vengono dalla roccia, dalle gallerie e dai blob. Le specie pacifiche danno solo abilità.
+Parti con un posto in squadra. Il secondo e il terzo si sbloccano separatamente dalle bolle di trasporto per 5 e 10 diamanti blu equivalenti. I compagni non occupano le bolle di trasporto. I poteri agiscono ognuno sul proprio sistema. Con Mossback e Luccivola uno scoppio apre più roccia e il magnete richiama le gemme appena uscite. Lo stesso richiamo funziona con il raggio. Questa regola evita di progettare una mossa per ognuna delle 630 coppie possibili del catalogo. I cristalli vengono dalla roccia, dalle gallerie e dai blob. Le specie pacifiche danno solo abilità.
 
 ## Il ritorno alla nave
 
@@ -23,11 +23,23 @@ Il lago è racchiuso da un guscio di nucleo indistruttibile. Quando scopri un va
 
 | Sito | Percorso con strumento | Percorso con compagno |
 | --- | --- | --- |
-| Ocra · Terrazze di ambra | Raggio 2 a sinistra | Luccivola alle radici a destra |
-| Viridia · Foresta di micelio | Filtro 2 a entrambi i lati | Sporello a entrambi i lati |
-| Nox · Abissi d’ombra | Raggio 2 a destra | Luccivola alle radici a sinistra |
+| Ferrum e Viridia | Raggio 2 a sinistra | Luccivola alle radici a destra |
+| Nox · Foresta di micelio | Filtro 2 a entrambi i lati | Sporello a entrambi i lati |
+| Abisso · Editor | Raggio 2 a destra | Luccivola alle radici a sinistra |
 
-Il settore allagato di Nox conserva funghi luminosi e pozzi al buio. Pelagia resta il pianeta oceanico del catalogo. Il casco ha 12 secondi di aria in acqua e acido, su tutti i siti. Al 30% Robbie avverte il giocatore. A zero si perde un cuore e poi un altro ogni tre secondi. Bastano 1,25 secondi con il casco all’aria per una ricarica completa. Le cascate lavano la tuta senza consumare ossigeno.
+Il settore allagato di Abisso conserva funghi luminosi e pozzi al buio. Pelagia resta il pianeta oceanico del catalogo. Il casco ha 12 secondi di aria in acqua e acido, su tutti i siti. Al 30% Robbie avverte il giocatore. A zero si perde un cuore e poi un altro ogni tre secondi. Bastano 1,25 secondi con il casco all’aria per una ricarica completa. Le cascate lavano la tuta senza consumare ossigeno.
+
+### Gadgets di esplorazione
+
+La cintura parte vuota. Nell’editor, in **Gadgets**, puoi inserire un gadget per tipo, spostarlo scegliendo un’altra cella o toglierlo. Un livello può anche restare senza gadget. Il tutorial è escluso.
+
+La lista di bordo mostra solo i gadget consegnati. Ogni ritrovamento viaggia in una bolla che il Ladro può rubare. Se muori prima del deposito, il gadget torna nel punto di ritrovamento. Monta il jetpack in uno dei tre slot per volare tenendo premuto il salto in aria.
+
+Nel menu **Creature** puoi posare o spostare una creatura per specie. Echofin vive in acqua, le altre specie richiedono una cella asciutta.
+
+Montaggio e potenziamento avvengono a bordo. Scorte, cariche, livelli e slot si conservano tra pianeti nella stessa partita.
+
+Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slot cicli fra le specie e i pericoli già scoperti. I potenziamenti aggiungono i nomi e la ricerca simultanea delle creature. La luce del casco ha un raggio base di 5,2 m. La pila montata porta il raggio a 6,7, 8,2 o 9,7 m. I due gadget sono riutilizzabili.
 
 ## Proposte per prove future
 

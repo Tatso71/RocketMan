@@ -63,6 +63,10 @@ add('belt_recall', 'Richiamo',
   p('M22 39Q16 19 32 4Q48 19 42 39Z','#faf6ff','stroke="#b395ff" stroke-width="3"') +
   p('M23 16 32 4 41 16Z','#ff8045','stroke="none"') +
   circle(32,26,6,'#46defc') + p('M26 43H38L32 54Z','#fff88f','stroke="#ffac46" stroke-width="2"'));
+add('helmet_cell', 'Pila luce elmetto',
+  '<g transform="rotate(32 32 32)">' + rect(25,4,14,9,'#ffec9f') +
+  rect(15,10,34,48,'#ec9a24') + rect(16,12,32,12,'#ffc946') +
+  rect(16,25,32,31,'#153e69') + bolt + line('M20 15h18M20 30v17') + '</g>');
 add('belt_heal', 'Ricarica totale',
   p('M32 57Q2 36 5 20C8 5 25 5 32 16C39 5 56 5 59 20Q62 36 32 57Z','#ff4568','stroke="#fff2c5" stroke-width="4"') +
   p('M27 21H37V29H45V38H37V46H27V38H19V29H27Z','#fff7d1','stroke="none"') +

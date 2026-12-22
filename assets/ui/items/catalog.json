@@ -78,6 +78,10 @@
       "name": "Richiamo",
       "path": "assets/ui/items/belt_recall.svg"
     },
+    "helmet_cell": {
+      "name": "Pila luce elmetto",
+      "path": "assets/ui/items/helmet_cell.svg"
+    },
     "belt_heal": {
       "name": "Ricarica totale",
       "path": "assets/ui/items/belt_heal.svg"

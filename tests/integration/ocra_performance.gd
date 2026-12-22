@@ -49,8 +49,8 @@ class TimedHud extends "res://arcade/instruments.gd":
 const STEP := 1./60.
 const SITES := {
 	"Ocra":Vector2(-13.4,-4.+Rush.HALF.y),
-	"Viridia":Vector2(16.75,-15.+Rush.HALF.y),
-	"Nox":Vector2(-12.2,-17.35)
+	"Nox":Vector2(16.75,-15.+Rush.HALF.y),
+	"Abisso":Vector2(-12.2,-17.35)
 }
 var game
 var hud: TimedHud
@@ -199,7 +199,7 @@ func breach() -> void:
 	# Open the side wall of the first shaft into the eastern corridor.
 	var changed := s.changed.size()
 	s.shatter(Vector2(-8.,-15.),1.1)
-	check(s.changed.size()>changed,"No cells removed on Nox")
+	check(s.changed.size()>changed,"No cells removed on Abisso")
 
 # Compare the two HUD paths on the same state and a uniform background.
 # Keep readbacks out of the measured frame loop.
@@ -282,15 +282,15 @@ func graphics() -> void:
 			await frames("Ocra/blast",0,samples)
 			check(s.dug>dug,"Bomb did not break terrain")
 			report("blast",{"broken":s.dug-dug,"loot":s.loot.size()})
-		if planet=="Viridia":
-			s._land_capsule({"mode":Rush.GAS+1,"p":s.pos})
-			await frames("Viridia/violet",0,samples)
 		if planet=="Nox":
+			s._land_capsule({"mode":Rush.GAS+1,"p":s.pos})
+			await frames("Nox/violet",0,samples)
+		if planet=="Abisso":
 			if baseline:
 				await compare_view("shaft")
 			var revision := s.world.liquid.revision
 			breach()
-			await frames("Nox/flow",0,samples)
+			await frames("Abisso/flow",0,samples)
 			check(s.world.liquid.revision>revision,"Breach did not start flow")
 		if not baseline:
 			await compare_pixels(planet)
@@ -349,7 +349,7 @@ func cpu() -> void:
 				"loot_ms":stats(loot),"dug":s.dug,"refresh_ms":stats(rebuilds) if rebuilds else {}})
 		terrain.queue_free()
 		await process_frame
-	s = Rush.new("Nox",1971)
+	s = Rush.new("Abisso",1971)
 	var liquid := s.world.liquid
 	var surface := preload("res://arcade/rock/fluid_surface.gd").new()
 	root.add_child(surface)
@@ -368,7 +368,7 @@ func cpu() -> void:
 			updates.append((Time.get_ticks_usec()-ran)/1000.)
 	check(not steps.is_empty(),"No liquid movement")
 	if steps:
-		report("Nox/water",{"step_ms":stats(steps),"mesh_ms":stats(updates)})
+		report("Abisso/water",{"step_ms":stats(steps),"mesh_ms":stats(updates)})
 	surface.queue_free()
 	await process_frame
 

@@ -17,7 +17,7 @@ func _initialize() -> void:
 	var s := Rush.new("Ocra",1,2,false,false,true,{})
 	check(s.expedition_enabled and not s.jetpack_available,"Expedition has no jetpack")
 	check(s.order==[Rush.RAY,Rush.NORMAL] and s.levels.ray==1,"Only basic tools")
-	check(s.world.gas_zones.is_empty() and s.friends.is_empty(),"No gas or companions")
+	check(s.world.gas_zones.is_empty() and s.friends.size()==1 and s.friends[0].kind=="luccivola","Ocra senza gas con una Luccivola")
 	check(not s.build_cube(Vector2i(-6,0)),"No cube construction")
 	check(not s.convert_gas(1),"No gas conversion")
 	check(s.loot.size()==Expedition.LOOSE_BLUE.size(),"Loose diamonds are available on arrival")

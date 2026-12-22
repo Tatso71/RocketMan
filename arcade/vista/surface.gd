@@ -7,7 +7,6 @@ const CANYON := preload("res://arcade/vista/canyon.gdshader")
 
 var _sky := MeshInstance3D.new()
 var _atmosphere := ShaderMaterial.new()
-var _wind := ShaderMaterial.new()
 var _layers: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 var cabin := Cabin.new()
@@ -15,9 +14,10 @@ var cabin := Cabin.new()
 
 var _planet := "Ocra"
 var _training := false
+var _illustrated := false
 
 func setup(planet := "Ocra",training := false) -> void:
-	planet = "Ocra" if planet=="Ferrum" else planet
+	_illustrated = not training and planet in ["Ocra","Viridia","Ferrum","Nox"]
 	_planet = planet
 	_training = training
 	_rng.seed = 7331482
@@ -26,9 +26,11 @@ func setup(planet := "Ocra",training := false) -> void:
 	_atmosphere.shader = SKY
 	if training:
 		_atmosphere.shader = preload("res://arcade/vista/training_sky.gdshader")
-	elif planet!="Ocra":
+	elif planet=="Viridia":
+		_atmosphere.shader = preload("res://arcade/vista/viridia_sky.gdshader")
+	elif planet not in ["Ocra","Ferrum"]:
 		_atmosphere.shader = preload("res://arcade/vista/night.gdshader")
-		_atmosphere.set_shader_parameter("nox",planet=="Nox")
+		_atmosphere.set_shader_parameter("nox",planet=="Abisso")
 	_sky.mesh = window
 	_sky.material_override = _atmosphere
 	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -38,10 +40,12 @@ func setup(planet := "Ocra",training := false) -> void:
 		for layer in 3:
 			_layers.append(landscape.build(self,layer))
 		_ash_rubble()
+	elif _illustrated:
+		var scenery := preload("res://arcade/vista/viridia.gd").new()
+		for layer in 3:
+			_layers.append(scenery.build(self,layer,planet))
 	else:
 		_canyon()
-		if planet=="Ocra":
-			_scrub()
 	cabin.build(self,true)
 	follow(Vector2.ZERO,0)
 
@@ -50,11 +54,12 @@ func follow(camera_center: Vector2, t: float) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
 	_atmosphere.set_shader_parameter("clock",t)
-	if _planet=="Ocra" and not _training:
-		_wind.set_shader_parameter("clock",t)
-	_layers[0].position.x = x*0.87
+	_layers[0].position.x = x*(.977 if _planet in ["Ocra","Ferrum","Nox"] and not _training else .87)
 	_layers[1].position.x = x*0.73
 	_layers[2].position.x = x*0.49
+	if _illustrated:
+		for plane in _layers:
+			plane.material_override.set_shader_parameter("clock",t)
 	cabin.animate(t)
 
 
@@ -63,7 +68,7 @@ func _formation(g: Facets,label: String,haze: float) -> MeshInstance3D:
 	material.shader = CANYON
 	material.set_shader_parameter("haze",haze)
 	material.set_shader_parameter("night",_planet!="Ocra")
-	material.set_shader_parameter("nox",_planet=="Nox")
+	material.set_shader_parameter("nox",_planet=="Abisso")
 	return g.finish(self,label,material)
 
 
@@ -129,36 +134,6 @@ func _butte(g: Facets,p: Vector3,r: float,h: float,col: Color) -> void:
 		previous = row
 
 
-func _scrub() -> void:
-	var g := Facets.new()
-	for patch: Vector3 in [Vector3(-10,1.28,0),Vector3(-10.68,0.54,1),
-			Vector3(-8.99,0.46,1),Vector3(-3.31,0.66,0),Vector3(-2.11,1.4,1),
-			Vector3(-1.1,0.93,1),Vector3(4.93,0.62,0),Vector3(10.32,1.05,1)]:
-		_plant(g,Vector3(patch.x,0,-4.0 if patch.x>10 else -6.45),patch.y,patch.z>0)
-	for i in range(12,48):
-		for s in [-1,1]:
-			if _rng.randf()>0.25:
-				_plant(g,Vector3(i*s+_rng.randf(),0,-5),_rng.randf_range(0.34,1.56),i%3==0)
-	_wind.shader = CANYON
-	_wind.set_shader_parameter("wind",true)
-	g.finish(self,"Fan palms",_wind)
-	for i in 172:
-		var x := _rng.randf_range(-38,38)
-		var r := _rng.randf_range(0.04,0.235)
-		_outcrop(g,Vector3(x,0,-6),r,r*_rng.randf_range(0.35,0.99))
-	for data: Vector3 in [Vector3(-11.1,0.45,0.23),Vector3(-2.08,1.32,0.68),
-			Vector3(-1.12,0.54,0.33),Vector3(6.75,0.68,0.29),Vector3(9.1,1.27,0.72),
-			Vector3(11.25,1.41,1.87),Vector3(-17.4,1.96,1.45),Vector3(20.8,1.6,0.74),
-			Vector3(-25.8,1.7,1.1),Vector3(-29,1.92,1.81),Vector3(28,1.96,1.48),
-			Vector3(-33.7,2.38,1.69),Vector3(31.3,1.1,0.64),Vector3(34,0.75,0.77)]:
-		_outcrop(g,Vector3(data.x,0,-5),data.y,data.z)
-		for i in 4:
-			var x := data.x+data.y*_rng.randf_range(-1.3,1.3)
-			var r := data.y*_rng.randf_range(0.12,0.45)
-			_outcrop(g,Vector3(x,0,-4.48),r,r*_rng.randf_range(0.48,0.81))
-	_formation(g,"Red stone",0.0)
-
-
 func _ash_rubble() -> void:
 	# Fixed to the surface behind the playable blocks, clear of the pad and ladder.
 	var g := Facets.new()
@@ -197,16 +172,3 @@ func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
 			g.face(prev[1],row[1],row[2],prev[2],col)
 			g.tri(prev[2],row[2],brim,cap)
 		prev = row
-
-
-func _plant(g: Facets,p: Vector3,h: float,gold: bool) -> void:
-	var c := Color("ffba0a") if gold else Color("e34717")
-	for i in range(-2,3):
-		var dir := Vector3(i*0.24,_rng.randf_range(0.9,1.1)-0.21*absi(i),i*0.12)*h
-		var q := p+dir*0.68
-		g.tube(p,q,h*0.046,h*0.026,c*0.76,5)
-		for j in range(-1,2):
-			var axis := dir*0.33 + Vector3(j*0.16,-absi(j)*0.1,0.0)*h
-			var a := q-dir*(absi(j)*0.15)
-			g.tube(a,a+axis*0.44,h*0.02,h*0.078,c,5)
-			g.tube(a+axis*0.44,a+axis,h*0.078,0.001,c*1.14,5)

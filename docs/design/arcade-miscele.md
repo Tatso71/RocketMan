@@ -4,7 +4,7 @@
 
 ## Cosa puoi fare in partita
 
-L’aspiratore raccoglie **gas verde** e **gas viola**. Il fucsia sulla fascia del lanciabombe indica il viola. La nave somma le quantità depositate per colore. Una bomba richiede il 100% di un colore e 2 diamanti blu. La nube dura 4 secondi, si ferma contro la roccia e non si può riaspirare. Su Viridia il viola calma temporaneamente il fungo a soffietto.
+L’aspiratore raccoglie **gas verde** e **gas viola**. Il fucsia sulla fascia del lanciabombe indica il viola. La nave somma le quantità depositate per colore. Una bomba richiede il 100% di un colore e 2 diamanti blu. La nube dura 4 secondi, si ferma contro la roccia e non si può riaspirare. Su Nox il viola calma temporaneamente il fungo a soffietto.
 
 ### Dove raccogliere i due gas disponibili
 
@@ -12,13 +12,13 @@ Questi sono esempi tratti dalle [mappe delle spedizioni](../../arcade/sites.gd).
 
 | Pianeta | Gas verde | Gas viola (fucsia) |
 | --- | --- | --- |
-| Ocra | x = 7 a 4 m, x = −16 a 8 m | x = −4 a 9 m, x = −14 a 20 m |
-| Viridia | x = −15,5 a 4 m, x = 12,5 a 4 m | x = −7 a 20 m, x = 21 a 32 m |
-| Nox | Nessuna nube verde naturale | x = 8 a 5 m, x = −21,5 a 6 m |
+| Ferrum | x = 7 a 4 m, x = −16 a 8 m | x = −4 a 9 m, x = −14 a 20 m |
+| Nox | x = −15,5 a 4 m, x = 12,5 a 4 m | x = −7 a 20 m, x = 21 a 32 m |
+| Abisso | Nessuna nube verde naturale | x = 8 a 5 m, x = −21,5 a 6 m |
 
 ### Funghi elettrici
 
-I [funghi elettrici](../../arcade/electric_fungi.gd) formano reti su **Ocra, Viridia e Nox**. Né il verde né il viola (fucsia) li distruggono. **Gas specifico per distruggerli — DA DECIDERE.** La sua reperibilità e la sua ricetta restano aperte.
+I [funghi elettrici](../../arcade/electric_fungi.gd) sono esclusivi di **Nox**. Nel prototipo né il gas verde né il viola li distruggono. Nel design la raccolta richiederà una bomba speciale ancora da definire. La prima deve essere ottenibile senza i frammenti che permette di raccogliere.
 
 Due funghi possono collegarsi entro 4,5 metri se il tratto è libero da rocce o blocchi. Il collegamento diretto sparisce quando un terzo fungo vede entrambi e ciascuno dei due tratti è più corto del diretto. La rete ricalcola i collegamenti quando cambia la visibilità tra i cappelli. Le scariche cambiano forma e il danno segue il loro tracciato. I funghi collegati pulsano insieme. Dopo tre pulsazioni la rete resta attiva per 3 secondi. Il contatto costa ¼ di cuore ogni 0,35 secondi. Segue una pausa di 3 secondi.
 
@@ -30,14 +30,14 @@ Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedi
 
 ### Pezzetti di funghi elettrici maledetti
 
-**Giocabile su Ocra, Viridia e Nox.** Seleziona la bomba **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali. Il gas dedicato resta da scegliere separatamente.
+**Giocabile solo su Nox.** Seleziona la modalità provvisoria **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali.
 
 1. Aspetta le tre pulsazioni. Puoi cominciare a caricare il tiro in anticipo. Rilascia mentre i fulmini sono visibili.
 2. All’atterraggio esplodono solo i funghi in scarica al momento del lancio, ancora presenti, nel raggio della bomba e senza roccia di mezzo. Il tiro resta valido se la scarica finisce durante il volo. Un lancio anticipato consuma la carica senza produrre pezzetti. La corrente non propaga l’esplosione lungo la rete.
 3. Ogni fungo esploso libera **3 pezzetti**. Rimbalzano, poi fluttuano sopra il terreno. Si raccolgono per vicinanza o con l’aspiratore, come i diamanti.
-4. Il contatore distingue i pezzi in viaggio da quelli a bordo. Entrare nella nave li deposita per la spedizione corrente. Alla morte si perdono solo quelli in viaggio. Non occupano posti per bolle, non valgono diamanti e non fanno avanzare l’obiettivo economico.
+4. Il contatore distingue i pezzi in viaggio da quelli a bordo. Entrare nella nave li deposita per la spedizione corrente. Alla morte si perdono solo quelli in viaggio. Occupano una bolla per tipo, non valgono diamanti e non fanno avanzare l’obiettivo economico.
 
-**Prova su Viridia.** Nella sala profonda lancia su due funghi vicini e lascia il terzo fuori dal raggio. Raccogli sei pezzi e depositali. Ripeti il tiro durante il preavviso in un’altra rete e verifica che non cada nulla. Il deposito deve restare a sei anche dopo la morte.
+**Prova su Nox.** Nella sala profonda lancia su due funghi vicini e lascia il terzo fuori dal raggio. Raccogli sei pezzi e depositali. Ripeti il tiro durante il preavviso in un’altra rete e verifica che non cada nulla. Il deposito deve restare a sei anche dopo la morte.
 
 ## Ingredienti e costi in diamanti
 
@@ -48,7 +48,7 @@ Il [valore dei diamanti](../../arcade/gem_economy.gd) permette di confrontare le
 | Verde o viola pura | 100% del gas scelto | 2 blu oppure 1 verde | Giocabile |
 | Ciascuna delle 24 miscele elencate sotto | 50% del primo gas e 50% del secondo | 2 blu oppure 1 verde | Costo comune ipotetico di 2 diamanti blu |
 
-**Esempio di scelta su Viridia.** Con il 100% di viola, il 50% di verde e 2 diamanti blu puoi preparare una bomba viola per calmare il fungo a soffietto. Se introducessimo **Esca quieta**, potresti invece usarla per avvicinare Luccivola. Ti resterebbe il 50% di viola. In entrambi i casi, per attraversare la rete elettrica puoi aspettare la pausa tra due scariche.
+**Esempio di scelta tra Nox e Viridia.** Con il 100% di viola, il 50% di verde e 2 diamanti blu puoi preparare una bomba viola per calmare il fungo a soffietto. Se introducessimo **Esca quieta**, potresti invece usarla per avvicinare Luccivola. Ti resterebbe il 50% di viola. In entrambi i casi, per attraversare la rete elettrica puoi aspettare la pausa tra due scariche.
 
 ## Dodici gas ed effetti proposti
 
@@ -121,8 +121,21 @@ Ogni miscela produce solo l’effetto descritto. Per esempio, una bomba contenen
 
 ## Ordine di prova
 
-1. **Viridia, con i due colori attuali.** Prova prima il corridoio senza gas. Dopo il terzo lampo, aspetta che sparisca la rete e torna indietro senza danni. Prova poi il verde e il viola sui funghi elettrici. Verifica che entrambi lascino intatti i cappelli e che la rete si riattivi. Sul fungo a soffietto il viola deve ancora produrre l’effetto calmante.
+1. **Nox, con i due colori attuali.** Prova prima il corridoio senza gas. Dopo il terzo lampo, aspetta che sparisca la rete e torna indietro senza danni. Prova poi il verde e il viola sui funghi elettrici. Verifica che entrambi lascino intatti i cappelli e che la rete si riattivi. Sul fungo a soffietto il viola deve ancora produrre l’effetto calmante.
 2. **Ocra, una sola nuova fonte di Eco.** Confronta l’indizio acustico di Eco puro con la scorciatoia di Pietra tenera. Verifica che il raggio di livello 1 lasci intatti la roccia compatta e i sostegni dei quarzi al primo impulso.
 3. **Nox, un bivio sommerso.** Metti Perla e Vento in due nicchie asciutte. Lancia dalla riva. Compara l’aria extra di Perla con la risalita veloce della miscela. Ripeti a scorte esaurite per controllare che resti possibile riemergere.
 
 Per ogni prova annota quale bomba è stata scelta, quale strada ha aperto e che cosa il giocatore ha rinunciato a fare con le stesse scorte. Se si sceglie sempre la stessa ricetta, cambia prima la stanza e poi il costo.
+
+<a id="robbie"></a>
+## TODO · Robbie collega le scoperte
+
+**Da progettare.** Robbie annota la prima volta che Elio vede una risorsa o incontra un pericolo. Basta osservarlo, anche se Elio non può ancora raccoglierlo. Il diario distingue la scoperta dalla quantità in stiva.
+
+Al livello X, ancora da definire, Robbie confronta gli appunti con le ricette. Quando riconosce tutti gli elementi di una combinazione, prende la parola e aggiunge la ricetta al diario. La scheda mostra cosa manca per prepararla. Se il giocatore chiude il messaggio, può rileggerla a bordo.
+
+**Esempio di dialogo da valutare** — «Ehi, Elio! Ho capito come usare il gas viola contro quei funghi elettrici!»
+
+Il dialogo illustra il momento della scoperta. L’uso del gas viola nella bomba speciale resta da decidere. Per suggerire la prima bomba basta aver osservato il bersaglio e scoperto i materiali richiesti.
+
+**Prova di progressione.** Inverti l’ordine delle due scoperte e prova il potenziamento prima, fra le due e dopo entrambe. In tutti e sei i casi Robbie consulta anche le vecchie note e interviene una sola volta, appena tutte le condizioni sono soddisfatte. Un nuovo incontro o il rientro sulla nave non ripetono l’annuncio.

@@ -185,9 +185,9 @@ func lines(s: Rush, pad: bool) -> Array:
 	if topic in ["cargo","full"]:
 		var action := "Premi %s alla nave per scaricare."%("Back" if pad else "E")
 		if topic=="cargo":
-			return ["Gas e animali in bolla","Ogni bolla occupa un posto.",action]
-		var reason := "Gas e animali usano le bolle."
+			return ["Carico in bolla","Ogni bolla occupa un posto.",action]
+		var reason := "Ogni bolla occupa un posto."
 		if s.levels.cargo==1:
-			reason = "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
+			reason = "Hai già un ingrediente in bolla." if s.pending_ingredients else "Hai già un gadget in bolla." if s.gadget_cargo else "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
 		return ["Bolle occupate  %d/%d"%[s.cargo_used(),s.levels.cargo],reason,action]
 	return LINES[topic]

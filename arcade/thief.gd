@@ -3,8 +3,6 @@ extends RefCounted
 const Burrow = preload("res://arcade/burrow.gd")
 const BELLY := Vector2(0,-.13)
 const HALF := Vector2(.42,.42)
-const LEVELS := ["Nox"]
-const RANGE := 6.
 const BLINK_WARNING := .45
 const BLINK_COOLDOWN := 5.
 const ARRIVAL := .3
@@ -17,25 +15,18 @@ const DIRS := [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.UP,Vector2i.DOWN]
 var cargo := {}
 var at := Vector2.ZERO
 var dropped := false
-var slot := -1
-var delay := 4.
 var route: Array[Vector2] = []
 var rethink := 0.
 var active := false
 
-func eligible(s) -> bool:
-	if s.at_ship() or s.belt.cloak>0.:
-		return false
-	if s.cargo_used()>0 or s.world.planet in LEVELS:
-		return true
-	for f in s.friends:
-		if not s.joined.has(f.kind) and s.pos.distance_to(f.p)<=RANGE and s.world.clear_path(s.pos,f.p):
-			return true
-	return false
+func ingredient_position(s, kind: String) -> Vector2:
+	return s.ingredient_flights[kind].p if s.ingredient_flights.has(kind) else s.buddy
 
 func gas_position(s, i: int) -> Vector2:
-	var n: int = s.joined.size()-s.aboard.size()+i
-	return s.pos+s.sway+Vector2(-s.facing*(.99+.79*(n%5)),1.+.95*floorf(n/5.)+.06*sin(4.*s.time+i))
+	if s.gas_cargo[i].has("p"):
+		return s.gas_cargo[i].p
+	var n: int = s.joined.size()-s.aboard.size()+s.gadget_cargo.size()+s.pending_ingredients.size()+i
+	return s._bubble_target(n)
 
 func _take(s, e: Dictionary) -> void:
 	var nearest := INF
@@ -48,6 +39,17 @@ func _take(s, e: Dictionary) -> void:
 			nearest = e.p.distance_to(p)
 			index = i
 			target = p
+	for kind in s.pending_ingredients:
+		var p := ingredient_position(s,kind)
+		if e.p.distance_to(p)<nearest and not s.world.solid(p):
+			nearest = e.p.distance_to(p)
+			item = {"ingredient":kind,"amount":s.pending_ingredients[kind]}
+			target = p
+	for bubble in s.gadget_cargo:
+		if e.p.distance_to(bubble.p)<nearest and not s.world.solid(bubble.p):
+			nearest = e.p.distance_to(bubble.p)
+			item = bubble
+			target = bubble.p
 	for f in s.friends:
 		if s.transporting(f.kind) and e.p.distance_to(f.p)<nearest and not s.world.solid(f.p):
 			nearest = e.p.distance_to(f.p)
@@ -58,6 +60,13 @@ func _take(s, e: Dictionary) -> void:
 		return
 	if item.is_empty():
 		cargo = s.gas_cargo.pop_at(index)
+	elif item.has("ingredient"):
+		cargo = item
+		s.pending_ingredients.erase(item.ingredient)
+		s.ingredient_flights.erase(item.ingredient)
+	elif item.has("gadget"):
+		cargo = item
+		s.gadget_cargo.erase(item)
 	else:
 		cargo = item
 		s.joined.erase(item.kind)
@@ -70,7 +79,6 @@ func _take(s, e: Dictionary) -> void:
 func release(s, e: Dictionary) -> void:
 	e.charge = 0.
 	active = false
-	delay = 22.
 	route.clear()
 	if not cargo.is_empty():
 		dropped = true
@@ -80,19 +88,28 @@ func release(s, e: Dictionary) -> void:
 func recover(s) -> void:
 	if not dropped or s.pos.distance_to(at)>1.05 or not s.world.clear_path(s.pos,at):
 		return
-	if s.cargo_used()>=s.levels.cargo:
+	var merges: bool = cargo.has("ingredient") and s.pending_ingredients.has(cargo.ingredient)
+	if not merges and s.cargo_used()>=s.levels.cargo:
 		s._full_hint()
 		return
+	cargo.erase("follow_v")
 	if cargo.has("kind"):
 		cargo.erase("stolen")
 		s.joined[cargo.kind] = s.joined.size()
+	elif cargo.has("ingredient"):
+		s.pending_ingredients[cargo.ingredient] = s.pending_ingredients.get(cargo.ingredient,0)+cargo.amount
+	elif cargo.has("gadget"):
+		cargo.p = at
+		s.gadget_cargo.append(cargo)
 	else:
+		cargo.p = at
 		s.gas_cargo.append(cargo)
 	cargo = {}
 	dropped = false
 	s.emit("recovered",at)
 
 func lose(s) -> void:
+	cargo.erase("follow_v")
 	if cargo.has("kind"):
 		cargo.erase("stolen")
 		s.joined[cargo.kind] = s.joined.size()
@@ -200,9 +217,7 @@ func step(s, e: Dictionary, dt: float) -> void:
 	e.arrival = maxf(0.,e.arrival-dt)
 	var fleeing := not cargo.is_empty()
 	if not fleeing and s.pos.distance_to(e.p)>16.:
-		s.enemies.erase(e)
-		s.emit("vanish",e.p,e)
-		release(s,e)
+		e.charge = 0.
 		return
 	if not fleeing and s.belt.cloak<=0. and not s.at_ship():
 		_take(s,e)

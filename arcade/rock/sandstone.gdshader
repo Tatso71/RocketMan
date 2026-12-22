@@ -4,6 +4,10 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 // The mask is one texel per metre. Filtered offset taps soften contact
 // shadows on the cave wall, even when the sun is behind the ceiling.
 uniform sampler2D deposits : filter_linear, repeat_disable;
+uniform bool illustrated_wall;
+uniform bool ochre;
+uniform bool ferrum;
+uniform sampler2D wall_art : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 map_origin;
 uniform bool night;
 uniform bool nox;
@@ -128,8 +132,8 @@ void fragment() {
 			float reflection = fract(q.x*.89-q.y*.61+n.x*.26+UV.y);
 			float sheen = 1.-smoothstep(.01,.24,abs(reflection-.61));
 			float rim = pow(1.-abs(n.z),2.);
-			color += vec3(.24,.35,.55)*(sheen*.66+rim*1.45);
-			color += vec3(.38,.51,.73)*(1.-smoothstep(.0,.034,abs(reflection-.72)));
+			color += (ochre ? vec3(.54,.31,.14) : vec3(.24,.35,.55))*(sheen*.66+rim*1.45);
+			color += (ochre ? vec3(.74,.52,.24) : vec3(.38,.51,.73))*(1.-smoothstep(.0,.034,abs(reflection-.72)));
 		}
 		if (training) {
 			color *= .91+coarse*.10+grit*.07;
@@ -163,6 +167,15 @@ void fragment() {
 			}
 			color += halo*.44;
 			ALBEDO = color * 0.35;
+			if (illustrated_wall) {
+				vec2 st = p.xy / vec2(21.,-10.5) + vec2(.43,.11);
+				st += vec2(.049*sin(.56*p.y + .15*p.x),.065*sin(.46*p.x + .21*p.y));
+				st = 1. - abs(mod(st,2.) - 1.);
+				vec3 backdrop = texture(wall_art,st).rgb;
+				float shade = 1. - .48*roof - .32*floor_ao - .23*wall;
+				ALBEDO *= .24;
+				color = color*.19 + (OUTPUT_IS_SRGB ? backdrop : pow(backdrop,vec3(.4545))) * max(.12,shade) * .63;
+			}
 		} else {
 			vec3 tint = mix(vec3(1.,0.54,0.26), vec3(0.51,0.75,1.), smoothstep(7.,23.,-p.y));
 			if (night) {
@@ -172,6 +185,12 @@ void fragment() {
 			if (training) { tint = vec3(.83,.88,.95)*.32; }
 			color += tint * glow * max(color.r,color.b)*0.68;
 			color += tint * max(0.,dust+grit-1.6)*.52;
+			// Directional copper sheen on the bevels, never tied to hidden ore.
+			if (ferrum && rock == 0) {
+				float edge = smoothstep(.16,.68,1. - abs(n.z));
+				float glint = pow(max(0.,dot(n,normalize(vec3(-.57,.60,.56)))),8.);
+				color += vec3(.92,.44,.14) * (edge*.33 + glint*.54);
+			}
 			color += halo * 0.22;
 			ALBEDO = color * 0.22;
 		}

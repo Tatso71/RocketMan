@@ -52,18 +52,24 @@ func check_belt() -> void:
 	var h = game.hud
 	game.board()
 	game.advance_passage(game.PASSAGE_SECONDS)
-	s.diamond_balance = 24
-	press(KEY_DOWN)
+	s.diamond_balance = 27
+	for kind in ["cloak","recall","heal"]:
+		s.belt.discover(kind)
+	press(KEY_LEFT)
 	press(KEY_UP)
-	check(h.selected==h.Lab.BELT,"belt accessible from lab with arrows")
-	press(KEY_ENTER)
-	check(h.page=="belt","open the belt bench")
+	check(h.selected in h.board.SLOT_IDS,"belt accessible from lab with arrows")
 	for i in 3:
+		click(h.button(h.board.SLOT_IDS[i]).get_center())
+		if i: click(h.button(1).get_center())
+		check(h.page=="belt","open the belt bench")
 		click(h.button(i+1).get_center())
-	check(s.diamond_balance==5 and s.belt.count()==3,"create and attach all supplies")
-	click(h.button(4).get_center())
-	click(h.button(1).get_center())
-	check(s.diamond_balance==5 and s.belt.slots[0]=="cloak","withdraw the stored copy at no charge")
+	check(s.diamond_balance==12 and s.belt.count()==3,"find and attach all supplies")
+	game.select(2)
+	game.select(1)
+	game.select(2)
+	game.select(1)
+	check(s.diamond_balance==12 and s.belt.slots[0]=="cloak","withdraw the stored copy at no charge")
+	game.select(2)
 	await snap("cintura-laboratorio")
 	press(KEY_ESCAPE)
 	await snap("cintura-nave")
@@ -71,13 +77,24 @@ func check_belt() -> void:
 	game.advance_passage(game.PASSAGE_SECONDS)
 	s.pos = Vector2(6.5,s.HALF.y)
 	s.buddy = s.pos+Vector2(-1.65,.46)
+	s.gas_cargo.append({"color":1,"amount":50,"p":s._bubble_target(0)})
+	var bubble: Vector2 = s.thief.gas_position(s,0)
+	s.buddy.x += .25
+	s.update_friends(STEP)
+	var shift: float = s.thief.gas_position(s,0).x-bubble.x
+	check(shift>0. and shift<.05,"La bolla segue Robbie senza scattare")
+	s.gas_cargo.clear()
+	s.buddy.x -= .25
 	s.hearts = .25
 	s.invulnerable = 0.
 	press(KEY_2)
 	game.center = s.pos+Vector2(.65,1.10)
 	press(KEY_2)
 	check(game.hero.belt_lights.all(func(part): return part.visible),"three fitted modules on the suit")
-	check(h.belt_rect(0).position.y>h.tool_rect(0).end.y,"belt below tools")
+	for slot in s.Belt.SIZE:
+		var area: Rect2 = h.belt_rect(slot)
+		check(Rect2(380,16,300,65).encloses(area) and not area.intersects(h.ladder_rect()) and h.belt_at(area.get_center())==slot,"Gadget nell’header")
+	check(h.belt_at(Vector2(69,668))==-1,"Vecchia area libera")
 	await snap("cintura")
 	click(h.belt_rect(2).get_center())
 	check(s.hearts==3. and s.winding==0. and s.belt.slots[2]=="","click heals without firing")
@@ -96,14 +113,13 @@ func check_belt() -> void:
 	await snap("cintura-richiamo")
 	for i in 79:
 		game.controls()
-	check(h.in_transit and s.cargo_used()==1 and s.belt.count()==0,"recall starts normal boarding with cargo intact")
+	check(h.in_transit and s.cargo_used()==1 and s.belt.count()==1 and s.belt.charges==2,"recall starts normal boarding with cargo intact")
 	game.advance_passage(game.PASSAGE_SECONDS)
 	check(h.page=="lab" and s.gas_bank[2]==bank+75 and s.cargo_used()==0,"hatch banks recalled cargo once")
 	# Remap the order by fitting different copies. RT chords must not fire,
 	# build a ladder or cycle the selected tool, even if X stays held.
 	s.diamond_balance = 24
-	game.select(h.Lab.BELT)
-	for id in [3,1,2,0,0]:
+	for id in [2,3,3,15,1,1,16,2,0]:
 		game.select(id)
 	game.advance_passage(game.PASSAGE_SECONDS)
 	s.pos = Vector2(6.5,s.HALF.y)
@@ -189,8 +205,10 @@ func run() -> void:
 		check(game.hud.advice.topic.is_empty(),"no cargo warning after docking")
 		var balance: int = s.diamond_balance-2
 		game.select(14)
+		game.select(1)
 		check(s.gas_ammo[1]==0 and s.gas_bank[1]==first and s.diamond_balance==balance+2,"no charge for a short vial")
 		await snap("gas-parziale")
+		game.select(0)
 		game.select(0)
 		game.advance_passage(game.PASSAGE_SECONDS)
 		s.pos = Vector2(s.world.gas_zones[0].position.x-.1,-4.+s.HALF.y)
@@ -209,7 +227,7 @@ func run() -> void:
 		s.vel = Vector2.ZERO
 		game.center = s.pos
 		step(20)
-		check(s.stain>0. and game.hud.advice.topic=="cloud","Robbie prioritizes direct gas contact")
+		check(s.stain>0. and game.hud.advice.topic==("cloud_pink" if s.world.site.gas_kinds[1]==2 else "cloud"),"Robbie prioritizes direct gas contact")
 		await snap("robbie-contatto")
 		s.hearts = 1.25
 		s.pos = s.START
@@ -228,11 +246,13 @@ func run() -> void:
 		check(s.gas_bank[1]==100,"two visits fill one sphere")
 		await snap("lavaggio-laboratorio")
 		game.select(14)
+		game.select(1)
 		check(s.gas_ammo[1]==1 and s.gas_bank[1]==0 and s.diamond_balance==balance,"pay for gas through the lab")
-		game.hud.selected = 14
+		game.hud.selected = 1
 		game.hud.queue_redraw()
 		await snap("carico")
-		game.select(16)
+		game.select(0)
+		game.select(3)
 		press(KEY_RIGHT)
 		check(s.order[0]==s.NORMAL and s.order[1]==s.RAY,"move ray to second slot")
 		await snap("ordine")

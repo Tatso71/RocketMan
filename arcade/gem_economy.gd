@@ -39,7 +39,7 @@ static func missing(count: int) -> String:
 static func roll(rng: RandomNumberGenerator, planet: String) -> String:
 	if rng.randf()>=BLOB_CHANCE:
 		return ""
-	var weights: Array = PLANET_WEIGHTS[planet]
+	var weights: Array = PLANET_WEIGHTS["Nox" if planet=="Abisso" else planet]
 	var ticket := rng.randi_range(1,100)
 	var colours := TIERS.keys()
 	for i in weights.size():

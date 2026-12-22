@@ -3,6 +3,8 @@ extends RefCounted
 const Text = preload("res://arcade/story/text.gd")
 const Atlas = preload("res://arcade/story/stellar_atlas.gd")
 const PLANETS := Atlas.PLANETS
+const Levels = preload("res://arcade/story/chart_test_launch.gd")
+const Audio = preload("res://arcade/earcons.gd")
 const CAPACITY := [3,4,5,6]
 const CENTRES := Atlas.CENTRES
 const TINT := Atlas.TINT
@@ -57,7 +59,7 @@ func test_click(event: InputEvent, tree: SceneTree) -> bool:
 	var planet := planet_at(event.position)
 	if planet < 0:
 		return false
-	if not preload("res://arcade/story/chart_test_launch.gd").launch(tree,PLANETS[planet]):
+	if not Levels.launch(tree,PLANETS[planet]):
 		test_notice_until = Time.get_ticks_msec()+3500
 	return true
 
@@ -148,7 +150,7 @@ func handle(event: InputEvent, route_selection := false) -> bool:
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if inspected>=0 and popup_rect().has_point(p):
 			if event.pressed and not route_selection and go_rect().has_point(p) and (allowed(inspected) or (local_action_enabled and inspected==start)):
-				if (local_action_enabled and inspected==start) or PLANETS[inspected] in travel_targets:
+				if (local_action_enabled and inspected==start) or can_travel(inspected):
 					requested_travel = inspected
 				else:
 					choose(inspected+1)
@@ -186,7 +188,16 @@ func zoom_button(i: int) -> Rect2:
 	return Rect2(1157+i*47,13,39,34)
 
 func cost(to: int) -> int:
+	if to==start and local_action_enabled and path.size()==1:
+		return 0
 	return Atlas.distance(path.back(),to)
+
+func direct_route(origin: String, target: String) -> bool:
+	var distance := Atlas.distance(PLANETS.find(origin),PLANETS.find(target))
+	return distance>0 and distance<=CAPACITY[level-1]
+
+func can_travel(to: int) -> bool:
+	return PLANETS[to] in travel_targets and direct_route(PLANETS[start],PLANETS[to])
 
 func allowed(to: int) -> bool:
 	return cost(to)>0 and cost(to)<=CAPACITY[level-1]
@@ -346,19 +357,44 @@ func draw_world(h, i: int, p: Vector2, r: float, selected: bool) -> void:
 func planet_radius(i: int) -> float:
 	return RADIUS[i]*_scale(centres[i])
 
+static func missing_content(planet: String) -> String:
+	var music := Audio.PLANET_THEMES.has(planet)
+	if planet not in Levels.AVAILABLE:
+		return "!" if music else "!!"
+	return "" if music else "music"
+
+func _draw_status(h, at: Vector2, status: String, size: float) -> void:
+	var ink := Color("ffbf53") if status!="!!" else Color("ff827d")
+	h.disc(at,size,h.INK)
+	if status=="music":
+		h.disc(at+Vector2(-.21,.30)*size,size*.23,ink)
+		h.draw_polyline(PackedVector2Array([at+Vector2(0,.3)*size,at+Vector2(0,-.52)*size,at+Vector2(.42,-.33)*size]),ink,size*.19,true)
+		var d := Vector2(.53,.53)*size
+		h.draw_line(at-d,at+d,h.INK,size*.38,true)
+		h.draw_line(at-d,at+d,ink,size*.18,true)
+	else:
+		h.title(status,at,roundi(size*1.5),ink)
+
 func _draw_labels(h, selected: int) -> void:
 	label_hits.clear()
 	for i in PLANETS.size():
 		var p := project(centres[i])
 		var r := planet_radius(i)
-		var label: String = Text.line("TRAINING_PLANET") if i==3 else PLANETS[i]
+		var label := _name(i)
 		var font_size := clampi(roundi(12.*_scale(centres[i])),9,16)
 		var width: float = h.heavy.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x+6.
 		var top := p.y+r+3.
 		var badge_font := maxi(8,roundi(font_size*.78))
+		var status := missing_content(PLANETS[i])
+		var size := maxf(7.,font_size*.74) if not status.is_empty() else 0.
+		var badge_width := badge_font*3.1+4.
+		width = maxf(width,badge_width+size*2.)
 		label_hits[i] = Rect2(p.x-width*.5,top,width,font_size+badge_font+9.)
 		h.title(label,Vector2(p.x,top+font_size*.6),font_size,h.YELLOW if selected==i else h.CREAM,2)
-		_mission_badge(h,Vector2(p.x,top+font_size+badge_font*.5+4.),completion.get(PLANETS[i],0),badge_font)
+		var badge := Vector2(p.x,top+font_size+badge_font*.5+4.)
+		_mission_badge(h,badge-Vector2(size,0),completion.get(PLANETS[i],0),badge_font)
+		if not status.is_empty():
+			_draw_status(h,badge+Vector2(badge_width*.5,0),status,size)
 
 func _mission_badge(h, badge: Vector2, percent: int, font_size: int) -> void:
 	var size := Vector2(font_size*3.1+4.,font_size+4.)
@@ -621,14 +657,20 @@ func _draw_popup(h, can_go: bool, draw_go: bool) -> void:
 		h.title(lines[i],Vector2(center,p.y+70+i*19),14,Color("cadce9"),0,false)
 	h.draw_line(p+Vector2(20,110),p+Vector2(rect.size.x-20,110),Color("385575"),1.)
 	h.title(Text.line("MAP_COMPLETION")%completion.get(PLANETS[inspected],0),Vector2(center,p.y+130),15,h.CREAM,0,false)
+	var status := missing_content(PLANETS[inspected])
+	if not status.is_empty() and not (local_action_enabled and inspected==start):
+		var key := "MAP_NO_LEVEL" if status=="!" else ("MAP_NO_CONTENT" if status=="!!" else "MAP_NO_MUSIC")
+		h.title(Text.line(key),Vector2(center,p.y+151),13,Color("ffbf53"),0,false)
 	var distance := cost(inspected)
 	if can_go:
+		if local_action_enabled and inspected==start:
+			h.title(Text.line("MAP_FREE_ORBIT"),Vector2(center,p.y+151),13,h.MINT,0,false)
 		if draw_go:
 			h.box(go_rect(),8,Color("137e72"))
 			var caption := "MAP_SIMULATE"
 			if local_action_enabled and inspected==start:
 				caption = "ORBIT_LAUNCH" if landed else "MAP_TRAVEL"
-			elif PLANETS[inspected] in travel_targets:
+			elif can_travel(inspected):
 				caption = "MAP_TRAVEL"
 			h.title(Text.line(caption),go_rect().get_center(),17,h.CREAM)
 	elif distance>CAPACITY[level-1]:

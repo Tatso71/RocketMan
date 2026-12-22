@@ -1,7 +1,7 @@
 extends RefCounted
 ## Avvio di prova diretto delle destinazioni con una mappa giocabile.
 
-const AVAILABLE := ["Cenere","Ocra","Ferrum","Viridia","Nox"]
+const AVAILABLE := preload("res://arcade/editor/map_design.gd").PLAYABLE
 
 static func launch(tree: SceneTree, planet: String) -> bool:
 	if not planet in AVAILABLE:

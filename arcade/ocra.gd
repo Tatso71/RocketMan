@@ -1,5 +1,6 @@
 extends Node3D
 ## Entry point of the independent arcade run. No campaign state or save access.
+const Design = preload("res://arcade/editor/map_design.gd")
 const Rush = preload("res://arcade/rush.gd")
 const Blob = preload("res://arcade/cast/blob.gd")
 const Cast = preload("res://arcade/cast/actors.gd")
@@ -19,17 +20,23 @@ const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
 var destination := "Ocra"
 var training_requested := false
 var story_route := false
-var jetpack_discovery := false
 @export var expedition_requested := false
 var ocra_departed := false
+# Keep simulation data only. Rebuild the 3D scene on each visit.
+var expeditions := {}
+var ship_belt: Rush.Belt
+var bubble_capacity := 1
+var team_capacity := 1
+var battery_level := 1
 var depart_ocra: Callable
 const OrbitalExit = preload("res://arcade/story/orbital_exit.gd")
 const OrbitalArrival = preload("res://arcade/story/orbital_arrival.gd")
 var arrival: OrbitalArrival
 var flight: OrbitalExit
-var launch_after_boarding := false
+var aboard := false
 var s: Rush
 var camera := Camera3D.new()
+var surface_mask := camera.cull_mask
 var center := Rush.START+Vector2(.65,1.10)
 var terrain := Terrain.new()
 var grass := Grass.new()
@@ -75,10 +82,18 @@ func _ready() -> void:
 		destination = "Ferrum"
 	hud.ocra_departed = ocra_departed
 	var training := training_requested and destination=="Ocra"
-	s = Rush.new(destination,randi(),randi(),training,jetpack_discovery,expedition_requested,map_patch)
+	if not s:
+		s = Rush.new(destination,randi(),randi(),training,true,expedition_requested,map_patch)
+	if ship_belt and not training:
+		s.levels.cargo = bubble_capacity
+		s.levels.team = team_capacity
+		s.belt = ship_belt
+		s.belt.reset_effects()
+	hud.preferences.load_preferences()
 	if training:
 		hud.tutorial = hud.Tutorial.new()
-		s.tutorial_guiding = true
+		hud.tutorial.battery_charged = ocra_departed
+		s.tutorial_guiding = not ocra_departed
 		hud.tutorial_projection.pilot = tutorial_pilot
 	old_aa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
@@ -104,7 +119,7 @@ func _ready() -> void:
 	arc_light.omni_range = 4.4
 	add_child(lamp)
 	lamp.light_color = Color("ffac51")
-	lamp.omni_range = 5.2
+	lamp.omni_range = s.belt.lamp_range(0)
 	lamp.light_energy = 2.7
 	add_child(vista)
 	vista.setup(destination,training)
@@ -138,7 +153,10 @@ func _ready() -> void:
 	var model = cast.make("robbie")
 	model.body.rotation = Vector3.ZERO
 	model.head.scale.y = 1.
-	portrait.portrait_ready.connect(func(texture: Texture2D): hud.comms.portraits[&"ROBBIE"] = texture)
+	portrait.portrait_ready.connect(func(texture: Texture2D):
+		hud.comms.portraits[&"ROBBIE"] = texture
+		hud.queue_redraw()
+	)
 	portrait.setup(model)
 	for f in s.friends:
 		pets.append(actor(f.kind))
@@ -247,10 +265,14 @@ func board() -> void:
 		_start_passage(true)
 
 func _start_passage(inward: bool) -> void:
+	camera.cull_mask = surface_mask
 	s.belt.reset_effects()
+	aboard = false
 	entering = inward
 	passage_time = 0.
 	passenger_starts.clear()
+	for bubble in s.gadget_cargo:
+		bubble.start = bubble.p
 	for f in s.friends:
 		passenger_starts.append(f.p)
 	pause_run(false)
@@ -350,6 +372,10 @@ func _passengers(t: float, u: float) -> void:
 	set_position_xy(buddy,s.buddy.lerp(parked,smoothstep(0.,.56,u)))
 	buddy.pose(t,Vector2.ZERO,s.facing,false,false,s.aim,0.,0.,0.)
 	hud.bubble_scale = 1.-smoothstep(.53,.71,u) if entering else 1.
+	if entering:
+		for bubble in s.gadget_cargo:
+			var progress := smoothstep(.18,.71,u)
+			bubble.p = bubble.start.lerp(doorway,progress)+Vector2.UP*.44*sin(PI*progress)
 	for i in pets.size():
 		var f := s.friends[i]
 		var index := s.squad.find(f.kind)
@@ -375,8 +401,10 @@ func _finish_passage() -> void:
 	hud.bubble_scale = 1.
 	hero.scale = Vector3.ONE*Rush.HERO_SCALE
 	s.pos = Rush.START
+	s.reset_tail()
 	s.buddy = Vector2(buddy.position.x,buddy.position.y)
 	s.grounded = true
+	aboard = entering
 	if entering:
 		var cargo := s.cargo_used()
 		var value := s.risk_value()
@@ -389,6 +417,9 @@ func _finish_passage() -> void:
 		var charged: bool = hud.tutorial!=null and hud.tutorial.dock(s)
 		hero.hide()
 		pause_run(true)
+		surface_mask = camera.cull_mask
+		camera.cull_mask = 0 # La plancia copre tutta la scena 3D.
+		hud.board.reset(battery_level)
 		hud.page = "training_ship" if hud.tutorial else ("expedition_ship" if s.expedition_enabled else "lab")
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
@@ -402,33 +433,15 @@ func _finish_passage() -> void:
 		if s.hearts>before:
 			var gain := HEART_GAIN[roundi((s.hearts-before)*4.)] as String
 			hud.notice += ("   ·   " if not hud.notice.is_empty() else "")+gain
-		if launch_after_boarding:
-			launch_after_boarding = false
-			select.call_deferred(Instruments.Lab.LAUNCH if hud.page=="lab" else 1)
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
 
 func reorder(index: int, step: int) -> void:
-	if index>0:
+	if aboard and hud.page=="order" and index>0:
 		s.move_mode(index-1,step)
 		hud.selected = 1+posmod(index-1+step,s.order.size())
 		hud.queue_redraw()
-
-func _current_planet_action() -> void:
-	if not hud.orbital_origin.is_empty():
-		_arrive_from_chart(hud.chart.start)
-		return
-	if s.ended:
-		return
-	var near_ship := s.at_ship()
-	pause_run(false)
-	if near_ship:
-		launch_after_boarding = true
-		board()
-	else:
-		hud.toast = "Robbie · Torna alla nave per decollare."
-		hud.toast_time = 3.5
 
 func _arrive_from_chart(target: int) -> void:
 	if arrival!=null:
@@ -442,6 +455,7 @@ func _arrive_from_chart(target: int) -> void:
 func _finish_chart_arrival(target: int) -> void:
 	arrival = null
 	if target==hud.chart.start:
+		battery_level = hud.chart.level
 		hud.orbital_origin = ""
 		hud.chart_from_pause = false
 		landing_left = LANDING_SECONDS
@@ -449,9 +463,14 @@ func _finish_chart_arrival(target: int) -> void:
 	else:
 		restart(hud.chart.PLANETS[target],true)
 
+func _chart_planet() -> String:
+	if hud.tutorial:
+		return "Cenere"
+	return "Nox" if destination=="Abisso" else destination
+
 func _chart_completion() -> int:
 	if hud.tutorial:
-		return clampi(roundi(100.*s.blue_available/Instruments.Tutorial.BLUE_GOAL),0,99)
+		return 100 if hud.tutorial.battery_charged else clampi(roundi(100.*s.blue_available/Instruments.Tutorial.BLUE_GOAL),0,99)
 	if s.expedition_enabled:
 		return clampi(roundi(100.*s.blue_available/Rush.Expedition.GOAL),0,100)
 	return clampi(roundi(100.*s.banked_progress()/Rush.GOAL),0,100)
@@ -459,16 +478,19 @@ func _chart_completion() -> int:
 func _launch_to_chart() -> void:
 	hud.orbital_origin = hud.page
 	hud.chart_from_pause = false
-	var here := "Cenere" if hud.tutorial else destination
+	var here := _chart_planet()
 	hud.chart.begin(here)
 	hud.chart.local_action_enabled = true
-	if not hud.tutorial and not ocra_departed:
-		hud.chart.travel_targets = hud.destinations().duplicate()
+	hud.chart.level = battery_level
+	if not hud.tutorial or hud.tutorial.battery_charged:
+		hud.chart.travel_targets = Design.PLAYABLE.duplicate()
+		if not ocra_departed and not hud.tutorial:
+			hud.chart.travel_targets.erase("Cenere")
 	# Leave room for the orbit and label above the chart footer.
 	var chart_y := hud.chart.project(hud.chart.centres[hud.chart.start]).y
 	hud.chart.offset.y = minf(0.,hud.chart.VIEW.end.y-84.-chart_y)
 	hud.chart.completion[here] = _chart_completion()
-	hud.page = "chart"
+	hud.page = "departure"
 	hud.selected = 1+hud.chart.start
 	hud.self_modulate.a = 0.
 	hud.queue_redraw()
@@ -481,6 +503,7 @@ func _advance_flight(seconds: float) -> void:
 	flight.seek(seconds)
 	hud.self_modulate.a = smoothstep(OrbitalExit.REVEAL,OrbitalExit.DURATION,flight.clock)
 	if flight.clock>=OrbitalExit.REVEAL:
+		hud.page = "chart"
 		hud.chart.flight_phase = flight.angle
 		hud.chart.advance_orbit(seconds-flight.clock)
 		hud.queue_redraw()
@@ -491,97 +514,37 @@ func _advance_flight(seconds: float) -> void:
 func select(index: int) -> void:
 	if flight or hud.in_transit or index<0 or index>=hud.labels().size():
 		return
-	if (hud.page=="expedition_ship" and index==1) or (hud.page=="lab" and index==Instruments.Lab.LAUNCH):
-		_launch_to_chart()
+	if hud.page in ["lab","order","belt","expedition_ship","training_ship"] and not aboard:
 		return
-	if hud.page=="expedition_ship":
-		if index==0:
-			_start_passage(false)
+	if hud.page.is_empty() and not s.ended:
+		if not hud.paused:
+			return
+		match index:
+			0: pause_run(false)
+			1: toggle_audio()
+			2,3: _adjust_volume(index,1)
 		return
-	if hud.page=="training_ship":
-		if index==0:
-			_start_passage(false)
-		elif not hud.tutorial.battery_charged:
-			_launch_to_chart()
-		elif index==1:
-			if depart_ocra.is_valid():
-				depart_ocra.call_deferred()
-			else:
-				restart("Viridia")
+	if hud.page in hud.board.HOME:
+		hud.board.activate(self,index)
 		return
 	if hud.page=="belt":
-		if index==0:
-			hud.page = "lab"
-			hud.selected = Instruments.Lab.BELT
-			hud.notice = ""
-		elif index<=Rush.Belt.RECIPES.size():
-			var kind: String = Rush.Belt.RECIPES.keys()[index-1]
-			var slot := s.belt.slots.find("")
-			var stocked: bool = s.belt.stock[kind]>0
-			if s.belt.equip(s,kind):
-				var key: String = "RT + "+Rush.Belt.PAD[slot] if hud.pad else Rush.Belt.KEYS[slot]
-				var cost := "Dalla scorta" if stocked else "−%d diamanti blu"%Rush.Belt.RECIPES[kind].cost
-				hud.notice = "%s in cintura   ·   %s   ·   Usa con %s"%[Rush.Belt.RECIPES[kind].name,cost,key]
-				audio.play("upgrade")
-			else:
-				hud.notice = s.belt.issue(s,kind)
-		else:
-			var slot := index-1-Rush.Belt.RECIPES.size()
-			hud.notice = "Oggetto riposto a bordo. Puoi riagganciarlo gratis." if s.belt.store(s,slot) else "Posto libero. Scegli un oggetto qui sotto."
+		Instruments.Lab.activate(self,index)
 		hud.queue_redraw()
 		return
 	if hud.page=="order":
 		if index==0:
-			hud.page = "lab"
-			hud.selected = 16
+			hud.page = "expedition_ship" if s.expedition_enabled else "lab"
+			hud.selected = 3
 			hud.queue_redraw()
 		else:
 			reorder(index,-1)
 		return
-	if hud.page=="lab":
-		if index==0:
-			_start_passage(false)
-			return
-		elif index<=s.friends.size():
-			var kind: String = s.friends[index-1].kind
-			if not s.aboard.has(kind):
-				hud.notice = "Porta questa creatura a bordo per studiarla"
-			elif s.studied.has(kind):
-				s.toggle_companion(kind)
-				hud.notice = Rush.NAMES[kind]+(" in squadra" if s.squad.has(kind) else " resta a bordo")
-			elif s.study(kind):
-				hud.notice = Rush.NAMES[kind]+"   ·   "+s.ability(kind)+"   ·   Seleziona per aggiungere alla squadra"
-			else:
-				hud.notice = Rush.Gems.missing(Rush.STUDY_COST-s.diamond_balance)+" per lo studio"
-		elif index==Instruments.Lab.BELT:
-			hud.page = "belt"
-			hud.selected = 1
-			hud.notice = ""
-		elif index==16:
-			hud.page = "order"
-			hud.selected = 1
-		elif index>=14:
-			var color := index-13
-			if s.convert_gas(color):
-				hud.advice.prepared = color
-				var shortcut := "B" if hud.pad else str(Rush.GAS+color)
-				hud.notice = "%s ×%d    ·    −%d diamanti blu    ·    In missione seleziona con %s"%[Rush.MODES[Rush.GAS+color-1],s.gas_ammo[color],Rush.GAS_COST,shortcut]
-				audio.play("upgrade")
-			elif s.gas_bank[color]<Rush.FULL_VIAL:
-				hud.notice = "Gas %s   ·   Manca il %d%% per una bomba"%["verde" if color==1 else "viola",Rush.FULL_VIAL-s.gas_bank[color]]
-			else:
-				hud.notice = "Servono %d diamanti blu"%Rush.GAS_COST
-		else:
-			var tool: String = Rush.TOOLS.keys()[index-1-s.friends.size()]
-			if s.upgrade(tool):
-				hud.notice = Rush.TOOLS[tool]+"   ·   Livello %d"%s.levels[tool]
-			else:
-				hud.notice = "Livello massimo" if s.price(tool)==0 else Rush.Gems.missing(s.price(tool)-s.diamond_balance)
-		consume()
-		hud.queue_redraw()
-		return
 	if hud.page=="chart":
-		if index==hud.chart.BACK and not hud.orbital_origin.is_empty():
+		if index==hud.chart.BACK and hud.board.inspecting:
+			hud.board.inspecting = false
+			hud.page = "training_ship" if hud.tutorial else ("expedition_ship" if s.expedition_enabled else "lab")
+			hud.selected = 4
+		elif index==hud.chart.BACK and not hud.orbital_origin.is_empty():
 			hud.page = hud.orbital_origin
 			hud.orbital_origin = ""
 			hud.selected = Instruments.Lab.LAUNCH if hud.page=="lab" else 1
@@ -598,10 +561,11 @@ func select(index: int) -> void:
 	if hud.page=="planets":
 		if index==hud.destinations().size()+1:
 			hud.chart_from_pause = false
-			hud.chart.begin(destination)
+			hud.chart.begin(_chart_planet())
+			hud.chart.level = battery_level
 			hud.chart.local_action_enabled = true
 			hud.chart.landed = true
-			hud.chart.completion[destination] = _chart_completion()
+			hud.chart.completion[_chart_planet()] = _chart_completion()
 			hud.page = "chart"
 			hud.selected = 1+hud.chart.start
 			hud.queue_redraw()
@@ -613,8 +577,9 @@ func select(index: int) -> void:
 			restart(hud.destinations()[index-1])
 		return
 	if hud.page.is_empty() and index==hud.labels().size()-1:
-		var here: String = "Cenere" if hud.tutorial else destination
+		var here := _chart_planet()
 		hud.chart.begin(here)
+		hud.chart.level = battery_level
 		hud.chart.local_action_enabled = true
 		hud.chart.landed = true
 		hud.chart.completion[here] = _chart_completion()
@@ -646,27 +611,42 @@ func select(index: int) -> void:
 			_start_passage(false)
 
 func restart(planet := destination, orbital_landing := false) -> void:
-	if ocra_departed and planet!=destination:
-		return
-	if hud.tutorial and planet!="Ocra" and not hud.tutorial.battery_charged:
+	var here := _chart_planet()
+	if orbital_landing:
+		if hud.tutorial and not hud.tutorial.battery_charged:
+			return
+		if planet not in Design.PLAYABLE or (planet=="Cenere" and not ocra_departed):
+			return
+		if not hud.chart.direct_route(here,planet):
+			return
+		battery_level = hud.chart.level
+		expeditions[here] = s
+		hud.chart.completion[here] = _chart_completion()
+	elif (ocra_departed or hud.tutorial) and planet!=destination:
 		return
 	var hi := maxi(s.score,hud.hi_score)
 	var mute := audio.muted
 	var pad := hud.pad
 	active = false
 	var next = load("res://arcade/ocra.tscn").instantiate()
-	next.destination = planet
+	next.training_requested = planet=="Cenere" if orbital_landing else training_requested
+	next.destination = "Ocra" if next.training_requested else planet
 	next.map_preview = map_preview
-	if map_preview and planet==destination:
+	if map_preview and not orbital_landing and planet==destination:
 		next.map_patch = map_patch
 	next.depart_ocra = depart_ocra
-	var leaving_moon := hud.tutorial!=null and hud.tutorial.battery_charged
-	next.ocra_departed = ocra_departed or leaving_moon
-	next.training_requested = training_requested and not next.ocra_departed
-	next.expedition_requested = (leaving_moon and planet=="Ocra") or (expedition_requested and planet=="Ocra")
+	next.ocra_departed = ocra_departed or (orbital_landing and hud.tutorial!=null)
+	next.expedition_requested = planet=="Ocra" and not next.training_requested
 	next.story_route = story_route or training_requested
-	next.jetpack_discovery = next.story_route and planet=="Viridia" and (destination!=planet or not s.jetpack_available)
-	if leaving_moon or orbital_landing:
+	next.battery_level = battery_level
+	next.hud.chart.completion = hud.chart.completion.duplicate()
+	next.expeditions = expeditions
+	if orbital_landing:
+		next.ship_belt = ship_belt if hud.tutorial else s.belt
+		next.team_capacity = team_capacity if hud.tutorial else s.levels.team
+		next.bubble_capacity = bubble_capacity if hud.tutorial else s.levels.cargo
+		next.s = expeditions.get(planet)
+		expeditions.erase(planet)
 		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
 	next.hud.pad = pad
@@ -682,6 +662,17 @@ func restart(planet := destination, orbital_landing := false) -> void:
 		tree.current_scene = next
 	queue_free()
 
+func _adjust_volume(index: int, step: int) -> void:
+	var prefs = hud.preferences
+	if index==2:
+		prefs.music = clampf(snappedf(prefs.music+step*.1,.1),0.,1.)
+	else:
+		prefs.effects = clampf(snappedf(prefs.effects+step*.1,.1),0.,1.)
+	prefs.apply()
+	if prefs.save()!=OK:
+		push_warning("Impossibile salvare le preferenze audio")
+	hud.queue_redraw()
+
 func toggle_audio() -> void:
 	audio.muted = not audio.muted
 	hud.muted = audio.muted
@@ -695,7 +686,7 @@ func _queue_fire(modifier: bool) -> void:
 		queued.cube = hud.world_pointer()
 
 func _use_slot(slot: int) -> void:
-	if s.practice_enabled or s.expedition_enabled:
+	if s.practice_enabled or aboard or hud.paused or hud.in_transit:
 		return
 	queued.belt = slot
 	wait_fire_release = true
@@ -715,6 +706,8 @@ func _input(event: InputEvent) -> void:
 	if not active or input_disabled or not is_node_ready() or hud.in_transit:
 		return
 	var menu := hud.paused or s.ended
+	if hud.page=="belt" and Instruments.Lab.scroll_input(hud,event):
+		return
 	if not map_preview and menu and hud.page=="chart" and hud.chart.test_click(event,get_tree()):
 		hud.queue_redraw()
 		return
@@ -722,9 +715,10 @@ func _input(event: InputEvent) -> void:
 		if hud.chart.requested_travel>=0:
 			var target: int = hud.chart.requested_travel
 			hud.chart.requested_travel = -1
-			if target==hud.chart.start and hud.orbital_origin.is_empty():
-				_current_planet_action()
-			else:
+			if hud.board.inspecting and target==hud.chart.start:
+				select(hud.chart.BACK)
+				select(1)
+			elif not hud.orbital_origin.is_empty():
 				_arrive_from_chart(target)
 			return
 		var clicked: int = hud.chart.take_click()
@@ -738,11 +732,15 @@ func _input(event: InputEvent) -> void:
 		hud.pointer = event.position
 		if menu:
 			for i in hud.labels().size():
-				if hud.button(i).has_point(event.position):
-					hud.selected = i
-					hud.queue_redraw()
+				var hit: bool = hud.board.hit(i,event.position,s.levels.team) if hud.page in hud.board.HOME else hud.button(i).has_point(event.position)
+				if hit:
+					if hud.selected!=i:
+						hud.selected = i
+						hud.queue_redraw()
 					if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-						if hud.page=="order" and i>0 and event.position.x>=850:
+						if hud.page.is_empty() and not s.ended and i in [2,3]:
+							_adjust_volume(i,-1 if event.position.x<hud.button(i).get_center().x else 1)
+						elif hud.page=="order" and i>0 and event.position.x>=850:
 							reorder(i,1)
 						else:
 							select(i)
@@ -813,19 +811,21 @@ func _input(event: InputEvent) -> void:
 		elif not s.ended:
 			pause_run(not hud.paused)
 	elif menu:
-		if k == KEY_R and hud.page.is_empty():
+		if k == KEY_R and s.ended and hud.page.is_empty():
 			restart()
 		elif k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or b == JOY_BUTTON_A:
 			select(hud.selected)
 		else:
 			var dx := int(k in [KEY_RIGHT,KEY_D] or b==JOY_BUTTON_DPAD_RIGHT)-int(k in [KEY_LEFT,KEY_A] or b==JOY_BUTTON_DPAD_LEFT)
 			var dy := int(k in [KEY_DOWN,KEY_S] or b==JOY_BUTTON_DPAD_DOWN)-int(k in [KEY_UP,KEY_W] or b==JOY_BUTTON_DPAD_UP)
-			if hud.page=="chart" and (dx or dy):
+			if hud.page.is_empty() and not s.ended and hud.selected in [2,3] and dx:
+				_adjust_volume(hud.selected,dx)
+			elif hud.page=="chart" and (dx or dy):
 				hud.selected = posmod(hud.selected+(dx if dx else dy),hud.labels().size())
-			elif hud.page=="lab" and (dx or dy):
-				hud.selected = Instruments.Lab.navigate(hud.selected,dx,dy)
+			elif hud.page in hud.board.HOME and (dx or dy):
+				hud.selected = hud.board.navigate(hud,Vector2(dx,dy))
 			elif hud.page=="belt" and (dx or dy):
-				hud.selected = Instruments.Lab.belt_navigate(hud.selected,dx,dy)
+				hud.selected = Instruments.Lab.navigate(hud,dx,dy)
 			elif hud.page=="order" and dx:
 				reorder(hud.selected,dx)
 			elif dy:
@@ -934,9 +934,11 @@ func _change_mode(index := -1) -> void:
 	hud.started = true
 
 func _process(dt: float) -> void:
-	audio.set_chart_music(active and not input_disabled and hud.page=="chart")
+	var audible := active and not input_disabled
+	var cabin := aboard and (hud.page in hud.board.HOME or hud.page in ["belt","order"])
+	audio.update_ambient(audible and hud.page=="chart",audible and cabin,dt)
 	if flight and not input_disabled:
-		_advance_flight(flight.clock+dt)
+		_advance_flight(flight.clock+minf(dt,.06))
 		return
 	if active and hud.paused and hud.page=="chart":
 		hud.chart.advance_orbit(dt)
@@ -995,7 +997,7 @@ func consume() -> void:
 					hud.toast += "   ·   Nube all’atterraggio" if s.gas_ammo[e.value-Rush.GAS+1] else "   ·   Creala nel laboratorio"
 				hud.toast_time = 0. if hud.toast.is_empty() else 2.
 			"ingredient":
-				hud.toast = "%s   ×%d"%[Rush.INGREDIENTS[e.value],s.pending_ingredients[e.value]]
+				hud.toast = "%s   ×%d"%[Rush.INGREDIENTS[e.value],s.pending_ingredients.get(e.value,0)]
 				hud.toast_time = 1.65
 			"sample":
 				hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%("verde" if e.value==1 else "viola")
@@ -1010,8 +1012,8 @@ func consume() -> void:
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.
-			"jetpack_found":
-				hud.toast = "Jetpack recuperato! Tieni premuto %s per volare."%("A" if hud.pad else "Spazio")
+			"gadget_found":
+				hud.toast = "%s in bolla! Portalo alla nave."%Rush.Belt.pickup_name(e.value)
 				hud.toast_time = 3.5
 			"ladder_drop":
 				hud.toast = "Sto calando la scala…"
@@ -1113,6 +1115,7 @@ func render_run(dt: float) -> void:
 	arc_light.visible = s.charge>0.0
 	arc_light.position = Vector3(s.endpoint.x,s.endpoint.y,1.3)
 	arc_light.light_energy = s.charge*(5.2+sin(s.time*84))
+	lamp.omni_range = s.belt.lamp_range(s.belt.levels.lamp if s.belt.slots.has("lamp") else 0)
 	lamp.position = hero.position+Vector3(0,0.44,1.3)
 	set_position_xy(buddy,s.buddy)
 	buddy.visible = not s.world.solid(s.buddy)
@@ -1130,7 +1133,7 @@ func render_run(dt: float) -> void:
 			pet.scale = Vector3.ONE*(.37 if cargo else (.57 if joined else Rush.PET_SCALE))
 			var walking: bool = not joined and f.kind!="luccivola" and not (f.kind=="echofin" and s.world.wet(f.p))
 			var motion: Vector2 = Vector2.ZERO if cargo else (f.v if walking else (s.vel if joined else Vector2(2,0)))
-			pet.pose(s.time+f.phase,motion,s.facing if joined else f.dir,walking and f.v.y==0.,false,Vector2.ZERO,0,sin(s.time*7)*0.23,0)
+			pet.pose(s.time+f.phase,motion,s.buddy_travel_dir if joined else f.dir,walking and f.v.y==0.,false,Vector2.ZERO,0,sin(s.time*7)*0.23,0)
 	for e in s.enemies:
 		var blob := enemies[e.index]
 		blob.visible = not e.has("stage") and onscreen(e.p)
@@ -1156,7 +1159,7 @@ func render_run(dt: float) -> void:
 	buddy.celebration = hud.celebration_progress() if hud.showing_task_completion() else -1.
 	buddy.speaking = hud.robbie_speaking()
 	buddy.projecting = not buddy.speaking and not hud.robbie_message().is_empty()
-	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial else s.facing,false,false,s.aim,0,0,0)
+	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial else s.buddy_travel_dir,false,false,s.aim,0,0,0)
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)

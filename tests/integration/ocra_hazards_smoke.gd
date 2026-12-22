@@ -27,7 +27,7 @@ func step(count: int) -> void:
 		game.render_run(STEP)
 
 func run() -> void:
-	for planet in ["Ocra","Viridia","Nox"]:
+	for planet in ["Ocra","Nox","Abisso"]:
 		game = SCENE.instantiate()
 		game.input_disabled = true
 		game.destination = planet
@@ -40,7 +40,7 @@ func run() -> void:
 		var s = game.s
 		var h = s.hazards[0]
 		var model = game.encounters[0]
-		s.pos = {"Ocra":Vector2(15.5,-4.+s.HALF.y),"Viridia":Vector2(16.75,-15.+s.HALF.y),"Nox":Vector2(-13.3,-18.)}[planet]
+		s.pos = {"Ocra":Vector2(15.5,-4.+s.HALF.y),"Nox":Vector2(16.75,-15.+s.HALF.y),"Abisso":Vector2(-13.3,-18.)}[planet]
 		s.buddy = s.pos+Vector2(-1.65,.46)
 		game.center = s.pos+Vector2(.65,1.10)
 		check(not s.world.blocked(s.pos,s.HALF),planet+" accessible")
@@ -90,15 +90,15 @@ func run() -> void:
 				for i in 45:
 					s.tick(STEP,Vector2.RIGHT,Vector2.ZERO,false,false,false,false,false)
 				check(s.pos.x>lava.origin.x+1. and s.hearts==3.,"walk across after the lava drains")
-			"Viridia":
+			"Nox":
 				step(14)
 				check(s.stain>0. and s.stain_source=="spores" and model.body.scale.y<.5 and s.hearts==3.,"spores dirty suit")
 				check(game.hud.advice.topic=="spores","Robbie explains the puff")
-			"Nox":
+			"Abisso":
 				step(43)
 				check(s.swimming and model.body.scale.y>.9,"thorns extend under water")
 				check(game.hud.advice.topic=="spikes","Robbie keeps the warning visible through the strike")
-				await snap("pericolo-Nox-punte")
+				await snap("pericolo-Abisso-punte")
 				step(40)
 				check(model.body.scale.y<.3,"thorns retract")
 		await snap("pericolo-"+planet+"-dopo")

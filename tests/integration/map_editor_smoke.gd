@@ -21,6 +21,68 @@ func run() -> void:
 	var editor = launcher.map_editor
 	await process_frame
 	editor._restore({})
+	check(editor.world.gadget_positions.is_empty(),"Nessun gadget obbligatorio")
+	editor._select_section(6)
+	editor.tool = editor.GADGET_BASE+Rush.Belt.RECIPES.keys().find("recall")
+	var reward := Vector2i(8,1)
+	editor._paint_cell(reward)
+	var rewards := Design.build_patch(editor.base,editor.world)
+	editor._restore(JSON.parse_string(JSON.stringify(rewards)))
+	check(editor.world.gadget_positions.get("recall")==Vector2(8.5,1.5),"Gadget salvato e riaperto")
+	var run := Rush.new("Ocra",77,1,false,false,true,rewards)
+	run.pos = Vector2(8.5,1.5)
+	run.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(run.belt.found.is_empty() and run.cargo_used()==1 and run.carrying_gadget("recall"),"Gadget in bolla")
+	run._lose_cargo()
+	check(run.gadget_visible("recall"),"Gadget recuperabile")
+	run.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	run.pos = Rush.START
+	check(run.dock() and run.belt.stock.recall==1 and run.belt.charges==3 and run.cargo_used()==0,"Deposito in scorta")
+	run.pos = Vector2(8.5,1.5)
+	run.belt.charges = 1
+	run.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(run.belt.charges==1 and run.belt.stock.recall==1,"Nessun duplicato")
+	editor.tool = editor.NO_GADGET
+	editor._paint_cell(reward)
+	check(editor.world.gadget_positions.is_empty(),"Rimozione gadget")
+	editor.tool = editor.GADGET_BASE+editor._gadgets().find("jetpack")
+	editor._paint_cell(reward)
+	var jet := Rush.new("Ocra",77,1,false,true,true,Design.build_patch(editor.base,editor.world))
+	jet.pos = Vector2(8.5,1.5)
+	jet.gas_cargo.append({"color":1,"amount":50})
+	jet.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(jet.gadget_visible("jetpack") and jet.gadget_cargo.is_empty(),"Capacità condivisa con il gas")
+	jet.gas_cargo.clear()
+	jet.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(jet.carrying_gadget("jetpack") and not jet.jetpack_available,"Jetpack trasportato")
+	jet.pos = Rush.START
+	check(jet.dock() and not jet.jetpack_available and jet.belt.count()==0,"Jetpack a bordo, ancora da montare")
+	check(jet.belt.equip(jet,"jetpack",0) and jet.jetpack_available,"Jetpack nello slot")
+	jet.fuel = .4
+	check(jet.belt.store(jet,0) and not jet.jetpack_available and not jet.gadget_visible("jetpack"),"Jetpack riposto")
+	check(jet.belt.equip(jet,"jetpack",0) and jet.fuel==.4,"Carica conservata")
+	editor.tool = editor.NO_GADGET
+	editor._paint_cell(reward)
+	editor._select_section(5)
+	editor.tool = editor.CREATURE_BASE+Rush.NAMES.keys().find("mossback")
+	editor._paint_cell(reward)
+	editor._select_section(2)
+	editor.tool = editor.BLOB_THIEF
+	editor._paint_cell(Vector2i(12,1))
+	editor._paint_cell(Vector2i(13,1))
+	var authored := Design.build_patch(editor.base,editor.world)
+	var trial := Rush.new("Ocra",77,1,false,true,true,authored)
+	check(trial.friends.any(func(f): return f.kind=="mossback" and f.p==Vector2(8.5,1.5)),"Creatura nel punto scelto")
+	check(trial.enemies.filter(func(e): return e.kind=="thief").size()==1,"Un ladro")
+	trial.update_enemies(.1)
+	check(trial.enemies.any(func(e): return e.kind=="thief" and e.p==Vector2(13.5,1.5)),"Ladro distante presente")
+	editor.tool = editor.NO_ENEMY
+	editor._paint_cell(Vector2i(13,1))
+	editor.tool = editor.NO_CREATURE
+	editor._paint_cell(reward)
+	check(not editor.world.creature_positions.has("mossback") and not editor.world.site.nests.any(func(n): return n.kind=="thief"),"Rimozione creatura e ladro")
+	editor._select_section(0)
+	editor._restore({})
 	var canvas = editor.canvas
 	for row in Visuals.BRECCIA_BIOMES.size():
 		var biome: String = Visuals.BRECCIA_BIOMES[row]
@@ -303,7 +365,7 @@ func run() -> void:
 	check(director.game_root.get_child(0).map_preview,"Chart test does not write album")
 	launcher._return()
 	await process_frame
-	launcher.selection.selected = 4
+	launcher.selection.selected = Design.PLAYABLE.find("Nox")
 	launcher._start_planet()
 	check(launcher.session.get_child(0).destination=="Nox","Launcher starts the chosen planet")
 	launcher._return()

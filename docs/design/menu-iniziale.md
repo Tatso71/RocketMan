@@ -118,6 +118,16 @@ Quando selezioni una modalità ne leggi in poche righe le conseguenze prima di c
 
 Le altre impostazioni di accessibilità, visualizzazione e comandi saranno definite durante lo sviluppo dei menu. Le preferenze di configurazione possono essere salvate indipendentemente dallo stato narrativo della partita.
 
+## Menu di bordo
+
+- [x] Aprire il menu di bordo quando il pilota rientra nella Sfera dalla superficie di un pianeta.
+- [x] Mostrare insieme la tuta del pilota, la Sfera e la portata della batteria. La plancia usa i cuori e i contatori di gioco.
+- [x] Aprire la carta da terra, consultare gli ingredienti depositati, gestire creature e gadget, fabbricare bombe e confermare i potenziamenti disponibili nella missione.
+- [ ] Definire i potenziamenti di rigenerazione e le ricette di evoluzione delle creature. Il rientro gratuito completa soltanto il cuore parziale.
+- [ ] Permettere di ricaricare le batterie con i diamanti raccolti. Mostrare il costo e la carica ottenuta prima della conferma. Restano da definire i colori accettati e il tasso di conversione.
+
+Il decollo e il rientro sullo stesso pianeta restano gratuiti.
+
 ## Salvataggio della partita
 
 **Regola di campagna.** Si può salvare e uscire solo dalla carta stellare reale mentre la Sfera è in orbita. La carta aperta durante una missione a terra, la carta di prova del launcher e le anteprime dell'editor non consentono il salvataggio della storia. Durante il volo o una cutscene si attende il raggiungimento del prossimo stato stabile di orbita.

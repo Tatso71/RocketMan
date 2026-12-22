@@ -21,6 +21,17 @@ func _initialize() -> void:
 				visited[edge[0]] = true
 				visited[edge[1]] = true
 	check(visited.size()==Atlas.PLANETS.size(),"Every world is connected to Cenere")
+	for planet in Atlas.PLANETS:
+		var expected := "!!"
+		if planet in ["Cenere","Ocra","Ferrum"]:
+			expected = ""
+		elif planet in ["Viridia","Fulmen"]:
+			expected = "!"
+		elif planet=="Nox":
+			expected = "music"
+		check(Chart.missing_content(planet)==expected,"Incorrect status for "+planet)
+	var forest := Rush.new("Nox")
+	check(forest.world.SEEDS.Nox==1531 and forest.friends[1].kind=="sporello","Nox uses the mycelium forest")
 	var chart := Chart.new()
 	chart.begin("Cenere")
 	check(chart.allowed(0) and not chart.allowed(2),"The first jump reaches Ocra")

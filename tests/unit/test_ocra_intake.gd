@@ -6,7 +6,6 @@ const STEP := 1./60.
 func _scene() -> Rush:
 	var s := Rush.new()
 	s.enemies.clear()
-	s.thief.delay = INF # Test suction without a visiting thief.
 	s.loot.clear()
 	s.mode = Rush.SUCTION
 	s.pos = Vector2(4.5,-4.+Rush.HALF.y)
@@ -118,10 +117,9 @@ func test_sporello_protects_the_suit_while_the_filter_slows_contamination() -> v
 	assert_float(protected.stain).is_zero()
 	assert_int(protected.gas_cargo[0].amount).is_equal(baseline.gas_cargo[0].amount)
 
-func test_nox_seals_one_violet_vial_per_press_and_preserves_every_remaining_sample() -> void:
-	var s := Rush.new("Nox")
+func test_abisso_seals_one_violet_vial_per_press_and_preserves_every_remaining_sample() -> void:
+	var s := Rush.new("Abisso")
 	s.enemies.clear()
-	s.thief.delay = INF # Test suction without a visiting thief.
 	s.loot.clear()
 	s.mode = s.SUCTION
 	s.levels.cargo = 2

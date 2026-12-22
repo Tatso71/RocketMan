@@ -4,25 +4,25 @@
 
 All’inizio della spedizione l’astronauta esce dalla nave. I blob aspettano la prima azione. I blocchi metallici beige sotto la nave formano una piattaforma continua indistruttibile. Scava e costruisci scale ai lati della piattaforma. Solo Cenere ha una scala laterale per il tutorial.
 
-Nel tutorial su Cenere, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Dopo il decollo Cenere non è più visitabile nella spedizione.
+Nel tutorial su Cenere, Robbie guida la raccolta di 8 diamanti blu fisici e il rientro a bordo. La ricarica rende disponibile la partenza per Ocra senza scalare i diamanti dal saldo. Il tutorial è obbligatorio solo alla prima visita. Al ritorno su Cenere puoi ripartire liberamente.
 
-Su Cenere e nella spedizione di storia su Ocra jetpack e scatto sono disattivati. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede 100 diamanti blu.
+Su Cenere il jetpack è disattivato. Su Ocra si parte senza jetpack. Su Ocra si usano raggio di livello 1, granate normali e scale. Il raccogli gas è disattivato. La mappa contiene quattro gallerie asciutte, brecce da aprire con le granate e pozzi da risalire. La ricarica richiede 100 diamanti blu. Puoi viaggiare anche con obiettivi incompleti sulle tratte alla portata della batteria. Decollare e riatterrare sullo stesso pianeta non consuma batteria. I progressi restano sul pianeta durante la sessione.
 
 Le sacche facoltative di Ocra contengono vene di diamanti blu. Le nuove sacche ospitano Blob Rossi. La [mappa annotata](ocra-mappa-zone.png) identifica le zone da A a Q. Su Ocra la piattaforma della nave è continua e le scale si costruiscono ai lati. Su Cenere una scala laterale è già montata.
 
 Parte delle vene di Ocra è sepolta sotto terreno scavabile. Nelle zone J, K e O si trovano anche nove diamanti blu liberi.
 
-Ogni mappa di spedizione libera nasconde tre animali. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile in pausa. Se Luccivola fugge, segui la scia luminosa.
+Cenere non ospita compagni. Su Ocra nella storia Luccivola si unisce gratis al primo deposito della creatura. Viridia ospita quattro amici, Ferrum e Nox tre. La squadra ha tre posti. Il Biosonar segnala solo le specie già incontrate. Avvicinati con la visuale libera per registrare la scoperta nell’album permanente, consultabile a bordo in Ordine armi. Se Luccivola fugge, segui la scia luminosa.
 
-Su Ocra, Viridia e Nox i contatori registrano pezzi fisici. Premi Esc per vedere valore e rarità di ciascuna gemma. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i 50 diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
+Su Ocra, Ferrum, Viridia e Nox i contatori registrano pezzi fisici. Apri Ordine armi a bordo per vedere valore e rarità di ciascuna gemma. Fuori dalla nave Esc apre solo la pausa e le impostazioni audio. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. I conteggi per colore e i progressi verso i 50 diamanti blu restano invariati. Saldo, ricerche e potenziamenti valgono per la spedizione corrente.
 
 Una granata normale colpisce anche il pilota entro il raggio di scavo più mezzo metro, con visuale libera prima dello scoppio. Il danno varia da un quarto di cuore a un cuore in base alla distanza. Il pilota perde il 20% dei diamanti fisici in viaggio, almeno uno se presenti e fino a 8 pezzi. Rimbalzano lontano dalla granata e si recuperano dopo 0.8 secondi. Su Cenere il danno massimo è mezzo cuore e si perde al massimo un diamante.
 
 ### Ingredienti raccoglibili
 
-Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, separati dal saldo e dalle bolle. Alla morte si perdono quelli in viaggio. Le ricette che li consumano restano da definire.
+Nascono solo da azioni del giocatore. Nessun ingrediente è già presente sulla mappa. Si raccolgono come i diamanti e si depositano al portello, in una bolla per tipo, separati dal saldo. Alla morte si perdono quelli in viaggio. Nel design ogni pericolo autoctono è esclusivo di un pianeta e fornisce un ingrediente specifico per bombe speciali da combinare con il gas. Le ricette miste sono ancora da definire. Su Nox la raccolta richiederà una bomba speciale da definire. La prima dovrà essere ottenibile senza frammenti di fungo elettrico. Sovraccarico è la soluzione provvisoria. Le bombe a gas di base restano disponibili senza ingredienti autoctoni.
 
-<img src="../../assets/ui/items/overload_bomb.svg" width="24" alt=""> **Sovraccarico** (6, caricatore condiviso con le bombe normali). Lancia durante la scarica. All’atterraggio ogni fungo colpito entro il raggio e senza ostacoli produce <img src="../../assets/ui/items/cursed_fungus.svg" width="24" alt=""> **3 pezzetti di funghi elettrici maledetti**.
+<img src="../../assets/ui/items/overload_bomb.svg" width="24" alt=""> **Sovraccarico** (6, caricatore condiviso con le bombe normali). Solo su Nox, lancia durante la scarica. All’atterraggio ogni fungo colpito entro il raggio e senza ostacoli produce <img src="../../assets/ui/items/cursed_fungus.svg" width="24" alt=""> **3 pezzetti di funghi elettrici maledetti**.
 
 ### Diamanti dei blob
 
@@ -71,11 +71,11 @@ Il vortice indica un nucleo vuoto. Gli animali pacifici offrono abilità extra.
 
 <img src="../../assets/ui/items/blob_egg.svg" width="24" alt=""> **Blob Egg** · L’uovo si rompe a terra. Pepe corre su pareti e soffitti. Schiva il salto quando gli occhi rossi si illuminano. Il morso costa ¼ di cuore.
 
-<img src="../../assets/ui/items/blob_thief.svg" width="24" alt=""> **Blob Ladro** · Tre colpi ravvicinati liberano la bolla rubata. Recuperala con un posto libero per conservare la creatura o il gas.
+<img src="../../assets/ui/items/blob_thief.svg" width="24" alt=""> **Blob Ladro** · Presente solo dove piazzato nell’editor, al massimo uno per mappa. Tre colpi ravvicinati liberano la bolla rubata. Recuperala con un posto libero per riportare alla nave la creatura, il gadget o il gas.
 
 Premi E al portello per salire a bordo. Quando il portello si chiude, gli animali in bolla vengono depositati gratuitamente e si apre il laboratorio. Studiare una specie costa 5 diamanti blu e rivela la sua abilità. Cambiare squadra è gratuito. Premi Esc o scegli Torna alla spedizione per uscire. Solo i compagni selezionati ti seguono e attivano i loro bonus.
 
-Per entrare nel lago di Echofin su Ocra e Nox, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Viridia entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.
+Per entrare nel lago di Echofin su Viridia e Ferrum, scava la roccia compatta con il raggio di livello 2 oppure porta Luccivola alle radici sul lato opposto. Su Nox entrambe le cortine di spore si aprono con il filtro di livello 2 oppure con Sporello in squadra. Sporello protegge anche dalle nubi naturali. Acidi e attacchi dei blob restano pericolosi.
 
 Hai tre cuori divisi in quarti. Un piccolo di Corallo toglie ¼ di cuore, un adulto o uno sputo acido ½ cuore, una scarica elettrica un cuore. Catturare animali lascia invariata la salute.
 
@@ -95,38 +95,37 @@ Clicca le icone o premi 1 per il raggio, 2 per la bomba normale, 3 per l’aspir
 
 Le bombe normali fanno sobbalzare gli oggetti vicini al rimbalzo. Allo scoppio la spinta arriva fino a 1.5 m oltre il raggio di scavo. La roccia fa da riparo.
 
-Con l’aspiratore tieni premuto il clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla sulla tuta senza consumare bombe. La portata passa da 2.00 a 2.35, 2.70 e 3.05 metri.
+Con l’aspiratore tieni premuto il clic sinistro e segui la nube. Lo strumento riconosce il colore e riempie la bolla trasportata da Robbie senza consumare bombe. La portata passa da 2.00 a 2.35, 2.70 e 3.05 metri.
 
 Il cono si amplia da 40° a 44°, 48° e 52°. Da vicino raccogli più in fretta. Puoi aspirare in sicurezza finché resti fuori dalla nube. Solo il contatto del corpo con il gas naturale sporca la tuta durante la raccolta. Il filtro riduce la contaminazione e Sporello protegge dalle nubi naturali.
 
-Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate esplodono all’atterraggio e liberano una nube per quattro secondi. L’aspiratore raccoglie solo gas naturale. Su Viridia una nube viola addormenta il fungo a soffietto fino a tre secondi dopo la sua scomparsa. Le reazioni di creature, materiali e blob restano da scegliere.
+Puoi completare una bolla con gas dello stesso colore anche a carico pieno. Al 100% rilascia e premi di nuovo per riempire un’altra bolla se hai posto. Il gas in eccesso resta nella nube. Alla nave i depositi dello stesso colore si sommano tra i viaggi. Il laboratorio conserva il gas avanzato dopo ogni conversione. Le bombe preparate esplodono all’atterraggio e liberano una nube per quattro secondi. L’aspiratore raccoglie solo gas naturale. Su Nox una nube viola addormenta il fungo a soffietto fino a tre secondi dopo la sua scomparsa. Le reazioni di creature, materiali e blob restano da scegliere.
 
-Una bolla di gas o un animale nuovo occupa un posto. Il carico passa da 1 a 10 posti. Al portello confermi diamanti e bolle. Per vincere deposita tutti e tre gli animali e raggiungi 50 diamanti blu cumulativi. Se muori riparti dalla nave e perdi le bolle e i diamanti in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
+Ogni creatura appena raccolta, gadget, bolla di gas o tipo di ingrediente occupa un posto. La prima bolla è gratuita. A bordo seleziona le bolle in alto per sbloccare la seconda con 5 diamanti blu equivalenti e la terza con 10. Puoi trasportare fino a 3 carichi insieme. La squadra parte con un posto libero. Sblocca gli altri due dalla sezione Squadra per 5 e 10 diamanti blu equivalenti. I compagni volano liberi e non occupano bolle. Al portello confermi diamanti e bolle. Per vincere deposita tutti gli animali del sito e raggiungi 50 diamanti blu cumulativi. Se muori riparti dalla nave e perdi le bolle e i diamanti in viaggio. Gli animali persi tornano alla tana. Il mondo e le ricerche restano.
 
 - <img src="../../assets/ui/items/gas_bubble_green.svg" width="24" alt=""> 1 bolla di gas verde al 100% + 2 diamanti blu → <img src="../../assets/ui/items/gas_bomb_green.svg" width="24" alt=""> 1 bomba a gas verde
 - <img src="../../assets/ui/items/gas_bubble_violet.svg" width="24" alt=""> 1 bolla di gas viola al 100% + 2 diamanti blu → <img src="../../assets/ui/items/gas_bomb_violet.svg" width="24" alt=""> 1 bomba a gas viola
 
-### Cintura
+### Gadgets
 
-Nel laboratorio scegli Cintura. Ogni consumabile occupa il primo dei 3 posti liberi, separati dalle bolle. Puoi riporre un oggetto a bordo e riprenderlo gratis. In missione usa Z, X, C oppure clicca le icone sotto le armi. Sul controller tieni premuto RT e premi X, Y o B. Conservi gli oggetti inutilizzati se muori.
+Le tre posizioni sono separate dalle bolle. La prima è libera. Le altre costano 5 e 10 diamanti blu equivalenti. Seleziona una posizione per aprire il popup. Ogni livello può contenere zero o più gadget. Nell’editor si posizionano in Gadgets, al massimo uno per tipo per livello. Ogni gadget occupa una bolla fino al deposito alla nave. Solo i gadget consegnati appaiono nella lista di bordo. Monta il jetpack in uno slot libero per poter volare. Se perdi la bolla alla morte, il gadget torna nel livello. Monta, Smonta e Sposta sono gratuiti e conservano livello e cariche. La sostituzione ripone il gadget precedente a bordo. Su Ocra sono disponibili Teletrasporto nave, Magnete, Biosonar, Jetpack e Pila luce elmetto. Le altre voci sono visibili con lucchetto. La lista scorre con due dita, rotella, barra laterale o comandi direzionali. In missione usa Z, X, C oppure RT con X, Y o B.
 
-- <img src="../../assets/ui/items/belt_cloak.svg" width="24" alt=""> **Mimetismo** · 4 diamanti blu. I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.
-- <img src="../../assets/ui/items/belt_recall.svg" width="24" alt=""> **Richiamo** · 7 diamanti blu. Resta fermo a terra all’asciutto per 2,5 s. Torni alla nave con il carico.
-- <img src="../../assets/ui/items/belt_heal.svg" width="24" alt=""> **Ricarica totale** · 8 diamanti blu. Ripristina tutti e tre i cuori. Usala quando sei ferito.
+Il + verde apre la conferma del livello successivo. Il jetpack ha un terzo potenziamento da 15 diamanti blu equivalenti. I primi due potenziamenti costano 5 e 10 diamanti blu equivalenti e restano acquisiti tra pianeti durante la partita.
 
-Sparare o scattare interrompe il mimetismo. Puoi agganciare un solo Richiamo. Movimento e danni interrompono la preparazione senza consumarlo. Al rientro è il portello a confermare il carico.
+- <img src="../../assets/ui/items/jetpack.svg" width="24" alt=""> **Jetpack** · Riutilizzabile. Tieni premuto il salto in aria per volare. Rilascia per ricaricare. Livelli · Ricarica in 3.2 s → Ricarica in 2.6 s → Ricarica in 2.1 s → Ricarica in 1.7 s
+- <img src="../../assets/ui/items/belt_cloak.svg" width="24" alt=""> **Mimetismo** · Ricarica per 4 diamanti blu. I blob ti perdono di vista per 8 s. Restano pericolosi al contatto. Livelli · Invisibile ai Blob per 8 s → Invisibile ai Blob per 10 s → Invisibile ai Blob per 12 s
+- <img src="../../assets/ui/items/belt_recall.svg" width="24" alt=""> **Teletrasporto nave** · Ricarica per 7 diamanti blu. Fermo all’asciutto per 2,5 s. Rientri con tutto il carico. Livelli · Rientro in 2.5 s da fermo → Rientro in 2.0 s da fermo → Rientro in 1.5 s da fermo
+- <img src="../../assets/ui/items/belt_heal.svg" width="24" alt=""> **Ricarica totale** · Ricarica per 8 diamanti blu. Ripristina tutti e tre i cuori. Usala quando sei ferito. Livelli · Ripristina tutti i cuori → Cura e scudo per 1 s → Cura e scudo per 2 s
+- <img src="../../assets/ui/items/arcade_magnet.svg" width="24" alt=""> **Magnete** · Riutilizzabile. Passivo. Estende di 0,60 m il raggio di raccolta mentre è equipaggiato. Livelli · Raccolta a +0.60 m → Raccolta a +1.20 m → Raccolta a +1.80 m
+- <img src="../../assets/ui/items/biosonar.svg" width="24" alt=""> **Biosonar** · Riutilizzabile. Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album. Livelli · Distanze e bersagli → + nome della specie → Tutte le creature
+- <img src="../../assets/ui/items/helmet_cell.svg" width="24" alt=""> **Pila luce elmetto** · Riutilizzabile. Passiva. Aumenta il raggio della luce del casco senza consumare cariche. Livelli · Luce a 6.7 m → Luce a 8.2 m → Luce a 9.7 m
+
+Sparare o scattare interrompe il mimetismo. Il Teletrasporto nave ha tre cariche al primo deposito. Seleziona uno slot e scegli Monta. Riporlo o spostarlo conserva le cariche. Movimento e danni interrompono la preparazione senza consumare cariche. Al rientro il portello conferma il carico. A zero cariche seleziona Ricarica teletrasporto nel popup per acquistare una ricarica completa al prezzo indicato. Il pagamento in diamanti gialli è una proposta.
 
 ### Potenziamenti
 
-Prezzi di prova dei potenziamenti al laboratorio di bordo, in diamanti blu per livello.
+Sulla plancia scegli il + di uno strumento. Robbie può richiamare un diamante sciolto entro un metro, a visuale libera. Dal livello 2 la pausa tra i richiami passa da 2,5 a 1,75 e poi a 1 secondo. I livelli costano 5, 10 e 15 diamanti blu equivalenti. La conferma mostra il beneficio e il costo in diamanti blu equivalenti. Creature permette di studiare e scegliere i compagni. Laboratorio ingredienti mostra la scorta depositata. Fabbrica bombe usa le boccette verdi e fucsia. La boccetta gialla è solo illustrativa.
 
-- <img src="../../assets/ui/items/biosonar.svg" width="24" height="24" alt=""> **Biosonar** · 5 → 10 → 15
-- <img src="../../assets/ui/items/arcade_magnet.svg" width="24" height="24" alt=""> **Magnete** · 5 → 10 → 15
 - <img src="../../assets/ui/items/arc_ray.svg" width="24" height="24" alt=""> **Raggio** · 5 → 10 → 15
-- <img src="../../assets/ui/items/suit_filter.svg" width="24" height="24" alt=""> **Filtro tuta** · 5 → 10 → 15
-- <img src="../../assets/ui/items/ship_workshop.svg" width="24" height="24" alt=""> **Officina nave** · 5 → 10 → 15
-- <img src="../../assets/ui/items/jetpack.svg" width="24" height="24" alt=""> **Jetpack** · 5 → 10 → 15
-- <img src="../../assets/ui/items/ladder.svg" width="24" height="24" alt=""> **Scala** · 5 → 10 → 15
 - <img src="../../assets/ui/items/arcade_bomb.svg" width="24" height="24" alt=""> **Bombe** · 5 → 10 → 15
 - <img src="../../assets/ui/items/gas_intake.svg" width="24" height="24" alt=""> **Aspiratore** · 5 → 10 → 15
-- <img src="../../assets/ui/items/bubble_pack.svg" width="24" height="24" alt=""> **Carico** · 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13

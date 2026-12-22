@@ -8,6 +8,7 @@ func room(planet := "Ocra") -> Rush:
 	s.enemies.clear()
 	s.loot.clear()
 	s.pos = Vector2(16.5,Rush.HALF.y)
+	s.buddy = s.pos+Vector2(-1.65,.46)
 	s.facing = 1.
 	return s
 
@@ -21,24 +22,34 @@ func defeat(s: Rush, e: Dictionary) -> void:
 		if i<2:
 			advance(s,11)
 
-func test_visit_requires_cargo_a_nearby_wild_friend_or_a_special_level() -> void:
+func test_no_automatic_thief() -> void:
+	for planet in ["Ocra","Nox","Abisso"]:
+		var s := room(planet)
+		s.friends[0].p = s.pos+Vector2.RIGHT
+		s.gas_cargo.append({"color":1,"amount":47})
+		for i in 310:
+			s.tick(DT,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+		assert_bool(s.thief.active).is_false()
+
+func test_gadget_stolen_and_recovered_before_deposit() -> void:
 	var s := room()
-	s._thief_visit(5.)
-	assert_array(s.enemies).is_empty()
-	s.friends[0].p = s.pos+Vector2.RIGHT
-	s._thief_visit(1.)
-	assert_int(s.enemies.size()).is_equal(1)
-	s._thief_visit(100.)
-	assert_int(s.enemies.size()).is_equal(1)
-	var n := room("Nox")
-	n._thief_visit(5.)
-	assert_int(n.enemies.size()).is_equal(1)
-	var c := room()
-	c.gas_cargo.append({"color":1,"amount":47})
-	c._thief_visit(5.)
-	advance(c,240)
-	assert_array(c.gas_cargo).is_empty()
-	assert_int(c.thief.cargo.get("amount",0)).is_equal(47)
+	var at := s.pos+Vector2.LEFT
+	s.world.gadget_positions.lamp = at
+	s.gadget_cargo.append({"gadget":"lamp","p":at})
+	var e := s.spawn_blob("thief",at)
+	advance(s,1)
+	assert_int(s.cargo_used()).is_zero()
+	assert_bool(s.gadget_visible("lamp")).is_false()
+	s.pos = Rush.START
+	s.dock()
+	assert_bool(s.belt.found.has("lamp")).is_false()
+	defeat(s,e)
+	s.pos = s.thief.at
+	s.thief.recover(s)
+	assert_int(s.cargo_used()).is_equal(1)
+	s.pos = Rush.START
+	s.dock()
+	assert_int(s.belt.stock.lamp).is_equal(1)
 
 func test_each_pulse_counts_once_and_health_returns_after_a_pause() -> void:
 	var s := room()
@@ -154,13 +165,13 @@ func test_three_real_ray_pulses_free_the_stolen_vial() -> void:
 	assert_int(s.thief.cargo.amount).is_equal(65)
 
 func test_cloak_ship_and_equipped_companions_are_safe() -> void:
-	var s := room("Nox")
+	var s := room("Abisso")
 	s.belt.cloak = 2.
-	s._thief_visit(5.)
+	advance(s,5)
 	assert_array(s.enemies).is_empty()
 	s.belt.cloak = 0.
 	s.pos = Rush.START
-	s._thief_visit(5.)
+	advance(s,5)
 	assert_array(s.enemies).is_empty()
 	var f := s.friends[0]
 	s.joined[f.kind] = 0
@@ -177,6 +188,8 @@ func test_blink_warns_then_lands_behind_and_never_repeats_with_loot() -> void:
 	for facing in [-1.,1.]:
 		var s := room()
 		s.facing = facing
+		s.buddy_side = -facing
+		s.buddy = s.pos+Vector2(1.65*s.buddy_side,.46)
 		s.gas_cargo.append({"color":1,"amount":65})
 		s.gas_cargo.append({"color":2,"amount":40})
 		var e := s.spawn_blob("thief",s.pos+Vector2(5.*facing,0))

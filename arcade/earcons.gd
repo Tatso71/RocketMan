@@ -9,6 +9,8 @@ const PLANET_THEMES := {
 	"Fulmen": "res://arcade/music/fulmen.wav",
 }
 const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
+const CHART_DB := -12.0
+const CABIN_DB := -16.0
 const RATE := 22050
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
@@ -16,14 +18,14 @@ var slot := 0
 var planet := "Ocra"
 var music := AudioStreamPlayer.new()
 var chart_music := AudioStreamPlayer.new()
-var chart_open := false
+var ambient_active := false
 var suction := AudioStreamPlayer.new()
 var paused := false
 var muted := false:
 	set(value):
 		muted = value
 		if music.is_inside_tree():
-			music.stream_paused = paused or muted or chart_open
+			music.stream_paused = paused or muted or ambient_active
 		if chart_music.is_inside_tree():
 			chart_music.stream_paused = muted
 		if muted:
@@ -42,7 +44,7 @@ func _ready() -> void:
 		music.play()
 	music.stream_paused = muted
 	chart_music.stream = CHART_THEME
-	chart_music.volume_db = -12.
+	chart_music.volume_db = CHART_DB
 	chart_music.bus = &"Music"
 	add_child(chart_music)
 	for i in 12:
@@ -120,18 +122,23 @@ func intake(active: bool, fill: float) -> void:
 
 func pause_music(value: bool) -> void:
 	paused = value
-	music.stream_paused = paused or muted or chart_open
+	music.stream_paused = paused or muted or ambient_active
 
-func set_chart_music(value: bool) -> void:
-	if chart_open==value:
-		return
-	chart_open = value
-	music.stream_paused = paused or muted or chart_open
-	if value:
-		chart_music.play()
-		chart_music.stream_paused = muted
-	else:
-		chart_music.stop()
+func update_ambient(chart: bool, cabin: bool, dt: float) -> void:
+	var enabled := chart or cabin
+	var target := CHART_DB if chart else CABIN_DB
+	if enabled!=ambient_active:
+		ambient_active = enabled
+		music.stream_paused = paused or muted or enabled
+		if enabled:
+			chart_music.volume_db = target
+			chart_music.play()
+			chart_music.stream_paused = muted
+		else:
+			chart_music.stop()
+	elif enabled and chart_music.volume_db!=target:
+		# La carta e la plancia condividono la stessa traccia, senza riavviarla.
+		chart_music.volume_db = move_toward(chart_music.volume_db,target,8.*dt)
 
 func stop_all() -> void:
 	music.stop()

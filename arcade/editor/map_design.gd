@@ -3,10 +3,15 @@ extends RefCounted
 const DIRECTORY := "res://arcade/maps"
 const DRAFT_DIRECTORY := "user://map-drafts"
 const VERSION := 1
+const Album = preload("res://arcade/encounter_album.gd")
+const Belt = preload("res://arcade/belt.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
+const Fungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
-const WORLDS := ["Cenere","Ocra","Ferrum","Viridia","Nox"]
+# Abisso is the archived underwater layout, available only for editor trials.
+const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia"]
+static var WORLDS := PLAYABLE + ["Abisso"]
 
 static func id_for(world) -> String:
 	return "cenere" if world.practice_world else ("ocra" if world.expedition_world else world.planet.to_lower() if world.planet!="Ocra" else "ocra-sandbox")
@@ -75,16 +80,32 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.has("nests") and not world.practice_world:
 		world.site.nests.clear()
 		for row in patch.nests:
-			if row is Array and row.size()==6 and Blobs.HALF.has(row[0]) and row[0]!="thief":
+			if row is Array and row.size()==6 and Blobs.HALF.has(row[0]):
+				if row[0]=="thief" and world.site.nests.any(func(n): return n.kind=="thief"):
+					continue
 				var p := Vector2(float(row[1]),float(row[2]))
 				var hole := Vector2(float(row[3]),float(row[4]))
 				if within(world,Vector2i(p.floor())):
-					world.site.nests.append({"kind":row[0],"p":p,"hole":hole,"respawn":bool(row[5])})
+					world.site.nests.append({"kind":row[0],"p":p,"hole":hole,"respawn":row[0]!="thief" and bool(row[5])})
+	if patch.get("creatures") is Array and not world.practice_world:
+		world.creature_positions.clear()
+		for row in patch.creatures:
+			if row is Array and row.size()==3 and Album.PETS.has(row[0]):
+				var at := Vector2(float(row[1]),float(row[2]))
+				if within(world,Vector2i(at.floor())) and not world.solid(at):
+					world.creature_positions[row[0]] = at
+	if patch.get("gadgets") is Array and not world.practice_world:
+		world.gadget_positions.clear()
+		for row in patch.gadgets:
+			if row is Array and row.size()==3 and Belt.RECIPES.has(row[0]):
+				var cell := Vector2i(int(row[1]),int(row[2]))
+				if within(world,cell) and not world.cells.has(cell):
+					world.gadget_positions[row[0]] = Vector2(cell)+Vector2(.5,.5)
 	if patch.has("heart") and patch.heart is Array and patch.heart.size()==2:
 		var p := Vector2(float(patch.heart[0]),float(patch.heart[1]))
 		if within(world,Vector2i(p.floor())) and not world.solid(p):
 			world.site.heart = p
-	if patch.has("electric_caps") and not world.practice_world:
+	if patch.has("electric_caps") and world.planet==Fungi.HOME:
 		world.electric_caps.clear()
 		for row in patch.electric_caps:
 			if row is Array and row.size()==2:
@@ -143,9 +164,20 @@ static func build_patch(base, edited) -> Dictionary:
 		for nest in edited.site.nests:
 			nests.append([nest.kind,nest.p.x,nest.p.y,nest.hole.x,nest.hole.y,nest.get("respawn",true)])
 		patch["nests"] = nests
+	if edited.creature_positions!=base.creature_positions:
+		patch["creatures"] = []
+		for kind in edited.creature_positions:
+			var at: Vector2 = edited.creature_positions[kind]
+			patch.creatures.append([kind,at.x,at.y])
+	if edited.gadget_positions!=base.gadget_positions:
+		patch["gadgets"] = []
+		for kind in Belt.RECIPES:
+			if edited.gadget_positions.has(kind):
+				var tile := Vector2i(edited.gadget_positions[kind].floor())
+				patch.gadgets.append([kind,tile.x,tile.y])
 	if edited.site.heart!=base.site.heart:
 		patch["heart"] = [edited.site.heart.x,edited.site.heart.y]
-	if edited.electric_caps!=base.electric_caps:
+	if edited.planet==Fungi.HOME and edited.electric_caps!=base.electric_caps:
 		var caps: Array = []
 		for p: Vector2 in edited.electric_caps:
 			caps.append([p.x,p.y])

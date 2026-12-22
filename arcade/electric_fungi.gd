@@ -6,9 +6,10 @@ const VAULT_OFFSETS := [
 	Vector2(13.26,.68),Vector2(11.43,4.08),Vector2(9.96,2.26),Vector2(10.87,1.04),
 	Vector2(15.06,1.63),Vector2(12.61,2.93)]
 const VAULTS := {
+	"Viridia":[],
 	"Ocra":[],
-	"Viridia":[Rect2i(-37,-45,16,5),Rect2i(17,-38,9,4),Rect2i(38,-23,6,3)],
-	"Nox":[],
+	"Nox":[Rect2i(-37,-45,16,5),Rect2i(17,-38,9,4),Rect2i(38,-23,6,3)],
+	"Abisso":[],
 }
 # Usable height in each column, including the two entrance tunnels.
 const VAULT_PROFILE := {
@@ -17,14 +18,8 @@ const VAULT_PROFILE := {
 	6:[2,3,3,3,3,3,3,2],
 }
 const SMALL_LAYOUT := [Vector2(1.05,.86),Vector2(2.56,2.24),Vector2(4.84,1.31)]
-# Dry bridges above the flooded shafts, clear of the gas vents.
-const OCRA_CAPS := [
-	Vector2(33.07,-21.82),Vector2(35.58,-20.96),Vector2(38.45,-22.19),
-	Vector2(-8.57,-34.85),Vector2(-5.41,-33.95),Vector2(-2.51,-34.98)]
-const NOX_CAPS := [
-	Vector2(-19.52,-25.34),Vector2(-17.7,-24.68),Vector2(-15.45,-25.17),
-	Vector2(2.15,-30.23),Vector2(5.2,-29.68),Vector2(7.46,-30.34),
-	Vector2(39.1,-13.21),Vector2(40.57,-12.67),Vector2(42.8,-13.14)]
+# Native hazard. Its ingredient can only be harvested on this planet.
+const HOME := "Nox"
 const MEDIUM_LAYOUT := [Vector2(1.2,.86),Vector2(2.37,3.05),Vector2(4.35,1.45),
 	Vector2(6.39,3.17),Vector2(7.46,.79)]
 const YIELD_PER_CAP := 3
@@ -63,12 +58,9 @@ var circuit_at: Array[Circuit] = []
 
 static func positions(planet: String) -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	if planet=="Viridia":
-		points.assign(CAVE_CAPS)
-	elif planet=="Ocra":
-		points.assign(OCRA_CAPS)
-	elif planet=="Nox":
-		points.assign(NOX_CAPS)
+	if planet!=HOME:
+		return points
+	points.assign(CAVE_CAPS)
 	for room: Rect2i in VAULTS[planet]:
 		var layout: Array = VAULT_OFFSETS
 		if room.size.x==6:

@@ -35,9 +35,9 @@ const PRACTICE_BLOB := Vector2(1.95,-3.47)
 const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
 const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
-const SITES := {"Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Viridia":"Foresta di micelio","Nox":"Abissi d’ombra"}
-const FREE_SITES := ["Ferrum","Viridia","Nox"]
-const SEEDS := {"Ocra":71,"Ferrum":71,"Viridia":1531,"Nox":4803}
+const SITES := {"Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
+const FREE_SITES := ["Ferrum","Nox","Viridia"]
+const SEEDS := {"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
 
 static func biome(destination: String) -> String:
 	return "Ocra" if destination=="Ferrum" else destination
@@ -52,10 +52,14 @@ var wear := {}
 var quartz_supports := {}
 var hazard_positions: Dictionary = {}
 var electric_caps: Array[Vector2] = []
+var gadget_positions := {}
+var creature_positions := {}
 var fissure_positions: Array[Vector2] = []
 var resisted := {}
 var ladders := {}
 var site: Site
+## Elementi ambientali trasversali. Cascate pulisci-tuta, sacche di liquidi e bolle di gas.
+## Le colate di lava sono invece incontri locali gestiti da Hazard.
 var falls: Array[Rect2]
 var fall_offsets: Array[Vector3] = []
 var pools: Array[Rect2]
@@ -72,12 +76,13 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	expedition_world = expedition and planet=="Ocra"
 	if not practice_world and not expedition_world:
 		hazard_positions = Hazard.ENCOUNTERS[biome(planet)].duplicate(true)
-		electric_caps = ElectricFungi.positions(biome(planet))
+		electric_caps = ElectricFungi.positions(planet)
 	if practice_world:
 		_setup_practice()
 		return
 	if expedition and planet=="Ocra":
 		preload("res://arcade/ocra_expedition.gd").build(self)
+		creature_positions.luccivola = Vector2(-16.5,-2.75)
 		liquid = Liquid.new(cells,[],[])
 		return
 	var rng := RandomNumberGenerator.new()
@@ -121,7 +126,7 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	for x in range(floori(SHAFT)-PAD_BLOCKS_PER_SIDE,floori(SHAFT)+PAD_BLOCKS_PER_SIDE+1):
 		cells[Vector2i(x,-1)] = LANDING_PAD
 	# Reserve a green vein on the approach to the forest roost within the quota.
-	if planet=="Viridia" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
+	if planet=="Nox" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
 		cells[Vector2i(23,-12)] = GREEN
 	_place_veins(rng,seams)
 	var volumes := pools.duplicate()
@@ -133,6 +138,13 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	liquid = Liquid.new(cells,volumes,kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
+	creature_positions.luccivola = site.roost
+	if planet=="Viridia":
+		creature_positions.sporello = Vector2(-10.5,-10.+.328)
+	creature_positions["sporello" if planet=="Nox" else "mossback"] = site.den+Vector2(0,.328)
+	creature_positions.echofin = pools[1].get_center()
+	if planet=="Nox":
+		gadget_positions.jetpack = Vector2(-1.5,.5)
 
 func _setup_practice() -> void:
 	falls = []
@@ -243,9 +255,9 @@ func _enclose_lake() -> void:
 		var gate := Vector2i(shell.position.x if side==0 else lake.end.x,lake.end.y-2)
 		gates.append(gate)
 		var material := COMPACT if side==0 else ROOTS
-		if planet=="Viridia":
+		if planet=="Nox":
 			material = SPORES
-		elif planet=="Nox":
+		elif planet=="Abisso":
 			material = ROOTS if side==0 else COMPACT
 		cells[gate] = material
 		cells[gate+Vector2i.DOWN] = material

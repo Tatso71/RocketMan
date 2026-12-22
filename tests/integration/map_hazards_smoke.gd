@@ -37,17 +37,11 @@ func run() -> void:
 	editor._finish_stroke()
 	check(editor.world.hazard_positions.get(Hazard.QUARTZ,[]).size()==1,"Place a single quartz spike on Ocra")
 	var quartz: Vector2 = editor.world.hazard_positions[Hazard.QUARTZ][0]
-	var a := quartz+Vector2(0,.6)
-	var b := a+Vector2(1.,0.)
-	if editor.world.solid(b) or not editor.world.clear_path(a,b):
-		b = a+Vector2(0,.8)
+	check(editor.section_picker.get_item_text(2)=="Pericoli generici" and editor.section_picker.get_item_text(4)=="Pericoli autoctoni" and editor.section_picker.get_item_text(5)=="Creature amiche","Distinct editor groups")
 	editor.tool = editor.ELECTRIC_FUNGUS
-	editor._paint(Vector2i(a.floor()),true,a)
+	editor._paint(Vector2i(ledge.floor()),true,ledge)
 	editor._finish_stroke()
-	editor._paint(Vector2i(b.floor()),true,b)
-	editor._finish_stroke()
-	check(editor.world.electric_caps.size()==2,"Place two conducting caps")
-	check(editor.canvas.hazard_links.size()==1,"Editor previews actual electrical connection")
+	check(editor.world.electric_caps.is_empty(),"Ocra rejects electric fungi")
 	editor.tool = editor.LAVA
 	var lava := quartz+Vector2(0,1.5)
 	editor._paint(Vector2i(lava.floor()),true,lava)
@@ -55,27 +49,41 @@ func run() -> void:
 	check(editor.world.hazard_positions.get(Hazard.LAVA,[]).size()==1,"Place a lava vent")
 	var saved := Design.build_patch(editor.base,editor.world)
 	var game := Rush.new("Ocra",1,2,false,false,true,saved)
-	check(game.fungi.caps.size()==2 and game.fungi.links.size()==1,"Runtime uses authored electrical network")
+	check(game.fungi.caps.is_empty(),"Ocra has no electric fungi")
 	check(game.hazards.size()==2,"Runtime uses authored quartz and lava")
 	var spike = game.hazards.filter(func(h): return h.kind==Hazard.QUARTZ)[0]
 	check(game.world.quartz_supports.has(spike.support),"Quartz support receives gameplay resistance")
 	game.pos = spike.origin+Vector2(0,.6)
 	spike.step(game,0.)
 	check(spike.phase==Hazard.Phase.WARNING,"One authored quartz can activate without a fixed row")
+	for planet in ["Ocra","Ferrum","Abisso","Viridia"]:
+		var other := Rush.new(planet,1,2,false,false,false,{"electric_caps":[[1.,2.],[2.,2.]]})
+		check(other.fungi.caps.is_empty(),planet+" rejects imported caps")
+	editor._switch_planet(Design.WORLDS.find("Nox"))
+	editor._restore({"electric_caps":[]})
+	var a := Vector2(6.5,-2.5)
+	var b := a+Vector2.RIGHT
+	editor.tool = editor.ELECTRIC_FUNGUS
+	for at: Vector2 in [a,b]:
+		editor._paint(Vector2i(at.floor()),true,at)
+		editor._finish_stroke()
+	check(editor.world.electric_caps.size()==2 and editor.canvas.hazard_links.size()==1,"Nox previews connection")
+	var network := Rush.new("Nox",1,2,false,false,false,Design.build_patch(editor.base,editor.world))
+	check(network.fungi.caps.size()==2 and network.fungi.links.size()==1,"Runtime uses authored network")
 	editor.tool = editor.NO_HAZARD
 	editor._paint(Vector2i(a.floor()),true,a)
 	editor._finish_stroke()
 	check(editor.world.electric_caps.size()==1 and editor.canvas.hazard_links.is_empty(),"Removing one cap breaks its circuit")
 	editor._undo()
 	check(editor.world.electric_caps.size()==2,"Undo restores the deleted cap")
-	editor._switch_planet(2)
-	check(not editor.world.electric_caps.is_empty() and not editor.world.hazard_positions.is_empty(),"Generated Ferrum hazards remain editable")
+	editor._switch_planet(Design.WORLDS.find("Ferrum"))
+	check(editor.world.electric_caps.is_empty() and not editor.world.hazard_positions.is_empty(),"Generated Ferrum hazards remain editable")
 	# Remove every original hazard through the same authoring state and verify
 	# that an explicitly empty list survives construction of the runtime.
 	editor.world.electric_caps.clear()
 	editor.world.hazard_positions.clear()
 	var empty_patch := Design.build_patch(editor.base,editor.world)
-	check(empty_patch.has("electric_caps") and empty_patch.has("hazards"),"Empty authored lists override original hazards")
+	check(not empty_patch.has("electric_caps") and empty_patch.has("hazards"),"Empty authored lists override original hazards")
 	var ferrum := Rush.new("Ferrum",1,2,false,false,false,empty_patch)
 	check(ferrum.hazards.is_empty() and ferrum.fungi.caps.is_empty(),"Deleted native hazards do not respawn from fixed data")
 	for id in Visuals.model_ids():

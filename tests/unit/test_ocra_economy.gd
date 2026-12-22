@@ -5,8 +5,8 @@ const Grid = Rush.Burrow
 const STEP := 1./60.
 
 func test_each_species_uses_the_same_planet_rarity_draw() -> void:
-	var s := Rush.new("Viridia",71)
-	var weights: Array = Rush.Gems.PLANET_WEIGHTS.Viridia
+	var s := Rush.new("Nox",71)
+	var weights: Array = Rush.Gems.PLANET_WEIGHTS.Nox
 	var colours := Rush.Gems.TIERS.keys()
 	var first := []
 	for kind in Rush.Blobs.NAMES:
@@ -66,7 +66,7 @@ func test_mining_budget_includes_the_starter_veins_on_each_planet() -> void:
 		assert_dict(Grid.new(Grid.SEEDS[planet],planet).cells).is_equal(terrain)
 
 func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
-	var s := Rush.new("Viridia",37)
+	var s := Rush.new("Nox",37)
 	s.loot.clear()
 	var prizes := {"electric":"red","red":"green","violet":"gold","green":"violet"}
 	for kind in prizes:
@@ -81,7 +81,7 @@ func test_blob_currency_round_trip_keeps_counts_separate_from_value() -> void:
 	assert_int(s.banked_progress()).is_zero()
 	assert_bool(s.dock()).is_true()
 	assert_int(s.banked_progress()).is_equal(14)
-	assert_bool(s.upgrade("jetpack")).is_true()
+	assert_bool(s.belt.upgrade(s,"jetpack")).is_true()
 	assert_int(s.diamond_balance).is_equal(9)
 	assert_int(s.gem_counts.green).is_equal(1)
 	for kind in Rush.Gems.TIERS:

@@ -167,6 +167,8 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,14,Color("d4fffc"),3.7,9,false)
 		"chips":
 			var tint := Color("b4533b" if e.value==1 else "cf723f")
+			if s.world.planet=="Nox":
+				tint = Color("9262d1" if e.value==1 else "6246ac")
 			spray(e.p,4,MINT if e.value==Rush.Burrow.BLUE_CUBE else tint,6.6,10,true)
 		"pop","rare":
 			var pop: bool = e.kind=="pop"
@@ -174,7 +176,7 @@ func effect(e: Dictionary) -> void:
 			flashes.append({"p":e.p,"r":1.12 if pop else .58,"u":0.,"color":c,"speed":3.6})
 			spray(e.p,15 if pop else 7,c,5.6 if pop else 2.8,9,false)
 		"stir":
-			var chips: Color = {"Ocra":Color("724337"),"Viridia":Color("294b5d"),"Nox":Color("403667")}[Rush.Burrow.biome(s.world.planet)]
+			var chips: Color = {"Viridia":Color("337961"),"Ocra":Color("724337"),"Nox":Color("7953be"),"Abisso":Color("403667")}[Rush.Burrow.biome(s.world.planet)]
 			spray(e.p+Vector2(0,-.13),4,chips,1.15,4,true)
 		"split":
 			spray(e.p,11,Color("ffb454"),4.,6.,false)
@@ -466,7 +468,11 @@ func _blob_details() -> void:
 	if not s.thief.cargo.is_empty():
 		var prize := screen(s.thief.at)
 		var cargo := s.thief.cargo
-		if cargo.has("color"):
+		if cargo.has("gadget"):
+			_rescue_bubble(prize,0.,cargo.gadget)
+		elif cargo.has("ingredient"):
+			_rescue_bubble(prize,0.,cargo.ingredient)
+		elif cargo.has("color"):
 			_sample(prize,cargo.color,14.,cargo.amount)
 		else:
 			stroke_arc(prize,16.,0.,TAU,24,MINT,1.6)
@@ -652,15 +658,19 @@ func _capsules() -> void:
 	segment(bar-Vector2(36,0),bar+Vector2(36,0),Color("0b1934"),11.)
 	segment(bar-Vector2(34,0),bar+Vector2(-34+68*s.winding,0),tint,6.)
 
-func _draw_jetpack_pickup() -> void:
-	if not s.jetpack_pickup.is_finite():
-		return
-	var p := screen(s.jetpack_pickup)+Vector2(0,4.*sin(s.time*3.))
-	if not Rect2(-48,-48,1376,816).has_point(p):
-		return
-	halo(p,38.+3.*sin(s.time*4.),Color("55e4ff88"))
-	draw_texture_rect(preload("res://assets/ui/items/jetpack.svg"),Rect2(p-Vector2(23,23),Vector2(46,46)),false)
-	sparkle(p+Vector2(18,-16),4.,Color("bfffff"))
+func _rescue_bubble(center: Vector2, phase: float, item := "") -> void:
+	var radius := 17.+.7*sin(s.time*4.+phase)
+	draw_set_transform(center,0.,Vector2.ONE*bubble_scale)
+	halo(Vector2.ZERO,27,Color("65e9ff3a"))
+	disc(Vector2.ZERO,radius,Color("48cdf532"))
+	stroke_arc(Vector2.ZERO,radius,0.,TAU,32,Color("9ef8fff2"),1.4)
+	stroke_arc(Vector2.ZERO,radius-2.,.43,1.93,16,Color("cba2ffaa"),2.)
+	stroke_arc(Vector2.ZERO,radius-3.,3.7,4.35,12,Color.WHITE,2.4)
+	disc(Vector2(2,-13),1.6,Color.WHITE)
+	if item:
+		var icon := item if Rush.INGREDIENTS.has(item) else Rush.Belt.pickup_icon(item)
+		draw_texture_rect(Icons.texture(icon),Rect2(-11,-11,22,22),false)
+	draw_set_transform(Vector2.ZERO,0.)
 
 func _draw_heart_bonus() -> void:
 	var bonus := s.heart_bonus
@@ -696,15 +706,7 @@ func _draw() -> void:
 		segment(screen(trail[i-1]),screen(trail[i]),Color(MINT,.06*i),1.85*i)
 	for f: Dictionary in s.friends:
 		if bubble_scale>.05 and s.transporting(f.kind) and not s.world.solid(f.p):
-			var radius := 17.+.7*sin(s.time*4.+f.phase)
-			draw_set_transform(screen(f.p),0.,Vector2.ONE*bubble_scale)
-			halo(Vector2.ZERO,27,Color("65e9ff3a"))
-			disc(Vector2.ZERO,radius,Color("48cdf532"))
-			stroke_arc(Vector2.ZERO,radius,0.,TAU,32,Color("9ef8fff2"),1.4)
-			stroke_arc(Vector2.ZERO,radius-2.,.43,1.93,16,Color("cba2ffaa"),2.)
-			stroke_arc(Vector2.ZERO,radius-3.,3.7,4.35,12,Color.WHITE,2.4)
-			disc(Vector2(2,-13),1.6,Color.WHITE)
-			draw_set_transform(Vector2.ZERO,0.)
+			_rescue_bubble(screen(f.p),f.phase)
 		if s.joined.has(f.kind) or not f.seen:
 			continue
 		var p := screen(f.p)
@@ -758,7 +760,23 @@ func _draw() -> void:
 		else:
 			jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)
 	_draw_heart_bonus()
-	_draw_jetpack_pickup()
+	if bubble_scale>.05:
+		var slot := 0
+		for ingredient in s.pending_ingredients:
+			var at := s.thief.ingredient_position(s,ingredient)
+			if not s.world.solid(at):
+				_rescue_bubble(screen(at),float(slot),ingredient)
+			slot += 1
+		for bubble in s.gadget_cargo:
+			if not s.world.solid(bubble.p):
+				_rescue_bubble(screen(bubble.p),0.,bubble.gadget)
+	for gadget in s.world.gadget_positions:
+		if not s.gadget_visible(gadget):
+			continue
+		var point := screen(s.world.gadget_positions[gadget])+Vector2(0,4.*sin(s.time*3.))
+		if Rect2(-48,-48,1376,816).has_point(point):
+			halo(point,37.,Color("55e4ff88"))
+			draw_texture_rect(Icons.texture(Rush.Belt.pickup_icon(gadget)),Rect2(point-Vector2(22,22),Vector2(44,44)),false)
 	for b: Vector2 in s.placed:
 		var p := screen(b)
 		var pulse := .5+.5*sin(s.time*8.0+b.x)

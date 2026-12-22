@@ -22,6 +22,8 @@ var _colors := PackedColorArray()
 var _rock_data := PackedVector2Array()
 var _planet := "Ocra"
 var _training := false
+var _ochre := false
+var _ferrum := false
 var _spores := ShaderMaterial.new()
 var _glows: Array[Vector3] = []
 var _billboard := QuadMesh.new()
@@ -49,18 +51,33 @@ func sync_lightning(network: ElectricFungi) -> void:
 		_material.set_shader_parameter("live_caps",_emitters)
 
 func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
-	planet = "Ocra" if planet=="Ferrum" else planet
+	_ochre = planet=="Ocra" and not training
+	_ferrum = planet=="Ferrum"
 	_planet = planet
 	_training = training
-	if planet!="Ocra":
+	if planet not in ["Ocra","Ferrum"]:
 		_spores.shader = preload("res://arcade/rock/spores.gdshader")
-		_spores.set_shader_parameter("nox",planet=="Nox")
+		_spores.set_shader_parameter("nox",planet=="Abisso")
 	_cells = cells
 	_material.shader = preload("res://arcade/rock/sandstone.gdshader")
 	_material.set_shader_parameter("map_origin", Vector2(MASK_ORIGIN))
+	if _ferrum:
+		_material.set_shader_parameter("ferrum",true)
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/ferrum_wall.png"))
+	elif _ochre:
+		_material.set_shader_parameter("ochre",true)
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/ocra_wall.png"))
+	elif planet=="Nox":
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/nox_wall.png"))
+	elif planet=="Viridia":
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/viridia_roots.png"))
 	_material.set_shader_parameter("training",training)
-	_material.set_shader_parameter("night",planet!="Ocra")
-	_material.set_shader_parameter("nox",planet=="Nox")
+	_material.set_shader_parameter("night",planet in ["Nox","Abisso"])
+	_material.set_shader_parameter("nox",planet=="Abisso")
 	_mask.fill(Color(0.,0.,0.,0.))
 	for pos: Vector2i in _cells:
 		_stamp(pos)
@@ -100,28 +117,10 @@ func _stamp(pos: Vector2i) -> void:
 
 
 func _garden(pos: Vector2i) -> bool:
-	if _training:
+	# Ocra, Ferrum and Nox use interactive plants managed by grass.gd.
+	if _training or _planet not in ["Viridia","Abisso"]:
 		return false
-	for vault: Rect2i in ElectricFungi.VAULTS[_planet]:
-		if vault.has_point(pos+Vector2i.DOWN):
-			return false
-	if _cells.get(pos)==Map.BLUE_CUBE:
-		return false
-	if _planet!="Ocra":
-		if _cells.get(pos)==Map.LANDING_PAD:
-			return false
-		if posmod(pos.x+pos.y,3 if _planet=="Viridia" else 4)!=0:
-			return false
-		if _planet=="Viridia":
-			# Keep ornamental caps out of the electric circuit.
-			var base := Vector2(pos)+Vector2(.5,1.6)
-			for cap: Vector2 in ElectricFungi.CAVE_CAPS:
-				if base.distance_to(cap)<1.4:
-					return false
-			if base.distance_to(Geometry2D.get_closest_point_to_segment(base,ElectricFungi.CAVE_CAPS.front(),ElectricFungi.CAVE_CAPS.back()))<1.:
-				return false
-		return true
-	return pos.y < -1 and hash(pos) % 7 == 0
+	return _cells.get(pos) not in [Map.BLUE_CUBE,Map.LANDING_PAD] and posmod(pos.x+pos.y,4)==0
 
 
 func _rebuild(origin: Vector2i) -> void:
@@ -133,7 +132,7 @@ func _rebuild(origin: Vector2i) -> void:
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
 	_chunks[origin].mesh = _bake()
-	if _planet!="Ocra":
+	if _planet not in ["Ocra","Ferrum"]:
 		# Glow belongs to its chunk so digging the floor removes it with the cap.
 		var chunk := _chunks[origin]
 		for old in chunk.get_children():
@@ -295,14 +294,18 @@ func _depth(p: Vector2) -> float:
 	return smoothstep(5.5,23.,-p.y+sin(p.x*.56)*2.25)
 
 func _bedrock(ochre: float, basalt: float, depth: float) -> Color:
+	if _ferrum:
+		return Color("8c3928").lerp(Color("ca623b"),ochre).lerp(Color("593f49"),depth*.65)
 	var surface := Color("a13d34").lerp(Color("e8773d"),ochre)
 	return surface.lerp(Color("57396b").lerp(Color("525499"),basalt),depth)
 
 func _night_rock(tone: float) -> Color:
-	return Color("17204a").lerp(Color("473977" if _planet=="Nox" else "285787"),tone)
+	if _planet=="Nox":
+		return Color("322061").lerp(Color("8054c4"),tone)
+	return Color("17204a").lerp(Color("473977" if _planet=="Abisso" else "285787"),tone)
 
 func outcrop(g: Facets, mouth: Vector2) -> void:
-	var stone := _bedrock(.45,0.,0.) if _planet=="Ocra" else _night_rock(.77)
+	var stone := _bedrock(.45,0.,0.) if _planet in ["Ocra","Ferrum"] else _night_rock(.77)
 	var side := 1. if sin(mouth.x*7.)>0. else -1.
 	g.origin = Vector3(mouth.x,0,-3.96)
 	g.orb(Vector3(.04*side,.31,0),Vector3(.81,mouth.y+.25,.54),stone,7)
@@ -311,12 +314,12 @@ func outcrop(g: Facets, mouth: Vector2) -> void:
 
 # Freshly chipped faces expose the same stone as the surrounding blocks.
 func fissure_material(at: Vector2) -> ShaderMaterial:
-	var edge := _bedrock(.56,.35,_depth(at)) if _planet=="Ocra" else _night_rock(.83)
+	var edge := _bedrock(.56,.35,_depth(at)) if _planet in ["Ocra","Ferrum"] else _night_rock(.83)
 	var stone := ShaderMaterial.new()
 	stone.shader = preload("res://arcade/rock/fissure.gdshader")
 	stone.set_shader_parameter("bedrock",Vector3(edge.r,edge.g,edge.b))
-	stone.set_shader_parameter("moss",_planet=="Viridia")
-	stone.set_shader_parameter("basalt",_planet=="Nox")
+	stone.set_shader_parameter("moss",_planet=="Nox")
+	stone.set_shader_parameter("basalt",_planet=="Abisso")
 	return stone
 
 func _block(pos: Vector2i, kind: int) -> void:
@@ -338,19 +341,32 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = body.lerp(Color("353167"), _rng.randf_range(0,0.52))
 	elif pos.y == -1:
 		body = body.lerp(Color("f36c30"),0.25)
-	if _planet!="Ocra":
-		var nox := _planet=="Nox"
+	if _planet not in ["Ocra","Ferrum"]:
+		var nox := _planet=="Abisso"
 		body = _night_rock(_rng.randf())
 		if wall:
 			body = Color("080f2b").lerp(Color("181649" if nox else "0e3150"),_rng.randf())
 		elif kind==Map.STONE:
-			body = Color("262151" if nox else "162c51")
+			body = Color("262151" if nox else "382c71")
+	if _planet=="Viridia":
+		body = Color("287657").lerp(Color("125263"),depth)
+		if wall:
+			body = Color("133842").lerp(Color("215453"),_rng.randf())
+		elif kind==Map.STONE:
+			body = Color("3b7271")
+	if _ferrum and kind==Map.STONE:
+		body = Color("684347").lerp(Color("423945"),depth)
+	if _ochre and not wall:
+		body = Color("ee8637").lerp(Color("ac4730"),depth)
+		if kind==Map.STONE:
+			body = Color("bb5028").lerp(Color("793626"),depth)
+		body *= .89 + .11*sin(center.y*2.7 + .7*sin(center.x*.95))
 	if kind==Map.CORE:
-		body = Color("111329")
+		body = Color("642c24") if _ochre else Color("111329")
 	elif kind==Map.COMPACT:
-		body = Color("8297ae" if _planet=="Ocra" else "5c779b")
+		body = Color("8297ae" if _planet in ["Ocra","Ferrum"] else "5c779b")
 	elif kind==Map.BRECCIA:
-		body = Color("75302b" if _planet=="Ocra" else "512439")
+		body = Color("75302b" if _planet in ["Ocra","Ferrum"] else "512439")
 	if _training:
 		if wall:
 			body = Color("454e60").lerp(Color("616875"),_rng.randf())
@@ -392,9 +408,11 @@ func _block(pos: Vector2i, kind: int) -> void:
 		var j := (i+1)%8
 		var tint := body
 		if i == 4 and top and not special:
-			tint = Color("eb853f").lerp(Color("8481df"),depth)
-			if _planet!="Ocra":
-				tint = Color("8062c7" if _planet=="Nox" else "339dbe")
+			tint = Color("ffbf54") if _ochre else Color("eb853f").lerp(Color("8481df"),depth)
+			if _planet not in ["Ocra","Ferrum"]:
+				tint = Color("f79aff" if _planet=="Nox" else ("8062c7" if _planet=="Abisso" else "339dbe"))
+			if _ferrum:
+				tint = Color("ffaf61")
 			if _training:
 				tint = Color("d9d8ca")
 		_quad(rim[i],rim[j],face[j],face[i],tint)
@@ -415,8 +433,12 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
 	if _training:
 		highlight = Color("dddcd2")
-	if _planet!="Ocra":
-		highlight = Color("bcacff" if _planet=="Nox" else "92f4ff")
+	if _planet not in ["Ocra","Ferrum"]:
+		highlight = Color("bcacff" if _planet=="Abisso" else "92f4ff")
+	if _planet=="Nox":
+		highlight = Color("ffc5fb")
+	if _ferrum:
+		highlight = Color("ffcc83")
 	var lip := face[4].lerp(face[5],_rng.randf_range(.27,.94))
 	_tri(face[4],lip,lip.lerp(peak,.052)+Vector3.BACK*.004,highlight if top else body.lightened(.18))
 	var edge := _rng.randi_range(0,3)*2
@@ -445,10 +467,12 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 	var tangent := Vector3(axis.y,-axis.x,0.)
 	var p := Vector3(pos.x+.5,pos.y+.5,-2.77) + axis*.45
 	var color := Color("573053").lerp(Color("273362"),depth)
+	if _ferrum:
+		color = Color("542c23")
 	if _training:
 		color = Color("555d6c")
-	if _planet!="Ocra":
-		color = Color("201747" if _planet=="Nox" else "102148")
+	if _planet not in ["Ocra","Ferrum"]:
+		color = Color("201747" if _planet=="Abisso" else "102148")
 	for j in 2:
 		var h := _rng.randf_range(.14,.55)
 		var w := _rng.randf_range(.31,.67)
@@ -473,7 +497,16 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
-	if _planet!="Ocra":
+	if _planet=="Viridia":
+		for i in range(-2,3):
+			var root := base + Vector3(0,-.06,-.18)
+			var tip := root + Vector3(i*.22,.68-absi(i)*.16,.06)
+			var rib := root.lerp(tip,.54)+Vector3(0,.06,.10)
+			var edge := Vector3(.10,-i*.04,-.09)
+			_quad(root,rib-edge,tip,rib,Color("35bb85"))
+			_quad(root,rib,tip,rib+edge,Color("177958"))
+		return
+	if _planet not in ["Ocra","Ferrum"]:
 		_glow_caps(base)
 		return
 	for j in 3:
@@ -495,7 +528,7 @@ func _mushrooms(base: Vector3) -> void:
 
 
 func _glow_caps(base: Vector3) -> void:
-	var nox := _planet=="Nox"
+	var nox := _planet=="Abisso"
 	var tint := Color("bd65ff" if nox else "28ffde")
 	var tall := base.y>-.1
 	var size := _rng.randf_range(.62,1.14) if tall else _rng.randf_range(.68,1.04)

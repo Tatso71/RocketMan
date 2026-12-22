@@ -155,7 +155,7 @@ func test_digging_the_floor_stops_a_ground_fissure_until_repaired() -> void:
 	assert_int(s.enemies.size()).is_equal(1)
 
 func test_all_planets_have_dry_open_fissures_away_from_the_ship() -> void:
-	for planet in ["Ocra","Viridia","Nox"]:
+	for planet in ["Ocra","Nox","Abisso"]:
 		var s := Rush.new(planet)
 		var colours := {}
 		assert_int(s.blobs.fissures.size()).is_equal(s.enemies.size())
@@ -194,7 +194,7 @@ func test_surface_blobs_use_the_same_birth_cycle_as_the_caves() -> void:
 		assert_float(e.p.y).is_less(1.)
 
 func test_diamond_trails_do_not_hide_fissure_warnings() -> void:
-	for planet in ["Ocra","Viridia","Nox"]:
+	for planet in ["Ocra","Nox","Abisso"]:
 		var s := Rush.new(planet)
 		for f in s.blobs.fissures:
 			for gem in s.loot:
@@ -225,7 +225,7 @@ func test_planet_weights_and_rest_intervals() -> void:
 				assert_float(counts.get(kind,0)/100.).is_equal_approx(float(profile.weights[kind]),2.)
 
 func test_one_surface_hole_can_change_species_without_overwriting_its_neighbour() -> void:
-	var s := Rush.new("Nox",12,72)
+	var s := Rush.new("Abisso",12,72)
 	s.pos = Vector2(6.5,Rush.HALF.y)
 	var adult: Dictionary = s.enemies.filter(func(e): return e.p==Vector2(11,.53)).front()
 	var f: Rush.Blobs.Fissure = adult.fissure
@@ -251,4 +251,4 @@ func test_one_surface_hole_can_change_species_without_overwriting_its_neighbour(
 		assert_int(next.splits).is_equal(2 if expected=="coral" else 0)
 		assert_bool(s.world.blocked(next.p,Rush.Blobs.HALF[expected])).is_false()
 		seen[expected] = true
-	assert_int(seen.size()).is_equal(Rush.Blobs.PROFILES.Nox.weights.size())
+	assert_int(seen.size()).is_equal(Rush.Blobs.PROFILES.Abisso.weights.size())

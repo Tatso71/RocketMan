@@ -29,22 +29,27 @@ const SPORE_FUNGUS := 40
 const NO_HAZARD := 41
 const FISSURE := 42
 const NO_FISSURE := 43
+const BLOB_THIEF := 44
+const NO_CREATURE := 59
+const CREATURE_BASE := 60
+const NO_GADGET := 49
+const GADGET_BASE := 50
 const Hazard = preload("res://arcade/hazard.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
-const HAZARD_KINDS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
+const NATIVE_HAZARD_KINDS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const GEM_KINDS := {GEM:"blue",GEM_GREEN:"green",GEM_RED:"red",GEM_VIOLET:"violet",GEM_GOLD:"gold"}
-const ENEMY_KINDS := {BLOB_RED:"red",BLOB_GREEN:"green",BLOB_VIOLET:"violet",BLOB_CORAL:"coral",BLOB_EGG:"egg",BLOB_ELECTRIC:"electric"}
+const BLOB_KINDS := {BLOB_RED:"red",BLOB_GREEN:"green",BLOB_VIOLET:"violet",BLOB_CORAL:"coral",BLOB_EGG:"egg",BLOB_ELECTRIC:"electric",BLOB_THIEF:"thief"}
 const SECTIONS := [
 	[[0,"Scava"],[1,"Roccia tenera"],[2,"Roccia dura"],[5,"Indistruttibile"],
 	[6,"Compatta"],[7,"Breccia"],[8,"Radici"],[9,"Spore"],[3,"Vena blu"],
 	[Map.GREEN,"Vena verde"],[LADDER,"Scala"],[NO_LADDER,"Togli scala"]],
 	[],
 	[[BLOB_RED,"Blob Rosso"],[BLOB_GREEN,"Blob Verde"],[BLOB_VIOLET,"Blob Viola"],
-	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
+	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
 	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[LAVA,"Cascata di lava"],[QUARTZ,"Spuntoni di quarzo"],
 	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
@@ -190,7 +195,7 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Nemici autoctoni","Ricompense","Pericoli"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
@@ -284,26 +289,45 @@ func _select_section(next: int) -> void:
 	_refresh()
 
 func _tool_icon(id: int) -> String:
+	if id>=CREATURE_BASE:
+		return "pet:"+str(Rush.NAMES.keys()[id-CREATURE_BASE])
+	if id>=GADGET_BASE and id<NO_CREATURE:
+		return Rush.Belt.pickup_icon(_gadgets()[id-GADGET_BASE])
 	if GEM_KINDS.has(id):
 		var kind: String = GEM_KINDS[id]
 		return "blue_diamond" if kind=="blue" else "blob_"+kind
 	if Map.ORES.has(id):
 		return "blue_diamond" if id==Map.CYAN else "blob_"+Map.ORES[id]
-	if ENEMY_KINDS.has(id):
-		return "enemy:"+ENEMY_KINDS[id]
+	if BLOB_KINDS.has(id):
+		return "enemy:"+BLOB_KINDS[id]
 	if id==FISSURE:
 		return "blob_fissure"
 	if id==ELECTRIC_FUNGUS:
 		return Visuals.ELECTRIC_FUNGUS
-	if HAZARD_KINDS.has(id):
-		return "hazard:"+HAZARD_KINDS[id]
+	if NATIVE_HAZARD_KINDS.has(id):
+		return "hazard:"+NATIVE_HAZARD_KINDS[id]
 	match id:
 		LADDER, NO_LADDER: return "ladder"
 		HEART: return "arcade_heart"
 		Map.CORE: return "bedrock"
 		_: return ""
 
+func _gadgets() -> Array:
+	return Rush.Belt.RECIPES.keys()
+
 func _section_entries() -> Array:
+	if section==5:
+		var creatures := []
+		for i in Rush.NAMES.size():
+			creatures.append([CREATURE_BASE+i,Rush.NAMES.values()[i]])
+		creatures.append([NO_CREATURE,"Togli creatura"])
+		return creatures
+	if section==6:
+		var rewards := []
+		for i in _gadgets().size():
+			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(_gadgets()[i])])
+		rewards.append([NO_GADGET,"Togli gadget"])
+		return rewards
 	if section!=1:
 		return SECTIONS[section]
 	var entries := []
@@ -329,10 +353,13 @@ func _rebuild_palette() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.button_pressed = id==tool
 		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
-		if ENEMY_KINDS.has(id) and world!=null:
-			b.disabled = world.practice_world or Blobs.PROFILES[Map.biome(world.planet)].weights.get(ENEMY_KINDS[id],0)<=0
-		if (id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or HAZARD_KINDS.has(id)) and world!=null:
+		if BLOB_KINDS.has(id) and world!=null:
+			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
+		if (section in [3,5,6] or id in [NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or NATIVE_HAZARD_KINDS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if id==ELECTRIC_FUNGUS and world!=null and world.planet!=Fungi.HOME:
+			b.disabled = true
+			b.tooltip_text = "Pericolo esclusivo di " + Fungi.HOME
 		var icon_key := _tool_icon(id)
 		if not icon_key.is_empty():
 			b.icon = Canvas.sprite(icon_key)
@@ -426,6 +453,42 @@ func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) ->
 func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
+	var center := Vector2(cell)+Vector2(.5,.5)
+	for species in world.creature_positions:
+		if Vector2i(world.creature_positions[species].floor())==cell:
+			if tool==NO_CREATURE:
+				world.creature_positions.erase(species)
+			else:
+				status.text = "Rimuovi prima la creatura."
+			return
+	if tool==NO_CREATURE:
+		return
+	if not point.is_finite():
+		point = center
+	var existing_gadget = world.gadget_positions.find_key(center)
+	if tool==NO_GADGET:
+		if existing_gadget!=null:
+			world.gadget_positions.erase(existing_gadget)
+		return
+	if existing_gadget!=null:
+		status.text = "Rimuovi prima il gadget."
+		return
+	if tool>=GADGET_BASE:
+		if world.practice_world or world.cells.has(cell) or _fixed_object_at(cell) or not _nearest_gem(center,.7).is_empty():
+			status.text = "Scegli una cella libera."
+			return
+		if tool>=CREATURE_BASE:
+			var species: String = Rush.NAMES.keys()[tool-CREATURE_BASE]
+			if world.wet(center)!=(species=="echofin"):
+				status.text = "Echofin vive nell’acqua." if species=="echofin" else "Scegli una cella asciutta."
+				return
+			world.creature_positions[species] = center
+			status.text = Rush.NAMES[species]+" in posizione."
+			return
+		var gadget: String = _gadgets()[tool-GADGET_BASE]
+		world.gadget_positions[gadget] = center
+		status.text = Rush.Belt.pickup_name(gadget)+" posizionato."
+		return
 	if tool==LADDER:
 		if world.ladder_cell(cell):
 			world.ladders[cell] = true
@@ -440,8 +503,8 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if tool==NO_GEM:
 		_erase_gem(point)
 		return
-	if ENEMY_KINDS.has(tool):
-		_place_enemy(point,ENEMY_KINDS[tool])
+	if BLOB_KINDS.has(tool):
+		_place_enemy(point,BLOB_KINDS[tool])
 		return
 	if tool==NO_ENEMY:
 		if not world.practice_world:
@@ -454,7 +517,7 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 			else:
 				_erase_fissure(point)
 		return
-	if tool==ELECTRIC_FUNGUS or HAZARD_KINDS.has(tool):
+	if tool==ELECTRIC_FUNGUS or NATIVE_HAZARD_KINDS.has(tool):
 		_place_hazard(cell,point)
 		return
 	if tool==NO_HAZARD:
@@ -492,6 +555,9 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		status.text = "Scegli uno spazio libero."
 		return
 	if tool==ELECTRIC_FUNGUS:
+		if world.planet!=Fungi.HOME:
+			status.text = "Funghi elettrici disponibili solo su " + Fungi.HOME
+			return
 		for p in world.electric_caps:
 			if p.distance_to(point)<.65:
 				return
@@ -501,7 +567,7 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		var linked := field.preview_links(world).any(func(edge): return edge.x==last or edge.y==last)
 		status.text = "Fungo elettrico posizionato." if linked else "Fungo isolato · aggiungi un altro entro 4,5 m, senza rocce in mezzo."
 		return
-	var kind: String = HAZARD_KINDS[tool]
+	var kind: String = NATIVE_HAZARD_KINDS[tool]
 	var at := point
 	if kind==Hazard.LAVA:
 		# Vents belong to the background. Snap to the ceiling when immediately above.
@@ -626,7 +692,7 @@ func _erase_gem(point: Vector2) -> void:
 		_remove_gem(gem)
 
 func _place_enemy(point: Vector2, kind: String) -> void:
-	if world.practice_world or Blobs.PROFILES[Map.biome(world.planet)].weights.get(kind,0)<=0:
+	if world.practice_world or (kind!="thief" and Blobs.PROFILES[Map.biome(world.planet)].weights.get(kind,0)<=0):
 		status.text = "Specie non presente su questo pianeta."
 		return
 	var cell := Vector2i(point.floor())
@@ -649,6 +715,13 @@ func _place_enemy(point: Vector2, kind: String) -> void:
 		if Vector2i(nest.p.floor())==cell:
 			status.text = "C'è già un nemico in questo punto."
 			return
+	if kind=="thief":
+		for nest in world.site.nests:
+			if nest.kind=="thief":
+				nest.p = at
+				nest.hole = at
+				status.text = "Blob Ladro spostato. Un solo ladro per mappa."
+				return
 	world.site.nests.append({"kind":kind,"p":at,"hole":at,"respawn":false})
 	status.text = "Blob posizionato al centro della cella."
 

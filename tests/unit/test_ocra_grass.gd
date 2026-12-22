@@ -4,7 +4,7 @@ const Rush = preload("res://arcade/rush.gd")
 const Grass = preload("res://arcade/rock/grass.gd")
 
 func test_patches_only_grow_on_exposed_natural_ledges() -> void:
-	for planet in ["Ocra","Viridia","Nox"]:
+	for planet in ["Ocra","Nox","Abisso"]:
 		var s := Rush.new(planet)
 		var grass := Grass.new()
 		grass.setup(s)

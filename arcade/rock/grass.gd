@@ -4,22 +4,40 @@ const Map = preload("res://arcade/burrow.gd")
 const Rush = preload("res://arcade/rush.gd")
 const ABOVE := Vector2i(0,1)
 const PALETTES := {
+	"Viridia":[Color("237535"),Color("93d92e"),Color("ffef79")],
+	"Ferrum":[Color("643821"),Color("c98128"),Color("ffde83")],
 	"Ocra":[Color("52462b"),Color("94b836"),Color("ffea70")],
-	"Viridia":[Color("134052"),Color("16c993"),Color("caff85")],
-	"Nox":[Color("342467"),Color("9766de"),Color("ffafe3")],
+	"Nox":[Color("432786"),Color("b765f6"),Color("ffb9f4")],
+	"Abisso":[Color("342467"),Color("9766de"),Color("ffafe3")],
 }
 var _roots: Dictionary[Vector2i,Transform3D] = {}
 var _material := ShaderMaterial.new()
+var _plants: MultiMeshInstance3D
+var _leaves: ShaderMaterial
 var _revision := -1
+
+func _supports_patch(world: Map, cell: Vector2i) -> bool:
+	var kind: int = world.cells.get(cell,0)
+	# On the story route the canyon floor is mostly solid bedrock.
+	return kind in [Map.DIRT,Map.STONE] or (world.expedition_world and kind==Map.CORE)
 
 func setup(s: Rush) -> void:
 	var world := s.world
 	var rng := RandomNumberGenerator.new()
 	for cell: Vector2i in world.cells:
-		if world.practice_world or world.cells[cell] not in [Map.DIRT,Map.STONE] or world.cells.has(cell+ABOVE):
+		if world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
 			continue
 		rng.seed = hash(Vector3i(cell.x,cell.y,Map.SEEDS[world.planet]))
-		if rng.randf() > (.45 if cell.y==-1 else .19) or _reserved(s,cell):
+		var density := .45 if cell.y==-1 else .19
+		if world.planet=="Nox":
+			density = .62 if cell.y==-1 else .46
+		if world.planet=="Ferrum":
+			density = .42 if cell.y==-1 else .30
+		if world.expedition_world:
+			density = .32 if cell.y==-1 else .24
+		if world.planet=="Viridia":
+			density = .94 if cell.y==-1 else .62
+		if rng.randf() > density or _reserved(s,cell):
 			continue
 		var width := rng.randf_range(.62,1.)
 		var x := cell.x+.5+rng.randf_range(-.25,.25)*(1.-width)
@@ -32,12 +50,52 @@ func setup(s: Rush) -> void:
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = _patch(PALETTES[Map.biome(world.planet)])
+	multimesh.mesh = _patch(PALETTES[world.planet])
 	multimesh.instance_count = _roots.size()
+	if world.planet=="Viridia":
+		_setup_plants(preload("res://arcade/rock/viridia_plants.png"))
+	elif world.planet=="Nox":
+		_setup_plants(preload("res://arcade/rock/nox_plants.png"))
+	elif world.planet=="Ferrum":
+		_setup_plants(preload("res://arcade/rock/ferrum_plants.png"))
+	elif world.planet=="Ocra" and not world.practice_world:
+		_setup_plants(preload("res://arcade/rock/ocra_plants.png"))
 	refresh(world)
+
+func _setup_plants(texture: Texture2D) -> void:
+	_plants = MultiMeshInstance3D.new()
+	_plants.cast_shadow = SHADOW_CASTING_SETTING_OFF
+	var quad := QuadMesh.new()
+	quad.subdivide_depth = 5
+	quad.center_offset = Vector3(0,.5,0)
+	var patches := MultiMesh.new()
+	patches.transform_format = MultiMesh.TRANSFORM_3D
+	patches.use_custom_data = true
+	patches.mesh = quad
+	patches.instance_count = _roots.size()
+	_plants.multimesh = patches
+	_leaves = ShaderMaterial.new()
+	_leaves.shader = preload("res://arcade/rock/viridia_plants.gdshader")
+	_leaves.set_shader_parameter("plants",texture)
+	_leaves.set_shader_parameter("ochre",texture == preload("res://arcade/rock/ocra_plants.png"))
+	_leaves.set_shader_parameter("ferrum",texture == preload("res://arcade/rock/ferrum_plants.png"))
+	_plants.material_override = _leaves
+	add_child(_plants)
+
 
 func _reserved(s: Rush, cell: Vector2i) -> bool:
 	var p := Vector2(cell)+Vector2(.5,1.)
+	if s.world.planet=="Nox":
+		# Keep the entire discharge path clear of decorative mushrooms.
+		for room: Rect2i in Rush.ElectricFungi.VAULTS["Nox"]:
+			if room.has_point(cell+ABOVE):
+				return true
+		var caps := Rush.ElectricFungi.CAVE_CAPS
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,caps.front(),caps.back()))<2.:
+			return true
+		for cap in s.world.electric_caps:
+			if p.distance_to(cap)<1.65:
+				return true
 	for h in s.hazards:
 		if absf(p.x-h.origin.x)<1. and (absf(p.y-h.origin.y)<1. or (h.kind==h.LAVA and p.y<h.origin.y)):
 			return true
@@ -48,9 +106,10 @@ func _reserved(s: Rush, cell: Vector2i) -> bool:
 
 func refresh(world: Map) -> void:
 	var count := 0
+	var plants := 0
 	for cell: Vector2i in _roots.keys():
 		# Digging uproots the grass permanently. Covering it only hides it.
-		if world.cells.get(cell) not in [Map.DIRT,Map.STONE]:
+		if not _supports_patch(world,cell):
 			_roots.erase(cell)
 			continue
 		if world.cells.has(cell+ABOVE) or world.liquid.water.has(cell+ABOVE):
@@ -58,13 +117,28 @@ func refresh(world: Map) -> void:
 		if world.shower(Vector2(cell)+Vector2(.5,1.05)):
 			continue
 		multimesh.set_instance_transform(count,_roots[cell])
+		if _plants and (cell.y < -1 or world.planet in ["Ocra","Ferrum","Nox"]):
+			var patch := _roots[cell]
+			var seed_value := hash(cell)
+			var front := seed_value % 3 == 0
+			patch.origin.z = 1.1 if front else -.85
+			patch.basis = patch.basis.scaled(Vector3(1.38,.85 if front else 1.18,1.))
+			_plants.multimesh.set_instance_transform(plants,patch)
+			_plants.multimesh.set_instance_custom_data(plants,Color((seed_value >> 5) % 3,0,0))
+			plants += 1
 		count += 1
+	if _plants:
+		_plants.multimesh.visible_instance_count = plants
 	multimesh.visible_instance_count = count
 	_revision = world.liquid.revision
 
 func sync(s: Rush) -> void:
 	if _revision!=s.world.liquid.revision:
 		refresh(s.world)
+	if _leaves:
+		_leaves.set_shader_parameter("elapsed",s.time)
+		_leaves.set_shader_parameter("feet",s.pos-Vector2(0,Rush.HALF.y))
+		_leaves.set_shader_parameter("stride",clampf(s.vel.x*.22,-1.,1.))
 	_material.set_shader_parameter("elapsed",s.time)
 	_material.set_shader_parameter("feet",s.pos-Vector2(0,Rush.HALF.y))
 	_material.set_shader_parameter("stride",clampf(s.vel.x*.22,-1.,1.))

@@ -29,7 +29,9 @@ const HEART_HALF := Vector2(.26,.25)
 const HEART_HEAL := 1.
 const STUDY_COST := 5
 const COSTS := [5,10,15]
-const CARGO_COSTS := [5,6,7,8,9,10,11,12,13]
+const TEAM_COSTS := [5,10]
+const CARGO_COSTS := [5,10]
+const MAX_BUBBLES := 3
 const GAS_COST := 2
 const FULL_VIAL := Burrow.GasPocket.FULL
 const BOMB_STEP := .38
@@ -51,12 +53,12 @@ const OVERLOAD := 5
 const FUNGUS_PIECE := "cursed_fungus"
 const INGREDIENTS := {FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
-	"workshop":"Officina nave","jetpack":"Jetpack","ladder":"Scala",
+	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
 const TOOL_ICONS := {"sonar":"biosonar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter",
-	"workshop":"ship_workshop","jetpack":"jetpack","ladder":"ladder",
+	"workshop":"ship_workshop","ladder":"ladder",
 	"bomb":"arcade_bomb","vacuum":"gas_intake","cargo":"bubble_pack"}
-const JETPACK_REFILL := [3.2,2.6,2.1,1.7]
+const JETPACK_REFILL := Belt.JETPACK_REFILL
 const FUEL_BARS := 5
 const RESTART_FUEL := 1. / FUEL_BARS
 const ECHOFIN_RATE := 1.2
@@ -96,6 +98,13 @@ var buddy_ladder_direction := -1.
 var buddy_single_file := false
 var buddy_side := -1.
 var buddy_travel_dir := 1.
+var buddy_velocity := Vector2.ZERO
+# Quote di pilota e Robbie negli ultimi 0,18 s a 60 Hz.
+const TAIL_DELAY := .06
+var _tail_heights := PackedVector2Array()
+var _tail_head := 0
+var _tail_age := 0.
+var ingredient_flights := {}
 var buddy_turn_candidate := 0.
 var buddy_turn_time := 0.
 var buddy_blocked_time := 0.
@@ -136,8 +145,9 @@ var blue_available := 0
 var studied := {}
 var aboard := {}
 var squad: Array[String] = []
-var levels := {"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"jetpack":1,"ladder":1,
-	"bomb":1,"vacuum":1,"cargo":1}
+var robbie_pickup_at := 0.
+var levels := {"robbie":1,"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"ladder":1,
+	"bomb":1,"vacuum":1,"cargo":1,"team":1}
 # Stock is measured in percent of one vial, separately for each colour.
 var gas_bank := [0,0,0]
 var gas_ammo := [0,0,0]
@@ -193,18 +203,24 @@ const Expedition = preload("res://arcade/ocra_expedition.gd")
 var expedition_enabled := false
 var expedition_returned := false
 var practice_enabled := false
-var jetpack_available := true
-var jetpack_pickup := Vector2.INF
-const VIRIDIA_JETPACK := Vector2(-1.5,.65)
+var jetpack_available: bool:
+	get: return belt.slots.has("jetpack") and not practice_enabled
+var gadget_cargo: Array[Dictionary] = []
+
+func carrying_gadget(kind: String) -> bool:
+	return thief.cargo.get("gadget","")==kind or gadget_cargo.any(func(b): return b.gadget==kind)
+
+func gadget_visible(kind: String) -> bool:
+	return not belt.found.has(kind) and not carrying_gadget(kind)
 
 func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false, map_patch: Variant = null) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
 	expedition_enabled = expedition and planet=="Ocra"
-	jetpack_available = not practice_enabled and not expedition_enabled and not discover_jetpack
-	if discover_jetpack and not practice_enabled:
-		jetpack_pickup = VIRIDIA_JETPACK
+	if not practice_enabled and not expedition_enabled and not discover_jetpack:
+		belt.discover("jetpack")
+		belt.equip(self,"jetpack",0)
 	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
@@ -224,14 +240,16 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	rng.seed = 1971
 	_gem_rng.seed = gem_seed
 	blobs.spawn_rng.seed = spawn_seed
-	if not practice_enabled and not expedition_enabled:
-		friend("luccivola",world.site.roost)
-		friend("sporello" if planet=="Viridia" else "mossback",world.site.den+Vector2(0,MOSS_HALF.y))
-		friend("echofin",world.pools[1].get_center())
+	for kind in world.creature_positions:
+		friend(kind,world.creature_positions[kind])
 	for nest in world.site.nests:
 		var kind: String = nest.kind
 		var at: Vector2 = nest.p
 		var respawn: bool = nest.get("respawn",true)
+		if kind=="thief":
+			if not thief.active:
+				_spawn_blob(kind,at,null,false)
+			continue
 		if Blobs.PROFILES[biome].weights[kind]==0:
 			kind = blobs.roll_kind(planet,nest.kind=="violet" and blobs.needs_flyer(world,nest.hole))
 			if kind=="":
@@ -266,7 +284,6 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	if practice_enabled:
 		var training_blob := _spawn_blob("red",Burrow.PRACTICE_BLOB,null,false)
 		training_blob.practice_patrol = true
-	thief.slot = blobs.reserve(0)
 	for p in world.site.diamonds:
 		loot.append({"p":p,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
 	for gem in world.site.colored_diamonds:
@@ -289,12 +306,20 @@ func dock() -> bool:
 	hearts = minf(MAX_HEARTS,ceilf(hearts))
 	for kind in joined:
 		aboard[kind] = true
+		if expedition_enabled and not studied.has(kind):
+			studied[kind] = true
+			if squad.size()<levels.team:
+				squad.append(kind)
+	for bubble in gadget_cargo:
+		belt.discover(bubble.gadget)
+	gadget_cargo.clear()
 	for vial in gas_cargo:
 		gas_bank[vial.color] += vial.amount
 	gas_cargo.clear()
 	for kind in pending_ingredients:
 		stored_ingredients[kind] = stored_ingredients.get(kind,0)+pending_ingredients[kind]
 	pending_ingredients.clear()
+	ingredient_flights.clear()
 	pending_gems.clear()
 	pending_spent = 0
 	if expedition_enabled and blue_available>=Expedition.GOAL:
@@ -302,7 +327,7 @@ func dock() -> bool:
 	return true
 
 func cargo_used() -> int:
-	return joined.size()-aboard.size()+gas_cargo.size()
+	return joined.size()-aboard.size()+gas_cargo.size()+gadget_cargo.size()+pending_ingredients.size()
 
 func partial_vial(color: int) -> Dictionary:
 	for vial in gas_cargo:
@@ -342,13 +367,16 @@ func convert_gas(color: int) -> bool:
 	return true
 
 func _lose_cargo() -> void:
-	var lost_gas := thief.cargo.has("color")
+	var lost_item := not thief.cargo.is_empty() and not thief.cargo.has("kind")
+	var stolen_count := int(thief.cargo.amount) if thief.cargo.has("ingredient") else 0
 	thief.lose(self)
-	lost_bubbles = cargo_used()+int(lost_gas)
+	lost_bubbles = cargo_used()+int(lost_item)
 	lost_crystals = risk_count()
-	lost_ingredients = ingredient_count(pending_ingredients)
+	lost_ingredients = ingredient_count(pending_ingredients)+stolen_count
 	pending_ingredients.clear()
+	ingredient_flights.clear()
 	gas_cargo.clear()
+	gadget_cargo.clear()
 	for f in friends:
 		if transporting(f.kind):
 			joined.erase(f.kind)
@@ -395,6 +423,7 @@ func respawn() -> void:
 	pos = START
 	vel = Vector2.ZERO
 	buddy = START+Vector2(-1.65,.46)
+	reset_tail()
 	buddy_ladder_direction = -1.
 	buddy_single_file = false
 	buddy_side = -1.
@@ -428,8 +457,10 @@ func toggle_companion(kind: String) -> bool:
 		return false
 	if squad.has(kind):
 		squad.erase(kind)
-	else:
+	elif squad.size()<levels.team:
 		squad.append(kind)
+	else:
+		return false
 	return true
 
 func _pay_lab(cost: int) -> void:
@@ -447,18 +478,18 @@ func study(kind: String) -> bool:
 
 func price(tool: String) -> int:
 	var level: int = levels[tool]
-	var costs := CARGO_COSTS if tool=="cargo" else COSTS
+	var costs := CARGO_COSTS if tool=="cargo" else TEAM_COSTS if tool=="team" else COSTS
 	return costs[level-1] if level<=costs.size() else 0
 
 func tool_info(tool: String) -> String:
 	var next := int(levels[tool])+int(price(tool)>0)
 	match tool:
+		"robbie": return "Recupera un diamante vicino ogni %.1f s"%robbie_delay(next)
 		"sonar": return SCANS[next-1]
 		"magnet": return "Raggio %.2f m"%(MAGNET_RADIUS+(next-1)*MAGNET_STEP)
 		"ray": return "Roccia compatta · %d %s"%[5-next,"colpo" if next==4 else "colpi"]
-		"filter": return "Spore e gas −15%" if next==2 and world.planet=="Viridia" else "Contaminazione −%d%%"%(15*(next-1))
+		"filter": return "Spore e gas −15%" if next==2 and world.planet=="Nox" else "Contaminazione −%d%%"%(15*(next-1))
 		"workshop": return "Ricarica bombe %.2f s"%(3.7-.45*(next-1))
-		"jetpack": return "Ricarica in %.2f s"%jetpack_refill_seconds(next)
 		"ladder": return "Pozzo intero" if next==4 else "%d blocchi"%LADDER_LIMITS[next-1]
 		"bomb": return "Raggio %.2f m"%bomb_radius(next)
 		"vacuum": return "%.2f m · Cono %d°"%[Intake.REACH[next-1],Intake.ARC[next-1]]
@@ -475,7 +506,7 @@ func vacuum_angle() -> float:
 	return deg_to_rad(Intake.ARC[levels.vacuum-1])
 
 func upgrade(tool: String) -> bool:
-	if not at_ship() or ended or expedition_enabled or not levels.has(tool):
+	if not at_ship() or ended or (expedition_enabled and tool not in ["robbie","cargo","team"]) or not levels.has(tool) or (practice_enabled and tool in ["robbie","cargo","team"]):
 		return false
 	var cost := price(tool)
 	if cost==0 or diamond_balance<cost:
@@ -497,7 +528,7 @@ func _refill_jetpack(dt: float, hold_jump: bool) -> void:
 	if fuel<=0.:
 		jet_restarting = true
 	if not thrust:
-		fuel = minf(1.,fuel + dt/jetpack_refill_seconds(levels.jetpack))
+		fuel = minf(1.,fuel + dt/jetpack_refill_seconds(belt.levels.jetpack))
 	if jet_restarting and fuel>=RESTART_FUEL:
 		jet_restarting = false
 		if hold_jump and grounded:
@@ -507,15 +538,21 @@ func continue_exploring() -> void:
 	if won:
 		ended = false
 
+func sonar_level() -> int:
+	return maxi(levels.sonar,1+belt.levels.sonar) if belt.slots.has("sonar") else levels.sonar
+
+func active_target() -> String:
+	return sonar_target if sonar_level()>=2 else ANIMALS
+
 func set_sonar_target(target: String) -> bool:
-	if target!=ANIMALS and (levels.sonar<2 or not album.found.has(target)):
+	if target!=ANIMALS and (sonar_level()<2 or not album.found.has(target)):
 		return false
 	sonar_target = target
 	return true
 
 func _object_signals() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if levels.sonar<2 or not album.found.has(sonar_target):
+	if sonar_level()<2 or not album.found.has(sonar_target):
 		return found
 	if sonar_target=="electric_fungi":
 		for i in fungi.caps.size():
@@ -538,14 +575,15 @@ func _object_signals() -> Array[Dictionary]:
 	return found
 
 func signals() -> Array[Dictionary]:
-	if sonar_target!=ANIMALS and not NAMES.has(sonar_target):
+	var target := active_target()
+	if target!=ANIMALS and not NAMES.has(target):
 		return _object_signals()
 	var show_lake := known_gates.is_empty() or lake_open()
 	var found := friends.filter(func(f):
-		return album.found.has(f.kind) and (sonar_target==ANIMALS or sonar_target==f.kind) \
+		return album.found.has(f.kind) and (target==ANIMALS or target==f.kind) \
 			and not f.has("stolen") and not joined.has(f.kind) and (f.kind!="echofin" or show_lake))
 	found.sort_custom(func(a,b): return pos.distance_squared_to(a.p)<pos.distance_squared_to(b.p))
-	if levels.sonar<4 and found.size()>1:
+	if sonar_level()<4 and found.size()>1:
 		found.resize(1)
 	return found
 
@@ -555,7 +593,7 @@ func spawn_blob(kind: String, p: Vector2, source: Blobs.Fissure = null) -> Dicti
 func _spawn_blob(kind: String,p: Vector2,source: Blobs.Fissure,register_fissure: bool) -> Dictionary:
 	# A family rolls only at birth. A division transfers the visible core.
 	var depth: int = Blobs.SPLITS[Burrow.biome(world.planet)] if kind=="coral" else 0
-	if not source and register_fissure:
+	if not source and register_fissure and kind!="thief":
 		source = Blobs.Fissure.new(kind,p,blobs.reserve(Blobs.SPLITS[Burrow.biome(world.planet)]))
 		blobs.fissures.append(source)
 	var slot := source.index if source else blobs.reserve(depth)
@@ -682,23 +720,26 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		facing = signf(vel.x)
 	grounded = landed
 	_refill_jetpack(dt,hold_jump)
-	if jetpack_pickup.is_finite() and pos.distance_to(jetpack_pickup)<.9:
-		jetpack_available = true
-		emit("jetpack_found",jetpack_pickup)
-		jetpack_pickup = Vector2.INF
+	for kind in world.gadget_positions:
+		var pickup: Vector2 = world.gadget_positions[kind]
+		if pos.distance_to(pickup)<.7 and gadget_visible(kind) and world.clear_path(pos,pickup):
+			if cargo_used()>=levels.cargo:
+				_full_hint()
+				continue
+			gadget_cargo.append({"gadget":kind,"p":pickup})
+			emit("gadget_found",pickup,kind)
 	# Companions and carried samples swing back without detaching from the suit.
 	sway_speed -= (sway*176.+sway_speed*12.)*dt
 	sway += sway_speed*dt
 	if not tutorial_guiding:
 		_follow_buddy(dt)
+	_record_tail(dt)
 	update_bombs(dt)
 	var drawing := mode==SUCTION and fire and not swimming and boost<=0. and not dash and not cube_target.is_finite()
 	intake.step(self,dt,drawing)
 	update_loot(dt)
 	thief.recover(self)
 	update_friends(dt)
-	if not practice_enabled:
-		_thief_visit(dt)
 	cargo_hint -= dt
 	update_suit(dt)
 	for hazard in hazards:
@@ -767,16 +808,28 @@ func _step_ladder_drop(dt: float) -> void:
 	if queued>0:
 		_start_ladder_drop(entry,limit,queued-1)
 
+# Approccio smorzato. Il limite supera di poco la corsa (6,8 m/s).
+# Un distacco grande non si traduce in uno scatto di velocità.
+static func _flight_velocity(delta: Vector2, velocity: Vector2, dt: float) -> Vector2:
+	var desired := (delta*10.).limit_length(8.5)
+	return velocity.lerp(desired,1.-exp(-30.*dt))
+
+func _follow_item(item: Dictionary, target: Vector2, dt: float) -> void:
+	var delta: Vector2 = target-item.p
+	var v := _flight_velocity(delta,item.get("follow_v",Vector2.ZERO),dt)
+	item.follow_v = v
+	item.p += (v*dt).limit_length(delta.length())
+
 func _follow_buddy(dt: float) -> void:
 	# Aiming changes facing every frame. Only sustained movement may turn
 	# Robbie around, so aiming in place never swaps his side.
-	if absf(vel.x)>.8 and signf(vel.x)!=buddy_travel_dir:
+	if not climbing and absf(vel.x)>.8 and signf(vel.x)!=buddy_travel_dir:
 		var direction := signf(vel.x)
 		if buddy_turn_candidate!=direction:
 			buddy_turn_candidate = direction
 			buddy_turn_time = 0.
 		buddy_turn_time += dt
-		if buddy_turn_time>=.25:
+		if buddy_turn_time>=.17:
 			buddy_travel_dir = direction
 			buddy_side = -direction
 			buddy_turn_time = 0.
@@ -809,7 +862,8 @@ func _follow_buddy(dt: float) -> void:
 			trail.y = maxf(trail.y,buddy.y)
 	elif side_blocked:
 		trail = world.slide(pos,Vector2(0.,.86),BUDDY_HALF)
-	var step := (trail-buddy)*(1.-exp(-dt*5.8))
+	buddy_velocity = _flight_velocity(trail-buddy,buddy_velocity,dt)
+	var step := (buddy_velocity*dt).limit_length(trail.distance_to(buddy))
 	var direct := world.slide(buddy,step,BUDDY_HALF)
 	if direct.distance_squared_to(buddy+step)<.00001:
 		buddy = direct
@@ -963,6 +1017,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	if buffer > 0 and (coyote>0 or on_ladder):
 		coyote = 0
 		buffer = 0
+		_start_tail()
 		vel.y = 10.3
 		squash = -0.92
 		emit("jump",pos)
@@ -1415,9 +1470,14 @@ func _update_heart(dt: float) -> void:
 	heart_bonus.clear()
 	emit("heal",p,restored)
 
+func robbie_delay(level: int) -> float:
+	return 4.-.75*level
+
 func update_loot(dt: float) -> void:
 	_update_heart(dt)
 	var upgrades := maxi(0,levels.magnet-1)
+	if belt.slots.has("magnet"):
+		upgrades = maxi(upgrades,belt.levels.magnet)
 	var radius := MAGNET_RADIUS+MAGNET_STEP*upgrades+(.18 if squad.has("luccivola") else 0.)
 	var reach := HALF+GEM_HALF
 	for i in range(loot.size()-1,-1,-1):
@@ -1427,7 +1487,20 @@ func update_loot(dt: float) -> void:
 		if launched and piece.age<float(piece.get("pickup_delay",.15)):
 			_fall_or_hover(piece,dt,_gem_half(piece))
 			continue
-		if not _pull_gem(piece,dt,radius,upgrades) and launched:
+		if INGREDIENTS.has(piece.kind) and not pending_ingredients.has(piece.kind) and cargo_used()>=levels.cargo:
+			if launched:
+				_fall_or_hover(piece,dt,_gem_half(piece))
+			if pos.distance_to(piece.p)<1. and world.clear_path(pos,piece.p):
+				_full_hint()
+			continue
+		var pulled := _pull_gem(piece,dt,radius,upgrades)
+		if not pulled and levels.robbie>1 and not practice_enabled and not launched and time>=robbie_pickup_at \
+				and Gems.TIERS.has(piece.kind) and buddy.distance_squared_to(piece.p)<=1.0 \
+				and world.clear_path(buddy,piece.p) and world.clear_path(buddy,pos):
+			pulled = _pull_gem(piece,dt,INF,upgrades)
+			if pulled:
+				robbie_pickup_at = time+robbie_delay(levels.robbie)
+		if not pulled and launched:
 			_fall_or_hover(piece,dt,_gem_half(piece))
 		var delta: Vector2 = (piece.p-pos).abs()
 		if delta.x>reach.x or delta.y>reach.y or not world.clear_path(pos,piece.p):
@@ -1566,14 +1639,45 @@ func _walk(actor: Dictionary, dx: float, half: Vector2, dt: float) -> void:
 	actor.v = Vector2((p.x-actor.p.x)/dt,vy)
 	actor.p = p
 
+func reset_tail() -> void:
+	_tail_age = 0.
+	buddy_velocity = Vector2.ZERO
+
+func _start_tail() -> void:
+	if _tail_age<=0.:
+		_tail_heights.resize(13)
+		_tail_heights.fill(Vector2(pos.y,buddy.y))
+		_tail_head = 0
+	_tail_age = .24
+
+func _record_tail(dt: float) -> void:
+	if _tail_age<=0.:
+		return
+	if climbing or swimming:
+		_tail_age = 0.
+		return
+	_tail_age = _tail_age-dt if grounded else .24
+	_tail_head = (_tail_head+1)%_tail_heights.size()
+	_tail_heights[_tail_head] = Vector2(pos.y,buddy.y)
+
+func _tail_height(index: int) -> Vector2:
+	if _tail_age<=0.:
+		return Vector2(pos.y,buddy.y)
+	var delay := (index+1)*TAIL_DELAY*60.
+	var frame := posmod(_tail_head-floori(delay),_tail_heights.size())
+	var past := _tail_heights[frame].lerp(_tail_heights[frame-1],delay-floorf(delay))
+	# Dopo l'atterraggio smaltisci il ritardo residuo senza tagliare la curva.
+	return Vector2(pos.y,buddy.y).lerp(past,smoothstep(0.,.06,_tail_age))
+
 func squad_offset(index: int) -> Vector2:
-	return Vector2(-facing*(2.48+index*.93),.45+.4*sin(time*3+index))
+	# Fila bassa sotto Robbie, indipendente dalle bolle di trasporto.
+	return Vector2(-buddy_travel_dir*(1.+index*.75),-.18+.08*sin(time*3.+index))
 
 func gate_hint() -> String:
-	if world.planet=="Viridia":
+	if world.planet=="Nox":
 		return "Spore dense  ·  Filtro 2 o " + ("Sporello" if studied.has("sporello") else "un amico che filtra") + "  ·  Torna alla nave"
 	if near_gate>=0:
-		var rock := (near_gate==0)==(world.planet=="Ocra")
+		var rock := (near_gate==0)==(world.planet!="Abisso")
 		if rock and levels.ray>=2:
 			return "Roccia compatta  ·  Tieni premuto per scavare"
 		if rock and squad.has("luccivola"):
@@ -1638,20 +1742,18 @@ func update_friends(dt: float) -> void:
 			continue
 		if joined.has(f.kind):
 			var index := squad.find(f.kind)
-			var offset: Vector2
+			var target: Vector2
 			if index>=0:
-				offset = squad_offset(index)
+				target = Vector2(pos.x,_tail_height(index).x)+squad_offset(index)+sway*.25
+				if world.solid(target):
+					target = pos+Vector2(0.,(.95+.7*index)*(-1. if vel.y>0. else 1.))
 			elif transporting(f.kind):
-				index = cargo
+				target = _bubble_target(cargo)
 				cargo += 1
-				offset = Vector2(-facing*(.83+.65*index),.92+.1*sin(time*4.+index))
 			else:
 				f.p = Vector2(Burrow.SHAFT,HALF.y)
 				continue
-			var target := pos+offset+sway
-			if world.solid(target):
-				target = pos+Vector2(0.,(.95+.7*index)*(-1. if vel.y>0. else 1.))
-			f.p = f.p.lerp(target,1.-exp(-dt*(4.5 if squad.has(f.kind) else 9.)))
+			_follow_item(f,target,dt)
 			continue
 		var delta: Vector2 = f.p-pos
 		var room: bool = cargo_used()<levels.cargo
@@ -1714,35 +1816,38 @@ func update_friends(dt: float) -> void:
 				f.rewarded = true
 			emit("friend",f.p,f.kind)
 
+	for bubble in gadget_cargo:
+		_follow_item(bubble,_bubble_target(cargo),dt)
+		cargo += 1
+	for kind in pending_ingredients:
+		if not ingredient_flights.has(kind):
+			ingredient_flights[kind] = {"p":buddy}
+		_follow_item(ingredient_flights[kind],_bubble_target(cargo),dt)
+		cargo += 1
+	for vial in gas_cargo:
+		if not vial.has("p"):
+			vial.p = buddy
+		_follow_item(vial,_bubble_target(cargo),dt)
+		cargo += 1
+
+func _bubble_target(index: int) -> Vector2:
+	# Robbie guida il carico. La mira del pilota non inverte la fila.
+	var distance := .76+.66*index
+	var trail := Vector2(buddy_side*distance,.63+.08*sin(time*4.+index))
+	if buddy_single_file:
+		trail = Vector2(0.,-buddy_ladder_direction*distance)
+	var target := Vector2(buddy.x,_tail_height(index).y)+trail
+	if not world.solid(target):
+		return target
+	for offset in [Vector2(buddy_side*distance,0.),Vector2(0.,distance),Vector2(-buddy_side*distance,0.),Vector2(0.,-distance)]:
+		if not world.solid(buddy+offset):
+			return buddy+offset
+	return buddy
+
 func _full_hint() -> void:
 	if cargo_hint<=0.:
 		emit("full",pos)
 		cargo_hint = 2.
-
-# A visiting thief uses a dedicated slot and does not replace a resident family.
-func _thief_visit(dt: float) -> void:
-	if thief.active or thief.dropped:
-		return
-	thief.delay -= dt
-	if thief.delay>0.:
-		return
-	thief.delay = 1.
-	if not thief.eligible(self):
-		return
-	for side in [-facing,facing]:
-		for offset in [1,0,2,-1,-2]:
-			var p := pos.floor()+Vector2(side*5+.5,offset+.5)
-			if not thief._open(world,p) or not world.clear_path(pos,p):
-				continue
-			if enemies.any(func(other): return other.p.distance_to(p)<1.1):
-				continue
-			var source := Blobs.Fissure.new("thief",p,thief.slot)
-			source.suspended = true
-			var e := spawn_blob("thief",p,source)
-			e.birth = {"seconds":0.}
-			blobs.advance_birth(self,e,Blobs.FIRST_VISIBLE)
-			emit("stir",p)
-			return
 
 func update_enemies(dt: float) -> void:
 	for e: Dictionary in enemies.duplicate():

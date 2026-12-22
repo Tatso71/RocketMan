@@ -44,7 +44,7 @@ func _ready() -> void:
 	_add_button(panel,"Editor livelli",_start_editor)
 	var trial := HBoxContainer.new()
 	panel.add_child(trial)
-	for name in Design.WORLDS:
+	for name in Design.PLAYABLE:
 		selection.add_item(name)
 	selection.selected = 1
 	selection.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -111,7 +111,7 @@ func _start_story(mode: String) -> void:
 
 func _start_planet() -> void:
 	_prepare()
-	var name: String = Design.WORLDS[selection.selected]
+	var name: String = Design.PLAYABLE[selection.selected]
 	var game = Game.instantiate()
 	game.destination = "Ocra" if name=="Cenere" else name
 	game.training_requested = name=="Cenere"

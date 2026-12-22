@@ -24,8 +24,9 @@ func _init(planet: String) -> void:
 		nests.append({"kind":"violet","p":Vector2(x+2,2.4),"hole":Vector2(x+2,.65)})
 	match planet:
 		"Ocra", "Ferrum": _terraces()
-		"Viridia": _forest()
-		"Nox": _trench()
+		"Viridia": _roots()
+		"Nox": _forest()
+		"Abisso": _trench()
 	# Both the cave outline and the pickups use the same trails.
 	var trails := diamonds
 	diamonds = []
@@ -126,6 +127,33 @@ func _terraces() -> void:
 	basin(24,33,5,0)
 	# Leave the step below the first violet nest clear.
 	diamonds = [Vector2(8.25,-3.1),Vector2(-4,-7.3),Vector2(-17,-6),Vector2(17,-7),Vector2(-13,1.3),Vector2(11,1.5),Vector2(7,-15),Vector2(-4,-21.45),Vector2(34,-35)]
+
+func _roots() -> void:
+	# Two dry descents meet below the fern terrace. Keep the western
+	# ladder clear of the spring and leave the eastern pool optional.
+	heart = Vector2(-1.5,-18.5)
+	basin(25,23,6,0,2.4,"")
+	refuges(18,10,-20,19,12,35)
+	room(-18,4,10,3)
+	room(-17,10,3,7)
+	room(-18,10,30,3)
+	room(3,10,3,9)
+	room(-13,19,3,10)
+	room(-17,19,30,4)
+	spring(-31,19,7,6)
+	room(10,19,3,10)
+	room(13,19,18,4,"r")
+	room(23,23,2,7)
+	room(-4,28,3,10)
+	room(-24,28,27,4,"cr")
+	room(2,30,3,6)
+	room(4,30,3,3)
+	room(29,30,3,12)
+	room(28,30,2,3)
+	room(-21,40,3,13)
+	room(-24,40,23,5,"rv")
+	diamonds = [Vector2(-12,-3),Vector2(-7,-9),Vector2(7,-18),
+		Vector2(18,-18),Vector2(-8,-27),Vector2(-10,-39)]
 
 func _forest() -> void:
 	heart = Vector2(.5,-15.5)

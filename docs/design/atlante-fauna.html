@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RocketMan · Mondi e creature</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1340px;padding:4vw;background:#081822;color:#f5efdd;font:16px/1.45 system-ui,sans-serif}
+header{margin-bottom:2em}h1,h2,p{margin:0 0 .45em}
+h1,h2{font:normal clamp(38px,5vw,68px)/1 Georgia,serif;letter-spacing:-.04em}
+small{display:block;color:#9be5cd;text-transform:uppercase;letter-spacing:.13em;margin-bottom:12px}
+p{color:#bfd2d5;max-width:74ch}a{color:inherit}
+main{display:grid;grid-template-columns:215px 1fr;gap:4vw}
+nav{display:flex;flex-direction:column;gap:3px}
+nav a,.animal{display:flex;align-items:center;text-decoration:none;gap:11px;padding:6px 12px;border-radius:12px}
+nav a:hover,nav a[aria-current]{background:#204147;color:#aff2ca}
+nav img{width:34px;height:34px;object-fit:contain}
+nav b{margin-left:auto;font-size:14px;color:#abcbc6}
+section{min-width:0}section[hidden]{display:none}
+section small{color:var(--ink)}figure{margin:18px 0}
+svg{display:block;width:100%;border-radius:16px;background:#102731}
+svg text{font:bold 15px system-ui;fill:#fff6d8;paint-order:stroke;stroke:#0a1e2b;stroke-width:5px}
+figcaption{font-size:14px;color:#adc4c8;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
+.animal{background:#102731;padding:12px;line-height:1.35}
+.animal span{font-size:14px;color:#b8cacf}
+.animal strong{display:block;color:#fff4d8;font-size:17px}
+i{display:block;flex:none;width:75px;aspect-ratio:1.5;border-radius:9px;background:url('../../assets/design/concepts/creatures-36-alien.png') 0 0/600% 600%}
+footer{margin-top:24px;color:#bbd4d1;font-size:14px}
+@media(max-width:750px){main{display:block}nav{flex-direction:row;overflow:auto;margin-bottom:20px}nav a{background:#102731}figure{overflow:auto}svg{min-width:570px}}
+@page{size:A4;margin:0}@media print{body{font-size:14px;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,header,footer{display:none}main,section[hidden]{display:block}section{padding:14mm;min-height:296mm;break-after:page}section:last-child{break-after:auto}h2{font-size:42px}}
+body{padding:2.4vw 4vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+header h1{font-size:30px;margin:0}
+header small{margin:0}
+section{scroll-margin:20px}
+h2{font:750 clamp(42px,5vw,68px)/1 system-ui,sans-serif;letter-spacing:-.05em;color:var(--ink);margin-bottom:12px}
+.pending{font-size:14px;margin-top:8px}
+.views:has(button:only-child){display:none}
+.gallery figure:only-child{margin-top:16px}
+#overview{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-content:start}
+#overview[hidden]{display:none}
+#overview h2{grid-column:1/-1;color:#fff4db;font-size:36px}
+#overview img{width:100%;display:block;border-radius:12px;margin-bottom:8px}
+#overview a{text-decoration:none;font-size:24px;font-weight:bold}
+#overview a:hover img{outline:2px solid #aff2ca}
+@media(max-width:750px){#overview{grid-template-columns:repeat(2,1fr)}#overview a{font-size:19px}}
+@media print{#overview{display:none}}
+.views{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}
+button{font:600 14px system-ui;color:#c5d6df;padding:9px 14px;border:1px solid #33515b;background:transparent;border-radius:20px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:transparent;color:#081822}
+.gallery img{width:100%;display:block;border-radius:14px}
+.gallery figure{margin:0}
+.gallery figcaption{font-size:13px}
+h3{margin:20px 0 10px;font-size:17px}
+.inventory{margin-top:20px;border-top:1px solid #33515b;padding:15px 0;color:#a8bec3;font-size:14px}
+@media screen{.concept figcaption + a{display:block;margin-top:18px}.gallery figure:not(.active){display:none}}
+@media print{
+ header,.views,.gallery .art{display:none}
+ body{padding:0}section{padding:7mm;min-height:293mm}
+ h2{font-size:43px}
+ .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+ .gallery .concept{grid-column:1/-1}
+ .gallery figure{min-width:0}
+ .gallery figure:only-child{grid-column:1/-1}
+ .gallery figure:not(.concept) img,.gallery figure:not(:only-child) svg{height:44mm;object-fit:contain}
+ .gallery figure:only-child svg{height:95mm}
+ .gallery figure:not(:only-child):nth-child(2):last-child{grid-column:1/-1}
+ .gallery figcaption{line-height:1.2}
+ .pending{font-size:12px;margin-top:3px}
+ .grid i{width:63px}
+ .gallery figcaption{font-size:12px}
+ .gallery .concept img{height:80mm;object-fit:contain}
+ #Viridia .gallery .concept img{height:53mm}
+ #Viridia .gallery figure:last-child{grid-column:1/-1}
+ .grid{grid-template-columns:1fr 1fr;gap:6px}
+ .animal{padding:5px}
+ .animal strong{font-size:14px}
+ .animal span{font-size:12px}
+ h3,.inventory{margin-top:10px}
+ .inventory{padding:5px 0}
+}
+#overview h3{grid-column:1/-1;color:#9be5cd;margin:10px 0 0}
+#overview a span{display:block;color:#bfd2d5;font:14px/1.35 system-ui}
+#overview a{line-height:1.15}
+#overview img{aspect-ratio:16/9;object-fit:contain;background:#102731}
+@media screen and (min-width:751px){nav{position:sticky;top:12px;align-self:start;max-height:96vh;overflow:auto}}
+nav small{margin:12px 10px 3px;font-size:11px}
+nav a{padding:4px 10px}
+@media(max-width:750px){nav small{display:none}}
+body:has(#overview:not([hidden])) header a{visibility:hidden}
+nav a span{line-height:1.22;white-space:nowrap}
+.godot{display:block;font:600 12px/1.45 system-ui;color:var(--state)}
+.ready{--state:#83e5b4}.partial{--state:#ffd083}.missing{--state:#ffaaa2}
+section>.godot{font-size:16px;margin-bottom:12px}
+#overview .summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.summary div{background:#102731;padding:14px;border-radius:12px;color:#c6d6d9;font-size:14px}
+.summary .godot{font-size:16px;margin-bottom:5px}
+#overview a .godot{font-size:14px;margin-top:3px}
+#Ombra-pericoli select{font:inherit;margin:0 0 16px 10px;padding:7px 12px;border:1px solid #ac95dd;border-radius:12px;background:#1a2037;color:#fff}
+.native-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#Ombra-pericoli article{padding:12px 0 18px}
+#Ombra-pericoli strong{display:block;color:#cebbff;font-size:23px}
+#Ombra-pericoli em{display:block;color:#ffe0aa;font-style:normal;margin-bottom:7px}
+@media(max-width:750px){.native-row{grid-template-columns:1fr}}
+.danger{padding:16px;background:#102731;border-radius:12px}
+.danger strong{font-size:18px;color:#ffe0aa}
+.danger small{margin:5px 0;letter-spacing:.04em}
+.danger p{font-size:15px;margin:6px 0 0}
+#pericoli{--ink:#ffbc83}
+#pericoli h3{margin-top:24px}
+</style>
+<header><small>RocketMan　 /　 RMB 71</small><h1>Mondi e creature</h1><a href="#overview">Tutta la grafica ↗</a></header>
+<main><nav aria-label="Pianeti"><a href="#overview">Tutta la grafica</a><a href="#pericoli">Pericoli autoctoni</a><a href="#ambiente">Elementi ambientali</a></nav><div id="maps"><section id="ambiente" hidden style="--ink:#87dfdc">
+<h2>Elementi ambientali</h2>
+<p>Possono comparire su qualsiasi pianeta. Ogni livello decide quali ospitare e in quale quantità. Su Ocra, per esempio, trovi acqua e nessun gas nella prima spedizione.</p>
+<div class="grid">
+<article class="danger"><strong>Bolle di gas</strong><p>Osserva il colore. Con l’aspiratore puoi raccogliere il gas e portarlo alla nave per le bombe.</p></article>
+<article class="danger"><strong>Sacche di liquidi</strong><p>Prima di scavare sotto una sacca d’acqua o di acido, guarda dove finirà il liquido. La riserva è limitata.</p></article>
+<article class="danger"><strong>Cascate pulisci-tuta</strong><p>Passa sotto il getto per lavare la tuta. La cascata reagisce allo scavo. Controlla il percorso dell’acqua prima di cambiare il terreno.</p></article>
+</div>
+<p>La cascata di lava è un <a href="#pericoli">pericolo autoctono</a>. Il gas è una risorsa trasversale e può entrare nelle ricette insieme agli ingredienti locali.</p>
+<h3>Robbie · Da progettare</h3><p>Robbie annota ogni prima scoperta. Una volta potenziato, confronta gli appunti e ti propone una ricetta appena riconosce una combinazione utile. Livello richiesto e ricette da definire.</p>
+</section><section id="pericoli" hidden></section><section id="overview" hidden><h2>Tutta la grafica</h2></section></div></main>
+<footer>Ritratti dal catalogo delle 36 specie. Le sezioni illustrano gli habitat e i percorsi indicativi. Le destinazioni in progetto descrivono il design futuro. <a href="viridia-proposta.md">Appunti su Viridia</a></footer>
+<script>
+const species = 'Luccivola Mossback Echofin Ferriccio Carbonello Argillotto Brinotto Cobalina Nevaglio Algolino Calciopode Salifin Sporello Resinella Micorino Scintillo Grafotto Voltala Lavillo Titanello Sulfina Sabbuffo Dorimio Fosfolino Prismella Borotto Geodino Nembolo Eliopuff Xenella Iridonte Ombrolino Mnemonide Accordino Reticolino Astralume'.split(' ');
+// Each habitat uses an illustrated horizontal section. Coordinates are schematic.
+const worlds = [
+ ['Cenere','b4b8c3','Tutorial','Nessuna creatura amica. Scendi nel cratere e torna con i diamanti. Il Rosso è un avversario.', '350,62 350,160 195,160 195,249 540,249',[]],
+ ['Ocra','ffae65','Storia','Supera la breccia della prima galleria e segui la scia di Luccivola. Portala alla nave per farla volare al tuo fianco.', '350,62 350,145 139,145 139,223 517,223 517,304 650,304',[[0,220,145,'Prima galleria · oltre la breccia']]],
+ ['Viridia','65d599','Livello iniziale','Segui le felci verso ovest oppure scendi fra le radici. Ai lati del lago ti aspettano due ingressi. Puoi usare Luccivola o il raggio potenziato.', '355,65 355,100 188,100 188,150 588,150 M230,150 230,220 119,220 M230,220 512,220 512,150 M512,220 666,220 666,310 583,310 M344,220 344,285 182,285 182,357 338,357 M344,285 405,285 405,310 583,310',[[12,290,150,'Felci alte · corridoio ovest'],[0,562,150,'Volta orientale · sopra il bivio'],[1,146,220,'Giardino basso · presso la cascata'],[2,506,310,'Lago sigillato · acqua dolce']]],
+ ['Ferrum','d59061','Spedizione libera','Cerca la tana terrestre, poi segui la volta fino alla nicchia di volo. Il lago si apre dalle radici o dalla roccia compatta.', '346,62 346,121 553,121 553,188 244,188 244,265 124,265 M244,265 486,265 486,335 650,335',[[0,530,121,'Volta di ferro'],[1,145,265,'Tana sulla terrazza'],[2,584,335,'Lago ferruginoso']]],
+ ['Nox','8bb4ff','Spedizione libera','Cerca Sporello nella tana occidentale. Il suo filtro permette di varcare le cortine del lago.', '350,62 350,128 131,128 131,224 599,224 599,130 495,130 M350,128 350,290 125,290 125,348 254,348',[[12,151,128,'Tana nel micelio'],[0,568,224,'Volta delle spore'],[2,181,348,'Lago dietro le cortine']]],
+ ['Brina','a7ddfe','Proposta','Cerca le impronte sul ghiaccio. Le ali di Cobalina riflettono la luce delle fenditure.', '350,64 350,128 160,128 160,215 560,215 560,335 325,335',[[6,180,128,'Nevaio'],[7,445,215,'Fenditura di cobalto'],[8,365,335,'Grotta del disgelo']]],
+ ['Fulmen','6edecb','Proposta','Le guglie di basalto si scaricano a turno. Osserva la rotta di Voltala prima di attraversare la cresta.', '350,63 350,163 92,163 92,294 282,294 M350,163 600,163 600,276 480,276 480,351 370,351',[[17,136,163,'Cresta esposta'],[15,208,294,'Terra umida'],[16,582,276,'Vena di grafite'],[3,414,351,'Vena magnetica']]],
+ ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
+ ['Vulcania','ff8261','Proposta','Le sacche nel basalto si raffreddano a diverse altezze. Avvicinati alle tane dalle terrazze superiori.', '350,62 350,130 93,130 93,240 368,240 368,334 663,334 M350,130 550,130 550,238',[[20,110,130,'Sfiato sulfureo'],[4,166,240,'Strato di carbone'],[18,524,334,'Caldera'],[19,550,219,'Terrazza di titanio']]],
+ ['Duna','edb677','Proposta','Una tempesta ha aperto il pozzo centrale. Scendi sotto la crosta di sabbia e cerca il letto del fiume secco.', '350,62 350,145 179,145 179,219 582,219 582,344 103,344 M350,145 610,145',[[21,207,145,'Cresta di sabbia'],[22,586,145,'Arco dorato'],[5,315,219,'Letto di argilla'],[23,178,344,'Cava di fosfati']]],
+ ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
+ ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
+ ['Concordia','abdfbd','Proposta','Attraversa i due anelli e ritrova il punto in cui i richiami delle creature si sovrappongono.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
+ ['Ombra','ac95dd','Proposta','Appena lasci la nave, il buio inghiotte il sentiero. Punta la torcia del casco ai tuoi piedi. Oltre il primo cristallo, qualcosa si muove sulla volta.', '350,62 350,122 99,122 99,230 590,230 590,122 350,122 M240,230 240,345 602,345 M488,230 488,345',[[0,125,122,'Volta di cristallo'],[14,572,122,'Nicchia di micelio'],[31,123,230,'Tana in ombra'],[30,561,230,'Cristallo solitario'],[32,258,345,'Perla di memoria'],[35,566,345,'Fondo stellato']]]
+];
+
+const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Fulmen','Prismara','Brina','Ombra']);
+const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox'];
+const caves={
+ Nox:['A 16 metri, la cascata incontra il pavimento della grotta. I filamenti azzurri sulla parete sono micelio e restano fermi.','A 45 metri, i funghi elettrici lampeggiano tre volte prima della scarica. Attendi che gli archi si spengano per attraversare la sala.'],
+ Ferrum:['A 9 metri, il getto scende fino al primo blocco solido. Cerca i ventagli dorati e gli arbusti dalle bacche rosse sulle terrazze asciutte.','A 36 metri, le pareti diventano più scure. I riflessi ramati segnano i bordi della roccia. Le venature blu e verdi indicano dove scavare.'],
+ Cenere:['Scendi dalla scala e scava i due blocchi indicati per raggiungere il pozzo.'],
+ Ocra:['A 10 metri, cerca le venature blu e apri con una bomba la breccia color rame.','Nella grotta orientale le agavi si piegano al passaggio di Elio. Scavando il blocco sotto una pianta rimuovi anche le sue radici.'],
+ Viridia:['A 19 metri, le felci si piegano al passaggio di Elio. La cascata reagisce allo scavo.','A 40 metri, segui il bordo della roccia verde. Le radici dorate corrono sulla parete di fondo.']
+};
+function pictures(name){
+ if(name==='Ombra') return [
+  ['ombra-concept.png','Superficie · La luce calda del casco segue la mira. Ogni cristallo viola illumina solo il ripiano su cui cresce.'],
+  ['ombra-sottosuolo.png','Sottosuolo · Prima di saltare, illumina la sponda opposta. Poi alza lo sguardo.']
+ ];
+ const slug=name.toLowerCase();
+ const art=[];
+ if(surfaces.includes(name)) art.push([slug+'-godot.png','Superficie · In gioco']);
+ if(caves[name]) for(const [i,part] of ['sottosuolo','profonda'].slice(0,caves[name].length).entries())
+   art.push([slug+'-'+part+'.png',(i?'Grotta profonda':'Sottosuolo')+' · '+caves[name][i]]);
+ if(concepts.has(name)) art.push([slug+'-concept.png','Illustrazione di riferimento · Interfaccia indicativa']);
+ return art;
+}
+// stellar_atlas.gd: radial distance from SUN to CENTRES rounded to the nearest pixel, then left to right.
+const order=['Cenere', 'Ocra', 'Viridia', 'Ferrum', 'Fulmen', 'Nox', 'Vulcania', 'Duna', 'Brina', 'Prismara', 'Concordia', 'Nimbo', 'Pelagia', 'Ombra'];
+worlds.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+const nav=document.querySelector('nav');
+const maps=document.querySelector('#maps');
+function shot(file,label,kind){
+ return `<figure class="${kind}" data-label="${label}"><a href="${file}"><img src="${file}" alt="${label}"></a><figcaption>${label} · ${kind==='concept'?'Simulazione illustrata, interfaccia indicativa':'Studio di forme e colori'}</figcaption></figure>`;
+}
+const natives = [
+ ['Falce','Predatore della volta','Si sposta sopra Elio. Un raschio, polvere e due artigli distesi indicano il punto in cui sta per colpire.','Alla prima luce sugli occhi ripiega gli artigli e arretra. Appena lascia cadere la polvere, alza la torcia.','Punta gli occhi prima dello scatto. Quando Falce si ritira, riabbassa la torcia e passa. Se è già partito, esci dalla zona segnata.'],
+ ['Scaglia','Scavatore delle tane','Esce dalle fessure. Si sente il ticchettio delle piastre.','Con la luce di taglio alza il muso e raspa la terra friabile. La terra smossa cade sul ripiano sottostante.','Si chiude a palla. Sposta il fascio per farlo uscire. Non blocca mai il passaggio.'],
+ ['Vespro','Falena delle voragini','Riposa sotto una sporgenza con le ali chiuse.','Apre le ali e plana verso il punto illuminato. Le ali coprono per un istante il bordo del salto.','Se lo illumini direttamente, si posa e richiude le ali. Aspetta che il bordo sia visibile prima di saltare.'],
+ ['Falsoquarzo','Imitatore dei cristalli','Sembra una scheggia viola. Due occhi si aprono alla base e il bagliore oscilla col respiro.','Una zampa si muove e la sua ombra scivola sulla roccia.','Ritrae il prisma e fugge. I veri cristalli restano accesi. Ogni bivio importante ha sempre un riferimento autentico.']
+];
+const visitors = {0:'Traccia un arco e poi si posa.',14:'Solleva il cappello e disperde poche spore.',31:'Si affaccia quando allontani la luce.',30:'Riflette un ventaglio di colori sulla parete.',32:'Ripete l’ultimo lampo dopo una breve pausa.',35:'Accende in sequenza i puntini sul dorso.'};
+function nativeCard(i){
+ const [name,role]=natives[i];
+ return `<article><strong>${name}</strong><em>${role} · ${i===3?'Approvato nel design':'Proposta'}</em><p data-reaction="${i}">${natives[i][2]}</p></article>`;
+}
+const shadowPanel=`<div id="Ombra-pericoli">
+ <h3>Pericoli autoctoni di Ombra</h3>
+ <label for="beam">Torcia del casco</label>
+ <select id="beam"><option>Fuori dal fascio</option><option>Luce di taglio</option><option>Luce diretta</option></select>
+ <div aria-live="polite">
+ <a href="ombra-falce.png"><img src="ombra-falce.png" alt="Falce aggrappato alla volta"></a>
+ ${nativeCard(0)}
+ <a href="ombra-autoctoni.png"><img src="ombra-autoctoni.png" alt="Da sinistra Scaglia, Vespro e Falsoquarzo"></a>
+ <div class="native-row">${[1,2,3].map(nativeCard).join('')}</div>
+ </div></div>`;
+const dangers=[
+ ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
+ ['Cascata di lava','Ferrum','La fenditura pulsa prima della colata. Un blocco può deviare il getto.'],
+ ['Spuntoni di quarzo','Ferrum','I cristalli vibrano e scattano dal terreno in sequenza.'],
+ ['Fungo a soffietto','Nox','Il cappello si gonfia e spruzza spore che contaminano la tuta.'],
+ ['Spuntoni di fondale','Abisso','Gli anelli si stringono prima che le punte emergano dal fondo sommerso.']
+];
+const sketches=[
+ ['Pianta a scatto','Le foglie si chiudono e spingono Elio di lato.'],
+ ['Liane spinose','Invadono a turno le due metà della galleria.'],
+ ['Spuntoni velenosi','Variante alla base delle liane. Il contatto contamina la tuta.'],
+ ['Sifone','Aprendo un diaframma si libera una corrente che trascina Elio.'],
+ ['Funghi di marea','Un soffio dalle lamelle spinge verso un pozzo.']
+];
+function dangerCard(title,description,where=''){
+ return `<article class="danger"><strong>${title}</strong>${where?`<small>${where}</small>`:''}<p>${description}</p></article>`;
+}
+const register=document.getElementById('pericoli');
+register.innerHTML=`<h2>Pericoli autoctoni</h2>
+<p>Nel design ogni pericolo autoctono appartiene a un solo pianeta e fornisce un ingrediente unico per le bombe insieme al gas. Le collocazioni sotto descrivono il prototipo. Restano da definire gli ingredienti oltre ai frammenti di fungo elettrico.</p><p>I blob e Pepe, che nasce dal Blob Egg, restano tra i pericoli generici. Il numero accanto ai pianeti conta solo gli amici.</p>
+<h3>Già in Godot · Mappe di base</h3>
+<div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,where)).join('')}</div>
+<p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
+<div class="grid">${[3,0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],i===3?'Approvato nel design':'Proposta')).join('')}</div>
+<h3>Proposte precedenti · Assegnazioni da decidere</h3>
+<div class="grid">${sketches.map(([title,description])=>dangerCard(title,description)).join('')}</div>`;
+const stages=[
+ ['ready','Pronta','Superficie e sottosuolo disponibili in Godot.'],
+ ['partial','Parziale','Livello giocabile. La grafica va ancora allineata al concept.'],
+ ['missing','Mancante','Grafica del livello ancora da realizzare in Godot.']
+];
+function stage(name){return stages[caves[name]?0:surfaces.includes(name)?1:2]}
+function badge(name,detail=false){
+ const [style,label,info]=stage(name);
+ return `<strong class="godot ${style}">Godot · ${label}${detail?' — '+info:''}</strong>`;
+}
+nav.insertAdjacentHTML('beforeend','<small>Dal sole verso l’esterno</small>');
+for(const [name,color,status,description,path,animals] of worlds){
+ const ink='#'+color;
+ const asset=name==='Cenere'?'luna':name.toLowerCase();
+ nav.innerHTML+='<a href="#'+name+'"><img alt="" src="../../arcade/story/planets/'+asset+'.png"><span>'+name+badge(name)+'</span><b title="Creature amiche">'+animals.length+'</b></a>';
+ const section=document.createElement('section');
+ section.id=name;
+ section.style.setProperty('--ink',ink);
+ const markers=animals.map(([id,x,y],index)=>`
+   <circle cx="${x}" cy="${y}" r="19" fill="${ink}" stroke="#0c2530" stroke-width="4"/>
+   <text x="${x}" y="${y+5}" text-anchor="middle" style="fill:#081822;stroke:none">${index+1}</text>
+   <text x="${x}" y="${y-26}" text-anchor="middle">${species[id]}</text>`).join('');
+ const cards=animals.map(([id,x,y,habitat],index)=>`
+   <div class="animal"><i style="background-position:${id%6*20}% ${Math.floor(id/6)*20}%"></i>
+   <span><strong>${index+1} · ${species[id]}</strong>${habitat}${name==='Ombra'?'<br>'+visitors[id]:''}</span></div>`).join('');
+ const entry=path.split(' ')[0].split(',')[0];
+ const playable=status!=='Proposta';
+ section.innerHTML=`<h2>${name}</h2>${badge(name,true)}<p>${description}</p>
+ <div class="views" role="group" aria-label="Viste di ${name}"></div>
+ <div class="gallery">
+ ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
+ ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
+ ${name==='Ombra'?`<h3>Esplorare al buio</h3>
+ <p>Un alone debole attorno agli stivali rivela il bordo del blocco anche quando punti la torcia altrove. La roccia ferma il fascio. Apri una breccia e la luce entra nella stanza accanto.</p>
+ <p>Al bivio, memorizza la forma dei cristalli. Al ritorno, Luccivola può aiutarti a riconoscere il passaggio con una breve scia. Il resto della grotta rimane al buio.</p>`:''}
+ </figure>`:''}
+ ${name==='Viridia'?shot('viridia-set.png','Tavola botanica','art'):''}
+ <figure data-label="Mappa degli habitat"><svg viewBox="0 0 720 394" role="img" aria-label="Mappa degli habitat di ${name}">
+ <defs><pattern id="grid${name}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="${ink}" opacity=".13" fill="none"/></pattern></defs>
+ <rect width="720" height="394" fill="${ink}" opacity=".18"/>
+ <rect width="720" height="394" fill="url(#grid${name})"/>
+ <path d="M0 65L70 43 90 53 130 40 170 62H525L573 38 620 60 685 32 720 45V0H0Z" fill="#081822"/>
+ <path d="M${path}" stroke="#081822" stroke-width="46" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ <path d="M${path}" stroke="${ink}" opacity=".65" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+ <text x="${entry}" y="42" text-anchor="middle">▼ Nave</text>${markers}</svg>
+ <figcaption>${animals.length} creature amiche · Sezione schematica degli habitat</figcaption></figure>
+ <figure data-label="Creature" id="${name}-creature">
+ <h3>${name==='Ombra'?'Sei specie ospiti · Risposte alla torcia':animals.length===0?'Nessuna creatura amica':animals.length===1?'Una creatura amica':animals.length+' creature amiche'}</h3>
+ <div class="grid">${cards}</div>
+ </figure>
+ <figure data-label="Pericoli autoctoni">
+ ${name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
+ <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>'}</div></div>`}
+ <p class="inventory"><a href="#pericoli">Elenco completo e proposte da assegnare ↗</a></p>
+ </figure>
+ </div>
+ ${playable?'':'<p class="pending">Livello in progetto</p>'}
+ <div class="inventory">Gadget e ritrovamenti　·　Da definire</div>`;
+ const views=section.querySelector('.views');
+ const figures=section.querySelectorAll('figure');
+ for(const figure of figures){
+   const button=document.createElement('button');
+   button.textContent=figure.dataset.label;
+   button.onclick=()=>{
+     for(const panel of figures) panel.classList.toggle('active',panel===figure);
+     for(const item of views.children) item.setAttribute('aria-pressed',String(item===button));
+   };
+   views.append(button);
+ }
+ views.firstElementChild.click();
+ maps.append(section);
+}
+document.getElementById('beam').onchange=function(){
+ for(const p of document.querySelectorAll('[data-reaction]')) p.textContent=natives[p.dataset.reaction][2+this.selectedIndex];
+};
+const overview=document.querySelector('#overview');
+overview.insertAdjacentHTML('beforeend','<div class="summary">'+stages.filter(item=>order.some(name=>stage(name)===item)).map(item=>{
+ const names=order.filter(n=>stage(n)===item);
+ return `<div><strong class="godot ${item[0]}">${names.length} · Grafica Godot ${item[1].toLowerCase()}</strong>${names.join(', ')}</div>`;
+}).join('')+'</div>');
+function collection(title,names,index,label){
+ if(title) overview.insertAdjacentHTML('beforeend',`<h3>${title}</h3>`);
+ for(const name of names){
+   const file=index===null?'viridia-set.png':pictures(name).at(index)[0];
+   overview.insertAdjacentHTML('beforeend',`<a href="#${name}" data-art="${file}"><img src="${file}" alt="">${name}<span>${label}</span>${badge(name)}</a>`);
+ }
+}
+for(const name of order.filter(name=>surfaces.includes(name))){
+ collection(name==='Cenere'?'Schermate di gioco':'',[name],0,'Superficie');
+ if(!caves[name]) continue;
+ collection('',[name],1,'Sottosuolo');
+ if(caves[name].length>1) collection('',[name],2,'Grotta profonda');
+}
+collection('Illustrazioni di riferimento',order.filter(name=>concepts.has(name)&&name!=='Ombra'),-1,'Concept');
+collection('',['Ombra'],0,'Concept · Superficie');
+collection('',['Ombra'],1,'Concept · Sottosuolo');
+for(const [file,title] of [['falce','Falce'],['autoctoni','Pericoli autoctoni']]){
+ overview.insertAdjacentHTML('beforeend',`<a href="#Ombra-pericoli"><img src="ombra-${file}.png" alt="${title}">Ombra<span>${title}</span></a>`);
+}
+collection('Vegetazione',['Viridia'],null,'Tavola botanica');
+overview.addEventListener('click',event=>{
+ const link=event.target.closest('a[data-art]');
+ if(!link || event.ctrlKey || event.metaKey) return;
+ event.preventDefault();
+ location.hash=link.hash;
+ show();
+ const img=document.getElementById(link.hash.slice(1)).querySelector(`img[src="${link.dataset.art}"]`);
+ const figure=img.closest('figure');
+ const section=figure.closest('section');
+ section.querySelectorAll('button')[[...section.querySelectorAll('figure')].indexOf(figure)].click();
+ requestAnimationFrame(()=>img.scrollIntoView({block:'center'}));
+});
+function show(){
+ const current=document.getElementById(location.hash.slice(1))?.closest('section')?.id || 'overview';
+ for(const section of maps.children) section.hidden=section.id!==current;
+ const panel=document.getElementById(location.hash.slice(1))?.closest('figure');
+ if(panel){
+   const section=panel.closest('section');
+   section.querySelectorAll('.views button')[[...section.querySelectorAll('figure')].indexOf(panel)].click();
+ }
+ for(const link of nav.children) link.toggleAttribute('aria-current',link.hash==='#'+current);
+}
+window.addEventListener('hashchange',show);
+show();
+</script>
+</html>

@@ -4,6 +4,7 @@ signal painted(cell: Vector2i, first: bool, point: Vector2, snap: bool)
 signal zoom_changed(pixels_per_metre: float)
 signal stroke_finished
 signal cursor_changed(cell: Vector2i)
+const Belt = preload("res://arcade/belt.gd")
 const Map = preload("res://arcade/burrow.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
@@ -192,9 +193,9 @@ func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 	var row := 0
 	if material in [Map.STONE,Map.COMPACT] or world.practice_world:
 		row = 1
-	elif material==Map.CORE or world.planet=="Nox":
+	elif material==Map.CORE or world.planet=="Abisso":
 		row = 2
-	elif material in [Map.ROOTS,Map.SPORES] or world.planet=="Viridia":
+	elif material in [Map.ROOTS,Map.SPORES] or world.planet=="Nox":
 		row = 3
 	var tile_size := Vector2(Rocks.get_size())/4.
 	var source := Rect2(Vector2(variant,row)*tile_size+Vector2.ONE*3.,tile_size-Vector2.ONE*6.)
@@ -292,6 +293,8 @@ func _draw() -> void:
 			_enemy(item.p,item.kind)
 		if world.practice_world:
 			_enemy(Map.PRACTICE_BLOB,"red")
+		for kind in world.gadget_positions:
+			_icon(world.gadget_positions[kind],Belt.pickup_icon(kind),scale_px*.83)
 		if detail and scale_px>=18.:
 			_icon(world.site.heart,"arcade_heart",scale_px*.68)
 		else:
@@ -301,9 +304,12 @@ func _draw() -> void:
 		for fall: Rect2 in world.falls:
 			draw_rect(_world_rect(fall),Color("70b9ee55"))
 		_hazards()
-		if not world.practice_world and not world.expedition_world:
-			for p: Vector2 in [world.site.roost,world.site.den,world.pools[1].get_center()]:
-				_marker(p,Color("8ce19b"),"circle")
+		for species in world.creature_positions:
+			var at: Vector2 = world.creature_positions[species]
+			if detail and scale_px>=18.:
+				_icon(at,"pet:"+species,scale_px*.9)
+			else:
+				_marker(at,Color("8ce19b"),"circle")
 	# Permanent landing platform is visible even at overview zoom.
 	var ship := to_screen(Vector2(Map.SHAFT,1.4))
 	draw_circle(ship,maxf(4.,scale_px*1.35),Color("ecb35a"))

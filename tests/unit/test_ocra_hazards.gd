@@ -9,7 +9,7 @@ func advance(s: Rush, frames: int) -> void:
 			h.step(s,STEP)
 
 func test_mushroom_puffs_once_then_rests_and_uses_suit_filter() -> void:
-	var s := Rush.new("Viridia")
+	var s := Rush.new("Nox")
 	s.pos = Vector2(17.5,-14.4)
 	s.levels.filter = 3
 	advance(s,39)
@@ -27,7 +27,7 @@ func test_mushroom_puffs_once_then_rests_and_uses_suit_filter() -> void:
 
 func test_avoid_spores_by_retreating_taking_cover_or_bringing_sporello() -> void:
 	for choice in ["leave","cover","pet","uproot"]:
-		var s := Rush.new("Viridia")
+		var s := Rush.new("Nox")
 		s.pos = Vector2(17.5,-14.4)
 		advance(s,30)
 		match choice:
@@ -44,7 +44,7 @@ func test_avoid_spores_by_retreating_taking_cover_or_bringing_sporello() -> void
 
 func test_only_prepared_violet_gas_in_reach_calms_the_fungus() -> void:
 	for color in [1,2]:
-		var s := Rush.new("Viridia")
+		var s := Rush.new("Nox")
 		s.pos = Vector2(17.5,-14.4)
 		advance(s,30)
 		s.gas_bursts.append(Rush.GasBurst.new(s.pos,color,2.))
@@ -55,7 +55,7 @@ func test_only_prepared_violet_gas_in_reach_calms_the_fungus() -> void:
 		assert_bool(s.hazards[0].warning()).is_false()
 
 func test_two_spikes_warn_then_hit_once_and_allow_swimming_above() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Abisso")
 	s.pos = Vector2(-12.,-18.33)
 	advance(s,54)
 	assert_int(s.hazards.size()).is_equal(2)
@@ -70,7 +70,7 @@ func test_two_spikes_warn_then_hit_once_and_allow_swimming_above() -> void:
 	assert_float(s.hearts).is_equal(2.5)
 
 func test_spikes_do_not_hit_through_rock_and_detach_with_the_floor() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Abisso")
 	s.pos = Vector2(-12.5,-18.3)
 	advance(s,55)
 	s.world.cells.erase(Vector2i(-13,-20))
@@ -81,7 +81,7 @@ func test_spikes_do_not_hit_through_rock_and_detach_with_the_floor() -> void:
 	assert_float(s.hearts).is_equal(3.)
 
 func test_last_half_heart_records_the_hazard_that_struck() -> void:
-	for planet in ["Ocra","Nox"]:
+	for planet in ["Ocra","Abisso"]:
 		var s := Rush.new(planet)
 		s.hearts = .5
 		if planet=="Ocra":
@@ -94,7 +94,7 @@ func test_last_half_heart_records_the_hazard_that_struck() -> void:
 		assert_str(s.death_cause).contains("quarzo" if planet=="Ocra" else "spuntoni")
 
 func test_wall_between_gas_bomb_and_fungus_preserves_the_puff() -> void:
-	var s := Rush.new("Viridia")
+	var s := Rush.new("Nox")
 	s.pos = Vector2(17.5,-14.4)
 	s.world.cells[Vector2i(16,-15)] = Rush.Burrow.BLUE_CUBE
 	s.gas_bursts.append(Rush.GasBurst.new(Vector2(15.5,-14.4),2,3.))
@@ -102,7 +102,7 @@ func test_wall_between_gas_bomb_and_fungus_preserves_the_puff() -> void:
 	assert_str(s.stain_source).is_equal("spores")
 
 func test_violet_cloud_then_three_seconds_of_rest_then_full_warning() -> void:
-	var s := Rush.new("Viridia")
+	var s := Rush.new("Nox")
 	s.pos = Vector2(17.5,-14.4)
 	advance(s,33)
 	s._land_capsule({"mode":Rush.GAS+1,"p":s.pos})

@@ -81,6 +81,7 @@
   <section id="atlante">
     <div class="row">
       <h2>Atlante delle spedizioni</h2>
+      <a href="atlante-fauna.html">Mondi e creature</a>
       <div class="switch" id="planets" role="group" aria-label="Pianeta"></div>
     </div>
     <article class="chart">
@@ -109,7 +110,7 @@
     </details>
   </section>
   <section id="blob">
-    <span class="kicker">Fauna ostile</span>
+    <span class="kicker">Pericoli generici</span>
     <h2>I blob e i loro attacchi</h2>
     <p>Il Ladro visita le gallerie. Gli altri blob escono dalle tane. Anche quelli già in giro hanno la stessa probabilità del <strong><span data-field="chance"></span>%</strong> di portare una gemma. I colori disponibili dipendono dal pianeta. Guarda il nucleo per conoscere il <a href="#gemme">valore del premio</a>. Il vortice indica un nucleo vuoto.</p>
     <div class="scroll panel" tabindex="0" aria-label="Confronto dei tipi di blob">
@@ -230,7 +231,7 @@
     <div class="row keys" id="quick-slots"></div>
     <p>Puoi anche cliccare sull’icona dello strumento. <kbd>B</kbd> segue l’ordine impostato in laboratorio. I numeri restano fissi.</p>
     <p>Il lanciatore resta color metallo per la bomba normale con la miccia. Premi <kbd>Q</kbd> per farla esplodere. Con il gas la fascia si illumina di <strong>verde</strong> o di <strong>fucsia</strong> secondo il colore scelto.</p>
-    <p>Le bombe a gas rilasciano all’atterraggio una nube che dura <strong>4 secondi</strong>. Non puoi aspirarla. Il viola addormenta il <a href="#pericoli">fungo di Viridia</a> se la roccia lascia passare il gas. Terreno, animali e blob restano intatti. Gli <a href="#idee">altri effetti</a> sono proposte del Designer.</p>
+    <p>Le bombe a gas rilasciano all’atterraggio una nube che dura <strong>4 secondi</strong>. Non puoi aspirarla. Il viola addormenta il <a href="#pericoli">fungo di Nox</a> se la roccia lascia passare il gas. Terreno, animali e blob restano intatti. Gli <a href="#idee">altri effetti</a> sono proposte del Designer.</p>
     <h3>Potenziamenti in diamanti blu</h3>
     <p>Ogni prezzo vale per il passaggio dal livello precedente. I valori mostrano l’equipaggiamento senza compagni.</p>
     <div class="scroll panel" tabindex="0" aria-label="Tabella dei potenziamenti">
@@ -246,8 +247,8 @@
   </section>
   <section id="cintura">
     <span class="kicker">Laboratorio · Cintura</span>
-    <h2>Tre posti per i consumabili</h2>
-    <p>Apri <strong>Cintura</strong> in laboratorio. Ogni oggetto che fabbrichi va nel primo posto libero. Puoi avere più copie dello stesso oggetto, ma un solo Richiamo alla volta. I tre posti della cintura lasciano libere tutte le bolle per il gas e gli animali.</p>
+    <h2>Tre posti in cintura</h2>
+    <p>Apri <strong>Cintura</strong> in laboratorio. Ogni oggetto che fabbrichi va nel primo posto libero. Da Ocra il teletrasporto è in scorta. Seleziona un posto libero e aggancialo. A zero cariche seleziona il gadget equipaggiato per ricaricarlo a bordo. I tre posti della cintura lasciano libere tutte le bolle per il gas e gli animali.</p>
     <div class="cards" id="belt-recipes"></div>
     <h3>Come usare gli oggetti</h3>
     <p>In missione clicca su un posto sotto le armi o usa il comando corrispondente. I tasti seguono la posizione dell’oggetto sulla cintura.</p>
@@ -260,13 +261,14 @@
     <p><a href="#pozioni">Esplora le ricette proposte per i tre pianeti</a> e confronta i costi per una cintura completa.</p>
   </section>
   <section id="pericoli">
-    <span class="kicker">Durante la spedizione</span>
-    <h2>Quattro incontri da provare</h2>
+    <span class="kicker">Pericoli autoctoni</span>
+    <h2>Cinque incontri da provare</h2>
     <div class="cards">
       <article><h3 id="encounter-Ocra"></h3><p>A est, a 4 m di profondità, tre quarzi tremano e scattano dal lato da cui arrivi. Aspetta che rientrino o sorvolali. Ogni ondata può toglierti un cuore. Per rimuovere una punta, colpisci 10 volte la roccia sotto di essa.</p><a id="show-Ocra" href="#atlante"></a></article>
-      <article><h3>Ocra · Cascata di lava</h3><p>A ovest, a 31 m di profondità, la fenditura pulsa per 1,35 s. Il contatto è letale anche in scatto. Aspetta che la lava finisca di cadere, poi attraversa nei 2,6 s di pausa. Puoi anche scavare sopra la sorgente.</p><a id="show-lava" href="#atlante">Atlante · Cascata di lava</a></article>
-      <article><h3 id="encounter-Viridia"></h3><p>A est, a 15 m, sfiora il cappello arancione. Allontanati di oltre 1,3 m prima dello sbuffo. Le spore sporcano la tuta. Sporello le filtra. Il gas viola interrompe il gonfiore e il fungo riposa altri 3 s dopo la nube.</p><a id="show-Viridia" href="#atlante"></a></article>
-      <article><h3 id="encounter-Nox"></h3><p>Nel primo pozzo a ovest, a 19 m, guarda gli anelli sul fondale. Quando si stringono, nuota almeno due metri sopra le punte. Un contatto costa ½ cuore. Se svuoti il pozzo le punte si ritirano.</p><a id="show-Nox" href="#atlante"></a></article>
+      <article><h3>Ferrum · Cascata di lava</h3><p>A ovest, a 31 m di profondità, la fenditura pulsa per 1,35 s. Il contatto è letale anche in scatto. Aspetta che la lava finisca di cadere, poi attraversa nei 2,6 s di pausa. Puoi anche scavare sopra la sorgente.</p><a id="show-lava" href="#atlante">Atlante · Cascata di lava</a></article>
+      <article><h3>Nox · Funghi elettrici</h3><p>Durante la scarica usa Sovraccarico per ottenere tre frammenti per fungo. Questa modalità è provvisoria. La bomba speciale è da definire.</p></article>
+      <article><h3 id="encounter-Nox"></h3><p>A est, a 15 m, sfiora il cappello arancione. Allontanati di oltre 1,3 m prima dello sbuffo. Le spore sporcano la tuta. Sporello le filtra. Il gas viola interrompe il gonfiore e il fungo riposa altri 3 s dopo la nube.</p><a id="show-Nox" href="#atlante"></a></article>
+      <article><h3 id="encounter-Abisso"></h3><p>Nel primo pozzo a ovest, a 19 m, guarda gli anelli sul fondale. Quando si stringono, nuota almeno due metri sopra le punte. Un contatto costa ½ cuore. Se svuoti il pozzo le punte si ritirano.</p><a id="show-Abisso" href="#atlante"></a></article>
     </div>
     <h2>Cuori, ossigeno e tuta</h2>
     <p>Hai <strong>3 cuori divisi in 12 quarti</strong>. Quando subisci un colpo, la parte persa lampeggia e hai 1,8 secondi di protezione. L’ultimo cuore pulsa. La cattura di un animale lascia invariata la salute.</p>
@@ -326,15 +328,15 @@
         <tbody id="gas-targets"></tbody>
       </table>
     </div>
-    <p>Le pareti fermerebbero il richiamo. La base, il nucleo, la breccia e i varchi del lago manterrebbero le proprie regole. Su Nox si trova solo gas viola, quindi ogni animale deve restare raggiungibile senza esca verde.</p>
+    <p>Le pareti fermerebbero il richiamo. La base, il nucleo, la breccia e i varchi del lago manterrebbero le proprie regole. Su Abisso si trova solo gas viola, quindi ogni animale deve restare raggiungibile senza esca verde.</p>
     <h2>Nuovi pericoli per pianeta</h2>
-    <p>Questi quattro incontri sono ancora da provare. Per i quattro già giocabili vai ai <a href="#pericoli">pericoli della spedizione</a>.</p>
+    <p>Questi quattro incontri sono ancora da provare. Per i cinque già giocabili vai ai <a href="#pericoli">pericoli della spedizione</a>.</p>
     <div id="proposals"></div>
     <p>Restano da valutare anche le incompatibilità tra compagni e i materiali che reagiscono al gas.</p>
     <div id="pozioni">
       <span class="kicker">Proposta del Designer · Ricette da provare</span>
       <h2>Una perla, due preparazioni</h2>
-      <p>Sei riemerso da un pozzo di Nox con una sola perla mnemonica. Puoi usarla per tornare alla nave con il prossimo carico oppure per recuperare tre cuori nel momento peggiore. Quale dose prepari?</p>
+      <p>Sei riemerso da un pozzo di Abisso con una sola perla mnemonica. Puoi usarla per tornare alla nave con il prossimo carico oppure per recuperare tre cuori nel momento peggiore. Quale dose prepari?</p>
       <p>Qui puoi confrontare le nuove ricette e i cinque oggetti proposti. <a href="#cintura">I tre consumabili in gioco</a> costano ancora solo diamanti blu. I materiali provengono dal <a href="resources.md">catalogo di design</a> e le modalità di raccolta sono ipotesi per Arcade.</p>
       <div id="recipe-planets" class="switch" role="group" aria-label="Pianeta delle ricette"></div>
       <div id="recipe-sources" class="cards two" aria-live="polite"></div>
