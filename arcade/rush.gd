@@ -1239,7 +1239,7 @@ func lightning() -> void:
 		var tip := h.origin+h.stinger_offset()
 		var offset := tip-pos
 		var along := offset.dot(aim)
-		if along>=0. and along<dist and absf(offset.cross(aim))<.2 and world.clear_path(pos,tip):
+		if h.phase!=Hazard.Phase.ROLL and along>=0. and along<dist and absf(offset.cross(aim))<.2 and world.clear_path(pos,tip):
 			sting = h
 			armor = null
 			dist = along
@@ -1251,7 +1251,7 @@ func lightning() -> void:
 			sting = null
 			dist = projection
 	if armor:
-		armor.recoil = .16
+		armor.hit_shell(aim)
 		endpoint = pos+aim*dist
 		pulse_wait = PULSE
 		emit("zap",endpoint)

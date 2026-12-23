@@ -426,10 +426,11 @@ func _scorpion(a: Sculpt) -> void:
 		segments.append(segment)
 	var tip := Hazard.STINGER
 	barb = a.joint(tail)
-	a.part(barb,"ffda32",0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
+	a.part(barb,"176a70",0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
+	a.part(barb,"81ead6",-.038,.02,.061,.056,.32,.053,a.FLAME,a.LED)
 	a.part(barb,"e78a26",0.,.16,-.05,.27,.25,.24,a.CUT)
 	signal_light.position = Vector3(tip.x,tip.y,.2)
-	a.glow(signal_light,"ffe620",0.,0.,0.,.78,.78,.85)
+	a.glow(signal_light,"50e8cc",0.,0.,0.,.78,.78,.85)
 	a.part(body,"a34516",0.,.28,.2,.76,.53,.58,a.CUT)
 	for side in [-1,1]:
 		var claw := a.joint(body,side*.29,.31,.36)
@@ -448,7 +449,7 @@ func _sync_scorpion(h: Hazard,t: float) -> void:
 	var dive := .49*smoothstep(0.,.25,h.age) if h.phase==Hazard.Phase.BURROW else 0.
 	var wobble := h.rock_motion()
 	var rise := 1.
-	if h.warning() and h.strikes==0:
+	if h.emerging():
 		rise = smoothstep(.19,Hazard.TAIL_SEARCH,h.age)
 	elif h.phase==Hazard.Phase.FLEE and h.strikes==0:
 		rise = smoothstep(0.,.18,h.age)
@@ -459,10 +460,13 @@ func _sync_scorpion(h: Hazard,t: float) -> void:
 	var shell := h.body_offset()
 	var curl := h.curl()
 	var dying := h.phase==Hazard.Phase.DYING
-	var tuck := smoothstep(.025,.25,h.age) if dying else 0.
+	var rolling := h.phase==Hazard.Phase.ROLL
+	var tuck := smoothstep(.025,.25,h.age) if dying else curl
 	var tremble := curl*sin(h.age*108.)*.058*smoothstep(0.,.12,h.death_ground_time)
 	# Roll about the shell centre, keeping the curled body above the floor.
 	rotation.z = h.death_roll*curl
+	if rolling:
+		rotation.z = lerp_angle(h.roll_angle,0.,smoothstep(0.,Hazard.ROLL_OPEN,h.unroll_time))
 	var pivot := Vector2(0.,.32)
 	var shift := pivot-pivot.rotated(rotation.z)
 	position += Vector3(shift.x,shift.y,0.)
@@ -497,10 +501,10 @@ func _sync_scorpion(h: Hazard,t: float) -> void:
 	for i in segments.size():
 		var v := float(i)/segments.size()
 		var xy := start.lerp(bend,v).lerp(bend.lerp(tip,v),v)
-		if dying:
+		if dying or rolling:
 			var angle := -PI*.5-h.facing*TAU*v*.94
 			var wrapped := Vector2(0.,.32)+Vector2.from_angle(angle)*.245
-			xy = xy.lerp(wrapped,smoothstep(.04*v,.28+.1*v,h.age))
+			xy = xy.lerp(wrapped,curl if rolling else smoothstep(.04*v,.28+.1*v,h.age))
 		segments[i].position = Vector3(xy.x,xy.y,.16+.32*curl)
 	barb.position = Vector3(tip.x,tip.y,.24)
 	barb.rotation.z = (tip-bend).angle()+PI/2

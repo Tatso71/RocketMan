@@ -94,6 +94,14 @@
       "name": "Bomba sovraccarico",
       "path": "assets/ui/items/overload_bomb.svg"
     },
+    "sputaspine_spines": {
+      "name": "Spine di Sputaspine",
+      "path": "assets/ui/items/sputaspine_spines.svg"
+    },
+    "scorpiondino_tip": {
+      "name": "Gemma del pungiglione",
+      "path": "assets/ui/items/scorpiondino_tip.svg"
+    },
     "cursed_fungus": {
       "name": "Pezzetti di funghi elettrici maledetti",
       "path": "assets/ui/items/cursed_fungus.svg"

@@ -24,7 +24,49 @@ func find(s: Rush, kind: String) -> H:
 func _initialize() -> void:
 	call_deferred("run")
 
+func check_roll() -> void:
+	for mode in ["right","left","wall","drop"]:
+		var s := expedition()
+		var h := find(s,H.SCORPION)
+		var side := -1 if mode=="left" else 1
+		h.origin = Vector2(10.5,0.)
+		h.hidden = false
+		h.strikes = 1
+		for x in range(5,16):
+			for y in range(-3,4):
+				var cell := Vector2i(x,y)
+				if y==(-3 if mode=="drop" and x>10 else -1) or (mode=="wall" and x==11):
+					s.world.cells[cell] = s.world.STONE
+				else:
+					s.world.cells.erase(cell)
+		s.pos = h.origin+Vector2(-1.3*side,s.HALF.y)
+		h.reveal_tail(s)
+		s.aim = s.pos.direction_to(h.origin+h.body_offset())
+		s.lightning()
+		check(h.phase==H.Phase.ROLL,"Shell impact starts roll "+mode)
+		for frame in 12:
+			h.step(s,1./60.)
+		check(h.curl()>.99 and (h.origin.x-10.5)*side>0.,"Curls and rolls away "+mode)
+		if mode=="wall":
+			check(h.origin.x<=10.621,"Stops at wall")
+		for frame in 60:
+			if frame%5==0:
+				h.hit_shell(s.aim)
+			h.step(s,1./60.)
+			if h.warning():
+				break
+		check(h.warning() and h.grounded(s.world) and h.strikes==1,"Resumes warning on ground "+mode)
+		check(h.origin.y==(-2. if mode=="drop" else 0.),"Follows terrain "+mode)
+		for frame in 150:
+			if frame%8==0:
+				h.hit_shell(s.aim)
+			h.step(s,1./60.)
+			if h.strikes==2:
+				break
+		check(h.strikes==2 and s.hearts<3.,"Counterattack connects "+mode)
+
 func run() -> void:
+	check_roll()
 	var s := expedition()
 	check(s.hazards.size()==5,"Published Ocra has five native encounters")
 	for x in [-12,-2]:

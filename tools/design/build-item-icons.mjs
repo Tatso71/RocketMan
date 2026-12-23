@@ -81,6 +81,23 @@ add('overload_bomb', 'Bomba sovraccarico',
   rect(21,3,22,14,'#5478ad') + circle(32,35,26,'#61faff') + circle(32,35,22,'#20264e') +
   p('M14 30Q17 16 32 17', 'none', 'stroke="#e9ffff" stroke-width="4"') +
   p('M36 13 19 39h11l-4 18 20-28H35z', '#eaffff', 'stroke="#53deff" stroke-width="2"'));
+// Ocra design previews. Loot and recipes are not enabled in the expedition yet.
+add('sputaspine_spines', 'Spine di Sputaspine',
+  [[-31,0,1],[29,3,.94],[0,-3,1.08]].map(([angle,dy,scale]) =>
+    `<g transform="translate(32 ${45+dy}) rotate(${angle}) scale(${scale})">` +
+    p('M-7 0 -5 -15 0 -37 6 -14 7 0 2 7 -4 6Z','#fff2c6') +
+    p('M0 -33 5 -13 6 0 0 3Z','#d79955','stroke="none"') +
+    p('M-5 -3 0 -31 -2 -5Z','#fff','stroke="none"') +
+    p('M-7 -4 0 -1 7 -4 7 4 1 9 -6 6Z','#545398') +
+    p('M-5 -2 0 0 5 -2 0 3Z','#adaeff','stroke="none"') + '</g>').join(''));
+add('scorpiondino_tip', 'Gemma del pungiglione',
+  p('M6 48 10 32 22 21 35 24 40 35Q53 28 51 5Q67 27 47 47L31 55 15 57Z','#176a70','stroke="#81ead6" stroke-width="2.5"') +
+  p('M7 47 22 39 40 35 31 54 16 56Z','#0a414e','stroke="none"') +
+  p('M11 32 22 22 22 39 7 47Z','#32b9aa','stroke="none"') +
+  p('M22 22 35 25 22 39Z','#94f3db','stroke="none"') +
+  p('M31 54 40 35Q52 29 52 14L51 34 46 46Z','#20938c','stroke="none"') +
+  p('M36 49 47 36 52 22 49 38Z','#b6ffea','stroke="none"') +
+  p('M15 31 20 26 18 34 12 38Z','#f1fff7','stroke="none"'));
 add('cursed_fungus', 'Pezzetti di funghi elettrici maledetti',
   p('M5 38Q7 7 36 6L58 34 44 31 48 43 33 39 28 54 11 47Z', '#171336', 'stroke="#67faff" stroke-width="4"') +
   p('M9 38Q17 29 32 36L26 49 14 45Z', '#7568f4') +

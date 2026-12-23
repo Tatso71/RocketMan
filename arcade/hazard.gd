@@ -46,7 +46,7 @@ const ENCOUNTERS := {
 const DELAY := {AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
 const SPIKE_TIME := .75
-enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING }
+enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING, ROLL }
 var facing := -1.
 var death_roll := 0.
 var death_ground_time := 0.
@@ -58,6 +58,11 @@ var aim_point := Vector2.ZERO
 var stride := 0.
 var fall_speed := 0.
 var recoil := 0.
+var countering := false
+var roll_speed := 0.
+var roll_angle := 0.
+var unroll_time := 0.
+const ROLL_OPEN := .18
 var chase_on_exit := false
 var nest_burst := false
 var tail_clock := 0.
@@ -340,7 +345,7 @@ func reveal_tail(s) -> void:
 	stone_tremor = 0.
 	hidden = false
 	_enter(Phase.WARNING)
-	if strikes==0:
+	if strikes==0 and not countering:
 		nest_burst = false
 		chase_on_exit = origin.distance_to(s.pos)>2.
 		s.emit("burrow_soil",origin)
@@ -348,7 +353,7 @@ func reveal_tail(s) -> void:
 	s.album.record("scorpiondino",s.world.planet)
 
 func rock_motion() -> float:
-	if phase==Phase.BURROW or (warning() and strikes==0):
+	if phase==Phase.BURROW or emerging():
 		var duration := BURROW_TIME if phase==Phase.BURROW else TAIL_SEARCH
 		return .11*sin(TAU*6.*age)*sin(PI*minf(1.,age/duration))
 	return 0.
@@ -358,7 +363,49 @@ func snap() -> float:
 		return 0.
 	return smoothstep(0.,.095,age)*(1.-smoothstep(.17,.45,age))
 
+func emerging() -> bool:
+	return warning() and strikes==0 and not countering
+
+func hit_shell(direction: Vector2) -> void:
+	recoil = .16
+	if countering or phase in [Phase.ROLL,Phase.DYING,Phase.BURROW] or (emerging() and not nest_burst):
+		return
+	death_tip = stinger_offset()
+	death_shell = body_offset()
+	jump_time = -1.
+	hop_time = -1.
+	scorpion_moving = false
+	roll_speed = 7.5*direction.x
+	roll_angle = 0.
+	unroll_time = 0.
+	_enter(Phase.ROLL)
+
+func _roll(s,dt: float) -> void:
+	var remaining := dt
+	while remaining>0.:
+		var step := minf(remaining,.02)
+		remaining -= step
+		var previous := origin.x
+		var speed := move_toward(roll_speed,0.,15.*step)
+		var dx := (roll_speed+speed)*.5*step
+		origin = s.world.slide(origin+CENTER,Vector2(dx,0.),JUMP_HALF)-CENTER
+		var travel := origin.x-previous
+		roll_angle -= travel/CENTER.y
+		roll_speed = speed if absf(travel-dx)<.0001 else 0.
+		if not grounded(s.world):
+			_fall(s.world,step)
+		else:
+			fall_speed = 0.
+	if roll_speed==0. and grounded(s.world) and age>=.25:
+		unroll_time += dt
+		if unroll_time>=ROLL_OPEN:
+			countering = true
+			chase_on_exit = true
+			reveal_tail(s)
+
 func curl() -> float:
+	if phase==Phase.ROLL:
+		return smoothstep(0.,.11,age)*(1.-smoothstep(0.,ROLL_OPEN,unroll_time))
 	return smoothstep(0.,.39,age) if phase==Phase.DYING else 0.
 
 func kill_scorpion() -> void:
@@ -371,10 +418,12 @@ func kill_scorpion() -> void:
 	_enter(Phase.DYING)
 
 func body_offset() -> Vector2:
+	if phase==Phase.ROLL:
+		return death_shell.lerp(Vector2(0.,.24),smoothstep(0.,.11,age)).lerp(Vector2(0.,.28),smoothstep(0.,ROLL_OPEN,unroll_time))
 	if phase==Phase.DYING:
 		return death_shell.lerp(Vector2(0.,.24),curl())
 	var rise := 1.
-	if warning() and strikes==0:
+	if emerging():
 		rise = smoothstep(.19,TAIL_SEARCH,age)
 	elif phase==Phase.FLEE and strikes==0:
 		rise = smoothstep(0.,.18,age)
@@ -382,6 +431,8 @@ func body_offset() -> Vector2:
 	return Vector2(rock_motion()+recoil*sin(130.*recoil)*.55+.12*strike.x*snap(),.28-.72*(1.-rise)-.74*dive)
 
 func stinger_offset() -> Vector2:
+	if phase==Phase.ROLL:
+		return death_tip.lerp(Vector2(-facing*.08,.32),smoothstep(0.,.11,age)).lerp(Vector2(.2*facing,.95),smoothstep(0.,ROLL_OPEN,unroll_time))
 	if phase==Phase.DYING:
 		return death_tip.lerp(Vector2(-facing*.08,.32),curl())
 	if phase==Phase.ACTIVE:
@@ -389,7 +440,7 @@ func stinger_offset() -> Vector2:
 	if phase==Phase.BURROW:
 		return Vector2(.2*facing,.95)+Vector2(rock_motion(),-.4*smoothstep(.04,.31,age)+.055*sin(30.*age))
 	var tip := Vector2(.2*facing,.95)+Vector2(.115*sin(8.*tail_clock),.065*sin(11.*tail_clock))
-	if warning() and strikes==0 and age<TAIL_SEARCH:
+	if emerging() and age<TAIL_SEARCH:
 		var u := age/TAIL_SEARCH
 		var sweep := sin(TAU*(1.6*u+.45*u*u))
 		var blind := Vector2(.72*sweep,.44+.86*smoothstep(0.,.21,u)-.45*sweep*sweep)
@@ -571,6 +622,9 @@ func _jump(dt: float,world) -> void:
 func _scorpion(s,dt: float) -> void:
 	recoil = maxf(0.,recoil-dt)
 	tail_clock += dt
+	if phase==Phase.ROLL:
+		_roll(s,dt)
+		return
 	if phase==Phase.DYING:
 		if not s.world.blocked(origin+CENTER-Vector2(0.,.012),JUMP_HALF):
 			var previous_y := origin.y
@@ -593,7 +647,7 @@ func _scorpion(s,dt: float) -> void:
 		_jump(dt,s.world)
 		age -= dt
 		return
-	if warning() and strikes==0:
+	if emerging():
 		var bursting := not nest_burst and age>=TAIL_SEARCH
 		if bursting:
 			nest_burst = true
@@ -638,7 +692,7 @@ func _dash_time(dt: float) -> float:
 func _scorpion_step(s,dt: float) -> void:
 	stone_tremor = maxf(0.,stone_tremor-dt)
 	scorpion_moving = false
-	if warning() and (strikes>0 or (chase_on_exit and age>=TAIL_SEARCH and hop_time<0.)):
+	if warning() and (countering or strikes>0 or (chase_on_exit and age>=TAIL_SEARCH and hop_time<0.)):
 		# Commit to the target before the sting so Elio can dodge.
 		var chase_end := CHASE_WARNING-.3
 		if age-dt<chase_end:
@@ -710,6 +764,7 @@ func _scorpion_step(s,dt: float) -> void:
 	elif warning() and floori(age*5.)!=floori((age-dt)*5.):
 		s.emit("rattle",origin)
 	elif phase==Phase.ACTIVE and age>=.45:
+		countering = false
 		if strikes<ATTACKS_BEFORE_FLIGHT and origin.distance_to(s.pos)<6.7:
 			run_direction = 1. if s.pos.x<=origin.x else -1.
 			reveal_tail(s)

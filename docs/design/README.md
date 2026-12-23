@@ -8,7 +8,7 @@
 
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
-[Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra)
+[Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
 ## TODO · Creature amiche
 
