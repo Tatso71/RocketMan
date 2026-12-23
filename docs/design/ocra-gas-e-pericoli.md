@@ -160,20 +160,17 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 
 **Ocra · [Scorpiondino](atlante-fauna.html#Ocra-scorpione) · Godot · due tane in superficie, una oltre ciascun pozzo ai lati della nave, e una a ovest a 10 m di profondità.** La tana occupa un normale blocco di roccia dura che richiede due colpi di raggio base. Prima del primo colpo ha le stesse dimensioni, la stessa superficie e le stesse venature dei blocchi vicini. Nessuna crepa speciale lo tradisce.
 
-![Il pungiglione esposto](scorpiondino-sonaglio.jpg)
+![La coda cerca alla cieca](scorpiondino-sonaglio.jpg)
+
+![L’uscita tra i detriti](scorpiondino-uscita.jpg)
 
 ![La puntura](scorpiondino-attacco.jpg)
 
 **Due Scorpiondino insieme.** Possono attaccarti nello stesso momento. La prima puntura ti protegge per 1,8 secondi da altri danni. In fuga scelgono tane distinte, solo in rocce integre da due colpi di fucile di livello 1. Se blocchi le uscite e resti vicino e in vista, ciascuno può contrattaccare prima di riprovare la fuga.
 
-Al primo colpo la pietra si incrina. Spunta la coda di rame, il pungiglione giallo si illumina e vibra con un **«trrrr» secco e metallico**, come la coda di un serpente a sonagli. Da quel momento hai **un secondo** per reagire.
+**Uscita dalla tana.** Al primo colpo la pietra si incrina e senti il sonaglio. Per 0,35 secondi la coda frusta l’aria alla cieca. La punta gialla è vulnerabile anche in movimento. Poi lo Scorpiondino sfonda la tana in uno spruzzo di schegge e terriccio.
 
-- **Spostati** fuori dalla portata della coda. Allo scadere del secondo lo Scorpiondino colpisce a vuoto.
-- **Spara al pungiglione** esposto. Il colpo elimina lo Scorpiondino e interrompe il sonaglio.
-
-Se resti a portata, lo Scorpiondino ti punge allo scadere del secondo anche se hai rilasciato il fuoco. Se continui a sparare alla roccia e la rompi, la coda resta esposta nello stesso punto. I colpi sul blocco non anticipano, azzerano o annullano il conto alla rovescia. Solo un colpo sul pungiglione interrompe l’attacco. Se la roccia è ancora intatta al momento dello scatto, lo Scorpiondino la sfonda uscendo.
-
-**Combattimento e fuga.** La prima puntura arriva dopo un secondo. Se Elio resta entro 6,7 m, Scorpiondino lo insegue lungo la galleria alla velocità del ragnetto e tenta altre due punture. Segui il sonaglio. Negli ultimi 0,3 s di ogni inseguimento blocca la mira e puoi schivare. Il pungiglione arriva a 2 m. Dopo circa quattro secondi di combattimento, o se perdi il contatto, cerca una tana.
+**Combattimento e fuga.** Da vicino hai un secondo dal primo avviso per schivare o colpire la punta. Se lo stani da oltre 2 m, ti insegue appena esce. Prepara il primo affondo in 1,5 secondi, senza contare i salti. Se Elio resta entro 6,7 m, Scorpiondino lo insegue lungo la galleria alla velocità del ragnetto e tenta altre due punture. Segui il sonaglio. Negli ultimi 0,3 s di ogni inseguimento blocca la mira e puoi schivare. Il pungiglione arriva a 2 m. Dopo circa quattro secondi di combattimento, o se perdi il contatto, cerca una tana.
 
 **Avvertimento.** Entro 2,5 m si sente il sonaglio breve, che si riattiva oltre 3,5 m. Dopo un secondo di sosta la roccia trema e il sonaglio aumenta di volume. Se Elio resta sul blocco per un altro secondo, emerge la coda e parte il normale preavviso di un secondo. Scendere prima che emerga annulla il risveglio.
 

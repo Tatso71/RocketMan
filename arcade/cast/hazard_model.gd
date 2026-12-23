@@ -270,7 +270,7 @@ func _sync_scorpion(h: Hazard,t: float) -> void:
 	var wobble := h.rock_motion()
 	var rise := 1.
 	if h.warning() and h.strikes==0:
-		rise = .52*smoothstep(.06,.35,h.age)+.48*smoothstep(.56,.85,h.age)
+		rise = smoothstep(.19,Hazard.TAIL_SEARCH,h.age)
 	elif h.phase==Hazard.Phase.FLEE and h.strikes==0:
 		rise = smoothstep(0.,.18,h.age)
 	var pace := 1. if h.scorpion_moving else 0.

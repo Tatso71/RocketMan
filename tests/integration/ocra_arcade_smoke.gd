@@ -176,6 +176,17 @@ func check_bonus() -> void:
 	step(1)
 	check(s.hearts==2.75 and s.heart_bonus.is_empty(),"heart restores one and preserves quarters")
 
+func check_acid_fade() -> void:
+	var s = game.s
+	var blobs = s.blobs
+	blobs.hazards.append({"kind":"green","p":s.pos,"v":Vector2.ZERO,"life":1.})
+	var hit: Dictionary = blobs.exposure(s.world,s.pos,s.HALF,.01)
+	check(hit.get("kind")=="green" and blobs.hazards.is_empty(),"Green bead removed on contact")
+	check(blobs.exposure(s.world,s.pos,s.HALF,.1).is_empty(),"Fading bead cannot hit again")
+	check(blobs.fading_beads.size()==1 and is_equal_approx(blobs.fading_beads[0].remaining,.1),"Bead halfway through fade")
+	blobs.exposure(s.world,s.pos,s.HALF,.11)
+	check(blobs.fading_beads.is_empty(),"Bead disappears after fade")
+
 func run() -> void:
 	capture = "--capture" in OS.get_cmdline_user_args()
 	if capture:
@@ -185,6 +196,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	await disembark()
+	check_acid_fade()
 	var patrol: Dictionary = game.s.enemies.filter(func(e): return e.p.distance_to(game.s.pos)<12.).front()
 	var initial_wait: float = patrol.wait
 	for i in 12:

@@ -203,6 +203,11 @@ func effect(e: Dictionary) -> void:
 		"carapace":
 			spray(e.p,9,Color("ffe497"),3.6,4.,true)
 			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})
+		"burrow_break":
+			for side in [-1,1]:
+				var lip: Vector2 = e.p+Vector2(.34*side,.06)
+				spray(lip,10,Color("a34c29"),4.6,8.,true)
+				spray(lip,7,Color("ffc373"),3.2,6.,true)
 		"burrow_puff":
 			spray(e.p,24,Color("cd7135"),2.6,7.,true)
 			spray(e.p+Vector2(0.,.15),14,Color("f9ba6c"),1.8,5.,false)
@@ -390,7 +395,7 @@ func electric_arc() -> void:
 func _bead(p: Vector2, size: float, tint: Color) -> void:
 	disc(p,size,tint.lightened(.54))
 	disc(p,size*.86,tint)
-	disc(p-Vector2(.23,.44)*size,size*.26,Color.WHITE)
+	disc(p-Vector2(.23,.44)*size,size*.26,Color(Color.WHITE,tint.a))
 
 func _electric_arc(e: Dictionary) -> void:
 	var start := screen(e.p)
@@ -495,16 +500,22 @@ func _blink_warning(e: Dictionary) -> void:
 		var w := v.orthogonal()*.7
 		fill_shape([p-v,p+w,p+v,p-w],c)
 
+func _acid_bead(p: Vector2, velocity: Vector2, alpha: float) -> void:
+	var tail := velocity*FLIP
+	var c := Color(Rush.Blobs.COLORS.green,alpha)
+	halo(p,24,Color(c,.6*alpha))
+	_bead(p-tail*3.,3.,c)
+	_bead(p-tail*1.8,5.,c)
+	_bead(p,9.,c)
+
 func _blob_details() -> void:
+	for h in s.blobs.fading_beads:
+		_acid_bead(screen(h.p),h.v,smoothstep(0.,Rush.Blobs.BEAD_FADE,h.remaining))
 	for h: Dictionary in s.blobs.hazards:
 		var p := screen(h.p)
 		var c: Color = Rush.Blobs.COLORS[h.kind]
 		if h.kind=="green":
-			var tail: Vector2 = h.v*FLIP
-			halo(p,24,Color(c,.6))
-			_bead(p-tail*3.,3.,c)
-			_bead(p-tail*1.8,5.,c)
-			_bead(p,9.,c)
+			_acid_bead(p,h.v,1.)
 		else:
 			var u := clampf(h.life,0.,1.)
 			var r := Rush.Blobs.MIST_RADIUS*SCALE

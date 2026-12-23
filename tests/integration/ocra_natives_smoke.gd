@@ -107,6 +107,15 @@ func run() -> void:
 			if chase.hearts<3.:
 				break
 		check(descended and chase.hearts<3. and pursuer.strikes==2,"Follows and attacks again below the ship")
+	var distant := expedition()
+	var ambusher: H = distant.hazards.filter(func(h):return h.kind==H.SCORPION and h.origin.y==0. and h.origin.x>Rush.START.x)[0]
+	var nest_x := ambusher.origin.x
+	distant.pos = Rush.START
+	ambusher.reveal_tail(distant)
+	for frame in 60:
+		ambusher.step(distant,1./60.)
+	check(ambusher.origin.distance_to(distant.pos)<absf(nest_x-distant.pos.x) and ambusher.strikes==0,"Distant target pursued before first strike")
+	check(distant.events.filter(func(e):return e.kind=="burrow_break").size()==1,"No duplicate burst during leap")
 	var trapped := expedition()
 	var runner := find(trapped,H.SCORPION)
 	runner.origin = Vector2(-4.5,-4.)
@@ -228,9 +237,15 @@ func run() -> void:
 		s.aim = s.pos.direction_to(h.origin)
 		s.lightning()
 		var before_hop := h.origin
-		h.step(s,1.)
-		check(h.origin==before_hop and h.hop_time==0.,"Breaking the nest starts a hop without teleporting")
-		for frame in 28:
+		h.step(s,.05)
+		var first_tip := h.stinger_offset()
+		h.step(s,.1)
+		check(first_tip.distance_to(h.stinger_offset())>.8 and s.world.cells.has(old),"Blind sweep over the cracked nest")
+		h.step(s,.19)
+		h.step(s,.011)
+		check(s.events.filter(func(e):return e.kind=="burrow_break").size()==1,"Single rock burst")
+		check(h.origin.distance_to(before_hop)<.05 and h.hop_time>=0.,"Breaking the nest starts a hop without teleporting")
+		for frame in 67:
 			var prior := h.origin
 			s.invulnerable = maxf(0.,s.invulnerable-1./60.)
 			h.step(s,1./60.)

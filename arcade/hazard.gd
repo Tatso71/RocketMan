@@ -13,6 +13,7 @@ const SPINES := 12
 const REGROW := 3.2
 const STONE_TREMOR := .55
 const SCORPION_RUN := 4.6
+const TAIL_SEARCH := .35
 const CHASE_WARNING := 1.5
 const SCORPION_SPEED := 5.2
 const ATTACKS_BEFORE_FLIGHT := 3
@@ -46,6 +47,8 @@ var aim_point := Vector2.ZERO
 var stride := 0.
 var fall_speed := 0.
 var recoil := 0.
+var chase_on_exit := false
+var nest_burst := false
 var tail_clock := 0.
 var proximity_ready := true
 var jump_start := Vector2.ZERO
@@ -93,7 +96,7 @@ func warning() -> bool:
 	return phase==Phase.WARNING and age>=0.
 
 func warning_time() -> float:
-	return CHASE_WARNING if kind==SCORPION and strikes>0 else DELAY[kind]
+	return CHASE_WARNING if kind==SCORPION and (strikes>0 or chase_on_exit) else DELAY[kind]
 
 func progress() -> float:
 	return clampf(age/warning_time(),0.,1.) if warning() and warning_time()>0. else 0.
@@ -272,14 +275,16 @@ func reveal_tail(s) -> void:
 	hidden = false
 	_enter(Phase.WARNING)
 	if strikes==0:
+		nest_burst = false
+		chase_on_exit = origin.distance_to(s.pos)>2.
 		s.emit("burrow_soil",origin)
 	s.emit("rattle",origin)
 	s.album.record("scorpiondino",s.world.planet)
 
 func rock_motion() -> float:
 	if phase==Phase.BURROW or (warning() and strikes==0):
-		var duration := BURROW_TIME if phase==Phase.BURROW else 1.
-		return .11*sin(TAU*6.*age)*sin(PI*age/duration)
+		var duration := BURROW_TIME if phase==Phase.BURROW else TAIL_SEARCH
+		return .11*sin(TAU*6.*age)*sin(PI*minf(1.,age/duration))
 	return 0.
 
 func snap() -> float:
@@ -304,7 +309,7 @@ func body_offset() -> Vector2:
 		return death_shell.lerp(Vector2(0.,.24),curl())
 	var rise := 1.
 	if warning() and strikes==0:
-		rise = .52*smoothstep(.06,.35,age)+.48*smoothstep(.56,.85,age)
+		rise = smoothstep(.19,TAIL_SEARCH,age)
 	elif phase==Phase.FLEE and strikes==0:
 		rise = smoothstep(0.,.18,age)
 	var dive := .49*smoothstep(0.,.25,age) if phase==Phase.BURROW else 0.
@@ -317,7 +322,13 @@ func stinger_offset() -> Vector2:
 		return strike_from.lerp(strike,snap())
 	if phase==Phase.BURROW:
 		return Vector2(.2*facing,.95)+Vector2(rock_motion(),-.4*smoothstep(.04,.31,age)+.055*sin(30.*age))
-	return Vector2(.2*facing,.95)+Vector2(.115*sin(8.*tail_clock),.065*sin(11.*tail_clock))
+	var tip := Vector2(.2*facing,.95)+Vector2(.115*sin(8.*tail_clock),.065*sin(11.*tail_clock))
+	if warning() and strikes==0 and age<TAIL_SEARCH:
+		var u := age/TAIL_SEARCH
+		var sweep := sin(TAU*(1.6*u+.45*u*u))
+		var blind := Vector2(.72*sweep,.44+.86*smoothstep(0.,.21,u)-.45*sweep*sweep)
+		return blind.lerp(tip,smoothstep(.82,1.,u))
+	return tip
 
 func grounded(world) -> bool:
 	return world.blocked(origin+CENTER-Vector2(0.,.012),JUMP_HALF)
@@ -516,8 +527,19 @@ func _scorpion(s,dt: float) -> void:
 		_jump(dt,s.world)
 		age -= dt
 		return
-	if warning() and strikes==0 and not s.world.cells.has(support):
-		_brace(s.world)
+	if warning() and strikes==0:
+		var bursting := not nest_burst and age>=TAIL_SEARCH
+		if bursting:
+			nest_burst = true
+			if s.world.cells.get(support)==s.world.STONE:
+				s.shatter(Vector2(support)+Vector2(.5,.5),.1)
+			s.emit("burrow_break",origin)
+		if not s.world.cells.has(support):
+			_brace(s.world)
+			# Push off the crumbling nest if both adjacent tiles are empty.
+			if bursting and hop_time<0. and not grounded(s.world):
+				if _cross_gap(s,s.pos.x-origin.x):
+					return
 	if hop_time>=0.:
 		_hop(s.world,dt)
 		if phase not in [Phase.WARNING,Phase.ACTIVE]:
@@ -550,7 +572,7 @@ func _dash_time(dt: float) -> float:
 func _scorpion_step(s,dt: float) -> void:
 	stone_tremor = maxf(0.,stone_tremor-dt)
 	scorpion_moving = false
-	if warning() and strikes>0:
+	if warning() and (strikes>0 or (chase_on_exit and age>=TAIL_SEARCH and hop_time<0.)):
 		# Commit to the target before the sting so Elio can dodge.
 		var chase_end := CHASE_WARNING-.3
 		if age-dt<chase_end:
@@ -611,12 +633,8 @@ func _scorpion_step(s,dt: float) -> void:
 		strike_from = stinger_offset()
 		_enter(Phase.ACTIVE)
 		strikes += 1
-		if strikes==1 and s.world.cells.get(support)==s.world.STONE:
-			s.shatter(Vector2(support)+Vector2(.5,.5),.1)
-		if strikes==1:
-			_brace(s.world)
 		var tip := origin+strike_from
-		var target: Vector2 = s.pos if strikes==1 else aim_point
+		var target: Vector2 = s.pos if strikes==1 and not chase_on_exit else aim_point
 		var direction := tip.direction_to(target)
 		var distance := minf(2.,tip.distance_to(target))
 		strike = strike_from+direction*s.world.reach(tip,direction,distance)

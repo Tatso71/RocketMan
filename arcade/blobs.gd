@@ -86,6 +86,8 @@ func rest(f: Fissure, world: Burrow) -> void:
 	f.cooldown = spawn_rng.randf_range(interval[0],interval[1]) if f.kind!="" else -1.
 
 var fissures: Array[Fissure] = []
+const BEAD_FADE := .2
+var fading_beads: Array[Dictionary] = []
 var hazards: Array[Dictionary] = []
 var slot_count := 0
 
@@ -351,14 +353,24 @@ func _charge_bolt(e: Dictionary, world: Burrow, delta: Vector2, dt: float) -> vo
 		e.wait = RECOVERY
 
 # Mist lingers behind the violet blob. An acid bead is spent on the first hit.
+func _retire_hazard(i: int) -> void:
+	var h := hazards[i]
+	hazards.remove_at(i)
+	if h.kind=="green":
+		fading_beads.append({"p":h.p,"v":h.v,"remaining":BEAD_FADE})
+
 func exposure(world: Burrow, hero: Vector2, half: Vector2, dt: float) -> Dictionary:
+	for i in range(fading_beads.size()-1,-1,-1):
+		fading_beads[i].remaining -= dt
+		if fading_beads[i].remaining<=0.:
+			fading_beads.remove_at(i)
 	var contact := {}
 	for i in range(hazards.size()-1,-1,-1):
 		var h := hazards[i]
 		h.life -= dt
 		h.p += h.v*dt
 		if h.life<=0. or world.solid(h.p) or world.shower(h.p):
-			hazards.remove_at(i)
+			_retire_hazard(i)
 			continue
 		var mist: bool = h.kind=="violet"
 		var gap: float = hero.distance_to(h.p) if mist else ((hero-h.p).abs()-half).max(Vector2.ZERO).length()
@@ -367,5 +379,5 @@ func exposure(world: Burrow, hero: Vector2, half: Vector2, dt: float) -> Diction
 		if not mist or contact.is_empty():
 			contact = h
 		if not mist:
-			hazards.remove_at(i)
+			_retire_hazard(i)
 	return contact
