@@ -50,20 +50,24 @@ func run() -> void:
 		s.lightning()
 	game.render_run(.1)
 	check(light.illuminated(s,point) and light.depths.get_pixel(0,0).r>3., "Breccia illuminata")
-	var side: Vector2 = light.eye+Vector2(-.65,.72)
+	check(light.eye.x>s.pos.x+.5,"Torcia sul fucile a destra")
 	s.aim = Vector2.LEFT
-	light.sync(s,s.pos,.1)
+	s.facing = -1.
+	game.render_run(.1)
+	check(light.eye.x<s.pos.x-.5,"La torcia segue il fucile a sinistra")
+	var side: Vector2 = light.eye+Vector2(-.65,.72)
 	check(not light.illuminated(s,side),"Cono base")
 	light.command(KEY_G,s.time)
-	light.sync(s,s.pos,.1)
+	game.render_run(.1)
 	check(light.illuminated(s,side) and not light.illuminated(s,side,true),"Solo periferia")
 	var far: Vector2 = light.eye+Vector2.LEFT*7.
 	check(not light.illuminated(s,far),"Distanza base")
 	light.command(KEY_H,s.time)
-	light.sync(s,s.pos,.1)
+	game.render_run(.1)
 	check(light.illuminated(s,far),"Lente di profondità")
 	s.aim = Vector2.RIGHT
-	light.sync(s,s.pos,.5)
+	s.facing = 1.
+	game.render_run(.5)
 	check(light.clusters[2].power<.2,"Falsoquarzo esposto")
 	check(s.build_cube(Vector2i(2,-4)),"Ricostruzione muro")
 	game.render_run(2.)

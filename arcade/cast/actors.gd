@@ -58,7 +58,7 @@ func make(kind: String, look := -1) -> Node3D:
 		a.bind_suit(_finish)
 		# Movable inserts stay independent of the baked belt band.
 		for i in 3:
-			var insert := part(a.body,SIGNAL,.155*(i-1),-.36,.28,.113,.105,.055,BLOCK,LED)
+			var insert := part(a.torso if a.torso else a.body,SIGNAL,.155*(i-1),-.36,.28,.113,.105,.055,BLOCK,LED)
 			insert.hide()
 			a.belt_lights.append(insert)
 	a.pose(0., Vector2.ZERO, 1., true, false, Vector2.RIGHT, 0., 0., 0.)
@@ -82,45 +82,158 @@ func _mission_patch(parent: Node3D, size: float) -> void:
 	part(badge,SUIT_WHITE,0,0,.092,.92,.09,.04,PUFF,LED).rotation.z = .4
 	part(badge,SUIT_WHITE,-.22,.25,.06,.105,.105,.04,OVAL,LED)
 
+# The open C-shaped shell follows the middle design on the 2172 x 724 sheet.
+# Keep the aperture empty so the portrait can rotate behind its inner lip.
+func _helmet_frame(frame: Node3D) -> void:
+	var key := "elio_cowl"
+	if not _solids.has(key):
+		var outline := PackedVector2Array([
+			Vector2(1370,185), Vector2(1363,158), Vector2(1347,136), Vector2(1321,108),
+			Vector2(1270,79), Vector2(1214,51), Vector2(1152,31), Vector2(1096,23),
+			Vector2(1027,23), Vector2(977,35), Vector2(932,55), Vector2(884,86),
+			Vector2(839,133), Vector2(808,187), Vector2(789,254), Vector2(781,297),
+			Vector2(781,350), Vector2(793,396), Vector2(826,454), Vector2(880,507),
+			Vector2(941,542), Vector2(1002,562), Vector2(1056,572), Vector2(1124,591),
+			Vector2(1184,596), Vector2(1241,588), Vector2(1299,567), Vector2(1325,541),
+			Vector2(1335,515), Vector2(1338,495), Vector2(1325,504), Vector2(1300,473),
+			Vector2(1276,469), Vector2(1208,472), Vector2(1180,477), Vector2(1140,510),
+			Vector2(1088,501), Vector2(1062,490), Vector2(1039,430), Vector2(1019,410),
+			Vector2(954,375), Vector2(947,305), Vector2(937,267), Vector2(982,226),
+			Vector2(1021,199), Vector2(1064,178), Vector2(1119,163), Vector2(1176,161),
+			Vector2(1268,173), Vector2(1323,182), Vector2(1358,202)])
+		var vertices := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var sheet := preload("res://arcade/cast/elio_helmets.png")
+		for pixel in outline:
+			var p := (pixel-Vector2(1085,309))*.00172
+			vertices.append(Vector3(p.x,-p.y,.22-.32*p.x*p.x))
+			uvs.append(pixel/sheet.get_size())
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_INDEX] = Geometry2D.triangulate_polygon(outline)
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		var coating := StandardMaterial3D.new()
+		coating.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		coating.cull_mode = BaseMaterial3D.CULL_DISABLED
+		coating.albedo_texture = sheet
+		mesh.surface_set_material(0,coating)
+		_solids[key] = mesh
+	var shell := MeshInstance3D.new()
+	shell.mesh = _solids[key]
+	frame.add_child(shell)
+
+# Convex armour profiles in the camera plane, with a bevel facing the player.
+# Cache the indexed mesh for the same rigid batching as the suit primitives.
+func _plate(parent: Node3D, key: String, color: String, at: Vector3,
+		xy: PackedVector2Array, depth: float, bevel := .18) -> MeshInstance3D:
+	if not _solids.has(key):
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var indices := PackedInt32Array()
+		var count := xy.size()
+		# Separate normals at each bevel edge preserve crisp, individually lit facets.
+		for i in count:
+			points.append(Vector3(xy[i].x,xy[i].y,0.))
+			normals.append(Vector3.FORWARD)
+		for i in count:
+			var p := xy[i]*(1.-bevel)
+			points.append(Vector3(p.x,p.y,depth))
+			normals.append(Vector3.BACK)
+		for i in range(1,count-1):
+			indices.append_array(PackedInt32Array([0,i+1,i,count,count+i,count+i+1]))
+		var lip := minf(depth*.55,.034)
+		for i in count:
+			var j := (i+1)%count
+			var edge := xy[j]-xy[i]
+			var outward := Vector3(-edge.y,edge.x,0.).normalized()
+			var high := Vector3.BACK*(depth-lip)
+			for side in 2:
+				var first := points.size()
+				var slope := (outward*.82+Vector3.BACK*.72).normalized()
+				for k in [i,j]:
+					points.append(points[k] if side==0 else points[k]+high)
+					points.append(points[k]+high if side==0 else points[count+k])
+					normals.append(outward if side==0 else slope)
+					normals.append(outward if side==0 else slope)
+				for offset in [0,1,2,2,1,3]:
+					indices.append(first+offset)
+		_solids[key] = _build(points,normals,indices)
+		_arrays[_solids[key]] = _solids[key].surface_get_arrays(0)
+	var plate := MeshInstance3D.new()
+	plate.mesh = _solids[key]
+	plate.material_override = _paint(color,.38)
+	plate.position = at
+	parent.add_child(plate)
+	return plate
+
 func _explorer(a: Puppet) -> void:
+	a.art_scale = 1.14
+	a.boot_offset = .085
 	var b := a.body
-	part(b, SUIT_WHITE, 0,-.18,0, .56,.58,.5, PUFF)
-	part(b, RUBBER, 0,-.36,0, .58,.13,.51, BAND)
-	for slot in [-1,0,1]:
-		part(b, ALLOY, .155*slot,-.36,.245, .145,.132,.066, BLOCK)
-		part(b, SLATE, .155*slot,-.36,.267, .11,.093,.027, BLOCK)
-	part(b, SLATE, 0,-.03,0, .67,.28,.59, BAND)
-	part(b, SUIT_WHITE, 0,.03,0, .69,.17,.62, BAND)
+	a.torso = joint(b)
+	part(a.torso, RUBBER, 0,-.204,0,.535,.55,.49,PUFF)
+	part(a.torso, SLATE, 0,.015,0,.61,.177,.54,BAND)
+	_plate(a.torso,"chest",SUIT_WHITE,Vector3(.013,-.118,-.18),[
+		Vector2(-.33,.092),Vector2(-.188,.173),Vector2(.192,.155),Vector2(.342,.082),
+		Vector2(.29,-.092),Vector2(.192,-.168),Vector2(-.195,-.168),Vector2(-.3,-.08)],.436)
+	_plate(a.torso,"breastplate","e6e2eb",Vector3(.048,-.109,.25),[
+		Vector2(-.268,.065),Vector2(-.185,.121),Vector2(.179,.116),Vector2(.268,.024),
+		Vector2(.19,-.09),Vector2(-.15,-.09)],.042,.21)
+	part(a.torso,RUBBER,0,-.353,0,.624,.153,.51,BAND)
+	part(a.torso,SLATE,0,-.346,0,.635,.109,.53,BAND)
+	for slot in [-1,1]:
+		part(a.torso, RUBBER, .167*slot,-.36,.222,.1,.105,.054,BLOCK)
+	part(a.torso,RUBBER,0,-.36,.25,.185,.166,.04,BLOCK)
+	part(a.torso,MISSION_ORANGE,0,-.36,.266,.157,.147,.049,BLOCK)
+	# Recessed back plate beneath the removable tank.
+	part(a.torso,SUIT_WHITE,0,-.155,-.257,.397,.227,.072,PUFF)
+	part(a.torso,SLATE,0,-.155,-.296,.256,.139,.023,BLOCK)
+	for y in [-.182,-.13]:
+		part(a.torso,RUBBER,0,y,-.31,.177,.024,.016,BLOCK)
 	a.head = joint(b,.05,.38,.07)
-	var h := a.head
-	h.rotation.y = .52
-	part(h, SUIT_WHITE, 0,0,0, 1.04,.98,1., .86)
+	a.head.rotation.y = .52
+	var h := joint(a.head)
+	h.scale = Vector3.ONE*.86
+	part(h, SUIT_WHITE, 0,0,0, 1.04,.98,1., OVAL)
 	# The stripes wrap over the crown and down the back of the helmet.
 	for side in [-1,1]:
 		part(h,MISSION_ORANGE,.252*side,0,0,.936,.112,.946,BAND).rotation.z = PI*.5
 		part(h,MISSION_BLUE,.34*side,0,0,.842,.039,.85,BAND).rotation.z = PI*.5
-	part(h, SUIT_WHITE, 0,-.029,.272, 1.012,.735,.693, PUFF, GLASS)
-	part(h, SIGNAL, -.302,.076,.598, .047,.088,.034, OVAL, LED).rotation.z = -.26
-	part(h, "1f95c6", -.338,.029,.582, .021,.041,.018, OVAL, LED)
+	# A recessed portrait card and a separate convex window share the helmet frame.
+	var window := joint(a.head,-.188,.005,.451)
+	a.face_window = window
+	a.window_rest = window.position
+	window.rotation.y = -.52
+	part(window,"083241",.084,-.014,0,.886,.817,.12,OVAL)
+	part(window,"ad6745",-.125,-.286,.065,.185,.20,.02,OVAL)
+	a.nape = joint(window,-.126,-.251,.08)
+	var portrait := MeshInstance3D.new()
+	var card := QuadMesh.new()
+	card.size = Vector2(.7942,.7942)*1.08
+	portrait.mesh = card
+	a.nape.add_child(portrait)
+	portrait.position = Vector3(.0898,.252,0.)
+	a.visor = ShaderMaterial.new()
+	a.visor.shader = preload("res://arcade/cast/elio_face.gdshader")
+	a.visor.set_shader_parameter("expressions",preload("res://arcade/cast/elio_faces.png"))
+	portrait.material_override = a.visor
+	var glass := part(window,SUIT_WHITE,.084,-.014,.06,.895,.83,.225,OVAL,GLASS)
+	var pane := ShaderMaterial.new()
+	pane.shader = preload("res://arcade/cast/elio_visor.gdshader")
+	glass.material_override = pane
+	_helmet_frame(window)
 	for i in [-1,1]:
-		var ear := joint(h,.51*i,-.028,.01)
+		var ear := joint(h,.51*i,-.028,.155)
 		ear.rotation.z = PI*.5
 		part(ear, MISSION_BLUE, 0,0,0, .381,.102,.38, BAND)
 		part(ear, SUIT_WHITE, 0,-.033*i,0, .35,.12,.35, BAND)
 		part(ear, MISSION_ORANGE, 0,-.089*i,0, .285,.035,.285, BAND)
-		var patch := joint(h,.623*i,-.028,.01)
+		var patch := joint(h,.623*i,-.028,.155)
 		patch.rotation.y = PI*.5*i
 		_mission_patch(patch,.238)
-		for j in 3:
-			part(h, "8c440e", (.053*j+.087)*i,-.374,.447, .024,.045,.051, PUFF)
-			part(h, "a04d12", .467*i,-.107+.077*j,.405, .022,.03,.021, PUFF)
-	var lamp := joint(h,0,.37,.391)
-	lamp.rotation.x = PI*.5
-	part(lamp, MISSION_BLUE, 0,0,0, .287,.23,.287, BAND)
-	part(lamp, MISSION_ORANGE, 0,.034,0, .261,.235,.261, BAND)
-	part(lamp, "fff6b8", 0,.153,0, .187,.018,.187, BAND,LED)
-	part(lamp, "ffffff", 0,.16,0, .141,.025,.141, BAND,LED)
-	glow(h,"ffcb53",0,.37,.617,.522,.55,.49)
 	# Rear shell detail visible when the astronaut turns towards the ladder.
 	part(h,MISSION_ORANGE,0,-.038,-.464,.66,.277,.112,PUFF)
 	part(h,SLATE,0,-.038,-.503,.547,.194,.073,PUFF)
@@ -129,20 +242,27 @@ func _explorer(a: Puppet) -> void:
 	for side in [-1,1]:
 		part(h,SUIT_WHITE,side*.31,.208,-.338,.093,.233,.08,PUFF).rotation.z = .27*side
 	for i in [-1,1]:
-		# 0.321 m to the hip, 0.496 m to the sole and half its 0.106 m thickness.
+		# Keep the boot pivot at the original ground contact.
 		var leg := joint(b,.173*i,-.321,-.125*i)
 		a.legs.append(leg)
-		part(leg, SUIT_WHITE, 0,-.138,0, .252,.345,.258, PUFF)
-		part(leg, MISSION_ORANGE, 0,-.214,0, .262,.061,.274, BAND)
+		part(leg, SUIT_WHITE, 0,-.127,0,.271,.245,.26,.49)
 		var knee := joint(leg,0,-.214,0)
 		a.knees.append(knee)
-		part(knee, RUBBER, 0,-.102,0, .269,.18,.27, PUFF)
-		# Pivot at the centre of the sole, so only a raised boot can roll.
-		var sole := joint(knee,.042,-.335,0)
+		part(knee, RUBBER, 0,-.096,0,.219,.268,.24,PUFF)
+		_plate(knee,"greave",SUIT_WHITE,Vector3(.013,-.103,-.113),[
+			Vector2(-.145,-.079),Vector2(-.13,.027),Vector2(-.061,.125),
+			Vector2(.084,.125),Vector2(.144,.034),Vector2(.139,-.079)],.265)
+		var sole := joint(knee,a.boot_offset,-.335,0)
 		a.soles.append(sole)
-		part(sole, SLATE, 0,.133,0, .4,.213,.314, PUFF)
-		part(sole, RUBBER, 0,.053,0, .418,.106,.337, BLOCK)
-		part(sole, "a58e78", 0,.088,.01, .41,.034,.336, BLOCK)
+		part(sole,RUBBER,-.085,.153,0,.218,.193,.277,PUFF)
+		part(sole,SLATE,.04,.131,0,.324,.127,.31,.52)
+		part(sole,"69758c",.133,.128,.004,.151,.117,.319,.53)
+		part(sole,RUBBER,-.085,.15,.166,.177,.177,.051,OVAL)
+		part(sole,MISSION_ORANGE,-.085,.15,.193,.143,.143,.056,OVAL)
+		part(sole, RUBBER,0,.057,0,.397,.101,.331,BLOCK)
+		part(sole,"667187",.003,.1,.036,.392,.023,.278,BLOCK)
+		for lug in 4:
+			part(sole,"535468",-.144+.096*lug,.05,.024,.075,.1,.348,BLOCK)
 		var fin := joint(sole,-.019,.044,.0)
 		a.fins.append(fin)
 		part(fin, SUIT_WHITE, .018,-.015,0, .318,.102,.323, PUFF)
@@ -211,6 +331,7 @@ func _climbing_gear(a: Puppet) -> void:
 	# Rear view, with independent hands and soles so contact points can
 	# remain stationary while the hips and shoulders move between rungs.
 	a.grips = joint(a.body)
+	part(a.grips,RUBBER,0,.097,0,.338,.118,.307,BAND)
 	for side in [-1,1]:
 		var limb := joint(a.grips)
 		a.climb_limbs.append(limb)
@@ -218,9 +339,9 @@ func _climbing_gear(a: Puppet) -> void:
 		var lower := joint(limb)
 		a.sleeves.append(upper)
 		a.forearms.append(lower)
-		part(upper,SUIT_WHITE,0,0,0,.273,1.27,.263,PUFF)
-		part(lower,SUIT_WHITE,0,0,0,.231,1.28,.222,PUFF)
-		part(lower,MISSION_ORANGE,0,.25,0,.249,.28,.244,BAND)
+		part(upper,SUIT_WHITE,0,0,0,.218,1.12,.222,PUFF)
+		part(lower,SUIT_WHITE,0,0,0,.195,1.11,.196,PUFF)
+		part(lower,MISSION_ORANGE,0,.25,0,.206,.22,.209,BAND)
 		var grip := joint(limb)
 		a.gloves.append(grip)
 		part(grip,RUBBER,0,0,0,.249,.262,.275,PUFF)
@@ -231,6 +352,10 @@ func _climbing_gear(a: Puppet) -> void:
 		a.thighs.append(thigh)
 		part(thigh,SUIT_WHITE,0,0,0,.252,1.30,.245,PUFF)
 		part(thigh,"eb7713",0,-.13,0,.255,.16,.251,BAND)
+		var shin := joint(a.grips)
+		a.shins.append(shin)
+		part(shin,RUBBER,0,0,0,.212,1.23,.216,PUFF)
+		part(shin,SUIT_WHITE,0,.1,0,.231,.75,.24,PUFF)
 		var boot := joint(a.grips)
 		a.boots.append(boot)
 		part(boot,RUBBER,0,.127,0,.294,.254,.393,PUFF)
@@ -248,12 +373,26 @@ func _storm_orb(a: Puppet, look: int) -> void:
 	a.sleeve = joint(a.shoulder)
 	if not look:
 		a.shoulder_anchor = Vector3(-.11,-.17,0.)
-		part(a.shoulder, SLATE, 0,0,0,.31,.316,.293, PUFF)
-		part(a.shoulder, SUIT_WHITE, 0,0,.034,.288,.287,.29, PUFF)
-		_mission_patch(joint(a.shoulder,0,0,.185),.195)
-		part(a.sleeve, SUIT_WHITE, .504,0,.031, 1.18,.246,.235, PUFF)
-		part(a.sleeve, MISSION_ORANGE, .758,0,.047,.287,.224,.269,BAND).rotation.z = PI*.5
-		part(arm, RUBBER, .343,0,0, .273,.334,.325, PUFF)
+		part(a.shoulder,RUBBER,0,0,0,.301,.291,.27,PUFF)
+		a.shoulder_guard = joint(a.shoulder)
+		_plate(a.shoulder_guard,"pauldron",SUIT_WHITE,Vector3(-.028,.075,.056),[
+			Vector2(-.193,-.047),Vector2(-.176,.059),Vector2(-.115,.143),
+			Vector2(.049,.139),Vector2(.164,.052),Vector2(.117,-.086),Vector2(-.063,-.103)],.114)
+		_plate(a.shoulder_guard,"stripe",MISSION_ORANGE,Vector3(-.033,.111,.171),[
+			Vector2(-.157,-.023),Vector2(-.13,.033),Vector2(.04,.033),
+			Vector2(.136,-.027),Vector2(.114,-.065)],.009,.04)
+		_mission_patch(joint(a.shoulder_guard,-.028,-.059,.182),.174)
+		# The sleeve spans the live shoulder-to-grip distance at any aim angle.
+		part(a.sleeve, RUBBER,.49,0,.031,1.04,.201,.205,PUFF)
+		_plate(a.sleeve,"bracer",SUIT_WHITE,Vector3(.556,0.,-.039),[
+			Vector2(-.245,.085),Vector2(-.13,.135),Vector2(.20,.124),Vector2(.266,.069),
+			Vector2(.228,-.107),Vector2(-.186,-.126)],.23,.19)
+		part(a.sleeve,MISSION_ORANGE,.615,0,.195,.122,.163,.019,BLOCK).rotation.z = -.17
+		part(arm, RUBBER,.342,-.011,0,.243,.29,.315,PUFF)
+		part(arm, SLATE,.356,-.13,0,.097,.225,.117,BLOCK).rotation.z = -.16
+		for finger in 3:
+			part(arm,"404153",.346,-.117+.065*finger,.144,.139,.064,.082,PUFF)
+		part(arm, RUBBER,.303,.063,.149,.134,.093,.092,PUFF).rotation.z = .4
 		part(arm, trim, .514,0,0,.368,.447,.441, PUFF)
 		part(arm, "174463", .588,0,0, .474,.15,.474,BAND).rotation.z = PI*.5
 		part(arm, enamel, .474,0,.201, .183,.183,.081)
@@ -290,6 +429,14 @@ func _storm_orb(a: Puppet, look: int) -> void:
 	if look:
 		a.tip = joint(arm,1.15)
 	else:
+		part(arm,MISSION_BLUE,.87,.29,0,.107,.18,.1,BLOCK)
+		var lamp := joint(arm,.87,.408,0)
+		lamp.rotation.z = -PI*.5
+		part(lamp,MISSION_ORANGE,0,0,0,.219,.292,.219,BAND)
+		part(lamp,MISSION_BLUE,0,.112,0,.23,.046,.23,BAND)
+		part(lamp,"fff6b8",0,.156,0,.18,.03,.18,BAND,LED)
+		a.lens = joint(lamp,0,.178,.04)
+		glow(a.lens,"ffce68",0,0,.08,.32,.32,.56)
 		part(arm, "036a90", .824,0,0, .53,.276,.276,PUFF)
 		part(arm, SIGNAL, .872,0,.094, .535,.148,.166,PUFF,LED)
 		# Three floating gyroscopes around a luminous spindle.

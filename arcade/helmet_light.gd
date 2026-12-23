@@ -107,8 +107,12 @@ func illuminated(s, p: Vector2, direct := false) -> bool:
 	var edge := CORE if direct else (.50 if wide else .87)
 	return lit and eye.distance_to(p)<reach and eye.direction_to(p).dot(direction)>=edge and s.world.clear_path(eye,p)
 
-func sync(s, focus: Vector2, dt: float, target := Vector2.INF) -> void:
+func sync(s, focus: Vector2, dt: float, target := Vector2.INF, lens := Vector2.INF) -> void:
 	var origin: Vector2 = s.pos+Vector2(.16*s.facing,.42)
+	if lens.is_finite():
+		var axis: Vector2 = s.pos.direction_to(lens)
+		var gap: float = s.world.reach(s.pos,axis,s.pos.distance_to(lens))
+		origin = s.pos+axis*maxf(0.,gap-.015)
 	if enabled:
 		mask.render_target_update_mode = SubViewport.UPDATE_ONCE
 		glows.render_target_update_mode = SubViewport.UPDATE_ONCE
