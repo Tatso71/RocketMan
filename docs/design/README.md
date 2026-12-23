@@ -32,6 +32,8 @@ Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di g
 
 [Viridia · Set grafico e prima mappa della foresta](viridia-proposta.md)
 
+[Elio · Checklist dopo il cambio di personaggio](elio-verifiche.md)
+
 [Elio · Volto in gioco](elio-volto-visiera-concept.png) · Capelli sale e pepe, barba corta e torcia sul fucile. Dietro la visiera Elio batte le palpebre a riposo, si concentra quando spara e reagisce con sorpresa, dolore o gioia.
 
 [Elio · Tuta bianca e jetpack a bombola singola](arcade.html#elio)
