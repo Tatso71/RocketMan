@@ -243,6 +243,12 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
 			hazards.append(hazard)
+			if kind in [Hazard.AGAVE,Hazard.CACTUS]:
+				for cell in [hazard.support,hazard.support+Vector2i.UP]:
+					if world.cells.has(cell):
+						if not world.plant_roots.has(cell):
+							world.plant_roots[cell] = []
+						world.plant_roots[cell].append(hazard)
 			if kind==Hazard.QUARTZ:
 				world.quartz_supports[hazard.support] = true
 	heart_bonus = {"p":world.site.heart,"v":Vector2.ZERO,"phase":0.}
@@ -1318,7 +1324,9 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 		rock_hint_at = point
 		var kind: int = world.resisted[c]
 		var hits := world.required_hits(c,tool,levels.ray)
-		if kind==Burrow.STONE and hits==2:
+		if world.rooted(c):
+			rock_hint = "Le radici proteggono la roccia"
+		elif kind==Burrow.STONE and hits==2:
 			rock_hint = ""
 		elif hits>0:
 			rock_hint = "Resistenza   %d/%d" % [hits-world.wear[c],hits]

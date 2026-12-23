@@ -50,6 +50,7 @@ var liquid: Liquid
 var cells := {}
 var wear := {}
 var quartz_supports := {}
+var plant_roots := {}
 var hazard_positions: Dictionary = {}
 var darkness := 0
 # The crystal roots are on the back wall. Excavating the foreground does not remove them.
@@ -485,7 +486,15 @@ func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
 	var distance := a.distance_to(b)
 	return reach(a,a.direction_to(b),distance,target)>=distance
 
+func rooted(cell: Vector2i) -> bool:
+	for owner in plant_roots.get(cell,[]):
+		if not owner.gone:
+			return true
+	return false
+
 func required_hits(cell: Vector2i, tool: Tool, level: int) -> int:
+	if rooted(cell):
+		return 0
 	if quartz_supports.has(cell):
 		return 0 if tool==Tool.DASH else 10
 	var kind: int = cells[cell]

@@ -68,6 +68,7 @@ func _ready() -> void:
 	patch("rattle_near",2700,1750,.115,.92)
 	patch("rattle",3100,1900,.19,.92)
 	patch("quartz",530,1720,.47,.035)
+	bank["spine_burst"] = preload("res://arcade/sfx/sputaspine.wav")
 	bank["agave_draw"] = preload("res://arcade/sfx/agave-stridio.wav")
 	patch("agave_snap",1380,175,.115,.68)
 	patch("pierce",740,160,.12,.43)

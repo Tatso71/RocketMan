@@ -3,6 +3,9 @@ extends Node3D
 const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
 var leaves: Array[Node3D] = []
+var rubble: Array[MeshInstance3D] = []
+static var pod_meshes: Array[ArrayMesh] = []
+var pods: Array[Node3D] = []
 var needles: Array[Node3D] = []
 var shots: Array[Node3D] = []
 var tail: Node3D
@@ -187,11 +190,7 @@ func sync(t: float) -> void:
 				leaf.scale.y = lerpf(1.12-.13*rank,1.07 if rank==2 else 1.49,grip)
 				leaf.scale.x = side*(1.15+.2*grip)
 		Hazard.CACTUS:
-			body.visible = not h.hidden
-			body.scale = Vector3.ONE*(1.-.24*u)
-			body.position.x = sin(74.*t)*.055*u
-			for spine in needles:
-				spine.scale = Vector3.ONE*(maxf(.001,smoothstep(.35,Hazard.REGROW,h.age)) if h.phase==Hazard.Phase.REST else 1.)
+			_sync_cactus(h,u)
 			for i in shots.size():
 				shots[i].visible = i<h.darts.size()
 				if shots[i].visible:
@@ -255,22 +254,168 @@ func _agave(a: Sculpt) -> void:
 		var sep := a.part(body,"919323" if i%2 else "617329",(i-3)*.092,.075,.28,.11,.39,.09,a.FLAME)
 		sep.rotation.z = PI-(i-3)*.31
 
+# Each entry locates a seed pod and gives its outward lean in degrees.
+# Back row first, then the lower pods that overlap it.
+const PODS := [
+	Vector3(-.37,.67,32), Vector3(.04,.91,-4), Vector3(.39,.73,-36),
+	Vector3(-.59,.41,69), Vector3(.61,.45,-68), Vector3(-.13,.66,10),
+	Vector3(.23,.53,-24), Vector3(-.36,.37,45), Vector3(.47,.27,-64),
+	Vector3(-.48,.21,73), Vector3(.18,.26,-21), Vector3(-.12,.29,14)
+]
+
+func _sync_cactus(h: Hazard,u: float) -> void:
+	body.visible = not h.hidden
+	var tension := smoothstep(0.,.86,u)
+	var tremor := sin(56.*u+53.*u*u)*tension
+	var released := h.phase==Hazard.Phase.REST
+	if released:
+		tension = 1.-smoothstep(0.,.065,h.age)
+	for i in rubble.size():
+		rubble[i].visible = not h.hidden and (i==0 or (i==1 and h.left_lip) or (i==2 and h.right_lip))
+	body.scale = Vector3(.8*(1.-.29*tension),.8*(1.-.45*tension),1.)
+	body.position = Vector3(.055*tremor,-.215+.145*tension,0.)
+	body.rotation.z = .04*tremor
+	for i in pods.size():
+		var length := h.spine_growth(i)
+		var pod := pods[i]
+		var seat: Vector3 = PODS[i]
+		var delay := h.pod_stagger(i)
+		var angle := deg_to_rad(seat.z)
+		var sway := tension*sin(83.*u+delay*TAU+36.*u*u)*.12 if not released else 0.
+		var flat := 0.
+		var kick := 0.
+		var stretch := 0.
+		if released:
+			# The stems spring back at different speeds, then refill one by one.
+			var elapsed := maxf(0.,h.age-.066*delay)
+			kick = sin(elapsed*(27.+delay*16.))*exp(-elapsed*8.)
+			var rise := h.pod_rise(i)
+			flat = smoothstep(.035,.21,elapsed)*(1.-rise)
+			var pulse := sin(PI*rise)
+			sway = .27*kick+.22*pulse*sin(TAU*(rise+delay))
+			stretch = pulse*(.09-.13*sin(TAU*rise))
+		var offset := Vector2(seat.x*(1.-.12*flat),seat.y*(1.-.24*flat)-.156*flat)
+		offset += Vector2.UP.rotated(angle)*(.15*kick-.14*stretch)
+		offset.x -= .27*sway
+		pod.position = Vector3(offset.x,offset.y,.02+i*.035)
+		pod.rotation.z = angle*(1.+.17*flat)+sway
+		pod.scale = Vector3(1.07-.11*flat+.09*kick-.36*stretch,1.-.39*flat-.18*kick+stretch,1.)
+		needles[i].visible = length>0.
+		needles[i].scale = Vector3(.45+.55*length,maxf(.001,length),1.)
+
+# Bake the overlapping pods’ shadows once, lit from the upper left.
+func _shade_pod(index: int, v: Vector3, color: Color) -> Color:
+	var pod: Vector3 = PODS[index]
+	var local := Vector2(v.x*1.07,v.y).rotated(deg_to_rad(pod.z))
+	var point := Vector2(pod.x,pod.y)+local
+	var shade := 0.
+	for other in PODS.size():
+		if other==index:
+			continue
+		var caster: Vector3 = PODS[other]
+		var depth := (other-index)*.035
+		var diff := point-Vector2(caster.x,caster.y)
+		var offset := Vector2(.14,-.16)*(1.+depth)
+		var projected := (diff-offset).rotated(-deg_to_rad(caster.z))
+		var shadow := 1.-smoothstep(.68,1.22,(projected/Vector2(.23,.275)).length())
+		var contact := 1.-smoothstep(.21,.325,diff.length())
+		shade = maxf(shade,shadow*smoothstep(-.25,.04,depth)*.63)
+		if other>index:
+			shade = maxf(shade,.68*contact)
+	var light := clampf(local.dot(Vector2(-.68,.74))*3.6,0.,1.)
+	color = color.lerp(Color("bddeff"),.34*light)
+	return color.lerp(Color("100c32"),shade)
+
+func _pod_mesh(tone: float,index: int) -> ArrayMesh:
+	var skin := SurfaceTool.new()
+	skin.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows: Array[PackedVector3Array] = []
+	var tones := ["272058","41408f","5865be","839bea","a4b8ff","657bd9","4452ae","403c96","342975","271959","201445"]
+	for j in 10:
+		var row := PackedVector3Array()
+		var v := j/9.
+		var width := .244*pow(sin(.16+v*2.85),.68)*(1.12-.33*v)
+		for k in 11:
+			var u := k*.2-1.
+			var jitter := .024*sin(k*8.6+j*4.4)
+			var x := u*width+jitter*(1.-absf(u))
+			var y := -.293+.55*v+.014*sin(3.*k+j)+.024*(1.-u*u)
+			row.append(Vector3(x,y,0.))
+		rows.append(row)
+		if j==0:
+			continue
+		for k in 10:
+			for n: int in [0,1,2,2,1,3]:
+				var r := j-1+(n>>1)
+				var col := k+n%2
+				var c := Color(tones[col]).darkened(.38*pow(1.-r/9.,2.)+.07*sin(8.*k+j*3.+floori(n/2.)))
+				c = c.lerp(Color("b5b1ff"),.34*pow(r/9.,3.))
+				c = Color.from_hsv(fposmod(c.h+tone*.051,1.),c.s-.045*absf(tone),minf(1.,c.v*(1.+tone*.12)))
+				skin.set_color(_shade_pod(index,rows[r][col],c))
+				skin.add_vertex(rows[r][col])
+	# Star-shaped calyx under each detachable needle.
+	for i in 12:
+		var ray := Vector2.from_angle(i*PI/6.)
+		var next := Vector2.from_angle((i+1)*PI/6.)
+		skin.set_color(Color("ffbd39" if i%2 else "ce6717"))
+		for v: Vector2 in [Vector2.ZERO,ray*(.112 if i%2==0 else .066),next*(.112 if i%2 else .066)]:
+			skin.add_vertex(Vector3(v.x,.218+v.y*.76,.008))
+	return skin.commit()
+
 func _cactus(a: Sculpt) -> void:
-	a.part(body,"903314",0.,.55,0.,1.04,1.12,.95)
-	for i in 10:
-		var angle := TAU*i/10.
-		a.part(body,"e66718" if i%2 else "fb9429",.39*cos(angle),.55,.39*sin(angle),.35,1.08,.35)
-	for i in 5:
-		a.part(body,"f33b21",(i-2)*.059,1.12,0.,.11,.26,.14,a.CUT).rotation.z = (2-i)*.37
+	var matte := StandardMaterial3D.new()
+	matte.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	matte.vertex_color_use_as_albedo = true
+	matte.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var shifts := [-.85,.54,-.48,.88,.15,-.15,.96,.32,-.87,-.47,.07,-.98]
+	var rocks := preload("res://arcade/cast/spine_rubble.gd").new()
+	for side in [0,-1,1]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = rocks.build(side)
+		piece.material_override = matte
+		add_child(piece)
+		rubble.append(piece)
+	var foliage := SurfaceTool.new()
+	foliage.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(-4,5):
+		var base := Vector2(i*.069,0.)
+		var tip := base+Vector2(i*.114,.34-.049*absf(i))
+		var mid := base.lerp(tip,.5)
+		for side in [-1,1]:
+			for v: Vector2 in [base,mid+base.direction_to(tip).orthogonal()*.11*side,tip]:
+				foliage.set_color(Color("d3c856") if v==tip else Color("909827" if side==1 else "405325"))
+				foliage.add_vertex(Vector3(v.x,v.y,.54+.02*(4-absf(i))))
+	var leaves_mesh := MeshInstance3D.new()
+	leaves_mesh.mesh = foliage.commit()
+	leaves_mesh.material_override = matte
+	body.add_child(leaves_mesh)
+	var thorn := SurfaceTool.new()
+	thorn.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1,1]:
+		for v: Vector2 in [Vector2.ZERO,Vector2(.066*side,-.042),Vector2(0.,-.355)]:
+			thorn.set_color(Color("fff6cc") if side==1 else Color("ce863f") if v.y>-.1 else Color("ffe6a1"))
+			thorn.add_vertex(Vector3(v.x,v.y,0.))
+	var barb_mesh := thorn.commit()
+	barb_mesh.surface_set_material(0,matte)
 	for i in Hazard.SPINES:
-		var axis := a.joint(body,0.,Hazard.CACTUS_CENTER.y,.08)
-		axis.rotation.z = TAU*i/Hazard.SPINES+PI/2
-		var spine := a.joint(axis,0.,-.49,0.)
-		a.part(spine,"fff2bd",0.,-.116,0.,.154,.39,.154,a.FLAME)
+		var pod := MeshInstance3D.new()
+		if i>=pod_meshes.size():
+			pod_meshes.append(_pod_mesh(shifts[i],i))
+		pod.mesh = pod_meshes[i]
+		pod.material_override = matte
+		body.add_child(pod)
+		pods.append(pod)
+		var spine := a.joint(pod,0.,.23,.016)
+		spine.rotation.z = PI
+		var tip := MeshInstance3D.new()
+		tip.mesh = barb_mesh
+		spine.add_child(tip)
 		needles.append(spine)
 		var shot := a.joint(self)
-		a.part(shot,"ffefaf",0.,0.,0.,.115,.42,.12,a.FLAME,a.LED)
-		a.part(shot,"ff9314",0.,.2,0.,.06,.16,.06,a.FLAME,a.LED)
+		var dart := MeshInstance3D.new()
+		dart.mesh = barb_mesh
+		dart.position.y = .185
+		shot.add_child(dart)
 		shots.append(shot)
 
 func _scorpion(a: Sculpt) -> void:

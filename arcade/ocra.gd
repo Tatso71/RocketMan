@@ -124,7 +124,7 @@ func _ready() -> void:
 	add_child(vista)
 	vista.setup(destination,training)
 	add_child(terrain)
-	terrain.setup(s.world.cells,destination,training)
+	terrain.setup(s.world.cells,destination,training,s.world.plant_roots)
 	add_child(grass)
 	grass.setup(s)
 	add_child(springs)
@@ -989,6 +989,7 @@ func _process(dt: float) -> void:
 
 func consume() -> void:
 	springs.sync_bursts(s.gas_bursts,s.world,not s.changed.is_empty())
+	terrain.check_roots(s.changed)
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
 		if hud.torch:

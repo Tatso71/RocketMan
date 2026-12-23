@@ -13,9 +13,15 @@ const STEM_RETURN := .38
 var spit_side := 1.
 const BAIT := Vector2(0,.63)
 const STINGER := Vector2(-.2,.95)
-const CACTUS_CENTER := Vector2(0,.58)
+const CACTUS_CENTER := Vector2(0,.32)
+var left_lip := true
+var right_lip := true
 const SPINES := 12
-const REGROW := 3.2
+const PODS_UP := 1.7
+const SPINES_START := PODS_UP+.2
+const REGROW := 5.
+# Interleave opposite sides of the cluster, independently of pod inflation.
+const SPINE_RANK := [3,8,1,6,9,10,5,0,7,4,11,2]
 const STONE_TREMOR := .55
 const SCORPION_RUN := 4.6
 const TAIL_SEARCH := .35
@@ -123,6 +129,8 @@ func step(s, dt: float) -> void:
 		_scorpion(s,dt)
 		return
 	if kind==CACTUS:
+		left_lip = s.world.cells.has(support+Vector2i.LEFT)
+		right_lip = s.world.cells.has(support+Vector2i.RIGHT)
 		_move_darts(s,dt)
 	if kind==LAVA:
 		_lava(s)
@@ -836,6 +844,24 @@ func seek_stone(s) -> void:
 		_enter(Phase.SEARCH)
 	search_wait = .4 if age<1.5 else 1.
 
+# Spread neighbouring pods across the recovery window, keeping one volley.
+func pod_stagger(index: int) -> float:
+	return float(index*5%SPINES)/(SPINES-1)
+
+func pod_rise(index: int) -> float:
+	if phase!=Phase.REST:
+		return 1.
+	var stagger := pod_stagger(index)
+	return smoothstep(.23+.53*stagger,PODS_UP-.55*(1.-stagger),age)
+
+func spine_growth(index: int) -> float:
+	if phase!=Phase.REST:
+		return 1.
+	var stagger := float(SPINE_RANK[index])/(SPINES-1)
+	var start := SPINES_START+1.45*stagger
+	var finish := REGROW-1.75*(1.-stagger)+.22*sin(3.*TAU*stagger)
+	return smoothstep(start,finish,age)
+
 func _cactus(s) -> void:
 	var center := origin+CACTUS_CENTER
 	if phase==Phase.IDLE and center.distance_to(s.pos)<4.5 and s.world.clear_path(center,s.pos):
@@ -843,7 +869,7 @@ func _cactus(s) -> void:
 		s.emit("inflate",center)
 	elif warning() and age>=DELAY[kind]:
 		_enter(Phase.REST)
-		s.emit("pierce",center)
+		s.emit("spine_burst",center)
 		for i in SPINES:
 			darts.append({"p":center,"dir":Vector2.from_angle(TAU*i/SPINES),"life":1.1})
 	elif phase==Phase.REST and age>=REGROW:

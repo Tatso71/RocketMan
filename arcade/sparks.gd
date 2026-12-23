@@ -148,7 +148,21 @@ func _scatter_armor(center: Vector2) -> void:
 			"c":Color("bb4f1c").lightened(rng.randf_range(0.,.16)),
 			"size":rng.randf_range(5.,10.),"shard":true,"spin":rng.randf_range(10.,19.)*(-1 if i%2 else 1)})
 
-func _armor_flight(a: Dictionary,dt: float) -> void:
+func _scatter_stones(center: Vector2) -> void:
+	# Cosmetic fragments use the same terrain bounce as shell pieces.
+	for i in 22:
+		if specks.size()>=300:
+			break
+		var side := -1. if i%2 else 1.
+		var large := i<6
+		var v := Vector2(side*rng.randf_range(.8,2.4),rng.randf_range(2.4,4.4))
+		var life := rng.randf_range(.57,.8) if large else rng.randf_range(.22,.45)
+		specks.append({"p":center+Vector2(side*rng.randf_range(.08,.38),-.12),
+			"v":v,"life":life,"total":life,"shard":true,"stone":true,
+			"size":rng.randf_range(5.5,8.) if large else rng.randf_range(1.3,3.),
+			"spin":side*rng.randf_range(6.,15.),"c":Color("b45624").lightened(rng.randf_range(0.,.16))})
+
+func _fragment_flight(a: Dictionary,dt: float) -> void:
 	var remaining := dt
 	while remaining>0.:
 		var step := minf(remaining,.025)
@@ -203,6 +217,14 @@ func effect(e: Dictionary) -> void:
 		"carapace":
 			spray(e.p,9,Color("ffe497"),3.6,4.,true)
 			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})
+		"spine_burst":
+			# Short dust plumes between the rays leave the darts visible.
+			for i in range(Rush.Hazard.SPINES/2):
+				var axis := Vector2.from_angle(TAU*(i+.5)/Rush.Hazard.SPINES)
+				var life := rng.randf_range(.18,.32)
+				specks.append({"p":e.p+axis*.31,"v":axis*2.7,"life":life,"total":life,
+					"size":rng.randf_range(11.,19.),"pollen":true,"shard":false})
+			_scatter_stones(e.p)
 		"agave_rustle":
 			for side in [-1,1]:
 				var edge: Vector2 = e.p+Vector2(side*.42,.36)
@@ -325,10 +347,12 @@ func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 		if a.life <= 0 or (a.has("acid_drop") and s.world.solid(a.p)) or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
 			specks.remove_at(i)
 		elif a.has("spin"):
-			_armor_flight(a,dt)
+			_fragment_flight(a,dt)
 		else:
 			a.p += a.v*dt
-			if a.has("smoke"):
+			if a.has("pollen"):
+				a.v *= exp(-4.*dt)
+			elif a.has("smoke"):
 				a.v.y += dt*6.
 			else:
 				a.v.y -= dt*(14 if a.has("acid_drop") else (20 if a.shard or a.has("rinse") else 4))
@@ -921,6 +945,10 @@ func _draw() -> void:
 		var p := screen(a.p)
 		if a.has("smoke"):
 			_puff(p,a.size,1.-a.life/a.total)
+		elif a.has("pollen"):
+			var fade: float = a.life/a.total
+			halo(p,a.size*(1.9-fade),Color(1.,.72,.38,.84*fade))
+			disc(p,a.size*(1.-.68*fade),Color(1.,.84,.56,.52*fade))
 		elif a.has("acid_drop"):
 			var tint: Color = a.c
 			tint.a = minf(1.,a.life/a.total*2.)
@@ -931,6 +959,15 @@ func _draw() -> void:
 			disc(p+Vector2(-.3,-.3)*r,r*.34,Color.WHITE)
 		elif a.has("spin"):
 			var axis := Vector2.from_angle(a.life*a.spin)*r
+			if a.has("stone"):
+				var cross_axis := axis.orthogonal()
+				var top := p-axis*.48-cross_axis*.78
+				var base := p+axis*.38+cross_axis*.86
+				var point := p+axis*.13-cross_axis*.16
+				fill_shape([p-axis,top,p+axis,point],Color("ffca6c"))
+				fill_shape([p-axis,point,base],a.c)
+				fill_shape([base,point,p+axis],a.c.darkened(.42))
+				continue
 			var edge := axis.orthogonal()*.64
 			var ridge := p+edge*.15
 			fill_shape([p-axis,p-edge,ridge,p+edge],a.c.darkened(.38))

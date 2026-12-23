@@ -76,7 +76,20 @@ func sync_tremors(hazards: Array[Map.Hazard]) -> void:
 	if count>0:
 		_material.set_shader_parameter("stone_tremors",_tremors)
 
-func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
+var _roots := {}
+
+func check_roots(changed: Array[Vector2i]) -> void:
+	for cell in _roots.keys():
+		if _roots[cell].gone:
+			_roots.erase(cell)
+			changed.append(cell)
+
+func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}) -> void:
+	_roots.clear()
+	for cell in roots:
+		for plant in roots[cell]:
+			if not plant.gone:
+				_roots[cell] = plant
 	_ochre = planet=="Ocra" and not training
 	_ferrum = planet=="Ferrum"
 	_planet = planet
@@ -353,6 +366,37 @@ func fissure_material(at: Vector2) -> ShaderMaterial:
 	stone.set_shader_parameter("basalt",_planet=="Abisso")
 	return stone
 
+# Follow the shared rock edge. The bevels occlude the root on either side.
+func _root_seam(a: Vector3,b: Vector3,tint: Color) -> void:
+	var axis := a.direction_to(b)
+	var across := Vector3(-axis.y,axis.x,0)
+	var start := a+Vector3.BACK*.22
+	var end := b+Vector3.BACK*.22
+	var mid := start.lerp(end,.48)+across*.009+Vector3.BACK*.04
+	var left := mid+across*.032
+	var right := mid-across*.032
+	_tri(start,mid,right,tint.darkened(.32))
+	_tri(right,mid,end,tint.darkened(.26))
+	_tri(start,left,mid,tint.lightened(.18))
+	_tri(mid,left,end,tint)
+	_rootlet(mid,axis,across,tint)
+	if absf(axis.x)>absf(axis.y):
+		_rootlet(mid.lerp(end,.48),-axis,-across,tint.darkened(.1))
+
+func _rootlet(base: Vector3,along: Vector3,inward: Vector3,tint: Color) -> void:
+	# Vary the bend and branching point without changing the terrain RNG.
+	var variation := sin(base.x*17.+base.y*11.)
+	var drift := along*(1. if variation>0. else -1.)
+	var bend := base+inward*.042+drift*.032
+	bend.z = .77
+	var elbow := bend+inward*.052-drift*.012
+	var tip := elbow+inward*(.032+.014*variation)+drift*.047
+	_quad(base-along*.014,base+along*.014,bend+along*.011,bend-along*.011,tint)
+	_quad(bend-along*.011,bend+along*.011,elbow+along*.007,elbow-along*.007,tint)
+	_tri(elbow-along*.007,elbow+along*.007,tip,tint)
+	var fork := bend.lerp(elbow,.45+.35*variation)
+	_tri(fork-inward*.009,fork+inward*.009,fork+drift*.046+inward*.019,tint.darkened(.12))
+
 func _block(pos: Vector2i, kind: int) -> void:
 	if kind==Map.BLUE_CUBE:
 		_cube(pos)
@@ -477,6 +521,16 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var branch := crack.lerp(peak,_rng.randf_range(.26,.66)) + Vector3.BACK*.005
 	_tri(crack,crack.lerp(face[edge],.069)+Vector3.BACK*.006,branch,body*.38)
 	_tri(branch,branch.lerp(peak,.13),peak.lerp(face[edge],.28)+Vector3.BACK*.004,body*.42)
+	if _roots.has(pos):
+		var tint := Color("c49c50") if _roots[pos].kind==Map.Hazard.AGAVE else Color("6265a4")
+		if pos==_roots[pos].support and _roots.get(pos+Vector2i.UP)==_roots[pos]:
+			_root_seam(rim[0].lerp(rim[1],.06),rim[0].lerp(rim[1],.86),tint)
+		for side in [1,3]:
+			if _cells.has(pos+EDGES[side]):
+				var a := rim[side*2]
+				var b := rim[side*2+1]
+				var offset := .08 if side==1 else .49
+				_root_seam(a.lerp(b,offset),a.lerp(b,offset+.4),tint)
 	if Map.ORES.has(kind):
 		_vein(peak,face,kind==Map.GREEN,body)
 	if top:

@@ -218,7 +218,7 @@ func run() -> void:
 	a.step(s,.01)
 	check(not a.gone and s.gripping_agave==a,"Blast cannot free the player")
 	a.step(s,.49)
-	check(a.gone and not s.gripping_agave and s.hearts==2.,"Root removal waits until ejection")
+	check(not a.gone and not s.gripping_agave and s.hearts==2.,"Roots survive the blast during the grip")
 	for immune in [false,true]:
 		var interrupted := expedition()
 		var plant := find(interrupted,H.AGAVE)
@@ -376,13 +376,40 @@ func run() -> void:
 	check(c.warning(),"Cactus starts vibrating")
 	c.step(s,H.DELAY[c.kind])
 	check(c.darts.size()==H.SPINES,"Radial volley")
+	check(s.events.filter(func(e):return e.kind=="spine_burst").size()==1,"Single sound and puff at release")
+	check(c.spine_growth(0)==0.,"Bare after firing")
 	for i in 30:
 		c.step(s,1./60.)
 	check(s.hearts==2.5,"Exposed player takes one hit")
 	s.invulnerable = 0.
 	s.pos = c.origin+H.CACTUS_CENTER
-	for i in 167:
+	for i in 24:
 		c.step(s,1./60.)
+	check(c.pod_rise(0)>c.pod_rise(7) and c.spine_growth(0)==0.,"Pods emerge independently without spines")
+	for i in 54:
+		c.step(s,1./60.)
+	for i in H.SPINES:
+		check(c.pod_rise(i)==1. and c.spine_growth(i)==0.,"All pods exposed before any spine grows")
+	var starts := {}
+	var durations := {}
+	var first := {}
+	for frame in 197:
+		c.step(s,1./60.)
+		for i in H.SPINES:
+			var growth := c.spine_growth(i)
+			if growth>0. and not first.has(i):
+				first[i] = frame
+				starts[frame] = true
+			if growth==1. and first.get(i,-1)>=0:
+				var duration: int = frame-first[i]
+				check(duration>60,"Each spine grows for more than a second")
+				durations[duration] = true
+				first[i] = -1
+		if frame==180:
+			check(c.phase==H.Phase.REST and c.spine_growth(10)<1.,"Wait for the last spine")
+	check(starts.size()==H.SPINES and durations.size()>1,"Independent start times and growth speeds")
+	for i in H.SPINES:
+		check(c.spine_growth(i)==1.,"All spines restored")
 	check(c.warning() and s.hearts==2.5 and c.darts.is_empty(),"Harmless regrowth and full warning before next volley")
 	s = expedition()
 	c = find(s,H.CACTUS)
@@ -393,6 +420,29 @@ func run() -> void:
 	for i in 50:
 		c.step(s,1./60.)
 	check(s.hearts==3.,"Cover stops spines")
+	s.world.cells.erase(c.support+Vector2i.LEFT)
+	s.world.cells[c.support+Vector2i.RIGHT] = s.world.STONE
+	c.step(s,.01)
+	check(not c.left_lip and c.right_lip,"Rubble follows the surviving floor")
+	for species in [H.AGAVE,H.CACTUS]:
+		var scene := expedition()
+		var native := find(scene,species)
+		for depth in 2:
+			var cell := native.support+Vector2i(0,-depth)
+			check(scene.world.rooted(cell),"Living roots "+species+" "+str(cell)+" "+str(scene.world.cells.get(cell)))
+			if not scene.world.cells.has(cell):
+				continue
+			var center := Vector2(cell)+Vector2(.5,.5)
+			for tool in [scene.world.Tool.RAY,scene.world.Tool.DASH,scene.world.Tool.BOMB]:
+				check(scene.world.required_hits(cell,tool,3)==0,"Rooted rock resists all tools")
+			scene.shatter(center,.2)
+			check(scene.world.cells.has(cell) and not scene.world.wear.has(cell),"No damage to living roots")
+		check(not scene.world.rooted(native.support+Vector2i(0,-2)),"Roots stop at two blocks")
+		native.gone = true
+		for depth in 2:
+			var cell := native.support+Vector2i(0,-depth)
+			scene.shatter(Vector2(cell)+Vector2(.5,.5),.2)
+			check(not scene.world.cells.has(cell),"Dead roots release "+str(cell))
 	var patch := Design.read(s.world)
 	for other in ["Nox","Ferrum","Viridia"]:
 		var other_game := Rush.new(other,1,2,false,false,false,{"hazards":patch.hazards})
