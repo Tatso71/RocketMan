@@ -43,6 +43,12 @@ function materials(){return '<span class="eyebrow">Materiali grafici e icone</sp
 function render(){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===state.view));$('#main').innerHTML=({flows,catalog,progression,materials}[state.view])()+'<p class="footnote">Design v1 · Specifica proposta, non implementazione del runtime. Fonte: <a href="../v1/manifest.json">manifest JSON</a> · <a href="../../docs/design/README.md">istruzioni per l’AI</a> · <a href="../../docs/design/validation-report.json">verifica automatica</a></p>';}
 function ingredientsTree(id,seen=new Set(),depth=0){if(depth>5||seen.has(id))return '';const recipe=D.recipes.find(r=>Object.hasOwn(r.outputs,id));if(!recipe)return '<li>'+esc(name(id))+' · '+(byId.get(id)?.primary_planets?.map(name).join(', ')||'risorsa locale')+'</li>';const next=new Set(seen).add(id);return '<li>'+esc(name(id))+' · '+esc(name(recipe.station))+'<ul>'+Object.entries(recipe.inputs).map(([k,n])=>'<li>'+n+' '+esc(name(k))+(D.recipes.some(r=>Object.hasOwn(r.outputs,k))?'<ul>'+ingredientsTree(k,next,depth+1)+'</ul>':' · '+(byId.get(k)?.primary_planets?.map(name).join(', ')||''))+'</li>').join('')+'</ul></li>';}
 function detail(id){const e=byId.get(id);if(!e)return;let recipes=e.id.startsWith('recipe_')?[e]:D.recipes.filter(r=>Object.hasOwn(r.outputs,id));let body='<div class="row" style="margin:15px 0">'+img(e.id.startsWith('recipe_')?Object.keys(e.outputs)[0]:e.id,'hero-icon')+'<div><h1>'+esc(e.name_it)+'</h1><code>'+e.id+'</code></div></div>';
+if(D.creatures.includes(e)){
+  const origin=new URLSearchParams(location.search).get('atlante');
+  if(origin && /^[A-Za-z]+$/.test(origin))
+    body+='<p><a href="../../docs/design/atlante-fauna.html#'+origin+'-creature">← Creature di '+origin+'</a></p>';
+  body+='<div class="status"><b>Habitat</b> · '+esc(name(e.habitat.preferred))+'<br><b>Alimento</b> · '+esc(name(e.habitat.food))+'<br><b>Dimensioni</b> · '+e.body_size_m.join(' × ')+' m</div>';
+}
 if(e.footprint_m)body+=e.kind==='manual_infrastructure'?'<div class="status">Costruzione manuale immediata · '+e.footprint_m.join(' × ')+' m · Nessun cubo, postazione o energia</div>':'<div class="status">Cubo chiuso: '+e.packed_inventory_units+' unità · Modulo aperto: '+e.footprint_m.join(' × ')+' m · '+e.power_kw+' kW</div>';
 if(recipes.length)body+='<h2>Come si costruisce</h2>'+recipes.map(r=>'<p><b>'+esc(name(r.station))+'</b> · '+esc(name(r.research))+(r.category==='manual_construction'?' · Costruzione immediata · 0 s · 0 kWh · Nessun cubo':'')+'</p>'+costCards(r.inputs)).join('')+'<button class="primary" id="pin-recipe" data-pin="'+id+'">Segna come obiettivo</button><h3 style="margin-top:20px">Catena degli ingredienti</h3><ul class="dependencies">'+ingredientsTree(e.id.startsWith('recipe_')?Object.keys(e.outputs)[0]:e.id)+'</ul>';
 if(e.crafting_recipes)body+='<h2 style="margin-top:22px">Cosa può costruire</h2>'+e.crafting_recipes.map(r=>'<button data-detail="'+r+'" style="margin:4px">'+esc(name(r))+'</button>').join('');
@@ -51,7 +57,17 @@ body+='<h2 style="margin-top:24px">Dati per l’implementazione</h2><pre>'+esc(J
 document.addEventListener('click',ev=>{let b=ev.target.closest('button');if(!b)return;if(b.dataset.view){state.view=b.dataset.view;render();}if(b.dataset.flow){state.flow=b.dataset.flow;render();}if(b.dataset.category){state.category=b.dataset.category;state.search='';render();}if(b.dataset.planet){state.planet=b.dataset.planet;render();}if(b.dataset.detail)detail(b.dataset.detail);if(b.id==='build-next'){state.buildStep=(state.buildStep+1)%4;render();}if(b.id==='close-details')$('#details').close();if(b.dataset.pin){state.pinned=b.dataset.pin;b.textContent='Obiettivo segnato: '+name(state.pinned);b.disabled=true;}});
 document.addEventListener('change',ev=>{if(ev.target.id==='stage'){state.stage=ev.target.value;render();}if(ev.target.id==='obstruction'){state.blocked=ev.target.checked;render();}});
 document.addEventListener('input',ev=>{if(ev.target.id==='search'){const n=ev.target.selectionStart;state.search=ev.target.value;render();$('#search').focus();$('#search').setSelectionRange(n,n);}});
+function openCreature(){
+  const id=location.hash.slice(1);
+  if(!D.creatures.some(c=>c.id===id))return;
+  state.view='catalog';
+  state.category='creatures';
+  render();
+  detail(id);
+}
 render();
+openCreature();
+window.addEventListener('hashchange',openCreature);
 </script>
 </body>
 </html>

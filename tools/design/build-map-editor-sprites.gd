@@ -78,7 +78,8 @@ func _make_model(id: String, view: SubViewport, camera: Camera3D) -> Node3D:
 		camera.position.y = -.25
 		return fungi
 	var hazard := Hazard.new(id.trim_prefix("hazard:"),Vector2.ZERO)
-	hazard.phase = Hazard.Phase.ACTIVE
+	hazard.hidden = false
+	hazard.phase = Hazard.Phase.IDLE if hazard.kind in [Hazard.AGAVE,Hazard.CACTUS] else Hazard.Phase.ACTIVE
 	hazard.age = .35
 	hazard.floor_depth = 1.6
 	hazard.stream_bottom = 1.6

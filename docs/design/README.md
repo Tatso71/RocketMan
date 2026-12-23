@@ -8,6 +8,14 @@
 
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
+[Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra)
+
+## TODO · Creature amiche
+
+- [ ] **Grafica coerente per ogni specie.** Confrontare fianco a fianco ritratto nell’atlante, scheda del catalogo, album e modello in gioco. Partire da [Luccivola](../../design/preview/index.html?atlante=Ocra#species_luccivola). Sostituire il segnaposto marrone con un occhio solo con la creatura verde dalle ali azzurre traslucide e dalle antenne luminose dell’[atlante](atlante-fauna.html#Ocra). Verificare che si riconosca anche in miniatura. Annotare le specie ancora senza grafica definitiva.
+- [ ] **Comportamento per specie.** Descrivere in ogni scheda dove vive, come si muove, dove si ferma, cosa la spaventa e come avvicinarsi. Una specie volante può tornare al posatoio, una terricola seguire il bordo di una piattaforma, una timida affacciarsi da un rifugio. Prevedere come cambia il percorso se Elio scava o costruisce.
+- [ ] **Prima prova proposta per Luccivola.** Sorvola un breve tratto della prima galleria di Ocra e si posa. Al primo rumore di scavo si ritrae lasciando una scia luminosa. Dopo pochi secondi torna a portata di Elio anche se lo scavo continua. Distruggere il posatoio durante la fuga e verificare che ne scelga un altro raggiungibile nella stessa galleria. Se manca un appoggio deve poter restare in volo a portata di mano.
+
 ## Direzione visiva dei pianeti
 
 [Ombra · Torcia del casco e cristalli](ombra.md) · [Concept di superficie e sottosuolo](atlante-fauna.html#Ombra)

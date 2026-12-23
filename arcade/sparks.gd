@@ -135,6 +135,37 @@ func spray(p: Vector2, count: int, color: Color, force: float, size: float, shar
 		var life := rng.randf_range(.27,.58)
 		specks.append({"p":p,"v":v,"life":life,"total":life,"c":color.lightened(rng.randf()*0.22),"size":size*rng.randf_range(.38,1.22),"shard":shards})
 
+func _scatter_armor(center: Vector2) -> void:
+	const PIECES := 12
+	var phase := rng.randf_range(0.,TAU)
+	for i in PIECES:
+		if specks.size()>=300:
+			break
+		var angle := phase+TAU*(i+rng.randf_range(-.16,.16))/PIECES
+		var velocity := Vector2.from_angle(angle)*rng.randf_range(3.2,5.6)
+		var life := rng.randf_range(.55,.82)
+		specks.append({"p":center,"v":velocity,"life":life,"total":life,
+			"c":Color("bb4f1c").lightened(rng.randf_range(0.,.16)),
+			"size":rng.randf_range(5.,10.),"shard":true,"spin":rng.randf_range(10.,19.)*(-1 if i%2 else 1)})
+
+func _armor_flight(a: Dictionary,dt: float) -> void:
+	var remaining := dt
+	while remaining>0.:
+		var step := minf(remaining,.025)
+		remaining -= step
+		a.v.y -= 17.*step
+		var next: Vector2 = a.p+a.v*step
+		if s.world.solid(Vector2(next.x,a.p.y)):
+			a.v.x *= -.38
+		else:
+			a.p.x = next.x
+		if s.world.solid(Vector2(a.p.x,next.y)):
+			a.v.y *= -.36
+			a.v.x *= .72
+			a.spin *= .8
+		else:
+			a.p.y = next.y
+
 func effect(e: Dictionary) -> void:
 	match e.kind:
 		"blink_pop":
@@ -165,6 +196,21 @@ func effect(e: Dictionary) -> void:
 			clean_time = 1.
 			flashes.append({"p":e.p,"r":1.12,"u":0.,"color":MINT,"speed":2.65})
 			spray(e.p,14,Color("d4fffc"),3.7,9,false)
+		"scorpion_pop":
+			spray(e.p,26,Color("ffd422"),3.9,5.,false)
+			_scatter_armor(e.p)
+			flashes.append({"p":e.p,"r":.8,"u":0.,"color":Color("fff498"),"speed":5.})
+		"carapace":
+			spray(e.p,9,Color("ffe497"),3.6,4.,true)
+			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})
+		"burrow_puff":
+			spray(e.p,24,Color("cd7135"),2.6,7.,true)
+			spray(e.p+Vector2(0.,.15),14,Color("f9ba6c"),1.8,5.,false)
+		"burrow_soil":
+			for side in [-1,1]:
+				var edge: Vector2 = e.p+Vector2(.23*side,.04)
+				spray(edge,6,Color("a25126"),1.85,5.,true)
+				spray(edge,4,Color("e99b4c"),1.25,3.,true)
 		"chips":
 			var tint := Color("b4533b" if e.value==1 else "cf723f")
 			if s.world.planet=="Nox":
@@ -267,6 +313,8 @@ func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 		a.life -= dt
 		if a.life <= 0 or (a.has("acid_drop") and s.world.solid(a.p)) or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
 			specks.remove_at(i)
+		elif a.has("spin"):
+			_armor_flight(a,dt)
 		else:
 			a.p += a.v*dt
 			if a.has("smoke"):
@@ -694,7 +742,11 @@ func _draw() -> void:
 		return
 	_capsules()
 	for cell: Vector2i in s.world.wear:
-		var cut := screen(Vector2(cell)+Vector2(.5,.5))
+		var center := Vector2(cell)+Vector2(.5,.5)
+		for hazard in s.hazards:
+			if hazard.kind==Rush.Hazard.SCORPION and hazard.support==cell and not hazard.gone:
+				center.x += hazard.rock_motion()
+		var cut := screen(center)
 		if not Rect2(-32,-32,1344,784).has_point(cut):
 			continue
 		for i in 2+int(s.world.wear[cell]):
@@ -819,6 +871,13 @@ func _draw() -> void:
 		elif a.has("rinse"):
 			disc(p,r,a.c.lerp(MINT,1.-a.life/a.total))
 			disc(p+Vector2(-.3,-.3)*r,r*.34,Color.WHITE)
+		elif a.has("spin"):
+			var axis := Vector2.from_angle(a.life*a.spin)*r
+			var edge := axis.orthogonal()*.64
+			var ridge := p+edge*.15
+			fill_shape([p-axis,p-edge,ridge,p+edge],a.c.darkened(.38))
+			fill_shape([p-edge,p+axis,ridge],Color("ffad59"))
+			fill_shape([ridge,p+axis,p+edge],a.c)
 		elif a.shard:
 			var v := Vector2.from_angle(a.life*12)*r
 			var w := v.orthogonal()*.73

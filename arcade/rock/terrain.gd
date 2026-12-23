@@ -20,6 +20,8 @@ var _rng := RandomNumberGenerator.new()
 var _vertices := PackedVector3Array()
 var _colors := PackedColorArray()
 var _rock_data := PackedVector2Array()
+var _cell_tags := PackedVector2Array()
+var _tremors := PackedVector3Array()
 var _planet := "Ocra"
 var _training := false
 var _ochre := false
@@ -49,6 +51,30 @@ func sync_lightning(network: ElectricFungi) -> void:
 	_material.set_shader_parameter("live_count",count)
 	if count>0:
 		_material.set_shader_parameter("live_caps",_emitters)
+
+# Move only the face of the refuge. Its lattice edges stay attached to
+# the surrounding rocks and the collision grid remains stationary.
+func sync_tremors(hazards: Array[Map.Hazard]) -> void:
+	var count := 0
+	_tremors.resize(16)
+	for hazard in hazards:
+		if hazard.gone or hazard.kind!=Map.Hazard.SCORPION:
+			continue
+		var elapsed := Map.Hazard.STONE_TREMOR-hazard.stone_tremor
+		var envelope := sin(PI*elapsed/Map.Hazard.STONE_TREMOR)
+		var offset := .115*sin(TAU*8.*elapsed)*envelope
+		if not hazard.hidden:
+			offset = hazard.rock_motion()
+		if is_zero_approx(offset):
+			continue
+		var cell := hazard.refuge if hazard.phase==Map.Hazard.Phase.BURROW else hazard.support
+		_tremors[count] = Vector3(cell.x,cell.y,offset)
+		count += 1
+		if count==_tremors.size():
+			break
+	_material.set_shader_parameter("tremor_count",count)
+	if count>0:
+		_material.set_shader_parameter("stone_tremors",_tremors)
 
 func setup(cells: Dictionary, planet := "Ocra",training := false) -> void:
 	_ochre = planet=="Ocra" and not training
@@ -166,11 +192,14 @@ func _bake() -> ArrayMesh:
 	channels[Mesh.ARRAY_COLOR] = _colors
 	_rock_data.resize(_vertices.size())
 	channels[Mesh.ARRAY_TEX_UV] = _rock_data
+	_cell_tags.resize(_vertices.size())
+	channels[Mesh.ARRAY_TEX_UV2] = _cell_tags
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, channels)
 	_vertices = PackedVector3Array()
 	_colors = PackedColorArray()
 	_rock_data = PackedVector2Array()
+	_cell_tags = PackedVector2Array()
 	return mesh
 
 
@@ -458,6 +487,10 @@ func _block(pos: Vector2i, kind: int) -> void:
 		if _garden(pos):
 			var base := Vector3(pos.x+.5,pos.y+.98,-2.36)
 			_mushrooms(base)
+	if kind==Map.STONE:
+		_cell_tags.resize(_vertices.size())
+		for vertex in range(first_face,_vertices.size()):
+			_cell_tags[vertex] = Vector2(pos)
 	for i in 4:
 		if not _cells.has(pos + EDGES[i]) and (i == 0 or pos.y < -1):
 			_cave_lip(pos,i,depth)

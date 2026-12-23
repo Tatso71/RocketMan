@@ -135,6 +135,10 @@ static func apply(world, patch: Dictionary) -> void:
 		for row in patch.hazards:
 			if row is Array and row.size()==3 and Hazard.DELAY.has(row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
+				if row[0] in Hazard.OCRA and not world.expedition_world:
+					continue
+				if row[0]==Hazard.SCORPION and world.cells.get(Vector2i(p.floor())+Vector2i.UP)!=world.STONE:
+					continue
 				if within(world,Vector2i(p.floor())):
 					if not world.hazard_positions.has(row[0]):
 						world.hazard_positions[row[0]] = []

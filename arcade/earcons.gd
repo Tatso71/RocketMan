@@ -64,6 +64,9 @@ func _ready() -> void:
 	patch("chime",540,1100,.51,.03)
 	patch("lava_warn",112,380,1.3,.51)
 	patch("lava_flow",148,38,2.95,.87)
+	patch("rattle_loud",3100,1750,.55,.92)
+	patch("rattle_near",2700,1750,.115,.92)
+	patch("rattle",3100,1900,.19,.92)
 	patch("quartz",530,1720,.47,.035)
 	patch("pierce",740,160,.12,.43)
 	patch("ladder",425,835,0.12,0.17)
@@ -79,6 +82,7 @@ func _ready() -> void:
 	patch("recovered",510,1460,.28)
 	patch("hatch",1340,130,.14,.42)
 	patch("skitter",350,1700,.23,.16)
+	patch("scorpion_pop",390,55,.26,.56)
 	patch("pop",250,940,.115,.07)
 	patch("stir",126,420,.63,.17)
 	patch("emerge",350,160,.21,.08)
@@ -169,6 +173,8 @@ func patch(key: String, start: float, finish: float, seconds: float, noise := 0.
 		hiss = lerpf(hiss,rng.randf_range(-1,1),0.38)
 		var sample := lerpf(sin(phase) + 0.18*sin(phase*2.0), hiss*2.5, noise)
 		var envelope := .7+.09*sin(TAU*4.*u) if loop else minf(1.0,i/62.0)*pow(1.0-u,2.1)
+		if key in ["rattle","rattle_near","rattle_loud"]:
+			envelope = pow(1.-fmod(u*(12. if key=="rattle_loud" else 4.),1.),3.)*(1.-u*u)
 		pcm.encode_s16(i*2,clampi(int(sample*envelope*13700),-32767,32767))
 	sound.data = pcm
 	bank[key] = sound
@@ -189,5 +195,9 @@ func cue(kind: String, t: float) -> void:
 			return
 		last_chime = t
 		play("collect",1.3 if kind=="ingredient" else 1.,-16)
+	elif kind=="rattle_loud":
+		play(kind,1.,-4.)
+	elif kind=="rattle_near":
+		play(kind,1.,-12.)
 	elif kind != "chips":
 		play(kind,1.0, -13.0 if kind == "zap" else -7.0)

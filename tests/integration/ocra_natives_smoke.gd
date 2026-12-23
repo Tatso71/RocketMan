@@ -1,0 +1,370 @@
+extends SceneTree
+
+const Rush = preload("res://arcade/rush.gd")
+const H = Rush.Hazard
+const Design = preload("res://arcade/editor/map_design.gd")
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func expedition() -> Rush:
+	var s := Rush.new("Ocra",1,2,false,false,true)
+	s.enemies.clear()
+	return s
+
+func find(s: Rush, kind: String) -> H:
+	for h in s.hazards:
+		if h.kind==kind:
+			return h
+	return null
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var s := expedition()
+	check(s.hazards.size()==5,"Published Ocra has five native encounters")
+	for x in [-12,-2]:
+		var surface := expedition()
+		var rock := Vector2i(x,-1)
+		surface.pos = Vector2(x+.5,surface.HALF.y)
+		var nest := H.new(H.SCORPION,Vector2(x+.5,0.))
+		surface.vel.x = 4.
+		nest.step(surface,.3)
+		surface.vel.x = 0.
+		nest.step(surface,.9)
+		check(nest.stone_tremor==0.,"Running and a short pause leave the stone still")
+		nest.step(surface,.12)
+		check(nest.stone_tremor>0. and nest.hidden,"One second standing triggers a tremor")
+		nest.step(surface,.65)
+		check(nest.stone_tremor==0.,"No repeated tremors while stationary")
+		check(nest.hidden and surface.events.filter(func(e):return e.kind=="rattle_near").size()==1,"One proximity warning without revealing the tail")
+		surface.pos.x += 4.
+		nest.step(surface,.1)
+		surface.pos.x -= 4.
+		nest.step(surface,.1)
+		check(surface.events.filter(func(e):return e.kind=="rattle_near").size()==2,"Warning resets after leaving")
+		nest.step(surface,.95)
+		check(surface.events.any(func(e):return e.kind=="rattle_loud"),"Standing triggers loud rattle")
+		nest.step(surface,1.)
+		check(nest.warning() and not nest.hidden,"Lingering exposes the tail")
+		surface.aim = Vector2.UP
+		surface.lightning()
+		check(surface.rock_hint_time==0.,"No resistance popup over the tail")
+		check(surface.hazards.any(func(h):return h.support==rock and h.warning()),"Surface nest reacts on first hit")
+		var attacker: H
+		for candidate in surface.hazards:
+			if candidate.support==rock:
+				attacker = candidate
+		surface.pos = Rush.START
+		var leaps := 0
+		for frame in 300:
+			var jumping := attacker.jump_time>=0.
+			attacker.step(surface,1./60.)
+			if not jumping and attacker.jump_time>=0.:
+				leaps += 1
+			if surface.hearts<3.:
+				break
+		check(surface.hearts<3. and leaps==1,"Crosses the broken nest and attacks on the platform "+str(x))
+		for frame in 540:
+			attacker.step(surface,1./60.)
+			if attacker.hidden:
+				break
+		check(attacker.hidden and attacker.support!=rock,"Escapes across shaft into a spare rock")
+	for side in [-1,1]:
+		var under := expedition()
+		var hunter := find(under,H.SCORPION)
+		under.world.cells.erase(Vector2i(-7+side*5,-1))
+		hunter.origin = Vector2(-6.5+side,-4.)
+		hunter.strikes = 1
+		hunter.reveal_tail(under)
+		for frame in 300:
+			hunter.step(under,1./60.)
+			check(not under.world.blocked(hunter.origin+H.CENTER,H.JUMP_HALF),"Clear of landing pad")
+			if under.hearts<3.:
+				break
+		check(under.hearts<3. and hunter.origin.y>=0.,"Reaches the player on the ship platform")
+	for side in [-1,1]:
+		var chase := expedition()
+		var pursuer := find(chase,H.SCORPION)
+		pursuer.origin = Vector2(-6.5,0.)
+		pursuer.strikes = 1
+		pursuer.reveal_tail(chase)
+		var opening: float = -6.5+4.*side
+		chase.pos = Vector2(opening,-1.2)
+		var descended := false
+		for frame in 270:
+			if frame==18:
+				chase.pos = Vector2(opening-side*2.6,-4.+chase.HALF.y)
+			pursuer.step(chase,1./60.)
+			check(not chase.world.blocked(pursuer.origin+H.CENTER,H.JUMP_HALF),"Clear of shaft walls")
+			if pursuer.origin.y<-.1 and pursuer.origin.y> -3.9:
+				descended = true
+				check(absf(pursuer.origin.x-opening)<.13,"Drops through the same narrow opening")
+			if chase.hearts<3.:
+				break
+		check(descended and chase.hearts<3. and pursuer.strikes==2,"Follows and attacks again below the ship")
+	var trapped := expedition()
+	var runner := find(trapped,H.SCORPION)
+	runner.origin = Vector2(-4.5,-4.)
+	runner.hidden = false
+	runner.strikes = 3
+	trapped.pos = Vector2(-13.5,trapped.HALF.y)
+	for x in [-12,-2]:
+		trapped.world.cells.erase(Vector2i(x,-1))
+	for x in [-12,-11,-3,-2]:
+		trapped.world.cells[Vector2i(x,-1)] = trapped.world.CORE
+	runner.seek_stone(trapped)
+	for frame in 150:
+		runner.step(trapped,1./60.)
+	var waiting := runner.origin
+	for frame in 120:
+		runner.step(trapped,1./60.)
+	check(runner.phase==H.Phase.SEARCH and runner.origin==waiting and not runner.hidden,"Stops running in a sealed chamber")
+	trapped.pos = runner.origin+Vector2(-1.,trapped.HALF.y)
+	runner.step(trapped,1./60.)
+	check(runner.warning(),"Trapped scorpion resumes the chase on sight")
+	for frame in 92:
+		runner.step(trapped,1./60.)
+	check(trapped.hearts==2.25 and runner.strikes==4,"One counterattack before checking the shaft again")
+	for x in [-12,-11,-3,-2]:
+		trapped.world.cells.erase(Vector2i(x,-1))
+	for frame in 480:
+		runner.step(trapped,1./60.)
+		if runner.hidden:
+			break
+	check(runner.hidden and runner.origin.y==0.,"Escapes the gallery below the ship to a surface stone")
+	var pair := expedition()
+	pair.hazards.clear()
+	pair.pos = Rush.START
+	pair.world.cells[Vector2i(-7,-1)] = pair.world.STONE
+	for side in [-1,1]:
+		var rival := H.new(H.SCORPION,pair.pos+Vector2(side*1.1,-pair.HALF.y))
+		pair.hazards.append(rival)
+		rival.strikes = 3
+		rival.reveal_tail(pair)
+		rival.step(pair,1.51)
+	check(pair.hearts==2.25 and pair.hazards.all(func(h):return h.strikes==4),"Simultaneous stings share damage immunity")
+	for rival in pair.hazards:
+		rival.step(pair,.46)
+	check(pair.hazards[0].refuge!=pair.hazards[1].refuge and pair.hazards.all(func(h):return h.phase==H.Phase.FLEE),"Independent escape targets")
+	var narrow := expedition()
+	var crawler := find(narrow,H.SCORPION)
+	crawler.origin = Vector2(-10.5,0.)
+	crawler.hidden = false
+	crawler.reveal_tail(narrow)
+	for frame in 45:
+		crawler.step(narrow,1./60.)
+	check(crawler.origin.y==-4. and crawler.grounded(narrow.world),"Falls through the one-block shaft beside the pad")
+	var falling := expedition()
+	var ball := find(falling,H.SCORPION)
+	ball.origin = Vector2(-10.5,4.)
+	ball.hidden = false
+	ball.jump_time = .3
+	ball.kill_scorpion()
+	for frame in 46:
+		ball.step(falling,1./60.)
+	check(not ball.gone and falling.gas_bursts.is_empty() and ball.origin.y<0.,"Dead scorpion falls through open shaft before bursting")
+	for frame in 60:
+		ball.step(falling,1./60.)
+	check(ball.gone and falling.gas_bursts.size()==1 and ball.grounded(falling.world),"Yellow gas released on the floor")
+	var a := find(s,H.AGAVE)
+	var total := s.loot.size()
+	s.pos = a.origin+Vector2(-1.,s.HALF.y)
+	a.step(s,.1)
+	check(s.hearts==3. and a.phase==H.Phase.IDLE,"Safe beside the bait")
+	s.pos = a.origin+H.BAIT
+	a.step(s,.1)
+	check(s.hearts==2.5 and s.loot.size()==total and s.blue_available==0,"Bait bites without awarding gems")
+	s.invulnerable = 0.
+	a.step(s,2.)
+	a.step(s,2.)
+	check(s.hearts==2.5,"Single bite while standing on lure")
+	s.pos.x += 1.5
+	a.step(s,.1)
+	check(a.phase==H.Phase.IDLE,"Rearms after leaving")
+	s.shatter(Vector2(a.support)+Vector2(.5,.5),.2)
+	a.step(s,.01)
+	check(a.gone,"Digging the agave support removes the lure")
+	for mode in ["wait","dig","shoot","escape","upgrade"]:
+		s = expedition()
+		var h := find(s,H.SCORPION)
+		s.pos = h.origin+Vector2(-.82,s.HALF.y)
+		s.aim = s.pos.direction_to(h.origin)
+		check(h.hidden and s.world.cells[h.support]==s.world.STONE,"Concealed in hard stone")
+		if mode=="upgrade":
+			s.levels.ray = 2
+		s.lightning()
+		if mode=="upgrade":
+			check(h.phase==H.Phase.FLEE and s.hearts==3.,"Level II breaks the nest safely")
+			for i in 240:
+				h.step(s,1./60.)
+			check(h.hidden and s.hearts==3.,"Level II forces relocation without an attack")
+			continue
+		check(h.warning() and s.events.any(func(e): return e.kind=="rattle"),"Exposed tail and rattle")
+		h.step(s,.3)
+		if mode in ["dig","shoot"]:
+			s.pulse_wait = 0.
+			if mode=="shoot":
+				s.aim = s.pos.direction_to(h.origin+h.stinger_offset())
+			s.lightning()
+		if mode=="escape":
+			s.pos.x -= 3.
+		h.step(s,.69)
+		if mode=="dig":
+			check(s.world.solid(h.origin-Vector2(0.,.1)),"Shell centred over the surviving ledge")
+		check(s.hearts==3.,"No early hit "+mode)
+		h.step(s,.02)
+		check(s.hearts==(2.25 if mode in ["dig","wait"] else 3.),"One-second attack "+mode)
+	s = expedition()
+	for mode in ["move","blocked","kill","redirect","fall","armor"]:
+		s = expedition()
+		var h := find(s,H.SCORPION)
+		var old := h.support
+		s.pos = h.origin+Vector2(-.82,s.HALF.y)
+		s.aim = s.pos.direction_to(h.origin)
+		s.lightning()
+		var before_hop := h.origin
+		h.step(s,1.)
+		check(h.origin==before_hop and h.hop_time==0.,"Breaking the nest starts a hop without teleporting")
+		for frame in 28:
+			var prior := h.origin
+			s.invulnerable = maxf(0.,s.invulnerable-1./60.)
+			h.step(s,1./60.)
+			check(prior.distance_to(h.origin)<.12,"Continuous hop to the ledge")
+		check(h.grounded(s.world) and h.origin.distance_to(before_hop)>.8,"Lands on adjacent ground")
+		check(h.warning() and h.strikes==1,"Second warning")
+		for attack in [2,3]:
+			for frame in 119:
+				s.invulnerable = maxf(0.,s.invulnerable-1./60.)
+				h.step(s,1./60.)
+			check(h.strikes==attack and s.hearts==3.-.75*attack,"Hits stationary player after recovery")
+		check(h.phase==H.Phase.FLEE,"Runs for intact stone")
+		if mode!="fall":
+			h.step(s,.12)
+		var first := h.refuge
+		if mode=="armor":
+			s.pulse_wait = 0.
+			s.aim = s.pos.direction_to(h.origin+h.body_offset())
+			s.lightning()
+			check(not h.gone and h.recoil>0. and s.events.any(func(e): return e.kind=="carapace"),"Armor deflects the ray")
+			h.step(s,.18)
+			check(h.recoil==0. and not h.gone,"Recoil ends without killing the scorpion")
+			continue
+		if mode=="kill":
+			s.pulse_wait = 0.
+			s.aim = s.pos.direction_to(h.origin+h.stinger_offset())
+			s.lightning()
+			check(h.phase==H.Phase.DYING and not h.gone,"Hit starts death animation")
+			h.step(s,.4)
+			check(h.curl()>.95 and s.gas_bursts.is_empty(),"Curls before the gas release")
+			h.step(s,.34)
+			h.step(s,1.)
+			check(h.gone and s.gas_bursts.size()==1,"A single cloud survives the scorpion")
+			s.update_bombs(12.)
+			check(s.gas_bursts.size()==1,"Yellow gas persists after bomb gas expires")
+			if not s.gas_bursts.is_empty():
+				s.pos = s.gas_bursts[0].center
+				s.update_suit(.1)
+				check(s.chemical==Rush.GasBurst.YELLOW and s.stain>0.,"Yellow cloud stains the suit")
+			continue
+		if mode=="blocked":
+			for x in range(s.world.LEFT,s.world.RIGHT):
+				s.world.cells[Vector2i(x,old.y)] = s.world.CORE
+		elif mode=="redirect":
+			s.world.cells[first] = s.world.DIRT
+			s.world.cells[first+Vector2i(2,0)] = s.world.STONE
+		elif mode=="fall":
+			for offset in [-.5,0.,.5]:
+				s.world.cells.erase(Vector2i(floori(h.origin.x+offset),old.y))
+			var landed := false
+			for i in 45:
+				h.step(s,1./60.)
+				if h.origin.y<old.y+.1 and h.grounded(s.world):
+					landed = true
+			check(landed and not h.hidden,"Drops to the floor when a pit opens during flight")
+			continue
+		var before := s.world.cells.duplicate()
+		var searching := false
+		var trembled := false
+		for i in 180:
+			h.step(s,1./60.)
+			if h.phase==H.Phase.SEARCH and h.scorpion_moving:
+				searching = true
+			if h.stone_tremor>0.:
+				trembled = true
+				check(h.hidden and h.support!=old,"Only the occupied refuge trembles")
+		check(before==s.world.cells,"No terrain created or mined during escape")
+		if mode=="blocked":
+			check(searching and not h.gone and not h.hidden,"Searches in the open")
+			s.world.cells[Vector2i(floori(h.origin.x)+1,old.y)] = s.world.STONE
+			for i in 360:
+				h.step(s,1./60.)
+			check(h.hidden,"Finds a newly available stone")
+			continue
+		check(h.hidden and h.support!=old and h.strikes==0,"Concealed in new stone")
+		check(trembled and s.events.any(func(e): return e.kind=="burrow_puff"),"New refuge trembles briefly, then settles")
+		check(mode!="redirect" or h.support!=first,"Avoids destroyed refuge")
+		s.pos = h.origin+Vector2(-.82,s.HALF.y)
+		s.aim = s.pos.direction_to(h.origin)
+		s.pulse_wait = 0.
+		s.lightning()
+		check(h.warning(),"New stone reacts to the first shot")
+	s = expedition()
+	var c := find(s,H.CACTUS)
+	s.pos = c.origin+Vector2(-2.,s.HALF.y)
+	c.step(s,.01)
+	check(c.warning(),"Cactus starts vibrating")
+	c.step(s,H.DELAY[c.kind])
+	check(c.darts.size()==H.SPINES,"Radial volley")
+	for i in 30:
+		c.step(s,1./60.)
+	check(s.hearts==2.5,"Exposed player takes one hit")
+	s.invulnerable = 0.
+	s.pos = c.origin+H.CACTUS_CENTER
+	for i in 167:
+		c.step(s,1./60.)
+	check(c.warning() and s.hearts==2.5 and c.darts.is_empty(),"Harmless regrowth and full warning before next volley")
+	s = expedition()
+	c = find(s,H.CACTUS)
+	s.pos = c.origin+Vector2(-2.,s.HALF.y)
+	c.step(s,.01)
+	s.world.cells[Vector2i(c.origin.floor())+Vector2i.LEFT] = s.world.DIRT
+	c.step(s,1.)
+	for i in 50:
+		c.step(s,1./60.)
+	check(s.hearts==3.,"Cover stops spines")
+	var patch := Design.read(s.world)
+	for other in ["Nox","Ferrum","Viridia"]:
+		var other_game := Rush.new(other,1,2,false,false,false,{"hazards":patch.hazards})
+		check(other_game.hazards.is_empty(),"No Ocra hazards on "+other)
+	var editor = load("res://arcade/editor/map_editor.tscn").instantiate()
+	root.add_child(editor)
+	await process_frame
+	editor._restore({"terrain":patch.terrain})
+	editor._select_section(4)
+	for row in patch.hazards:
+		var id = editor.ENCOUNTER_TOOLS.find_key(row[0])
+		check(editor._section_entries().any(func(entry):return entry[0]==id),"Available brush "+row[0])
+		editor.tool = id
+		var cell := Vector2i(floori(row[1]),int(row[2]))
+		if row[0]==H.SCORPION:
+			cell += Vector2i.UP
+		editor._paint(cell,true)
+		editor._finish_stroke()
+		check(editor.world.hazard_positions.has(row[0]),str(row[0])+": "+editor.status.text)
+	var restored := Rush.new("Ocra",1,2,false,false,true,Design.build_patch(editor.base,editor.world))
+	check(restored.world.hazard_positions==s.world.hazard_positions,"All brushes round-trip")
+	editor.tool = editor.NO_HAZARD
+	editor._paint(Vector2i(-10,-11),true)
+	editor._finish_stroke()
+	check(editor.world.hazard_positions[H.SCORPION].size()==2,"Remove one burrow in editor")
+	editor._undo()
+	check(editor.world.hazard_positions[H.SCORPION].size()==3,"Restore burrow with undo")
+	editor.queue_free()
+	await process_frame
+	print("OCRA NATIVES: %d failures"%failures)
+	quit(int(failures>0))

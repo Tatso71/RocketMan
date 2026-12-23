@@ -6,6 +6,7 @@ uniform float opacity = 1.;
 uniform float spread = 1.;
 uniform vec2 span;
 uniform bool pink;
+uniform bool yellow;
 uniform sampler2D density_mask : hint_default_white, filter_linear, repeat_disable;
 varying vec2 point;
 
@@ -45,9 +46,9 @@ void fragment() {
 	float density = smoothstep(-.21,.33,field);
 	float rim = exp(-12.*abs(field-.24)) * (1.-.42*p.y);
 	float light = smoothstep(.32,.77,vapor+.1*p.y);
-	vec3 dark = pink ? vec3(.55,.015,.42) : vec3(.035,.48,.19);
-	vec3 bright = pink ? vec3(1.,.26,.82) : vec3(.61,.96,.095);
-	vec3 lime = pink ? vec3(1.,.78,.91) : vec3(.95,1.,.42);
+	vec3 dark = yellow ? vec3(.73,.32,.015) : pink ? vec3(.55,.015,.42) : vec3(.035,.48,.19);
+	vec3 bright = yellow ? vec3(1.,.84,.025) : pink ? vec3(1.,.26,.82) : vec3(.61,.96,.095);
+	vec3 lime = yellow ? vec3(1.,.96,.44) : pink ? vec3(1.,.78,.91) : vec3(.95,1.,.42);
 	vec3 color = mix(dark,bright,.24+light*.76);
 	float fold = exp(-12.*abs(vapor-.57));
 	color = mix(color,lime,.43*rim+.14*light+.11*fold);

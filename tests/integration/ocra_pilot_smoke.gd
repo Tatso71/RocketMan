@@ -45,5 +45,17 @@ func _initialize() -> void:
 			pilot.step(s,stage[0],target,preferred,1./60.)
 		check(s.buddy.distance_to(station)<.03,"Robbie stays at the station while the player moves")
 	check(not Rush.new("Ocra",1,2).tutorial_guiding,"Free expeditions retain normal following")
+	var follow := Rush.new("Ocra",1,2)
+	follow.world.cells.clear()
+	for x in range(-8,9):
+		for y in [-3,-4]:
+			follow.world.cells[Vector2i(x,y)] = follow.world.STONE
+	follow.buddy = Vector2(.5,-1.5)
+	follow.pos = Vector2(.5,-5.5)
+	for frame in 360:
+		var before := follow.buddy
+		follow._follow_buddy(1./60.)
+		check(follow.buddy.distance_to(before)<.15 and not follow.world.blocked(follow.buddy,Rush.BUDDY_HALF),"Robbie flies around the shelf")
+	check(follow.buddy.distance_to(follow.pos)<2.,"Robbie reaches Elio on the lower floor")
 	print("OCRA PILOT: ",failures," failures")
 	quit(1 if failures else 0)

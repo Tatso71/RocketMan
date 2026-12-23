@@ -97,7 +97,7 @@ func _reserved(s: Rush, cell: Vector2i) -> bool:
 			if p.distance_to(cap)<1.65:
 				return true
 	for h in s.hazards:
-		if absf(p.x-h.origin.x)<1. and (absf(p.y-h.origin.y)<1. or (h.kind==h.LAVA and p.y<h.origin.y)):
+		if h.kind!=h.SCORPION and absf(p.x-h.origin.x)<1. and (absf(p.y-h.origin.y)<1. or (h.kind==h.LAVA and p.y<h.origin.y)):
 			return true
 	for f in s.blobs.fissures:
 		if p.distance_to(f.origin)<1.2:

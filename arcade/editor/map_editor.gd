@@ -45,7 +45,11 @@ const GADGET_BASE := 50
 const Hazard = preload("res://arcade/hazard.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
-const ENCOUNTER_TOOLS := {LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
+const AGAVE := 70
+const SCORPION := 71
+const CACTUS := 72
+const ENCOUNTER_TOOLS := {AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
@@ -330,6 +334,8 @@ func _select_section(next: int) -> void:
 	_refresh()
 
 func _tool_icon(id: int) -> String:
+	if ENCOUNTER_TOOLS.has(id):
+		return "hazard:"+ENCOUNTER_TOOLS[id]
 	if CRYSTAL_ICONS.has(id):
 		return CRYSTAL_ICONS[id]
 	if id>=CREATURE_BASE:
@@ -347,8 +353,6 @@ func _tool_icon(id: int) -> String:
 		return "blob_fissure"
 	if id==ELECTRIC_FUNGUS:
 		return Visuals.ELECTRIC_FUNGUS
-	if ENCOUNTER_TOOLS.has(id):
-		return "hazard:"+ENCOUNTER_TOOLS[id]
 	match id:
 		LADDER, NO_LADDER: return "ladder"
 		HEART: return "arcade_heart"
@@ -359,6 +363,8 @@ func _gadgets() -> Array:
 	return Rush.Belt.RECIPES.keys()
 
 func _section_entries() -> Array:
+	if section==4 and world!=null and world.expedition_world:
+		return [[AGAVE,Hazard.AGAVE],[SCORPION,Hazard.SCORPION],[CACTUS,Hazard.CACTUS],[NO_HAZARD,"Togli pericolo"]]
 	if section==5:
 		var creatures := []
 		for i in Rush.NAMES.size():
@@ -404,6 +410,8 @@ func _rebuild_palette() -> void:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
 		if (section in [3,5,6] or id in [MIMIC,NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if id==SCORPION:
+			b.tooltip_text = "Posa sulla roccia dura con spazio libero sopra."
 		if id in [CRYSTAL,MIMIC]:
 			b.tooltip_text = "Si ritrae quando ti avvicini" + (" e con la luce diretta" if id==MIMIC else "")
 		if id==ELECTRIC_FUNGUS and world!=null and world.planet!=Fungi.HOME:
@@ -450,6 +458,8 @@ func _load_planet(next: int) -> void:
 	_protect()
 	canvas.world = world
 	canvas.protected = protected
+	if section==4:
+		tool = _section_entries()[0][0]
 	_rebuild_palette()
 	canvas.fit.call_deferred()
 	status.text = "Mappa %s · %s"%[Design.WORLDS[index],"versione ufficiale caricata" if stored.is_empty() else "bozza salvata caricata"]
@@ -547,6 +557,9 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if existing_gadget!=null:
 		status.text = "Rimuovi prima il gadget."
 		return
+	if tool==ELECTRIC_FUNGUS or ENCOUNTER_TOOLS.has(tool):
+		_place_hazard(cell,point)
+		return
 	if tool>=GADGET_BASE:
 		if world.practice_world or world.cells.has(cell) or _fixed_object_at(cell) or not _nearest_gem(center,.7).is_empty():
 			status.text = "Scegli una cella libera."
@@ -591,9 +604,6 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 			else:
 				_erase_fissure(point)
 		return
-	if tool==ELECTRIC_FUNGUS or ENCOUNTER_TOOLS.has(tool):
-		_place_hazard(cell,point)
-		return
 	if tool in [NO_HAZARD,NO_LAVA]:
 		if not world.practice_world:
 			_erase_hazard(point,tool==NO_LAVA)
@@ -608,6 +618,12 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 		else:
 			status.text = "Il cuore richiede spazio libero."
 		return
+	for family in Hazard.OCRA:
+		for anchor: Vector2 in world.hazard_positions.get(family,[]):
+			var base_cell := Vector2i(anchor.floor())
+			if (cell==base_cell and tool!=0) or (cell==base_cell+Vector2i.UP and (tool==0 or (family==Hazard.SCORPION and tool!=Map.STONE))):
+				status.text = "Usa Togli pericolo prima di modificare questa cella."
+				return
 	if tool==0:
 		world.cells.erase(cell)
 	else:
@@ -625,6 +641,18 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if world.practice_world:
 		status.text = "I pericoli del tutorial di Cenere restano invariati."
 		return
+	if ENCOUNTER_TOOLS.get(tool,"") in Hazard.OCRA:
+		if not world.expedition_world:
+			return
+		if tool==SCORPION:
+			if world.cells.get(cell)!=Map.STONE or world.cells.has(cell+Vector2i.DOWN):
+				status.text = "Scegli un blocco di roccia dura con spazio libero sopra."
+				return
+			cell += Vector2i.DOWN
+			point = Vector2(cell)+Vector2(.5,.5)
+		for family in Hazard.OCRA:
+			if world.hazard_positions.get(family,[]).has(Vector2(cell.x+.5,cell.y)):
+				return
 	if world.solid(point):
 		status.text = "Scegli uno spazio libero."
 		return

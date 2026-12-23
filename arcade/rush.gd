@@ -19,7 +19,7 @@ const PET_SCALE := .8
 const MOSS_HALF := Vector2(.4,.41)*PET_SCALE
 const ECHO_HALF := Vector2(.4,.52)*PET_SCALE
 const TIP := 1.15*HERO_SCALE
-const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6")]
+const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6"),Color("ffdc29")]
 const GOAL := 50
 const CUBE_COST := 1
 const AIR_SECONDS := 12.
@@ -99,6 +99,8 @@ var buddy_single_file := false
 var buddy_side := -1.
 var buddy_travel_dir := 1.
 var buddy_velocity := Vector2.ZERO
+var buddy_route := PackedVector2Array()
+var buddy_replan := 0.
 # Quote di pilota e Robbie negli ultimi 0,18 s a 60 Hz.
 const TAIL_DELAY := .06
 var _tail_heights := PackedVector2Array()
@@ -428,6 +430,8 @@ func respawn() -> void:
 		return
 	pos = START
 	vel = Vector2.ZERO
+	buddy_route.clear()
+	buddy_replan = 0.
 	buddy = START+Vector2(-1.65,.46)
 	reset_tail()
 	buddy_ladder_direction = -1.
@@ -830,6 +834,45 @@ func _follow_item(item: Dictionary, target: Vector2, dt: float) -> void:
 	item.follow_v = v
 	item.p += (v*dt).limit_length(delta.length())
 
+func _buddy_clear(start: Vector2, target: Vector2) -> bool:
+	for corner in [Vector2.ONE,Vector2(-1,1),Vector2(1,-1),-Vector2.ONE]:
+		var offset: Vector2 = corner*(BUDDY_HALF-Vector2.ONE*.0001)
+		if not world.clear_path(start+offset,target+offset):
+			return false
+	return true
+
+func _buddy_waypoint(trail: Vector2, dt: float) -> Vector2:
+	# A free spot across a thin wall can be on the wrong side of Elio.
+	if not _buddy_clear(pos,trail):
+		trail = pos
+	if _buddy_clear(buddy,trail):
+		buddy_route.clear()
+		buddy_replan = 0.
+		return trail
+	buddy_replan -= dt
+	if buddy_replan<=0.:
+		var grid := AStarGrid2D.new()
+		grid.region = Rect2i(Burrow.LEFT+1,Burrow.BOTTOM,Burrow.RIGHT-Burrow.LEFT-2,Burrow.CEILING-Burrow.BOTTOM)
+		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+		grid.offset = Vector2(.5,.5)
+		grid.update()
+		for cell: Vector2i in world.cells:
+			if grid.is_in_boundsv(cell):
+				grid.set_point_solid(cell)
+		var start := Vector2i(buddy.floor())
+		var goal := Vector2i(trail.floor())
+		buddy_route.clear()
+		if grid.is_in_boundsv(start) and grid.is_in_boundsv(goal):
+			buddy_route = grid.get_point_path(start,goal)
+		buddy_replan = .3
+	while not buddy_route.is_empty() and buddy.distance_to(buddy_route[0])<.08:
+		buddy_route.remove_at(0)
+	if buddy_route.is_empty() or not _buddy_clear(buddy,buddy_route[0]):
+		return buddy
+	while buddy_route.size()>1 and _buddy_clear(buddy,buddy_route[1]):
+		buddy_route.remove_at(0)
+	return buddy_route[0]
+
 func _follow_buddy(dt: float) -> void:
 	# Aiming changes facing every frame. Only sustained movement may turn
 	# Robbie around, so aiming in place never swaps his side.
@@ -872,6 +915,7 @@ func _follow_buddy(dt: float) -> void:
 			trail.y = maxf(trail.y,buddy.y)
 	elif side_blocked:
 		trail = world.slide(pos,Vector2(0.,.86),BUDDY_HALF)
+	trail = _buddy_waypoint(trail,dt)
 	buddy_velocity = _flight_velocity(trail-buddy,buddy_velocity,dt)
 	var step := (buddy_velocity*dt).limit_length(trail.distance_to(buddy))
 	var direct := world.slide(buddy,step,BUDDY_HALF)
@@ -949,6 +993,11 @@ func suit_tint() -> Color:
 
 func update_suit(dt: float) -> void:
 	cloud_id = 0 if squad.has("sporello") else world.cloud(pos)
+	if cloud_id==0 and not squad.has("sporello"):
+		for cloud in gas_bursts:
+			if cloud.color==GasBurst.YELLOW and cloud.covers(world,pos):
+				cloud_id = GasBurst.YELLOW
+				break
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
 	var contact := blobs.exposure(world,pos,HALF,dt)
@@ -964,7 +1013,7 @@ func update_suit(dt: float) -> void:
 			stain_source = ""
 			emit("clean",pos)
 	elif struck or acid>0 or cloud_id>0:
-		var source := "cloud"
+		var source := "cloud_yellow" if cloud_id==GasBurst.YELLOW else "cloud"
 		if struck:
 			source = "spit"
 			emit("acid_hit",contact.p)
@@ -1164,6 +1213,39 @@ func lightning() -> void:
 		if along >= -0.10 and along <= dist and absf(diff.cross(aim)) < tolerance and world.clear_path(pos,e.p):
 			dist = maxf(along,0)
 			victim = e
+	# Only a direct shot on the raised tip interrupts the countdown.
+	var sting: Hazard
+	var armor: Hazard
+	for h in hazards:
+		if h.kind!=Hazard.SCORPION or h.hidden or h.gone or h.phase==Hazard.Phase.DYING:
+			continue
+		var tip := h.origin+h.stinger_offset()
+		var offset := tip-pos
+		var along := offset.dot(aim)
+		if along>=0. and along<dist and absf(offset.cross(aim))<.2 and world.clear_path(pos,tip):
+			sting = h
+			armor = null
+			dist = along
+			continue
+		var shell := h.origin+h.body_offset()
+		var projection := (shell-pos).dot(aim)
+		if projection>=0. and projection<dist and absf((shell-pos).cross(aim))<.29 and world.clear_path(pos,shell):
+			armor = h
+			sting = null
+			dist = projection
+	if armor:
+		armor.recoil = .16
+		endpoint = pos+aim*dist
+		pulse_wait = PULSE
+		emit("zap",endpoint)
+		emit("carapace",endpoint)
+		return
+	if sting:
+		sting.kill_scorpion()
+		endpoint = sting.origin+sting.stinger_offset()
+		pulse_wait = PULSE
+		emit("zap",endpoint)
+		return
 	endpoint = pos+aim*dist if victim.is_empty() else victim.p
 	pulse_wait = PULSE
 	emit("zap",endpoint)
@@ -1188,6 +1270,13 @@ func lightning() -> void:
 
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
 	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
+	for h in hazards:
+		if h.kind!=Hazard.SCORPION or h.gone or h.phase!=Hazard.Phase.IDLE:
+			continue
+		if blocks.has(h.support):
+			h.seek_stone(self)
+		elif tool==Burrow.Tool.RAY and world.resisted.has(h.support):
+			h.reveal_tail(self)
 	if blocks.has(Vector2i(rock_hint_at.floor())):
 		rock_hint_time = 0.
 	if not world.resisted.is_empty():
@@ -1218,14 +1307,16 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 		rock_hint_at = point
 		var kind: int = world.resisted[c]
 		var hits := world.required_hits(c,tool,levels.ray)
-		if hits>0:
+		if kind==Burrow.STONE and hits==2:
+			rock_hint = ""
+		elif hits>0:
 			rock_hint = "Resistenza   %d/%d" % [hits-world.wear[c],hits]
 		elif kind in [Burrow.ROOTS,Burrow.SPORES]:
 			rock_hint = "Cortina di spore" if kind==Burrow.SPORES else "Radici vive"
 		elif kind==Burrow.LANDING_PAD:
 			rock_hint = "Base di atterraggio  ·  Indistruttibile"
 		elif kind==Burrow.CORE:
-			rock_hint = "Nucleo indistruttibile"
+			rock_hint = "Roccia troppo dura"
 			if world.site.lake.grow(1).has_point(c) and not lake_open():
 				# Hitting the roof or the bottom should also lead to an entrance.
 				known_gates[0 if point.x<world.site.lake.get_center().x else 1] = true
@@ -1236,7 +1327,7 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 			rock_hint = "Roccia compatta   ·   Raggio LV 2"
 		else:
 			rock_hint = "Pietra   ·   Usa il raggio"
-	rock_hint_time = .8
+	rock_hint_time = 0. if rock_hint.is_empty() else .8
 
 func drop(p: Vector2, amount: int, kind := "blue") -> void:
 	# Scatter from the break, independently of the hero's position.
@@ -1431,7 +1522,7 @@ func _spill_diamonds(direction: Vector2) -> int:
 func update_bombs(dt: float) -> void:
 	for i in range(gas_bursts.size()-1,-1,-1):
 		gas_bursts[i].age += dt
-		if gas_bursts[i].age>=GasBurst.LIFETIME:
+		if gas_bursts[i].color!=GasBurst.YELLOW and gas_bursts[i].age>=GasBurst.LIFETIME:
 			gas_bursts.remove_at(i)
 	for ball in flights.duplicate():
 		var incoming: Vector2 = ball.v

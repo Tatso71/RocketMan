@@ -1107,6 +1107,7 @@ func render_run(dt: float) -> void:
 	if fungi:
 		fungi.sync(s.time)
 		terrain.sync_lightning(s.fungi)
+	terrain.sync_tremors(s.hazards)
 	for model in encounters:
 		model.sync(s.time)
 	set_position_xy(hero,s.pos)

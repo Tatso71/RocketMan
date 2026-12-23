@@ -135,11 +135,22 @@ Le seguenti idee sono alternative da discutere. Il primo giro serve a valutare r
 
 Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo del Corallo e l’interruzione della scarica elettrica. Le pareti fermano il richiamo. I varchi del lago, la breccia, la base e il nucleo conservano le proprie regole. Su Abisso, dove il gas naturale è solo viola, la cattura deve restare possibile senza esca verde.
 
+## Tornare su Ocra
+
+**Obiettivo di design.** Raccogli più diamanti possibile per finanziare i viaggi verso i pianeti successivi. Alla prima discesa intravedi le gemme dietro la roccia compatta. Quando ottieni il fucile di livello 2 (Raggio II), torna a scavare quelle vene per raggiungere le destinazioni più lontane.
+
+**Oggi in spedizione** la consegna alla nave richiede 100 diamanti blu. La batteria limita i viaggi. I costi futuri e la difficoltà restano da tarare.
+
+- [ ] Distribuire molte pareti di roccia compatta nelle diramazioni. Mostrare una prima tasca vicino alla superficie e riservare le camere più ricche alle gallerie profonde. Verificare che raggio base, bomba ordinaria e scatto non aprano scorciatoie. Il Raggio II rompe la parete in tre impulsi.
+- [ ] Lasciare accessibili Luccivola, il primo decollo e lo sblocco del Raggio II con le risorse inizialmente raggiungibili. Garantire la possibilità di rientrare su Ocra. Tarare una tratta successiva perché richieda i filoni del ritorno anche a chi ha ripulito la prima zona.
+- [ ] Provare due visite senza contare esche o ricompense casuali. Verificare il saldo a un diamante dalla soglia, il rientro e la persistenza delle vene già svuotate. Prevedere un recupero se si spendono troppe gemme prima del volo.
+- [ ] Definire a parte la flora innocua di Ocra, le reazioni, la scoperta nell’album e i pennelli dedicati. Agave infame e Sputaspine appartengono ai pericoli autoctoni.
+
 ## Pericoli giocabili e proposte
 
-Il prototipo comprende quattro tipi di pericolo autoctono. Ferrum ospita il Cristallo baionetta, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri quattro incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor li trovi in **Pericoli autoctoni**. Ferrum ospita il Cristallo baionetta, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
-**Ocra · [Agave infame](atlante-fauna.html#Ocra-pericoli) · Design da implementare.** Il falso diamante occupa il centro dello sprite, davanti alla foglia centrale e a metà altezza della rosetta. Un filo cortissimo e sottilissimo, quasi invisibile, lo collega al cuore della pianta. L’agave imita spesso una gemma preziosa, gialla nel concept, ma può imitare anche i blu e i verdi di Ocra.
+**Ocra · [Agave infame](atlante-fauna.html#Ocra-pericoli) · Godot · est, profondità 4 m.** Il falso diamante occupa il centro dello sprite, davanti alla foglia centrale e a metà altezza della rosetta. Un filo cortissimo e sottilissimo, quasi invisibile, lo collega al cuore della pianta. L’agave imita spesso una gemma preziosa, gialla nel concept, ma può imitare anche i blu e i verdi di Ocra.
 
 **Attacco.** Il morso scatta sempre e solo quando Elio prende il falso diamante con il contatto diretto di raccolta. Passare davanti alla pianta, sfiorare le foglie e raccogliere i diamanti veri vicini è sicuro. Nell’istante della presa l’agave ritira il filo e chiude le foglie verso l’alto e verso il centro, intorno alle gambe di Elio. La pianta resta radicata. Il morso è confinato al centro della rosetta, senza estensione laterale né preavviso. Un solo colpo, senza spinta. Danno da tarare.
 
@@ -147,28 +158,54 @@ Il prototipo comprende quattro tipi di pericolo autoctono. Ferrum ospita il Cris
 
 **Prova.** Piazza due diamanti veri vicino alla pianta lasciando spazio per raccoglierli senza toccare l’esca. Passa davanti all’agave da entrambi i lati e raccogli le gemme anche con il magnete. Il saldo deve includere solo quelle vere. Prendi l’esca e resta fermo. Verifica un solo morso e saldo invariato. Allontanati e torna davanti alla pianta. Il secondo morso deve aspettare una nuova presa.
 
-**Ocra · [Scorpiondino](atlante-fauna.html#Ocra-scorpione) · Design da implementare.** La tana occupa un normale blocco di roccia dura che richiede due colpi di raggio base. Prima del primo colpo ha le stesse dimensioni, la stessa superficie e le stesse venature dei blocchi vicini. Nessuna crepa speciale lo tradisce.
+**Ocra · [Scorpiondino](atlante-fauna.html#Ocra-scorpione) · Godot · due tane in superficie, una oltre ciascun pozzo ai lati della nave, e una a ovest a 10 m di profondità.** La tana occupa un normale blocco di roccia dura che richiede due colpi di raggio base. Prima del primo colpo ha le stesse dimensioni, la stessa superficie e le stesse venature dei blocchi vicini. Nessuna crepa speciale lo tradisce.
 
-![Tana indistinguibile dal pavimento, pungiglione esposto e attacco allo scadere di un secondo](ocra-scorpione-rame.png)
+![Il pungiglione esposto](scorpiondino-sonaglio.jpg)
+
+![La puntura](scorpiondino-attacco.jpg)
+
+**Due Scorpiondino insieme.** Possono attaccarti nello stesso momento. La prima puntura ti protegge per 1,8 secondi da altri danni. In fuga scelgono tane distinte, solo in rocce integre da due colpi di fucile di livello 1. Se blocchi le uscite e resti vicino e in vista, ciascuno può contrattaccare prima di riprovare la fuga.
 
 Al primo colpo la pietra si incrina. Spunta la coda di rame, il pungiglione giallo si illumina e vibra con un **«trrrr» secco e metallico**, come la coda di un serpente a sonagli. Da quel momento hai **un secondo** per reagire.
 
 - **Spostati** fuori dalla portata della coda. Allo scadere del secondo lo Scorpiondino colpisce a vuoto.
-- **Spara al pungiglione** esposto. La coda si ritira, il sonaglio tace e la puntura è annullata.
+- **Spara al pungiglione** esposto. Il colpo elimina lo Scorpiondino e interrompe il sonaglio.
 
 Se resti a portata, lo Scorpiondino ti punge allo scadere del secondo anche se hai rilasciato il fuoco. Se continui a sparare alla roccia e la rompi, la coda resta esposta nello stesso punto. I colpi sul blocco non anticipano, azzerano o annullano il conto alla rovescia. Solo un colpo sul pungiglione interrompe l’attacco. Se la roccia è ancora intatta al momento dello scatto, lo Scorpiondino la sfonda uscendo.
+
+**Combattimento e fuga.** La prima puntura arriva dopo un secondo. Se Elio resta entro 6,7 m, Scorpiondino lo insegue lungo la galleria alla velocità del ragnetto e tenta altre due punture. Segui il sonaglio. Negli ultimi 0,3 s di ogni inseguimento blocca la mira e puoi schivare. Il pungiglione arriva a 2 m. Dopo circa quattro secondi di combattimento, o se perdi il contatto, cerca una tana.
+
+**Avvertimento.** Entro 2,5 m si sente il sonaglio breve, che si riattiva oltre 3,5 m. Dopo un secondo di sosta la roccia trema e il sonaglio aumenta di volume. Se Elio resta sul blocco per un altro secondo, emerge la coda e parte il normale preavviso di un secondo. Scendere prima che emerga annulla il risveglio.
+
+**Movimento.** Scorpiondino si gira verso Elio e avanza a scatti. Blocca la mira negli ultimi 0,3 s prima della puntura. Puoi passargli alle spalle.
+
+**Morte e gas giallo.** Quando colpisci la punta, Scorpiondino raccoglie le zampe, chiude le chele e ripiega la coda. Se viene colpito in volo si chiude a palla e cade ruotando. A terra trema ed esplode dopo almeno 0,72 s dal colpo in una nube gialla di raggio 85 cm. Dodici frammenti di corazza color rame partono a raggiera, ruotano e rimbalzano sulla roccia senza fare danni. La nube resta sul pianeta durante la sessione, si ferma contro la roccia e sporca la tuta. Il contatto consente di attraversarla senza danno diretto. Raccolta e ricette del gas giallo restano da definire.
+
+![La coda avvolta attorno al corpo](scorpiondino-difesa.jpg)
+
+![La nube gialla permanente](scorpiondino-gas.jpg)
+
+- [ ] **TODO · Rinascita automatica su Ocra.** Studiare come garantire una fonte continua di gas giallo. Definire quando rinasce Scorpiondino, in quale pietra raggiungibile e quanti esemplari possono convivere. Simulare più cicli di raccolta e ritorno sul pianeta. Verificare che resti possibile trovare gas anche dopo aver eliminato tutti gli esemplari, evitando di saturare la zona di atterraggio e i passaggi obbligati.
+
+**Terreno e mira.** Se scavi sotto le zampe, Scorpiondino cade e riprende la caccia sul piano di atterraggio. Per raggiungerti più in alto cerca un pozzo libero e salta sul bordo, fino a quattro metri di dislivello. Può risalire ai lati della nave. Quando la tana si rompe, balza in 0,24 s sul bordo vicino. Se manca l’appoggio cade. Durante la caccia centra il corpo sui pozzi larghi un blocco, raccoglie le chele e si lascia cadere per seguire Elio. Riprende la corsa sul piano inferiore conservando il conteggio degli attacchi. Può saltare il varco verso la piattaforma una sola volta per attacco, poi deve pungere o cercare riparo. Durante la fuga evita i varchi più larghi del suo appoggio. Un colpo sulla corazza lo fa tremare e produce scintille senza ferirlo. Segui la punta gialla che oscilla insieme alla coda e scatta verso Elio durante la puntura.
+
+**Nuova tana.** Dopo tre affondi Scorpiondino cerca una pietra integra da due colpi su entrambi i lati della galleria. Può saltare i pozzi. Se manca un rifugio sul suo piano, cerca un pozzo che porti a una tana fino a quattro metri più in alto. Dopo 1,5 s di ricerca a vuoto, se vede Elio entro 6,7 m lo insegue per una puntura preceduta dal sonaglio. Poi cerca di nuovo una tana anche se manca il bersaglio. Se Elio è fuori vista ricontrolla le uscite ogni secondo. Due Scorpiondino possono attaccare insieme e prenotano tane diverse. Elio resta invulnerabile per 1,8 s dopo la prima puntura subita. Ai lati della nave ci sono quattro pietre di riserva.
+
+![La corsa verso una nuova tana](scorpiondino-fuga.jpg)
+
+**Animazione.** La pietra oscilla all’uscita e al rientro. Le quattro zampe visibili alternano il passo e sollevano granelli di terra. Il carapace è privo di occhi. Le chele davanti scattano freneticamente a turno durante la corsa. Scorpiondino si infossa a metà, si dimena e sparisce di colpo in uno sbuffo di terra. Fino a quel momento puoi colpire la punta. La pietra trema ancora per mezzo secondo e ripete il segnale una volta se Elio si trova vicino dopo due secondi. Il primo colpo di raggio base lo stana.
 
 **Raggio potenziato.** Se il primo colpo distrugge il blocco in un solo impulso, lo Scorpiondino fugge senza attaccare. Questa eccezione vale solo prima che sia iniziato il sonaglio. Ingrediente proposto per le bombe · veleno di rame. Raccolta e danno da definire.
 
 **Prova di gioco.** Predisponi una prima tana con spazio per arretrare. Confronta un singolo impulso e il fuoco continuo sulla pietra. In entrambi i casi la puntura deve partire dopo un secondo. Ripeti senza audio e verifica che il giallo e la vibrazione della coda bastino per mirare. Prova separatamente la schivata, il colpo al pungiglione e la distruzione al primo impulso con raggio potenziato.
 
-**Ocra · [Sputaspine](atlante-fauna.html#Ocra-sputaspine) · Design da implementare.** A riposo è un cactus tondeggiante, arancione, con aculei color avorio. Quando Elio si avvicina, il corpo si contrae e vibra per un breve intervallo. La contrazione deve essere leggibile anche senza audio.
+**Ocra · [Sputaspine](atlante-fauna.html#Ocra-sputaspine) · Godot · est, profondità 16 m.** A riposo è un cactus tondeggiante, arancione, con aculei color avorio. Quando Elio si avvicina, il corpo si contrae e vibra per un breve intervallo. La contrazione deve essere leggibile anche senza audio.
 
-**Scarica radiale.** Al termine della vibrazione tutti gli aculei partono insieme dal centro della pianta lungo raggi fissi a 360°. Ogni aculeo si ferma sul primo blocco solido. Un salto sopra il cactus può esporre Elio alle spine dirette verso l’alto. Una parete costruita in tempo lo protegge.
+**Scarica radiale.** Al termine della vibrazione tutti gli aculei partono insieme dal centro della pianta lungo raggi fissi a 360°. Ogni aculeo si ferma sul primo blocco solido. Un salto sopra il cactus può esporre Elio alle spine dirette verso l’alto. Nella sala di prova puoi ripararti dietro il muretto a ovest.
 
 **Ricrescita.** Dopo la scarica la pianta resta inerme, anche al contatto. Gli aculei ricrescono gradualmente. Solo a ricrescita completa può iniziare un nuovo ciclo. Se Elio è ancora vicino, la contrazione e la vibrazione devono durare quanto la prima volta.
 
-**Prova.** Avvicinati da entrambi i lati e dall’alto. Verifica che la scarica mantenga le stesse direzioni. Ripeti dietro una parete, poi attraversa la pianta spoglia e fermati vicino fino alla ricrescita completa. Nessun danno da contatto durante la ricrescita e nessuna seconda scarica senza preavviso. Distanza di attivazione, durata della vibrazione e tempo di ricrescita da tarare. Ingrediente proposto · aculeo cavo.
+**Prova.** Avvicinati da entrambi i lati e dall’alto. Verifica che la scarica mantenga le stesse direzioni. Ripeti dietro una parete, poi attraversa la pianta spoglia e fermati vicino fino alla ricrescita completa. Nessun danno da contatto durante la ricrescita e nessuna seconda scarica senza preavviso. Valori di prova da tarare · meno di 4,5 m in vista, 0,9 s di vibrazione, 12 aculei e 3,2 s di ricrescita. Ingrediente proposto · aculeo cavo.
 
 ### Ocra sandbox · Terrazze di ambra oggi su Ferrum
 

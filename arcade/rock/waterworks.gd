@@ -80,6 +80,9 @@ func sync_bursts(bursts: Array[GasBurst], world, terrain_changed: bool) -> void:
 		if not _bursts.has(burst):
 			var half := Vector2.ONE*burst.radius
 			_bursts[burst] = _build(Rect2(burst.center-half,2.*half),Medium.GAS,burst.color==2)
+			if burst.color==GasBurst.YELLOW:
+				_bursts[burst].medium.set_shader_parameter("yellow",true)
+				_bursts[burst].motes.set_shader_parameter("yellow",true)
 		var zone := _bursts[burst]
 		if not zone.gas_texture or terrain_changed:
 			# Clip the temporary volume against the same walls as its area of effect.
@@ -96,7 +99,7 @@ func sync_bursts(bursts: Array[GasBurst], world, terrain_changed: bool) -> void:
 				zone.gas_texture = ImageTexture.create_from_image(mask)
 				for material in [zone.medium,zone.motes]:
 					material.set_shader_parameter("density_mask",zone.gas_texture)
-		var fade := 1.-smoothstep(GasBurst.LIFETIME-1.6,GasBurst.LIFETIME,burst.age)
+		var fade := 1. if burst.color==GasBurst.YELLOW else 1.-smoothstep(GasBurst.LIFETIME-1.6,GasBurst.LIFETIME,burst.age)
 		var spread := smoothstep(0.,.44,burst.age)
 		zone.medium.set_shader_parameter("spread",spread)
 		zone.medium.set_shader_parameter("opacity",fade)

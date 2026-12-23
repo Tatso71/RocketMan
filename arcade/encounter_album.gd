@@ -7,6 +7,7 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
+	Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
@@ -14,6 +15,7 @@ const CRYSTAL := "ombra_crystal"
 const MIMIC := "false_quartz"
 const NATIVE_FLORA := {CRYSTAL:"Cristallo di Ombra"}
 const NATIVE_HAZARDS := {
+	"agave":Hazard.AGAVE,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
 	MIMIC:"Falsoquarzo",
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
@@ -64,6 +66,10 @@ func obstacles(s) -> void:
 		if found.has(id):
 			continue
 		match h.kind:
+			Hazard.AGAVE,Hazard.CACTUS:
+				observe(s,id,h.origin+Vector2(0,.55),Vector2(.58,.52))
+			Hazard.SCORPION:
+				observe(s,id,h.origin+Hazard.STINGER,Vector2(.22,.2))
 			Hazard.LAVA:
 				# The mouth remains accessible during the safe part of the cycle.
 				observe(s,id,h.origin-Vector2(0,.1),Vector2(Hazard.HALF_STREAM,.1))

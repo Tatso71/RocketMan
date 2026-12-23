@@ -16,6 +16,8 @@ uniform bool nox;
 uniform bool training;
 uniform int live_count = 0;
 uniform vec3 live_caps[16];
+uniform int tremor_count = 0;
+uniform vec3 stone_tremors[16];
 varying vec3 p;
 
 // Material IDs from Burrow. UV.y varies the finish between neighbouring faces.
@@ -28,6 +30,11 @@ const int BLUE_CUBE = 11;
 
 void vertex() {
 	p = VERTEX;
+	for (int i = 0; i < tremor_count; i++) {
+		if (UV2 == stone_tremors[i].xy && VERTEX.z > 0.0) {
+			VERTEX.x += stone_tremors[i].z;
+		}
+	}
 }
 
 float hash(vec2 v) {

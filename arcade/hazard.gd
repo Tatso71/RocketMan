@@ -1,5 +1,21 @@
 extends RefCounted
-## Native hazards and environmental lava vents share fixed encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const AGAVE := "Agave infame"
+const GasBurst = preload("res://arcade/gas_burst.gd")
+const DEATH_TIME := .72
+const SCORPION := "Scorpiondino"
+const CACTUS := "Sputaspine"
+const OCRA := [AGAVE,SCORPION,CACTUS]
+const BAIT := Vector2(0,.63)
+const STINGER := Vector2(-.2,.95)
+const CACTUS_CENTER := Vector2(0,.58)
+const SPINES := 12
+const REGROW := 3.2
+const STONE_TREMOR := .55
+const SCORPION_RUN := 4.6
+const CHASE_WARNING := 1.5
+const SCORPION_SPEED := 5.2
+const ATTACKS_BEFORE_FLIGHT := 3
 const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
 const QUARTZ := "Spuntoni di quarzo" # Shared map and sprite key.
@@ -15,10 +31,47 @@ const ENCOUNTERS := {
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
 	"Abisso":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
-const DELAY := {FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
+const DELAY := {AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
 const SPIKE_TIME := .75
-enum Phase { IDLE, WARNING, ACTIVE, REST }
+enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING }
+var facing := -1.
+var death_roll := 0.
+var death_ground_time := 0.
+var death_tip := Vector2.ZERO
+var death_shell := Vector2.ZERO
+const BURROW_TIME := .62
+var remind_refuge := false
+var aim_point := Vector2.ZERO
+var stride := 0.
+var fall_speed := 0.
+var recoil := 0.
+var tail_clock := 0.
+var proximity_ready := true
+var jump_start := Vector2.ZERO
+var jump_end := Vector2.ZERO
+var jump_time := -1.
+var hop_time := -1.
+var tried_lip := false
+const HOP_DURATION := .24
+var jumped := false
+var standing_time := 0.
+var drop_x := INF
+var shaft := Vector2.INF
+var landing := Vector2.INF
+var route_retry := 0.
+const JUMP_DURATION := .68
+const JUMP_HALF := Vector2(.38,.32)
+var strike_from := STINGER
+const CENTER := Vector2(0.,.32)
+var strikes := 0
+var scorpion_moving := false
+var run_direction := 1.
+var search_wait := 0.
+var stone_tremor := 0.
+var refuge: Vector2i
+var darts: Array[Dictionary] = []
+var strike := Vector2(-1.,.6)
 var kind: String
 var origin: Vector2
 var support: Vector2i
@@ -32,14 +85,18 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2) -> void:
 	kind = type
+	hidden = type==SCORPION
 	origin = p
 	support = Vector2i(p.floor())+Vector2i.UP
 
 func warning() -> bool:
 	return phase==Phase.WARNING and age>=0.
 
+func warning_time() -> float:
+	return CHASE_WARNING if kind==SCORPION and strikes>0 else DELAY[kind]
+
 func progress() -> float:
-	return clampf(age/DELAY[kind],0.,1.) if warning() else 0.
+	return clampf(age/warning_time(),0.,1.) if warning() and warning_time()>0. else 0.
 
 func extension() -> float:
 	if phase!=Phase.ACTIVE:
@@ -54,18 +111,28 @@ func step(s, dt: float) -> void:
 	if gone:
 		return
 	age += dt
+	if kind==SCORPION:
+		_scorpion(s,dt)
+		return
+	if kind==CACTUS:
+		_move_darts(s,dt)
 	if kind==LAVA:
 		_lava(s)
 		return
 	if not s.world.cells.has(support):
-		gone = true
+		gone = darts.is_empty()
+		hidden = true
 		return
 	var base := origin+Vector2(0,.1)
 	hidden = s.world.solid(base)
 	if hidden or (kind==SPIKE and not s.world.wet(base)):
 		_enter(Phase.IDLE)
 		return
-	if kind==FUNGUS:
+	if kind==AGAVE:
+		_agave(s)
+	elif kind==CACTUS:
+		_cactus(s)
+	elif kind==FUNGUS:
 		_fungus(s)
 	elif kind==QUARTZ and phase==Phase.IDLE:
 		if base.distance_to(s.pos)<2.8 and s.world.clear_path(base,s.pos):
@@ -178,3 +245,546 @@ func _spike(s, base: Vector2) -> void:
 		Phase.REST:
 			if age>=1.8:
 				_enter(Phase.IDLE)
+
+func _agave(s) -> void:
+	var bait := origin+BAIT
+	var delta: Vector2 = (s.pos-bait).abs()
+	if phase==Phase.IDLE:
+		# The lure never enters loot, so neither the magnet nor Robbie can pull it.
+		var reach: Vector2 = s.HALF+s.GEM_HALF
+		if delta.x<=reach.x and delta.y<=reach.y and s.world.clear_path(s.pos,bait):
+			_enter(Phase.ACTIVE)
+			s.emit("pierce",bait)
+			s._hurt(.5,s.vel,"Morso dell’Agave infame")
+	elif phase==Phase.ACTIVE and age>=.38:
+		_enter(Phase.REST)
+	elif phase==Phase.REST and (delta.x>1.1 or delta.y>1.4):
+		_enter(Phase.IDLE)
+
+func reveal_tail(s) -> void:
+	jumped = false
+	tried_lip = false
+	drop_x = INF
+	shaft = Vector2.INF
+	route_retry = 0.
+	aim_point = s.pos
+	stone_tremor = 0.
+	hidden = false
+	_enter(Phase.WARNING)
+	if strikes==0:
+		s.emit("burrow_soil",origin)
+	s.emit("rattle",origin)
+	s.album.record("scorpiondino",s.world.planet)
+
+func rock_motion() -> float:
+	if phase==Phase.BURROW or (warning() and strikes==0):
+		var duration := BURROW_TIME if phase==Phase.BURROW else 1.
+		return .11*sin(TAU*6.*age)*sin(PI*age/duration)
+	return 0.
+
+func snap() -> float:
+	if phase!=Phase.ACTIVE:
+		return 0.
+	return smoothstep(0.,.095,age)*(1.-smoothstep(.17,.45,age))
+
+func curl() -> float:
+	return smoothstep(0.,.39,age) if phase==Phase.DYING else 0.
+
+func kill_scorpion() -> void:
+	death_tip = stinger_offset()
+	death_shell = body_offset()
+	jump_time = -1.
+	hop_time = -1.
+	fall_speed = 0.
+	scorpion_moving = false
+	_enter(Phase.DYING)
+
+func body_offset() -> Vector2:
+	if phase==Phase.DYING:
+		return death_shell.lerp(Vector2(0.,.24),curl())
+	var rise := 1.
+	if warning() and strikes==0:
+		rise = .52*smoothstep(.06,.35,age)+.48*smoothstep(.56,.85,age)
+	elif phase==Phase.FLEE and strikes==0:
+		rise = smoothstep(0.,.18,age)
+	var dive := .49*smoothstep(0.,.25,age) if phase==Phase.BURROW else 0.
+	return Vector2(rock_motion()+recoil*sin(130.*recoil)*.55+.12*strike.x*snap(),.28-.72*(1.-rise)-.74*dive)
+
+func stinger_offset() -> Vector2:
+	if phase==Phase.DYING:
+		return death_tip.lerp(Vector2(-facing*.08,.32),curl())
+	if phase==Phase.ACTIVE:
+		return strike_from.lerp(strike,snap())
+	if phase==Phase.BURROW:
+		return Vector2(.2*facing,.95)+Vector2(rock_motion(),-.4*smoothstep(.04,.31,age)+.055*sin(30.*age))
+	return Vector2(.2*facing,.95)+Vector2(.115*sin(8.*tail_clock),.065*sin(11.*tail_clock))
+
+func grounded(world) -> bool:
+	return world.blocked(origin+CENTER-Vector2(0.,.012),JUMP_HALF)
+
+# Brace on a surviving lip only when the nest breaks. Otherwise fall.
+func _brace(world) -> void:
+	if tried_lip or grounded(world):
+		return
+	tried_lip = true
+	for side in [facing,-facing]:
+		var edge := origin+Vector2(.92*side,0.)
+		if world.solid(edge-Vector2(0.,.06)) and not world.blocked(edge+CENTER,JUMP_HALF):
+			jump_start = origin
+			jump_end = edge
+			hop_time = 0.
+			return
+
+func _hop(world,dt: float) -> void:
+	hop_time = minf(HOP_DURATION,hop_time+dt)
+	var u := hop_time/HOP_DURATION
+	var next := jump_start.lerp(jump_end,smoothstep(0.,1.,u))
+	next.y += .22*sin(PI*u)
+	if world.blocked(next+CENTER,JUMP_HALF):
+		hop_time = -1.
+		return
+	if phase==Phase.ACTIVE:
+		# Keep the strike anchored to the point chosen before takeoff.
+		strike += origin-next
+	origin = next
+	if hop_time>=HOP_DURATION:
+		hop_time = -1.
+
+# Elio can already be running along the lower gallery. Aim at the
+# mouth of the shaft instead of stopping at the usual striking distance.
+func _follow_down(s,dt: float) -> bool:
+	var feet: float = s.pos.y-s.HALF.y
+	if feet>origin.y-.65:
+		drop_x = INF
+		return false
+	var bottom := maxf(feet+.32,float(s.world.BOTTOM)+.32)
+	if is_finite(drop_x) and not s.world.clear_path(Vector2(drop_x,origin.y+.32),Vector2(drop_x,bottom)):
+		drop_x = INF
+	if not is_finite(drop_x):
+		var best := INF
+		for x in range(floori(origin.x)-7,floori(origin.x)+8):
+			var mouth := Vector2(x+.5,origin.y+.32)
+			var cost := absf(mouth.x-origin.x)+absf(mouth.x-s.pos.x)
+			if cost>=best or not s.world.clear_path(origin+CENTER,mouth):
+				continue
+			if not s.world.clear_path(mouth,Vector2(mouth.x,bottom)):
+				continue
+			var reachable := true
+			for col in range(mini(floori(origin.x),x)+1,maxi(floori(origin.x),x)):
+				if not s.world.solid(Vector2(col+.5,origin.y-.1)):
+					reachable = false
+					break
+			if reachable:
+				best = cost
+				drop_x = mouth.x
+	if not is_finite(drop_x):
+		return false
+	var before := origin.x
+	var dx := drop_x-before
+	run_direction = signf(dx)
+	_scurry(s,minf(dt,absf(dx)/SCORPION_SPEED),SCORPION_SPEED)
+	if not grounded(s.world):
+		drop_x = INF
+		scorpion_moving = false
+	elif is_equal_approx(before,origin.x):
+		drop_x = INF
+		return false
+	aim_point = s.pos
+	age -= dt
+	return true
+
+func _cross_gap(s,delta: float,escaping := false) -> bool:
+	if absf(delta)<1.8 or (not escaping and (jumped or absf(s.pos.y-s.HALF.y-origin.y)>.6)):
+		return false
+	var direction := signf(delta)
+	var edge := origin+Vector2(direction*.65,-.1)
+	if s.world.solid(edge):
+		return false
+	for i in range(1,5):
+		var end := Vector2(floorf(edge.x)+.5+i*direction,origin.y)
+		if absf(end.x-origin.x-delta)>=absf(delta) or not s.world.solid(end-Vector2(0.,.1)):
+			continue
+		for sample in range(1,25):
+			if s.world.blocked(_jump_point(origin,end,sample/24.)+CENTER,JUMP_HALF):
+				return false
+		jump_start = origin
+		jump_end = end
+		jump_time = 0.
+		jumped = true
+		return true
+	return false
+
+func _fall(world,dt: float) -> void:
+	var remaining := dt
+	while remaining>0.:
+		var step := minf(remaining,.025)
+		fall_speed = minf(12.,fall_speed+22.*step)
+		origin = world.slide(origin+CENTER,Vector2(0.,-fall_speed*step),JUMP_HALF)-CENTER
+		if grounded(world):
+			origin.y = roundf(origin.y)
+			fall_speed = 0.
+			break
+		remaining -= step
+
+# Rise vertically past the lip before turning onto the upper floor.
+func _jump_point(start: Vector2, end: Vector2, u: float) -> Vector2:
+	if is_equal_approx(start.y,end.y):
+		return start.lerp(end,u)+Vector2(0.,3.2*u*(1.-u))
+	var high := end.y+.63
+	var y := high-(high-start.y)*pow(1.-minf(1.,u/.7),2.)-.63*pow(maxf(0.,(u-.7)/.3),2.)
+	return Vector2(lerpf(start.x,end.x,smoothstep(.55,1.,u)),y)
+
+func _find_shaft(s, escape_height := 0) -> void:
+	shaft = Vector2.INF
+	route_retry = .25
+	var top := roundi(origin.y)+escape_height if escape_height>0 else roundi(s.pos.y-s.HALF.y)
+	if top<=origin.y or top-origin.y>4.1:
+		return
+	var best := INF
+	for x in range(floori(origin.x)-7,floori(origin.x)+8):
+		var launch := Vector2(x+.5,origin.y)
+		if not s.world.solid(launch-Vector2(0.,.1)) or s.world.blocked(launch+CENTER,JUMP_HALF):
+			continue
+		if not s.world.clear_path(launch+CENTER,Vector2(launch.x,top+.95)):
+			continue
+		var accessible := true
+		for col in range(mini(x,floori(origin.x)),maxi(x,floori(origin.x))+1):
+			if not s.world.solid(Vector2(col+.5,origin.y-.1)) or s.world.blocked(Vector2(col+.5,origin.y)+CENTER,JUMP_HALF):
+				accessible = false
+				break
+		if not accessible:
+			continue
+		for side in [-1,1]:
+			var end := Vector2(launch.x+side,top)
+			var cost := origin.distance_to(launch)
+			if escape_height==0:
+				cost += end.distance_to(s.pos)*2.
+			if cost>=best or not s.world.solid(end-Vector2(0.,.1)):
+				continue
+			var clear := true
+			for i in range(1,25):
+				if s.world.blocked(_jump_point(launch,end,i/24.)+CENTER,JUMP_HALF):
+					clear = false
+					break
+			if clear and escape_height>0:
+				clear = false
+				for col in range(s.world.LEFT,s.world.RIGHT):
+					var candidate := Vector2i(col,top-1)
+					if _safe_stone(s,candidate,end):
+						refuge = candidate
+						clear = true
+						break
+			if clear:
+				best = cost
+				shaft = launch
+				landing = end
+
+func _jump(dt: float,world) -> void:
+	jump_time = minf(JUMP_DURATION,jump_time+dt)
+	var next := _jump_point(jump_start,jump_end,jump_time/JUMP_DURATION)
+	if world.blocked(next+CENTER,JUMP_HALF):
+		jump_time = -1.
+		route_retry = 0.
+		return
+	origin = next
+	if jump_time>=JUMP_DURATION:
+		jump_time = -1.
+		route_retry = 0.
+
+func _scorpion(s,dt: float) -> void:
+	recoil = maxf(0.,recoil-dt)
+	tail_clock += dt
+	if phase==Phase.DYING:
+		if not s.world.blocked(origin+CENTER-Vector2(0.,.012),JUMP_HALF):
+			var previous_y := origin.y
+			_fall(s.world,dt)
+			death_roll -= facing*(previous_y-origin.y)*1.6
+			death_ground_time = 0.
+			return
+		death_ground_time += dt
+		if age>=DEATH_TIME and death_ground_time>=.15:
+			gone = true
+			var center := origin+Vector2(0.,.36)
+			s.gas_bursts.append(GasBurst.new(center,GasBurst.YELLOW,.85))
+			s.emit("scorpion_pop",center)
+		return
+	if phase!=Phase.ACTIVE and (not warning() or age<warning_time()-.3):
+		var dx: float = s.pos.x-origin.x
+		if absf(dx)>.12:
+			facing = signf(dx)
+	if jump_time>=0.:
+		_jump(dt,s.world)
+		age -= dt
+		return
+	if warning() and strikes==0 and not s.world.cells.has(support):
+		_brace(s.world)
+	if hop_time>=0.:
+		_hop(s.world,dt)
+		if phase not in [Phase.WARNING,Phase.ACTIVE]:
+			age -= dt
+			return
+	if hop_time<0. and not hidden and not grounded(s.world):
+		_fall(s.world,dt)
+		scorpion_moving = false
+		if phase in [Phase.FLEE,Phase.BURROW,Phase.SEARCH,Phase.CLIMB]:
+			_enter(Phase.REST)
+		if phase!=Phase.ACTIVE:
+			age -= dt
+			return
+	if phase==Phase.REST:
+		seek_stone(s)
+		return
+	var start_x := origin.x
+	_scorpion_step(s,dt)
+	var last_step := floori(stride/PI)
+	stride += (origin.x-start_x)*TAU/1.05
+	if scorpion_moving and floori(stride/PI)!=last_step and s.world.solid(origin-Vector2(0.,.06)):
+		s.emit("stir",origin+Vector2(0.,.15))
+
+# Each short dash brakes before the next push. Integrate the speed
+# over the frame so the distance stays consistent at different frame rates.
+func _dash_time(dt: float) -> float:
+	const RATE := TAU/.32
+	return dt+.92*(cos((age-dt)*RATE)-cos(age*RATE))/RATE
+
+func _scorpion_step(s,dt: float) -> void:
+	stone_tremor = maxf(0.,stone_tremor-dt)
+	scorpion_moving = false
+	if warning() and strikes>0:
+		# Commit to the target before the sting so Elio can dodge.
+		var chase_end := CHASE_WARNING-.3
+		if age-dt<chase_end:
+			if _follow_down(s,dt):
+				return
+			route_retry -= dt
+			if not jumped and s.pos.y-s.HALF.y>origin.y+.8 and age<1.:
+				if route_retry<=0.:
+					_find_shaft(s)
+				if shaft.is_finite():
+					var dx := shaft.x-origin.x
+					run_direction = signf(dx)
+					_scurry(s,minf(dt,absf(dx)/SCORPION_SPEED),SCORPION_SPEED)
+					if absf(shaft.x-origin.x)<.015:
+						jump_start = origin
+						jump_end = landing
+						jump_time = 0.
+						jumped = true
+						shaft = Vector2.INF
+						scorpion_moving = false
+					aim_point = s.pos
+					return
+			else:
+				shaft = Vector2.INF
+				route_retry = 0.
+			var delta: float = s.pos.x-origin.x
+			aim_point = s.pos
+			if _cross_gap(s,delta):
+				return
+			run_direction = signf(delta)
+			var travel := maxf(0.,absf(delta)-.85)
+			if absf(delta)<1.8 and not s.world.solid(origin+Vector2(run_direction*.45,-.05)):
+				travel = 0.
+			var chase_dt := minf(dt,chase_end-(age-dt))
+			_scurry(s,minf(_dash_time(chase_dt),travel/SCORPION_SPEED),SCORPION_SPEED)
+	if phase==Phase.IDLE:
+		var distance_to_hero := origin.distance_to(s.pos)
+		var on_top: bool = s.grounded and absf(s.pos.x-origin.x)<.5 and absf(s.pos.y-s.HALF.y-origin.y)<.06
+		standing_time = standing_time+dt if on_top and (standing_time>=1. or absf(s.vel.x)<.15) else 0.
+		if standing_time>=1. and standing_time-dt<1.:
+			stone_tremor = STONE_TREMOR
+			s.emit("rattle_loud",origin)
+			remind_refuge = false
+		if distance_to_hero>3.5:
+			proximity_ready = true
+		elif proximity_ready and distance_to_hero<=2.5 and s.world.clear_path(origin+Vector2(0.,.25),s.pos):
+			proximity_ready = false
+			s.emit("rattle_near",origin)
+		if not s.world.cells.has(support):
+			seek_stone(s)
+		elif standing_time>=2.:
+			reveal_tail(s)
+		elif not on_top and remind_refuge and age>2. and origin.distance_to(s.pos)<3.:
+			stone_tremor = STONE_TREMOR
+			s.emit("rattle_loud",origin)
+			remind_refuge = false
+	elif warning() and age>=warning_time():
+		strike_from = stinger_offset()
+		_enter(Phase.ACTIVE)
+		strikes += 1
+		if strikes==1 and s.world.cells.get(support)==s.world.STONE:
+			s.shatter(Vector2(support)+Vector2(.5,.5),.1)
+		if strikes==1:
+			_brace(s.world)
+		var tip := origin+strike_from
+		var target: Vector2 = s.pos if strikes==1 else aim_point
+		var direction := tip.direction_to(target)
+		var distance := minf(2.,tip.distance_to(target))
+		strike = strike_from+direction*s.world.reach(tip,direction,distance)
+		s.emit("pierce",origin+strike)
+		if tip.distance_to(s.pos)<=2. and s.world.clear_path(tip,s.pos) and Geometry2D.get_closest_point_to_segment(s.pos,tip,origin+strike).distance_to(s.pos)<.5:
+			s._hurt(.75,Vector2.ZERO,"Puntura di Scorpiondino")
+	elif warning() and floori(age*5.)!=floori((age-dt)*5.):
+		s.emit("rattle",origin)
+	elif phase==Phase.ACTIVE and age>=.45:
+		if strikes<ATTACKS_BEFORE_FLIGHT and origin.distance_to(s.pos)<6.7:
+			run_direction = 1. if s.pos.x<=origin.x else -1.
+			reveal_tail(s)
+		else:
+			seek_stone(s)
+	elif phase==Phase.CLIMB:
+		if origin.is_equal_approx(landing):
+			_enter(Phase.FLEE)
+			return
+		if age>2. or not _safe_stone(s,refuge,landing) or not s.world.clear_path(shaft+CENTER,Vector2(shaft.x,landing.y+.95)):
+			seek_stone(s)
+			return
+		var distance := shaft.x-origin.x
+		run_direction = signf(distance)
+		_scurry(s,minf(dt,absf(distance)/SCORPION_RUN),SCORPION_RUN)
+		if absf(shaft.x-origin.x)<.015:
+			jump_start = origin
+			jump_end = landing
+			jump_time = 0.
+			scorpion_moving = false
+	elif phase==Phase.FLEE:
+		if not _safe_stone(s,refuge):
+			seek_stone(s)
+			return
+		var goal := Vector2(refuge)+Vector2(.5,1.)
+		var dx := goal.x-origin.x
+		if _cross_gap(s,dx,true):
+			return
+		var previous := origin
+		var travel := SCORPION_RUN*_dash_time(dt)
+		origin = origin.move_toward(goal,travel)
+		scorpion_moving = origin!=previous
+		if origin==goal:
+			_enter(Phase.BURROW)
+			s.emit("stir",origin+Vector2(0.,.15))
+			age = maxf(0.,dt-previous.distance_to(goal)/SCORPION_RUN)
+			_burrow(s)
+	elif phase==Phase.SEARCH:
+		search_wait -= dt
+		if search_wait<=0.:
+			seek_stone(s)
+			return
+		if age>=1.5:
+			if origin.distance_to(s.pos)<6.7 and s.world.clear_path(origin+CENTER,s.pos):
+				# One counterattack, then retry the escape even on a miss.
+				strikes = maxi(strikes,ATTACKS_BEFORE_FLIGHT)
+				reveal_tail(s)
+			return
+		var probe := origin+Vector2(run_direction*.55,0.)
+		if not s.world.solid(probe-Vector2(0.,.1)) or s.world.blocked(probe+CENTER,JUMP_HALF):
+			run_direction *= -1.
+		_scurry(s,dt,SCORPION_RUN)
+	elif phase==Phase.BURROW:
+		_burrow(s)
+
+func _burrow(s) -> void:
+	if not _safe_stone(s,refuge):
+		seek_stone(s)
+	elif age>=BURROW_TIME:
+		support = refuge
+		hidden = true
+		tried_lip = false
+		strikes = 0
+		_enter(Phase.IDLE)
+		stone_tremor = STONE_TREMOR
+		proximity_ready = false
+		standing_time = 0.
+		remind_refuge = true
+		s.emit("burrow_puff",origin)
+		scorpion_moving = false
+
+func _scurry(s,dt: float,speed: float) -> void:
+	var center := CENTER
+	var half := JUMP_HALF
+	var previous := origin
+	var remaining := dt
+	while remaining>0. and grounded(s.world):
+		var step := minf(remaining,.05)
+		var delta := Vector2(run_direction*speed*step,0.)
+		var next: Vector2 = s.world.slide(origin+center,delta,half)-center
+		if absf(next.x-origin.x)<absf(delta.x)*.5:
+			break
+		origin = next
+		remaining -= step
+	scorpion_moving = origin.distance_squared_to(previous)>.00001
+
+func _safe_stone(s,c: Vector2i, start: Vector2 = origin) -> bool:
+	if c==support or s.world.cells.get(c)!=s.world.STONE or s.world.wear.has(c) or s.world.required_hits(c,s.world.Tool.RAY,1)!=2:
+		return false
+	for other in s.hazards:
+		if other!=self and not other.gone and (other.support==c or (other.phase in [Phase.FLEE,Phase.BURROW,Phase.CLIMB] and other.refuge==c)):
+			return false
+	# A sprint may cross several gaps, each with a solid landing.
+	var gap := 0
+	for x in range(mini(floori(start.x),c.x),maxi(floori(start.x),c.x)+1):
+		if s.world.cells.has(Vector2i(x,c.y)):
+			gap = 0
+		else:
+			gap += 1
+			if gap>4:
+				return false
+			if s.world.cells.has(Vector2i(x,c.y+2)):
+				return false
+	var feet := Vector2(0,.15)
+	var goal := Vector2(c)+Vector2(.5,1.)
+	return absf(start.y-goal.y)<.07 and not s.world.solid(goal+feet) and s.world.clear_path(start+feet,goal+feet) and s.world.clear_path(start+Vector2(0.,.65),goal+Vector2(0.,.65))
+
+func seek_stone(s) -> void:
+	stone_tremor = 0.
+	if hidden:
+		_brace(s.world)
+		hidden = false
+		s.album.record("scorpiondino",s.world.planet)
+	# Prefer a visible run away from Elio. Only occupy existing intact rock.
+	var away := 1 if s.pos.x<=origin.x else -1
+	for distance in [1,2,3,4,5,6,0]+range(7,s.world.RIGHT-s.world.LEFT):
+		for side in [away,-away]:
+			var cell := Vector2i(floori(origin.x),roundi(origin.y))+Vector2i(distance*side,-1)
+			if _safe_stone(s,cell):
+				refuge = cell
+				_enter(Phase.FLEE)
+				return
+	# A lower gallery may have no burrows. Check the exit and the
+	# destination together before committing to a jump.
+	for height in range(1,5):
+		_find_shaft(s,height)
+		if shaft.is_finite():
+			_enter(Phase.CLIMB)
+			return
+	if phase!=Phase.SEARCH:
+		run_direction = float(away)
+		_enter(Phase.SEARCH)
+	search_wait = .4 if age<1.5 else 1.
+
+func _cactus(s) -> void:
+	var center := origin+CACTUS_CENTER
+	if phase==Phase.IDLE and center.distance_to(s.pos)<4.5 and s.world.clear_path(center,s.pos):
+		_enter(Phase.WARNING)
+		s.emit("inflate",center)
+	elif warning() and age>=DELAY[kind]:
+		_enter(Phase.REST)
+		s.emit("pierce",center)
+		for i in SPINES:
+			darts.append({"p":center,"dir":Vector2.from_angle(TAU*i/SPINES),"life":1.1})
+	elif phase==Phase.REST and age>=REGROW:
+		_enter(Phase.IDLE)
+
+func _move_darts(s,dt: float) -> void:
+	for i in range(darts.size()-1,-1,-1):
+		var dart := darts[i]
+		var start: Vector2 = dart.p
+		var distance := 8.*dt
+		var travel: float = s.world.reach(start,dart.dir,distance)
+		dart.p = start+dart.dir*travel
+		dart.life -= dt
+		var nearest := Geometry2D.get_closest_point_to_segment(s.pos,start,dart.p)
+		var gap: Vector2 = (nearest-s.pos).abs()
+		if gap.x<=s.HALF.x+.045 and gap.y<=s.HALF.y+.045 and s.world.clear_path(s.pos,nearest):
+			s._hurt(.5,dart.dir*2.,"Aculeo dello Sputaspine")
+			darts.remove_at(i)
+		elif travel<distance or dart.life<=0.:
+			darts.remove_at(i)

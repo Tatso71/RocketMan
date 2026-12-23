@@ -2,6 +2,14 @@ extends Node3D
 
 const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
+var leaves: Array[Node3D] = []
+var needles: Array[Node3D] = []
+var shots: Array[Node3D] = []
+var tail: Node3D
+var segments: Array[Node3D] = []
+var barb: Node3D
+var legs: Array[Node3D] = []
+var claws: Array[Node3D] = []
 var hazard: Hazard
 var body: Node3D
 var signal_light: Node3D
@@ -18,6 +26,9 @@ func setup(h: Hazard, art: Sculpt) -> void:
 	body = art.joint(self)
 	signal_light = art.joint(self)
 	match h.kind:
+		Hazard.AGAVE: _agave(art)
+		Hazard.CACTUS: _cactus(art)
+		Hazard.SCORPION: _scorpion(art)
 		Hazard.FUNGUS: _mushroom(art)
 		Hazard.SPIKE: _spike(art)
 		Hazard.QUARTZ: _quartz(art)
@@ -152,12 +163,33 @@ func _spike(a: Sculpt) -> void:
 
 func sync(t: float) -> void:
 	var h := hazard
-	visible = not h.gone and not h.hidden
+	visible = not h.gone and (not h.hidden or not h.darts.is_empty())
 	if not visible:
 		return
 	var u := h.progress()
 	signal_light.visible = h.warning()
 	match h.kind:
+		Hazard.AGAVE:
+			signal_light.visible = h.phase==Hazard.Phase.IDLE
+			var bite := sin(PI*clampf(h.age/.38,0.,1.)) if h.phase==Hazard.Phase.ACTIVE else 0.
+			for i in leaves.size():
+				leaves[i].rotation.z = (i-3)*(.39-.31*bite)
+				leaves[i].position.z = .04*i+bite*.86
+		Hazard.CACTUS:
+			body.visible = not h.hidden
+			body.scale = Vector3.ONE*(1.-.24*u)
+			body.position.x = sin(74.*t)*.055*u
+			for spine in needles:
+				spine.scale = Vector3.ONE*(maxf(.001,smoothstep(.35,Hazard.REGROW,h.age)) if h.phase==Hazard.Phase.REST else 1.)
+			for i in shots.size():
+				shots[i].visible = i<h.darts.size()
+				if shots[i].visible:
+					var d: Dictionary = h.darts[i]
+					var local: Vector2 = d.p-h.origin
+					shots[i].position = Vector3(local.x,local.y,.55)
+					shots[i].rotation.z = d.dir.angle()+PI/2
+		Hazard.SCORPION:
+			_sync_scorpion(h,t)
 		Hazard.LAVA: _sync_lava(t,u)
 		Hazard.FUNGUS:
 			var size := 1.+.04*sin(4.*t)
@@ -173,3 +205,124 @@ func sync(t: float) -> void:
 		Hazard.SPIKE:
 			body.scale.y = .27+.73*h.extension()
 			signal_light.scale = Vector3(1.12-.49*u,1.43-u,1.)
+
+func _agave(a: Sculpt) -> void:
+	for i in 7:
+		var leaf := a.joint(body,0.,.01,0.)
+		leaves.append(leaf)
+		var length := 1.22-.12*absf(i-3)
+		a.part(leaf,"a11b31",0.,length*.44,0.,.34,length,.19,a.FLAME).rotation.z = PI
+		a.part(leaf,"ef4819",0.,length*.58,.052,.23,length*.78,.13,a.FLAME).rotation.z = PI
+		for side in [-1,1]:
+			for j in 3:
+				a.part(leaf,"ffbe54",side*(.14-.028*j),length*(.33+.18*j),.068,.048,.12,.044,a.FLAME).rotation.z = PI-side*.47
+	a.part(signal_light,"862333",0.,.32,.56,.012,.59,.012)
+	a.part(signal_light,"ffc109",0.,Hazard.BAIT.y,.59,.29,.36,.19,a.CUT,a.LED)
+	a.part(signal_light,"fff68b",-.032,.68,.683,.105,.15,.026,a.CUT,a.LED)
+	a.glow(signal_light,"ffb016",0.,.63,.57,.72,.72,.58)
+
+func _cactus(a: Sculpt) -> void:
+	a.part(body,"903314",0.,.55,0.,1.04,1.12,.95)
+	for i in 10:
+		var angle := TAU*i/10.
+		a.part(body,"e66718" if i%2 else "fb9429",.39*cos(angle),.55,.39*sin(angle),.35,1.08,.35)
+	for i in 5:
+		a.part(body,"f33b21",(i-2)*.059,1.12,0.,.11,.26,.14,a.CUT).rotation.z = (2-i)*.37
+	for i in Hazard.SPINES:
+		var axis := a.joint(body,0.,Hazard.CACTUS_CENTER.y,.08)
+		axis.rotation.z = TAU*i/Hazard.SPINES+PI/2
+		var spine := a.joint(axis,0.,-.49,0.)
+		a.part(spine,"fff2bd",0.,-.116,0.,.154,.39,.154,a.FLAME)
+		needles.append(spine)
+		var shot := a.joint(self)
+		a.part(shot,"ffefaf",0.,0.,0.,.115,.42,.12,a.FLAME,a.LED)
+		a.part(shot,"ff9314",0.,.2,0.,.06,.16,.06,a.FLAME,a.LED)
+		shots.append(shot)
+
+func _scorpion(a: Sculpt) -> void:
+	tail = a.joint(self)
+	for i in 11:
+		var segment := a.joint(tail)
+		a.part(segment,"c06128" if i%2 else "a7491c",0.,0.,0.,.24,.23,.23,a.CUT)
+		segments.append(segment)
+	var tip := Hazard.STINGER
+	barb = a.joint(tail)
+	a.part(barb,"ffda32",0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
+	a.part(barb,"e78a26",0.,.16,-.05,.27,.25,.24,a.CUT)
+	signal_light.position = Vector3(tip.x,tip.y,.2)
+	a.glow(signal_light,"ffe620",0.,0.,0.,.78,.78,.85)
+	a.part(body,"a34516",0.,.28,.2,.76,.53,.58,a.CUT)
+	for side in [-1,1]:
+		var claw := a.joint(body,side*.29,.31,.36)
+		claws.append(claw)
+		a.part(claw,"a64719",side*.075,.03,0.,.26,.14,.15,a.CUT).rotation.z = side*.34
+		a.part(claw,"ed792c",side*.18,.1,.04,.26,.4,.24,a.PINCER).rotation.z = side*.76
+		for i in 2:
+			var leg := a.joint(body,side*(.14+i*.12),.22,.13-i*.12)
+			legs.append(leg)
+			var reach := .14+i*.13
+			a.part(leg,"dc6b25",side*reach*.5,.035,0.,reach+.07,.11,.13,a.CUT).rotation.z = side*.24
+			a.part(leg,"a4491c",side*(reach+.045),-.073,0.,.11,.31,.12,a.CUT).rotation.z = side*.31
+
+func _sync_scorpion(h: Hazard,t: float) -> void:
+	position = Vector3(h.origin.x,h.origin.y,-.32)
+	var dive := .49*smoothstep(0.,.25,h.age) if h.phase==Hazard.Phase.BURROW else 0.
+	var wobble := h.rock_motion()
+	var rise := 1.
+	if h.warning() and h.strikes==0:
+		rise = .52*smoothstep(.06,.35,h.age)+.48*smoothstep(.56,.85,h.age)
+	elif h.phase==Hazard.Phase.FLEE and h.strikes==0:
+		rise = smoothstep(0.,.18,h.age)
+	var pace := 1. if h.scorpion_moving else 0.
+	var airborne := sin(PI*h.jump_time/Hazard.JUMP_DURATION) if h.jump_time>=0. else smoothstep(0.,3.,h.fall_speed)
+	if h.hop_time>=0.:
+		airborne = sin(PI*h.hop_time/Hazard.HOP_DURATION)
+	var shell := h.body_offset()
+	var curl := h.curl()
+	var dying := h.phase==Hazard.Phase.DYING
+	var tuck := smoothstep(.025,.25,h.age) if dying else 0.
+	var tremble := curl*sin(h.age*108.)*.058*smoothstep(0.,.12,h.death_ground_time)
+	# Roll about the shell centre, keeping the curled body above the floor.
+	rotation.z = h.death_roll*curl
+	var pivot := Vector2(0.,.32)
+	var shift := pivot-pivot.rotated(rotation.z)
+	position += Vector3(shift.x,shift.y,0.)
+	position.x += tremble
+	body.rotation.y = h.facing*.42*(1.-curl)
+	body.scale = Vector3(1.-.23*curl,1.+.09*curl,1.-.12*curl)
+	barb.scale = Vector3.ONE*(1.-.94*curl)
+	body.position.x = shell.x
+	body.position.y = shell.y-.28+.032*pace*absf(sin(h.stride))
+	body.rotation.z = tremble*2.+wobble*1.65+.045*pace*sin(h.stride)+h.recoil*sin(h.recoil*115.)
+	for i in legs.size():
+		var side := signf(legs[i].position.x)
+		var beat := h.stride+(PI if i in [1,2] else 0.)
+		legs[i].rotation.z = pace*.46*sin(beat)-side*(.56*(1.-rise+dive)+1.55*tuck+.87*airborne)
+		legs[i].position.y = .22+.19*tuck+pace*.085*maxf(0.,cos(beat))
+	for i in claws.size():
+		var claw := claws[i]
+		var side := -1. if i==0 else 1.
+		var flick := pace*sin(h.tail_clock*56.+i*PI)
+		claw.position.x = side*(.29-.18*tuck)+h.facing*(.08+.055*flick)*(1.-tuck)
+		claw.position.y = .31+.07*flick-.1*tuck
+		claw.rotation.z = side*(2.25*tuck+.88*airborne+.54*(1.-rise+dive)+.18*sin(t*5.)+.26*h.progress()+.56*flick)
+	var snap := h.snap()
+	var tip := h.stinger_offset()
+	signal_light.position = Vector3(tip.x,tip.y,.2)
+	var arch := Vector2(-h.facing*(.84+.15*sin(h.tail_clock*8.-.6)),1.58+.1*sin(h.tail_clock*11.))
+	var bend := arch.lerp(Vector2(tip.x*.58,tip.y+.26),snap)
+	var start := Vector2(.03+shell.x,.18+body.position.y)
+	bend.y -= dive*1.15
+	bend.x += wobble
+	bend = bend.lerp(Vector2(-h.facing*.62,.8),curl)
+	for i in segments.size():
+		var v := float(i)/segments.size()
+		var xy := start.lerp(bend,v).lerp(bend.lerp(tip,v),v)
+		if dying:
+			var angle := -PI*.5-h.facing*TAU*v*.94
+			var wrapped := Vector2(0.,.32)+Vector2.from_angle(angle)*.245
+			xy = xy.lerp(wrapped,smoothstep(.04*v,.28+.1*v,h.age))
+		segments[i].position = Vector3(xy.x,xy.y,.16+.32*curl)
+	barb.position = Vector3(tip.x,tip.y,.24)
+	barb.rotation.z = (tip-bend).angle()+PI/2
+	signal_light.scale = Vector3.ONE*(1.+.14*sin(35.*t))
