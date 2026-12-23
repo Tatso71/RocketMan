@@ -119,14 +119,14 @@
 					"source": "level"
 				},
 				{
-					"effect": "Passiva. Aumenta il raggio della luce del casco senza consumare cariche.",
+					"effect": "Passiva. Aumenta il raggio della luce del fucile senza consumare cariche.",
 					"icon": "assets/ui/items/helmet_cell.svg",
 					"levels": [
 						"Luce a 6.7 m",
 						"Luce a 8.2 m",
 						"Luce a 9.7 m"
 					],
-					"name": "Pila luce elmetto",
+					"name": "Luce sul fucile",
 					"output": "helmet_cell",
 					"prices": [
 						5,

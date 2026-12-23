@@ -2,6 +2,8 @@ extends RefCounted
 ## Le coordinate delle illustrazioni e delle aree cliccabili condividono la stessa scala.
 const Rush = preload("res://arcade/rush.gd")
 const ART = preload("res://assets/ui/ship-board.png")
+const SUIT = preload("res://assets/ui/elio-blueprint.png")
+const LAMP := 19
 const SCALE := Vector2(1280./1672.,720./941.)
 const HOME := ["training_ship","expedition_ship","lab"]
 const CYAN := Color("29f5ff")
@@ -12,12 +14,12 @@ const SLOT_IDS := [2,15,16]
 const TEAM := 5
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const ACTIONS := ["outside","launch","belt","order","chart","team","ray","bomb","vacuum",
-	"charge","capacity","health","pets","ingredients","factory","belt","belt","robbie","cargo"]
+	"charge","capacity","health","pets","ingredients","factory","belt","belt","robbie","cargo","lamp"]
 const AREAS := [
 	Rect2(1205,820,414,76),Rect2(57,820,324,76),Rect2(592,618,110,104),Rect2(1229,712,220,54),
 	Rect2(600,826,466,62),Rect2(44,426,376,126),Rect2(805,171,227,77),Rect2(805,270,227,77),Rect2(805,369,227,77),
 	Rect2(1316,220,309,57),Rect2(1316,281,309,60),Rect2(1067,376,577,101),Rect2(134,573,192,51),
-	Rect2(57,683,387,106),Rect2(1103,571,477,109),Rect2(715,618,110,104),Rect2(838,618,110,104),Rect2(78,175,216,77),Rect2(363,116,280,156)]
+	Rect2(57,683,387,106),Rect2(1103,571,477,109),Rect2(715,618,110,104),Rect2(838,618,110,104),Rect2(78,175,216,77),Rect2(363,116,280,156),Rect2(587,299,147,82)]
 var modal := ""
 var focus := 0
 var battery_level := 1
@@ -106,6 +108,22 @@ func activate(g, i: int) -> void:
 				h.chart.completion[g._chart_planet()] = g._chart_completion()
 				h.page = "chart"
 				h.selected = 1+h.chart.start
+			"lamp":
+				var row: int = h.belt_items().find("lamp")
+				if h.tutorial:
+					h.notice = "Completa l’addestramento per modificare l’equipaggiamento."
+				elif row<0:
+					h.notice = "Trova il gadget e portalo a bordo per aumentare la portata della luce."
+				else:
+					var slot: int = s.belt.slots.find("lamp")
+					if slot<0:
+						for j in SLOT_IDS.size():
+							if s.belt.unlocked[j] and not s.belt.slots[j]:
+								slot = j
+								break
+					h.Lab.open(h,maxi(slot,0))
+					h.selected = row+1
+					h.Lab._scroll(h,row)
 			"belt","order":
 				if h.tutorial:
 					h.notice = "Completa l’addestramento per modificare l’equipaggiamento."
@@ -188,9 +206,27 @@ func draw(h) -> void:
 	h.draw_texture_rect_region(ART,Rect2(688,283,222,225),Rect2(605,300,222,144))
 	# Copri la didascalia del pilota incorporata nell’illustrazione.
 	h.draw_texture_rect_region(ART,Rect2(390,284,224,38),Rect2(610,284,224,38))
+	# Ripulisci il vecchio pilota conservando il reticolo della plancia.
+	for y in [322,432,542]:
+		h.draw_texture_rect_region(ART,Rect2(426,y,262,110),Rect2(1122,696,262,110))
 	var trunk := 751.
 	var gold := Color("ffce4d")
-	h.draw_polyline(PackedVector2Array([Vector2(686,488),Vector2(trunk-12,488),Vector2(trunk,476),Vector2(trunk,AREAS[6].get_center().y)]),gold,5.,true)
+	h.draw_polyline(PackedVector2Array([Vector2(662,488),Vector2(trunk-12,488),Vector2(trunk,476),Vector2(trunk,AREAS[6].get_center().y)]),gold,5.,true)
+	h.draw_polyline(PackedVector2Array([Vector2(534,528),Vector2(569,528),Vector2(596,555),Vector2(690,555)]),CYAN,4.,true)
+	var card: Rect2 = AREAS[LAMP]
+	h.draw_polyline(PackedVector2Array([Vector2(630,430),Vector2(630,411),Vector2(660,381)]),gold,3.,true)
+	_frame(h,card,gold)
+	var status := "Da scoprire"
+	if h.tutorial:
+		status = "Bloccata"
+	elif s.belt.slots.has("lamp"):
+		status = "Montata · Lv %d"%s.belt.levels.lamp
+	elif s.belt.found.has("lamp"):
+		status = "A bordo"
+	_text(h,Rush.Belt.RECIPES.lamp.name.to_upper(),card.get_center()-Vector2(0,16),132,19,gold)
+	_text(h,status,card.get_center()+Vector2(0,14),132,18,CYAN)
+	h.box(Rect2(1224,826,98,63),8,DARK)
+	h.draw_texture_rect(SUIT,Rect2(1250,825,50,65),false)
 	for i in range(6,9):
 		var junction := Vector2(trunk,AREAS[i].get_center().y)
 		var color: Color = h.YELLOW if h.selected==i and not modal else CYAN
@@ -262,6 +298,7 @@ func draw(h) -> void:
 	h.draw_texture_rect_region(ART,Rect2(700,581,134,30),Rect2(700,360,134,30))
 	for y in [610,705]:
 		h.draw_texture_rect_region(ART,Rect2(583,y,405,95),Rect2(1122,702,405,95))
+	h.draw_texture_rect(SUIT,Rect2(425,314,260,340),false)
 	_text(h,"GADGETS",Vector2(767,594),131,24)
 	for i in 3:
 		var slot: Rect2 = AREAS[SLOT_IDS[i]]

@@ -162,7 +162,9 @@ func run() -> void:
 				if kind=="lamp":
 					game.render_run(0.)
 					check(game.lamp.omni_range>5.2,"estensione luce")
-					game.select(2)
+					game.select(h.board.LAMP)
+					check(h.page=="belt" and h.belt_slot==0 and h.selected==index and h.button(index).has_area(),"torcia selezionata e visibile dalla plancia")
+					check(s.belt.slots[0]=="lamp","apertura senza smontare la torcia")
 				else:
 					check(s.sonar_level()==2 and s.belt.stock.lamp==1,"biosonar attivo")
 		game.select(0)

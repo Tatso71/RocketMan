@@ -165,7 +165,7 @@ func heart(p: Vector2, index: int, size := 1.) -> void:
 
 func helmet(p: Vector2, scale := 1.) -> void:
 	var tint := s.suit_tint()
-	var shell := Color("ffba21").lerp(Color(tint,1.),tint.a)
+	var shell := Color("eef4ff").lerp(Color(tint,1.),tint.a)
 	draw_set_transform(p,0.,Vector2.ONE*scale)
 	box(Rect2(-25,-25,50,50),23,Color("0b192c"))
 	box(Rect2(-24,-24,48,48),22,Color("56758b"))
@@ -180,9 +180,7 @@ func helmet(p: Vector2, scale := 1.) -> void:
 	box(Rect2(-4,-9,16,5),2.5,Color("79eefd"))
 	box(Rect2(-4,-9,7,3),1.5,Color("e5ffff"))
 	disc(Vector2(13,5),2.5,Color("23def5"))
-	box(Rect2(-1,-23,14,9),4,Color("895518"))
-	disc(Vector2(6,-19),5.2,Color("ffdf70"))
-	disc(Vector2(6,-19),3.2,Color("ffffe6"))
+	box(Rect2(-17,-7,5,15),2,Color("ff782e"))
 	draw_set_transform(Vector2.ZERO)
 
 func _health_bar(zoom := 1.) -> void:

@@ -13,7 +13,7 @@ La prima volta che Elio illumina il cristallo sulla sponda opposta, vede una fil
 
 ## La torcia segue la mira
 
-**Prototipo giocabile dal launcher con «Ombra · Prova torcia».** Muovi il mouse per orientare il casco e l’arma verso lo stesso punto. Con il clic sinistro spari dove stai guardando. Quando smetti di sparare la torcia resta accesa. Premi **F** per spegnerla e di nuovo **F** per riaccenderla. Puoi continuare a mirare e sparare al buio. Il movimento è indipendente dalla mira.
+**Prototipo giocabile dal launcher con «Ombra · Prova torcia».** Muovi il mouse per orientare la torcia e l’arma verso lo stesso punto. Con il clic sinistro spari dove stai guardando. Quando smetti di sparare la torcia resta accesa. Premi **F** per spegnerla e di nuovo **F** per riaccenderla. Puoi continuare a mirare e sparare al buio. Il movimento è indipendente dalla mira.
 
 Il centro intenso del fascio dà luce diretta. Ai margini la luce di taglio rivela sagome e provoca reazioni diverse. Fuori dal cono resta quasi tutto buio, salvo le piccole zone illuminate dai cristalli. L’alone agli stivali resta visibile anche a torcia spenta e non attiva i pericoli. Scavare apre una linea di luce, ricostruire un blocco la interrompe.
 
@@ -21,7 +21,7 @@ Il centro intenso del fascio dà luce diretta. Ai margini la luce di taglio rive
 
 Stai sparando alla parete quando cade polvere. Interrompi il tiro e alzi la mira. Falce ritira gli artigli. Torni alla breccia e vedi un’ala passare nel fascio. Quanto tempo puoi permetterti di stare al buio?
 
-**Variante da provare per Vespro.** Se lo attiri fino al casco, le ali coprono la lampada. Spegni la torcia con F per qualche istante, aspetta che si stacchi e riaccendila per controllare la volta. L’appoggio resta visibile. Prima insegna separatamente a respingere Falce e ad allontanare Vespro. Nel primo incontro combinato lascia il tempo di riaccendere la luce prima dello scatto di Falce.
+**Variante da provare per Vespro.** Se lo attiri fino alla canna del fucile, le ali coprono la lampada. Spegni la torcia con F per qualche istante, aspetta che si stacchi e riaccendila per controllare la volta. L’appoggio resta visibile. Prima insegna separatamente a respingere Falce e ad allontanare Vespro. Nel primo incontro combinato lascia il tempo di riaccendere la luce prima dello scatto di Falce.
 
 ## Torcia base e quattro potenziamenti
 
@@ -38,7 +38,7 @@ La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di 
 
 ### Luce e cristalli nell’editor
 
-Il cursore **Buio** vale per il singolo livello. A 0% resta la luce normale, al 95% rimane il 5% di luce ambiente come nella prova di Ombra, al 100% restano solo le sorgenti locali. Sopra lo 0% è disponibile la torcia del casco (**F**). Per mantenere leggibile la griglia, l’editor limita l’oscuramento dell’anteprima. Usa **Prova** per vedere la luce effettiva.
+Il cursore **Buio** vale per il singolo livello. A 0% resta la luce normale, al 95% rimane il 5% di luce ambiente come nella prova di Ombra, al 100% restano solo le sorgenti locali. Sopra lo 0% è disponibile la torcia del fucile (**F**). Per mantenere leggibile la griglia, l’editor limita l’oscuramento dell’anteprima. Usa **Prova** per vedere la luce effettiva.
 
 Il **Cristallo di Ombra** è flora autoctona. Il **Falsoquarzo** è un pericolo autoctono che imita la pianta. Nell’editor i due pennelli sono nelle rispettive categorie e restano disponibili sulle altre mappe per le prove. Scegli una cella libera e asciutta sulla parete di fondo. Usa **Togli flora** per il cristallo e **Togli pericolo** per il Falsoquarzo. La bozza conserva posizioni e buio.
 
@@ -60,11 +60,11 @@ Se Elio arriva a meno di 2,3 m senza pareti in mezzo, le punte fanno un balzo e 
 
 I valori servono al confronto in questa scena. Falsoquarzo è un campione visivo senza danno. Il secondo pozzo conduce a un Blob. Gli altri abitanti di Ombra restano proposte.
 
-La [pila del prototipo](ocra-poteri.md) estende già il raggio della luce del casco. Resta da decidere come collegarla alla lente di profondità, insieme a costi, ordine di sblocco, comando e ricarica del flash.
+Il gadget [Luce sul fucile](ocra-poteri.md) estende già il raggio della luce del fucile. Resta da decidere come collegarla alla lente di profondità, insieme a costi, ordine di sblocco, comando e ricarica del flash.
 
 ## Prova di leggibilità
 
-Per la prima prova il [casco illuminante](ocra-poteri.md) è disponibile a bordo prima di scendere e non si scarica. Costo e sblocco nella campagna restano aperti. Il fascio si arresta sul primo ostacolo. Le luci dei cristalli non si sovrappongono e non attraversano la roccia.
+Per la prima prova la [torcia del fucile](ocra-poteri.md) è disponibile a bordo prima di scendere e non si scarica. Costo e sblocco nella campagna restano aperti. Il fascio si arresta sul primo ostacolo. Le luci dei cristalli non si sovrappongono e non attraversano la roccia.
 
 Al minimo zoom, punta la torcia all’indietro sul bordo del pozzo. Devi poter arrestare Elio senza vedere il fondo. Scava, richiudi la breccia e verifica che la luce segua entrambe le modifiche. Ripeti il ritorno senza Luccivola e con audio disattivato. Polvere, bordo del ripiano e cristalli devono bastare per orientarsi.
 
@@ -76,7 +76,7 @@ Al minimo zoom, punta la torcia all’indietro sul bordo del pozzo. Devi poter a
 
 **Scaglia** smuove la terra che cade sul ripiano sottostante. **Vespro** plana verso il fascio e copre per un istante il bordo del salto. **Falsoquarzo** imita una fonte di luce, ma si ritrae quando il fascio lo investe. I tre incontri sono facoltativi.
 
-Solo il fascio del casco provoca queste risposte. Cristalli, Luccivola e lampi delle armi non tengono Falce bloccato. Se Elio scava via il suo appiglio, Falce interrompe il colpo e si ritira. Se manca un nuovo appiglio, lascia libera la stanza.
+Solo il fascio del fucile provoca queste risposte. Cristalli, Luccivola e lampi delle armi non tengono Falce bloccato. Se Elio scava via il suo appiglio, Falce interrompe il colpo e si ritira. Se manca un nuovo appiglio, lascia libera la stanza.
 
 **Prova senza audio.** Metti Luccivola e Falce nella stessa inquadratura. Osserva se il giocatore distingue la scia dalle due punte che si aprono e se riesce a evitare il colpo, ritrovare il bordo e attraversare prima del ritorno di Falce. Ripeti dopo avere scavato la volta.
 

@@ -7,6 +7,7 @@ const SUPPORT := .178
 const SWING := 2.*(STEP-SUPPORT)
 const REST := .115
 
+var boot_offset := .042
 var feet := [Vector3.ZERO,Vector3.ZERO] # world x, lift above ground, boot pitch
 var bounce := 0.
 var squeeze := 0.
@@ -28,7 +29,7 @@ func reset() -> void:
 	_last_t = -1.
 
 func _neutral(i: int, x: float, side: float, unit: float) -> Vector3:
-	return Vector3(x+(.042+.173*(2*i-1))*unit*side,0.,0.)
+	return Vector3(x+(boot_offset+.173*(2*i-1))*unit*side,0.,0.)
 
 func advance(t: float, x: float, side: float, unit: float, velocity: float) -> bool:
 	var dx := x-_last_x

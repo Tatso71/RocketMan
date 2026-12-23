@@ -27,8 +27,8 @@ const RECIPES := {
 		"effect":"Passivo. Estende di 0,60 m il raggio di raccolta mentre è equipaggiato."},
 	"sonar":{"name":"Biosonar","cost":0,"icon":"biosonar","short":"Sonar",
 		"effect":"Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album."},
-	"lamp":{"name":"Pila luce elmetto","cost":0,"icon":"helmet_cell","short":"Pila",
-		"effect":"Passiva. Aumenta il raggio della luce del casco senza consumare cariche."},
+	"lamp":{"name":"Luce sul fucile","cost":0,"icon":"helmet_cell","short":"Luce",
+		"effect":"Passiva. Aumenta il raggio della luce del fucile senza consumare cariche."},
 	"builder":{"name":"Crea blocchi","cost":0,"icon":"blue_cube","short":"Blocchi",
 		"effect":"Maiusc + clic o LT + X per posare un blocco al costo di un diamante blu."},
 }
@@ -191,7 +191,7 @@ func use(s, slot: int) -> void:
 		s.emit("belt",s.pos,"Jetpack · Tieni premuto il salto in aria")
 		return
 	if slots[slot]=="lamp":
-		s.emit("belt",s.pos,"Pila attiva · "+description("lamp",levels.lamp))
+		s.emit("belt",s.pos,"Torcia potenziata · "+description("lamp",levels.lamp))
 		return
 	if slots[slot]=="magnet":
 		s.emit("belt",s.pos,"Magnete già attivo")

@@ -144,7 +144,7 @@ const worlds = [
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
  ['Concordia','abdfbd','Proposta','Attraversa i due anelli e ritrova il punto in cui i richiami delle creature si sovrappongono.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
- ['Ombra','ac95dd','Proposta','Appena lasci la nave, il buio inghiotte il sentiero. Punta la torcia del casco ai tuoi piedi. Oltre il primo cristallo, qualcosa si muove sulla volta.', '350,62 350,122 99,122 99,230 590,230 590,122 350,122 M240,230 240,345 602,345 M488,230 488,345',[[0,125,122,'Volta di cristallo'],[14,572,122,'Nicchia di micelio'],[31,123,230,'Tana in ombra'],[30,561,230,'Cristallo solitario'],[32,258,345,'Perla di memoria'],[35,566,345,'Fondo stellato']]]
+ ['Ombra','ac95dd','Proposta','Appena lasci la nave, il buio inghiotte il sentiero. Punta la torcia del fucile ai tuoi piedi. Oltre il primo cristallo, qualcosa si muove sulla volta.', '350,62 350,122 99,122 99,230 590,230 590,122 350,122 M240,230 240,345 602,345 M488,230 488,345',[[0,125,122,'Volta di cristallo'],[14,572,122,'Nicchia di micelio'],[31,123,230,'Tana in ombra'],[30,561,230,'Cristallo solitario'],[32,258,345,'Perla di memoria'],[35,566,345,'Fondo stellato']]]
 ];
 
 const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Fulmen','Prismara','Brina','Ombra']);
@@ -158,7 +158,7 @@ const caves={
 };
 function pictures(name){
  if(name==='Ombra') return [
-  ['ombra-concept.png','Superficie · La luce calda del casco segue la mira. Ogni cristallo viola illumina solo il ripiano su cui cresce.'],
+  ['ombra-concept.png','Superficie · La luce calda del fucile segue la mira. Ogni cristallo viola illumina solo il ripiano su cui cresce.'],
   ['ombra-sottosuolo.png','Sottosuolo · Prima di saltare, illumina la sponda opposta. Poi alza lo sguardo.']
  ];
  const slug=name.toLowerCase();
@@ -191,7 +191,7 @@ function nativeCard(i){
 const shadowPanel=`<div id="Ombra-pericoli">
  <h3>Pericoli autoctoni di Ombra</h3>
  <p><strong>Mouse</strong> per mirare e illuminare, <strong>clic sinistro</strong> per sparare, <strong>F</strong> per spegnere o riaccendere la torcia. Anche da fermo puoi spostare la luce dal terreno al soffitto. L’alone sugli stivali resta acceso.</p>
- <h3>Torcia del casco · Design previsto</h3>
+ <h3>Torcia del fucile · Design previsto</h3>
  <p>Il fascio base è corto e stretto, senza consumo di batteria. Il centro illumina direttamente, i bordi danno luce di taglio. La roccia ferma la luce finché non apri una breccia.</p>
  <div class="grid">
  <article class="danger"><strong>Lente grandangolare</strong><p>Vedi meglio ai lati mentre controlli la volta.</p></article>
@@ -202,7 +202,7 @@ const shadowPanel=`<div id="Ombra-pericoli">
  <p>Da provare con Falce e Vespro insieme. Il flash e la periferia aggiunta dal grandangolo aiutano a vedere senza attivare i pericoli. Il buio rimane anche con tutte le migliorie.</p>
  <h3>Confronta le reazioni</h3>
  <p>Seleziona la luce che raggiunge ciascun pericolo. Nella variante da provare, Vespro può coprire la lampada con le ali. Spegnila per farlo staccare, poi riaccendila per controllare Falce.</p>
- <label for="beam">Torcia del casco</label>
+ <label for="beam">Torcia del fucile</label>
  <select id="beam"><option>Fuori dal fascio</option><option>Luce di taglio</option><option>Luce diretta</option></select>
  <div aria-live="polite">
  <a href="ombra-falce.png"><img src="ombra-falce.png" alt="Falce aggrappato alla volta"></a>
@@ -281,7 +281,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
  ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
  ${name==='Ombra'?`<h3>Esplorare al buio</h3>
- <p>Il mouse orienta insieme casco e arma. Clic sinistro per sparare, F per accendere o spegnere la torcia. Puoi arretrare tenendo la luce puntata sulla volta.</p>
+ <p>Il mouse orienta insieme torcia e fucile. Clic sinistro per sparare, F per accendere o spegnere la torcia. Puoi arretrare tenendo la luce puntata sulla volta.</p>
  <p><a href="#Ombra-pericoli">Torcia, potenziamenti e reazioni alla luce ↗</a></p>
  <p>Un alone debole attorno agli stivali rivela il bordo del blocco anche quando punti la torcia altrove. La roccia ferma il fascio. Apri una breccia e la luce entra nella stanza accanto.</p>
  <p>Al bivio, memorizza la forma dei cristalli. Al ritorno, Luccivola può aiutarti a riconoscere il passaggio con una breve scia. Il resto della grotta rimane al buio.</p>`:''}

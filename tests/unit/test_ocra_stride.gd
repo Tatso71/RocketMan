@@ -69,7 +69,8 @@ func test_every_support_phase_locks_a_real_sole_to_the_ground() -> void:
 	assert_float(floor_error).is_less(.0002)
 	assert_int(contacts[0]).is_greater(20)
 	assert_int(contacts[1]).is_greater(20)
-	assert_float(highest-lowest).is_greater(.15)
+	# Shorter vertical travel must still be visible without restoring the old bounce.
+	assert_float(highest-lowest).is_between(.12,.145)
 	assert_float(max_reach).is_less(.31)
 	for sole in previous:
 		assert_float(absf(sole.y)).is_less(.0002)
