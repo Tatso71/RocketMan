@@ -66,7 +66,7 @@ func _run(x: float, side: float, unit: float, velocity: float) -> void:
 	var phase := (x-_origin)/STEP
 	var pulse := cos(phase*TAU)
 	# Compress through support, then rebound between the contacts.
-	bounce = energy*(.037-.083*pulse)
+	bounce = energy*(.037-.055*pulse)
 	squeeze = energy*(.009+.035*cos(phase*TAU-.35))
 	counter = .68*energy*side*sin(phase*PI)
 	lean = energy*side*signf(velocity)

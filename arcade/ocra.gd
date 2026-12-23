@@ -63,6 +63,13 @@ var wait_fire_release := false
 var pad_id := -1
 var shake := 0.0
 var frame_time := 0.0
+# Last completed simulation interval. Never feed interpolated coordinates into Rush.
+var previous_time := -INF
+var previous_pos := Vector2.ZERO
+var previous_vel := Vector2.ZERO
+var previous_squash := 0.
+var previous_facing := 1.
+var previous_grip: Rush.Hazard
 var old_aa: int
 var active := true
 var map_preview := false
@@ -290,6 +297,7 @@ func _start_passage(inward: bool) -> void:
 	hud.toast_time = 0.
 	hud.trail.clear()
 	shake = 0.
+	previous_time = -INF
 	frame_time = 0.
 	s.charge = 0.
 	s.fork_time = 0.
@@ -980,12 +988,21 @@ func _process(dt: float) -> void:
 	frame_time += minf(dt,0.12)
 	while frame_time>=STEP and not s.ended and not hud.in_transit:
 		frame_time -= STEP
+		capture_pose()
 		controls()
 	if not map_preview and s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
 		push_warning("Impossibile salvare le scoperte dell’album.")
 		album_retry_at = s.time+5.
 	if not hud.in_transit:
-		render_run(dt)
+		render_run(dt,frame_time/STEP)
+
+func capture_pose() -> void:
+	previous_time = s.time
+	previous_pos = s.pos
+	previous_vel = s.vel
+	previous_squash = s.squash
+	previous_facing = s.facing
+	previous_grip = s.gripping_agave
 
 func consume() -> void:
 	springs.sync_bursts(s.gas_bursts,s.world,not s.changed.is_empty())
@@ -1094,12 +1111,24 @@ func consume() -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	s.events.clear()
 
-func render_run(dt: float) -> void:
+func render_run(dt: float, fraction := 1.) -> void:
 	if shock.visible:
 		shock.restore()
 	consume()
 	_draw_ladder_drop()
-	var target := Vector2(clampf(s.pos.x+0.65*s.facing,Map.LEFT+11.2,Map.RIGHT-11.2),clampf(s.pos.y+1.10,Map.BOTTOM+6.3,2.1))
+	var pos := s.pos
+	var velocity := s.vel
+	var pose_time := s.time
+	var squash := s.squash
+	var facing := s.facing
+	# Snap on warps and changes of grip so the Agave never grabs an old pose.
+	if fraction<1. and absf(s.time-previous_time-STEP)<.00001 and previous_pos.distance_squared_to(s.pos)<.25 and previous_grip==s.gripping_agave:
+		pos = previous_pos.lerp(s.pos,fraction)
+		velocity = previous_vel.lerp(s.vel,fraction)
+		pose_time = lerpf(previous_time,s.time,fraction)
+		squash = lerpf(previous_squash,s.squash,fraction)
+		facing = lerpf(previous_facing,s.facing,fraction)
+	var target := Vector2(clampf(pos.x+.65*facing,Map.LEFT+11.2,Map.RIGHT-11.2),clampf(pos.y+1.10,Map.BOTTOM+6.3,2.1))
 	center = center.lerp(target,1-exp(-8*dt))
 	shake = move_toward(shake,0,dt*0.88)
 	var focus := center+Vector2(cos(149*s.time),sin(115*s.time))*shake
@@ -1114,7 +1143,7 @@ func render_run(dt: float) -> void:
 	for model in encounters:
 		model.sync(s.time)
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
-	set_position_xy(hero,s.pos+struggle)
+	set_position_xy(hero,pos+struggle)
 	hero.rotation.z = -1.65*struggle.x
 	hero.pack.visible = s.jetpack_available
 	hero.gun_light = hud.uses_torch() and hud.torch.lit
@@ -1130,7 +1159,7 @@ func render_run(dt: float) -> void:
 	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
 	hero.funnel.visible = tool==Rush.SUCTION
-	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	hero.pose(pose_time,velocity,s.facing,s.grounded,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
 	for ring in hero.rings:
 		ring.visible = tool==Rush.RAY
 	hero.tip.visible = tool==Rush.RAY
