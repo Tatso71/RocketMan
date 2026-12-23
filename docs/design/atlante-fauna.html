@@ -233,7 +233,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
 <h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
 <div class="grid">${[3,0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],i===3?'Approvato nel design':'Proposta')).join('')}</div>
-<h3><a href="#Ocra-pericoli">Ocra · Agave infame ↗</a></h3>
+<h3><a href="#Ocra-agave">Ocra · Agave infame ↗</a></h3>
 <p>Godot · est · 4 m di profondità. Un falso diamante brilla al centro della pianta. Le foglie si chiudono verso il centro solo quando prendi l’esca.</p>
 <h3><a href="#Ocra-scorpione">Ocra · Scorpiondino ↗</a></h3>
 <p>Godot · superficie e galleria ovest. Sparare o sostare sulla tana fa uscire la coda. La coda cerca alla cieca, poi la tana esplode in schegge.</p>
@@ -296,11 +296,12 @@ for(const [name,color,status,description,path,animals] of worlds){
  <figure data-label="Pericoli autoctoni">
  ${name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
  <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
- ${name==='Ocra'?`<h3>Agave infame · Ocra</h3>
- <a href="ocra-agave-infame.png"><img src="ocra-agave-infame.png" alt="Un falso diamante giallo brilla al centro della rosetta. Elio prende l’esca al centro e le foglie si richiudono attorno alle sue gambe."></a>
- <p><strong>Godot · est · 4 m di profondità.</strong> Un diamante giallo brilla al centro dell’agave. Se guardi bene, un filo sottilissimo lo lega al cuore della pianta.</p>
- <p>Puoi passarle davanti e raccogliere i diamanti veri sparsi fra le foglie. Solo quando prendi quello falso le foglie si chiudono verso il centro, attorno alle tue gambe. Ai lati sei al sicuro. Il morso è immediato e lo zaino resta com’era.</p>
+ ${name==='Ocra'?`<h3 id="Ocra-agave">Agave infame · Ocra</h3>
+ <p><strong>Godot · grafica approvata · prova in superficie.</strong> Nella mappa di spedizione trovi l’agave a est, a 4 m di profondità. <a href="ocra-agave-infame.png">Concept originale ↗</a></p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px"><figure style="margin:0"><a href="agave-esca.png"><img style="width:100%;height:auto" src="agave-esca.png" alt="Il diamante oscilla"></a><figcaption>Il diamante oscilla</figcaption></figure><figure style="margin:0"><a href="agave-presa.png"><img style="width:100%;height:auto" src="agave-presa.png" alt="Le foglie avvolgono Elio"></a><figcaption>Le foglie avvolgono Elio</figcaption></figure><figure style="margin:0"><a href="agave-risucchio.png"><img style="width:100%;height:auto" src="agave-risucchio.png" alt="Lo stelo si piega e una scia luminosa sale dalla visiera al diamante"></a><figcaption>Il risucchio</figcaption></figure><figure style="margin:0"><a href="agave-sputo.png"><img style="width:100%;height:auto" src="agave-sputo.png" alt="Lo sputo"></a><figcaption>Lo sputo</figcaption></figure></div>
+ <p>Solo il contatto con l’esca fa scattare la presa. Due foglie si incrociano sotto la visiera con uno schiocco. Per mezzo secondo Elio non può liberarsi. Lo stelo serpeggia sopra il casco e il diamante gli risucchia energia. Perdi un quarto di cuore a metà stretta e un altro quando l’agave ti sputa indietro. Il diamante falso non entra nello zaino.</p>
  <p>Puoi aggirarla o scavare sotto le radici. Ingrediente proposto · fibra d’agave. Raccolta da definire.</p>
+ <p><strong>TODO · Come ottenere il diamante giallo?</strong> Valutare una bomba a gas per eliminare l’agave. Tipo di gas e ricompensa da definire.</p>
  <h3 id="Ocra-scorpione">Scorpiondino · Ocra</h3>
  <p>Due tane oltre i pozzi ai lati della nave e una nella galleria ovest a 10 m di profondità. La pietra sembra una normale roccia da due colpi.</p>
  <p><strong>«Trr!»</strong> Avvicinati e sentirai un breve sonaglio. Dopo un secondo di sosta la pietra trema e il sonaglio diventa più forte. Scendi subito oppure resta un altro secondo per far uscire la coda. Anche il primo colpo di raggio base la fa uscire.</p>

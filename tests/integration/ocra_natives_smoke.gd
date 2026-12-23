@@ -187,7 +187,24 @@ func run() -> void:
 	check(s.hearts==3. and a.phase==H.Phase.IDLE,"Safe beside the bait")
 	s.pos = a.origin+H.BAIT
 	a.step(s,.1)
-	check(s.hearts==2.5 and s.loot.size()==total and s.blue_available==0,"Bait bites without awarding gems")
+	check(s.hearts==3. and s.gripping_agave==a and s.loot.size()==total and s.blue_available==0,"Bait holds without awarding gems")
+	check(s.events.filter(func(e):return e.kind=="agave_draw").size()==1,"Suction starts on capture")
+	var snaps := 0
+	for frame in 20:
+		s.tick(1./60.,Vector2.RIGHT,Vector2.RIGHT,true,true,true,false,false)
+		snaps += s.events.filter(func(e):return e.kind=="agave_snap").size()
+		s.events.clear()
+	check(a.stem_lift()==1.,"Lure rises above the closed leaves")
+	check(snaps==1 and a.struggle().length()>.01,"Snap once and struggle during capture")
+	check(s.gripping_agave==a and s.hearts==2.75 and absf(s.pos.x-a.origin.x)<.05,"Wrapped despite movement and jetpack")
+	for frame in 10:
+		s.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	check(not s.gripping_agave and s.hearts==2.5 and absf(s.vel.x)>5.,"Second quarter at ejection")
+	check(a.stem_lift()==1.,"Lure remains up at ejection")
+	a.step(s,.19)
+	check(a.stem_lift()>0. and a.stem_lift()<1.,"Stem retracts gradually")
+	a.step(s,.2)
+	check(a.stem_lift()==0. and a.phase==H.Phase.REST,"Lowered lure stays disarmed until clear")
 	s.invulnerable = 0.
 	a.step(s,2.)
 	a.step(s,2.)
@@ -195,9 +212,33 @@ func run() -> void:
 	s.pos.x += 1.5
 	a.step(s,.1)
 	check(a.phase==H.Phase.IDLE,"Rearms after leaving")
+	s.pos = a.origin+H.BAIT
+	a.step(s,.01)
 	s.shatter(Vector2(a.support)+Vector2(.5,.5),.2)
 	a.step(s,.01)
-	check(a.gone,"Digging the agave support removes the lure")
+	check(not a.gone and s.gripping_agave==a,"Blast cannot free the player")
+	a.step(s,.49)
+	check(a.gone and not s.gripping_agave and s.hearts==2.,"Root removal waits until ejection")
+	for immune in [false,true]:
+		var interrupted := expedition()
+		var plant := find(interrupted,H.AGAVE)
+		interrupted.pos = plant.origin+H.BAIT
+		interrupted.invulnerable = 1. if immune else 0.
+		plant.step(interrupted,.01)
+		plant.step(interrupted,.25)
+		interrupted.world.cells.erase(plant.support)
+		plant.step(interrupted,.3)
+		check(not interrupted.gripping_agave and interrupted.hearts==(3. if immune else 2.5),"Uninterruptible grip respects existing immunity")
+	for wall in [false,true]:
+		var probe := expedition()
+		var trap := find(probe,H.AGAVE)
+		probe.pos = trap.origin+Vector2(.16,probe.HALF.y)
+		if wall:
+			probe.world.cells[trap.support+Vector2i(1,1)] = probe.world.STONE
+		trap.step(probe,.01)
+		trap.step(probe,H.GRIP_TIME)
+		check(probe.vel.x==0. if wall else probe.vel.x>0.,"Spits back to the right only when clear")
+		check(not probe.gripping_agave and probe.hearts==2.5,"Releases in tight spaces")
 	for mode in ["wait","dig","shoot","escape","upgrade"]:
 		s = expedition()
 		var h := find(s,H.SCORPION)

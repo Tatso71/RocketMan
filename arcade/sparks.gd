@@ -203,6 +203,12 @@ func effect(e: Dictionary) -> void:
 		"carapace":
 			spray(e.p,9,Color("ffe497"),3.6,4.,true)
 			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})
+		"agave_rustle":
+			for side in [-1,1]:
+				var edge: Vector2 = e.p+Vector2(side*.42,.36)
+				spray(edge,4,Color("c53a24"),3.45,5.1,true)
+				spray(edge,3,Color("97a338"),2.6,4.2,true)
+				spray(edge-Vector2(0.,.25),4,Color("de9348"),2.1,3.8,true)
 		"burrow_break":
 			for side in [-1,1]:
 				var lip: Vector2 = e.p+Vector2(.34*side,.06)
@@ -748,6 +754,46 @@ func _draw_heart_bonus() -> void:
 	draw_texture_rect(HeartBonus,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 	sparkle(p+Vector2(13,-11),3.+4.*beat,Color("fff4b7"))
 
+func _agave_lure(h: Rush.Hazard) -> void:
+	var spin := s.time*3.+h.origin.x
+	var lift := h.stem_lift()
+	var root := screen(h.origin+Vector2(0.,.23))
+	var tip := _static_gem_position(screen(h.origin+Rush.Hazard.BAIT),spin)
+	if lift>0.:
+		var side := -h.spit_side
+		var wave := s.time*19.
+		tip += Vector2(side*(.21+.31*sin(wave)),-1.23+.085*cos(wave))*SCALE*lift
+		var last := root
+		for i in range(1,27):
+			var u := i/26.
+			var bow := sin(PI*u)*(.61+.23*sin(8.*u-wave))
+			var point := root.lerp(tip,u)+Vector2(side*bow*SCALE*lift,0.)
+			var width := lerpf(.8,4.7-2.*u,lift)
+			segment(last,point,Color("98ba43"),width)
+			disc(point,width*.5,Color("98ba43"))
+			segment(last,point,Color("efff92"),width*.38)
+			last = point
+		if h.phase==Rush.Hazard.Phase.ACTIVE and h.draining:
+			var source := screen(s.pos+h.struggle()+Vector2(0.,.24))
+			for i in 7:
+				var u := fmod(h.age*3.1+i/7.,1.)
+				var trail := source.lerp(tip,u)
+				trail.x += sin(PI*u)*sin(6.*u+wave+i)*13.
+				var pulse := sin(PI*u)*lift
+				halo(trail,10.,Color(.16,1.,.88,.75*pulse))
+				disc(trail,2.*pulse,Color(.8,1.,1.,pulse))
+	else:
+		segment(root,tip,Color("adc95188"),.8)
+	jewel(tip,12.,spin,"gold")
+
+func _static_gem_position(p: Vector2, spin: float) -> Vector2:
+	return p+Vector2(0.,3.*sin(spin))
+
+func _hover_glint(p: Vector2, phase: float) -> void:
+	var glint := pow(maxf(0.,cos(s.time*3.1+phase)),12.)
+	if glint>.05:
+		sparkle(p+Vector2(-6,-6),6.*glint,Color(.82,1.,1.,glint))
+
 func _draw() -> void:
 	if not s:
 		return
@@ -787,6 +833,9 @@ func _draw() -> void:
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("142937"),8)
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("ffe678"),4)
 	_blob_details()
+	for h in s.hazards:
+		if h.kind==Rush.Hazard.AGAVE and not h.hidden and not h.gone:
+			_agave_lure(h)
 	for g: Dictionary in s.loot:
 		var p := screen(g.p)
 		if p.x< -20 or p.x>1300 or p.y< -20 or p.y>740:
@@ -809,11 +858,9 @@ func _draw() -> void:
 			var width := 9.-.55*sin(s.time*3.7+g.phase)
 			fill_shape([shade+Vector2(-width,0),shade+Vector2(-4,-1.7),shade+Vector2(4,-1.7),
 					shade+Vector2(width,0),shade+Vector2(4,1.7),shade+Vector2(-4,1.7)],Color("0f09296a"))
-			var glint := pow(maxf(0.,cos(s.time*3.1+g.phase)),12.)
-			if glint>.05:
-				sparkle(p+Vector2(-6,-6),6.*glint,Color(.82,1.,1.,glint))
+			_hover_glint(p,g.phase)
 		elif not g.has("launch") and not g.has("pull"):
-			p.y += 3*sin(a)
+			p = _static_gem_position(p,a)
 		if ingredient:
 			var r := 15.+launch*4.
 			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))

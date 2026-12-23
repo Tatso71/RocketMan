@@ -1110,7 +1110,9 @@ func render_run(dt: float) -> void:
 	terrain.sync_tremors(s.hazards)
 	for model in encounters:
 		model.sync(s.time)
-	set_position_xy(hero,s.pos)
+	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
+	set_position_xy(hero,s.pos+struggle)
+	hero.rotation.z = -1.65*struggle.x
 	hero.climbing = s.climbing and not s.at_ladder_top()
 	hero.position.z = -.45 if hero.climbing else 0.
 	hero.swimming = s.swimming
@@ -1121,7 +1123,7 @@ func render_run(dt: float) -> void:
 	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
 	hero.funnel.visible = tool==Rush.SUCTION
-	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	hero.pose(s.time,s.vel,s.facing,s.grounded,s.thrust,s.aim,s.charge,s.squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
 	for ring in hero.rings:
 		ring.visible = tool==Rush.RAY
 	hero.tip.visible = tool==Rush.RAY

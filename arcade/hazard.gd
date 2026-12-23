@@ -6,6 +6,11 @@ const DEATH_TIME := .72
 const SCORPION := "Scorpiondino"
 const CACTUS := "Sputaspine"
 const OCRA := [AGAVE,SCORPION,CACTUS]
+const GRIP_TIME := .5
+var draining := false
+var first_drain := false
+const STEM_RETURN := .38
+var spit_side := 1.
 const BAIT := Vector2(0,.63)
 const STINGER := Vector2(-.2,.95)
 const CACTUS_CENTER := Vector2(0,.58)
@@ -122,6 +127,13 @@ func step(s, dt: float) -> void:
 	if kind==LAVA:
 		_lava(s)
 		return
+	# Once caught, even a blast under the roots cannot interrupt the squeeze.
+	if kind==AGAVE and s.gripping_agave==self:
+		_agave(s,dt)
+		if not s.gripping_agave and not s.world.cells.has(support):
+			gone = true
+			hidden = true
+		return
 	if not s.world.cells.has(support):
 		gone = darts.is_empty()
 		hidden = true
@@ -132,7 +144,7 @@ func step(s, dt: float) -> void:
 		_enter(Phase.IDLE)
 		return
 	if kind==AGAVE:
-		_agave(s)
+		_agave(s,dt)
 	elif kind==CACTUS:
 		_cactus(s)
 	elif kind==FUNGUS:
@@ -249,19 +261,65 @@ func _spike(s, base: Vector2) -> void:
 			if age>=1.8:
 				_enter(Phase.IDLE)
 
-func _agave(s) -> void:
+func stem_lift() -> float:
+	if phase==Phase.ACTIVE:
+		return smoothstep(0.,.19,age)
+	if phase==Phase.REST:
+		return 1.-smoothstep(.035,STEM_RETURN,age)
+	return 0.
+
+func struggle() -> Vector2:
+	if phase!=Phase.ACTIVE:
+		return Vector2.ZERO
+	var strength := smoothstep(.055,.14,age)*(1.-smoothstep(.39,GRIP_TIME,age))
+	return Vector2(.093*sin(76.*age)+.033*sin(113.*age),.062*absf(sin(53.*age)))*strength
+
+func _agave(s,dt: float) -> void:
 	var bait := origin+BAIT
 	var delta: Vector2 = (s.pos-bait).abs()
 	if phase==Phase.IDLE:
-		# The lure never enters loot, so neither the magnet nor Robbie can pull it.
 		var reach: Vector2 = s.HALF+s.GEM_HALF
-		if delta.x<=reach.x and delta.y<=reach.y and s.world.clear_path(s.pos,bait):
+		if not s.gripping_agave and delta.x<=reach.x and delta.y<=reach.y and s.world.clear_path(s.pos,bait):
+			spit_side = signf(s.pos.x-origin.x) if absf(s.pos.x-origin.x)>.01 else -s.facing
+			draining = s.invulnerable<=0.
+			first_drain = false
+			if draining:
+				s.invulnerable = GRIP_TIME+.03
+			s.gripping_agave = self
+			s.emit("agave_draw",bait)
+			s.vel = Vector2.ZERO
+			s.climbing = false
+			s.boost = 0.
+			s.winding = 0.
+			s.thrust = false
 			_enter(Phase.ACTIVE)
-			s.emit("pierce",bait)
-			s._hurt(.5,s.vel,"Morso dell’Agave infame")
-	elif phase==Phase.ACTIVE and age>=.38:
-		_enter(Phase.REST)
-	elif phase==Phase.REST and (delta.x>1.1 or delta.y>1.4):
+	elif phase==Phase.ACTIVE:
+		if age-dt<.12 and age>=.12:
+			s.emit("agave_snap",origin+BAIT)
+		for beat in [.09,.21,.33]:
+			if age-dt<beat and age>=beat:
+				s.emit("agave_rustle",origin)
+		var center := origin+Vector2(0.,s.HALF.y)
+		var offset: Vector2 = s.pos.move_toward(center,8.*dt)-s.pos
+		s.pos = s.world.slide(s.pos,Vector2(offset.x,0.),s.HALF)
+		s.pos = s.world.slide(s.pos,Vector2(0.,offset.y),s.HALF)
+		if draining and not first_drain and age+1e-8>=GRIP_TIME*.5:
+			first_drain = true
+			s.lose_hearts(.25,"Risucchio dell’Agave infame")
+		if age+1e-8>=GRIP_TIME:
+			s.gripping_agave = null
+			_enter(Phase.REST)
+			var kick := Vector2(11.*spit_side,7.)
+			if s.world.blocked(s.pos+Vector2(.25*spit_side,0.),s.HALF):
+				kick.x = 0.
+			if s.world.blocked(s.pos+Vector2(0.,.25),s.HALF):
+				kick.y = 0.
+			if draining and s.hearts>0.:
+				s.lose_hearts(.25,"Risucchio dell’Agave infame")
+				s.invulnerable = 1.8
+			s.apply_knockback(kick)
+			s.emit("stir",origin)
+	elif phase==Phase.REST and age>=STEM_RETURN and (delta.x>1.1 or delta.y>1.4):
 		_enter(Phase.IDLE)
 
 func reveal_tail(s) -> void:

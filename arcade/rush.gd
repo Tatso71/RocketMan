@@ -85,6 +85,7 @@ const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
 var fungi: ElectricFungi
+var gripping_agave: Hazard
 var hazards: Array[Hazard] = []
 var album := Album.new()
 var sonar_target := ANIMALS
@@ -640,6 +641,13 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	world.liquid.step(dt)
 	world.step_gas(dt)
 	update_immersion()
+	if gripping_agave:
+		fire = false
+		dash = false
+		build = false
+		pop = false
+		hold_jump = false
+		cycle = false
 	if cycle:
 		cycle_mode()
 		fire = false
@@ -700,7 +708,10 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			lightning()
 	if pop and chain_wait<0 and (not placed.is_empty() or flights.any(func(b): return b.mode==NORMAL)):
 		chain_wait = 0
-	if boost > 0:
+	if gripping_agave:
+		vel = Vector2.ZERO
+		thrust = false
+	elif boost > 0:
 		boost = maxf(0,boost-dt)
 		shatter(pos+boost_dir*0.5,1.1,boost_dir,Burrow.Tool.DASH)
 		smash(pos+boost_dir*0.8,1.33)
@@ -2014,10 +2025,13 @@ func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void
 	if (invulnerable>0. and not lethal) or hearts<=0.:
 		return
 	lose_hearts(damage,cause)
+	invulnerable = 1.8
+	apply_knockback(kick)
+
+func apply_knockback(kick: Vector2) -> void:
 	climbing = false
 	grounded = false
 	boost = 0.
-	invulnerable = 1.8
 	# Keep a hit from throwing the explorer into a nearby lava column.
 	for h in hazards:
 		if h.kind!=Hazard.LAVA or h.hidden:

@@ -68,6 +68,8 @@ func _ready() -> void:
 	patch("rattle_near",2700,1750,.115,.92)
 	patch("rattle",3100,1900,.19,.92)
 	patch("quartz",530,1720,.47,.035)
+	bank["agave_draw"] = preload("res://arcade/sfx/agave-stridio.wav")
+	patch("agave_snap",1380,175,.115,.68)
 	patch("pierce",740,160,.12,.43)
 	patch("ladder",425,835,0.12,0.17)
 	patch("stained",485,145,0.34,0.35)
@@ -175,6 +177,13 @@ func patch(key: String, start: float, finish: float, seconds: float, noise := 0.
 		var envelope := .7+.09*sin(TAU*4.*u) if loop else minf(1.0,i/62.0)*pow(1.0-u,2.1)
 		if key in ["rattle","rattle_near","rattle_loud"]:
 			envelope = pow(1.-fmod(u*(12. if key=="rattle_loud" else 4.),1.),3.)*(1.-u*u)
+		if key=="agave_snap":
+			# Short fibrous crack followed by the lower slap of the blades.
+			var delay := float(i)/RATE-.014
+			envelope = minf(1.,i/9.)*exp(-u*17.)
+			if delay>0.:
+				sample = .82*sin(TAU*delay*(342.-950.*delay))+.88*hiss
+				envelope += .83*minf(1.,delay*1500.)*exp(-delay*52.)
 		pcm.encode_s16(i*2,clampi(int(sample*envelope*13700),-32767,32767))
 	sound.data = pcm
 	bank[key] = sound
@@ -195,6 +204,10 @@ func cue(kind: String, t: float) -> void:
 			return
 		last_chime = t
 		play("collect",1.3 if kind=="ingredient" else 1.,-16)
+	elif kind=="agave_snap":
+		play(kind,1.,-3.)
+	elif kind=="agave_draw":
+		play(kind,1.,-8.)
 	elif kind=="rattle_loud":
 		play(kind,1.,-4.)
 	elif kind=="rattle_near":

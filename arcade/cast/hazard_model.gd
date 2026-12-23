@@ -170,11 +170,22 @@ func sync(t: float) -> void:
 	signal_light.visible = h.warning()
 	match h.kind:
 		Hazard.AGAVE:
-			signal_light.visible = h.phase==Hazard.Phase.IDLE
-			var bite := sin(PI*clampf(h.age/.38,0.,1.)) if h.phase==Hazard.Phase.ACTIVE else 0.
+			var grip := 0.
+			if h.phase==Hazard.Phase.ACTIVE:
+				grip = smoothstep(0.,.14,h.age)
+			elif h.phase==Hazard.Phase.REST:
+				grip = 1.-smoothstep(0.,.105,h.age)
 			for i in leaves.size():
-				leaves[i].rotation.z = (i-3)*(.39-.31*bite)
-				leaves[i].position.z = .04*i+bite*.86
+				var side := -1. if i%2==0 else 1.
+				var rank := floori(i*.5)
+				var open := .17+.45*rank+.022*sin(t*3.+i)
+				var closed := -.54 if rank==2 else .035+.22*rank
+				var leaf := leaves[i]
+				leaf.rotation.z = -side*lerpf(open,closed,grip)-h.struggle().x*(1.+rank*.18)
+				leaf.position.x = side*lerpf(.035,.18+.034*rank,grip)
+				leaf.position.z = -.16+rank*.052+grip*(1.34 if rank>=2 else .03)
+				leaf.scale.y = lerpf(1.12-.13*rank,1.07 if rank==2 else 1.49,grip)
+				leaf.scale.x = side*(1.15+.2*grip)
 		Hazard.CACTUS:
 			body.visible = not h.hidden
 			body.scale = Vector3.ONE*(1.-.24*u)
@@ -206,20 +217,43 @@ func sync(t: float) -> void:
 			body.scale.y = .27+.73*h.extension()
 			signal_light.scale = Vector3(1.12-.49*u,1.43-u,1.)
 
+# Folded blades with a narrow lit midrib and serrated amber edges.
 func _agave(a: Sculpt) -> void:
-	for i in 7:
-		var leaf := a.joint(body,0.,.01,0.)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var colors := ["592033","832035","b52c32","e65433","ffab51","f37336","d13927","8a202c","ffb445"]
+	var columns := [-1.,-.91,-.56,-.1,0.,.09,.57,.94,1.]
+	var rows: Array[PackedVector3Array] = []
+	for j in 17:
+		var u := j/16.
+		var width := (.095+.155*sin(PI*pow(u,.8)))*(1.-pow(u,3.))
+		var row := PackedVector3Array()
+		for x: float in columns:
+			var tooth := .025 if absf(x)==1. and j%2==1 and j>3 and j<14 else 0.
+			row.append(Vector3(.145*sin(u*PI)-.07*u+x*(width+tooth),u+tooth,(1.-absf(x))*.38*width))
+		rows.append(row)
+		if j==0:
+			continue
+		for k in range(8):
+			var color := Color(colors[k+1]).lerp(Color("ffbe51"),smoothstep(.75,1.,u)*.67)
+			color = color.lerp(Color("683135"),.58*(1.-smoothstep(.03,.46,u)))
+			for n in [0,1,2,2,1,3]:
+				surface.set_color(color.lightened(.045 if n==2 else 0.))
+				surface.add_vertex(rows[j-1+(n>>1)][k+(n%2)])
+	var mesh := surface.commit()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_material(0,mat)
+	for i in 6:
+		var leaf := MeshInstance3D.new()
+		leaf.mesh = mesh
+		body.add_child(leaf)
 		leaves.append(leaf)
-		var length := 1.22-.12*absf(i-3)
-		a.part(leaf,"a11b31",0.,length*.44,0.,.34,length,.19,a.FLAME).rotation.z = PI
-		a.part(leaf,"ef4819",0.,length*.58,.052,.23,length*.78,.13,a.FLAME).rotation.z = PI
-		for side in [-1,1]:
-			for j in 3:
-				a.part(leaf,"ffbe54",side*(.14-.028*j),length*(.33+.18*j),.068,.048,.12,.044,a.FLAME).rotation.z = PI-side*.47
-	a.part(signal_light,"862333",0.,.32,.56,.012,.59,.012)
-	a.part(signal_light,"ffc109",0.,Hazard.BAIT.y,.59,.29,.36,.19,a.CUT,a.LED)
-	a.part(signal_light,"fff68b",-.032,.68,.683,.105,.15,.026,a.CUT,a.LED)
-	a.glow(signal_light,"ffb016",0.,.63,.57,.72,.72,.58)
+	for i in 7:
+		var sep := a.part(body,"919323" if i%2 else "617329",(i-3)*.092,.075,.28,.11,.39,.09,a.FLAME)
+		sep.rotation.z = PI-(i-3)*.31
 
 func _cactus(a: Sculpt) -> void:
 	a.part(body,"903314",0.,.55,0.,1.04,1.12,.95)

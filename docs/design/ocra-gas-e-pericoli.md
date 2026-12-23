@@ -150,11 +150,21 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor li trovi in **Pericoli autoctoni**. Ferrum ospita il Cristallo baionetta, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
-**Ocra · [Agave infame](atlante-fauna.html#Ocra-pericoli) · Godot · est, profondità 4 m.** Il falso diamante occupa il centro dello sprite, davanti alla foglia centrale e a metà altezza della rosetta. Un filo cortissimo e sottilissimo, quasi invisibile, lo collega al cuore della pianta. L’agave imita spesso una gemma preziosa, gialla nel concept, ma può imitare anche i blu e i verdi di Ocra.
+**Ocra · [Agave infame](atlante-fauna.html#Ocra-agave) · Godot · est, profondità 4 m.** L’esca al centro della rosetta usa lo stesso disegno, gli stessi riflessi e la stessa oscillazione dei diamanti gialli veri. Un filo sottilissimo la collega al cuore della pianta.
 
-**Attacco.** Il morso scatta sempre e solo quando Elio prende il falso diamante con il contatto diretto di raccolta. Passare davanti alla pianta, sfiorare le foglie e raccogliere i diamanti veri vicini è sicuro. Nell’istante della presa l’agave ritira il filo e chiude le foglie verso l’alto e verso il centro, intorno alle gambe di Elio. La pianta resta radicata. Il morso è confinato al centro della rosetta, senza estensione laterale né preavviso. Un solo colpo, senza spinta. Danno da tarare.
+**Grafica approvata · fotogrammi Godot della prova in superficie**
 
-**Riarmo.** Dopo il morso l’esca resta nascosta finché Elio non si allontana del tutto. Il magnete e Robbie ignorano il falso diamante. L’esca non entra nello zaino e non conta per le riparazioni. Scavare via le radici elimina pianta ed esca senza provocare il morso. Fibra d’agave proposta come ingrediente, raccolta da definire.
+| Esca fra le gemme vere | Presa |
+|---|---|
+| ![Esca](agave-esca.png) | ![Presa](agave-presa.png) |
+| **Risucchio** | **Sputo** |
+| ![Risucchio](agave-risucchio.png) | ![Sputo](agave-sputo.png) |
+
+**Attacco.** Puoi sfiorare le foglie e prendere le gemme vere. Quando tocchi l’esca, due delle sei foglie si incrociano sotto la visiera con uno schiocco. La presa dura mezzo secondo e non si può interrompere. Lo stelo serpeggia sopra il casco e risucchia due quarti di cuore, uno a metà stretta e uno allo sputo. Elio si divincola e scuote la pianta, sollevando polvere e frammenti vegetali. Poi l’agave ti sputa verso il lato da cui sei arrivato. Se una parete blocca lo sputo, la pianta ti libera sul posto. Se le radici cedono durante la presa, la pianta scompare solo dopo lo sputo.
+
+**Riarmo.** Durante la stretta uno stelo arcuato solleva l’esca sopra il casco. Dopo lo sputo la riporta al centro in 0,38 secondi. L’agave si riarma solo dopo il rientro e quando Elio si è allontanato. Il magnete e Robbie ignorano il falso diamante. L’esca non entra nello zaino e non conta per le riparazioni. Prima della presa, scavare via le radici elimina pianta ed esca senza provocare il morso. Fibra d’agave proposta come ingrediente, raccolta da definire.
+
+- [ ] **TODO · Come eliminare l’Agave e ottenere il diamante giallo?** Valutare una bomba a gas. Gas, ricetta e ricompensa restano da definire. Verificare che non si possa duplicare il premio.
 
 **Prova.** Piazza due diamanti veri vicino alla pianta lasciando spazio per raccoglierli senza toccare l’esca. Passa davanti all’agave da entrambi i lati e raccogli le gemme anche con il magnete. Il saldo deve includere solo quelle vere. Prendi l’esca e resta fermo. Verifica un solo morso e saldo invariato. Allontanati e torna davanti alla pianta. Il secondo morso deve aspettare una nuova presa.
 
