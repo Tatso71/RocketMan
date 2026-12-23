@@ -28,6 +28,8 @@ Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di g
 
 [Viridia · Set grafico e prima mappa della foresta](viridia-proposta.md)
 
+[Elio · Tuta bianca e jetpack a bombola singola](arcade.html#elio)
+
 [Capacità del personaggio illustrate e proposta per l’editor delle mappe](capacita-personaggio.html)
 
 [Menu iniziale, difficoltà e ripresa della storia](menu-iniziale.md)

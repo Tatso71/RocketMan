@@ -1,6 +1,9 @@
 extends "res://arcade/cast/sculpt.gd"
 
 const Puppet = preload("res://arcade/cast/puppet.gd")
+const SUIT_WHITE = "f1f6fc"
+const MISSION_ORANGE = "ff621d"
+const MISSION_BLUE = "163760"
 const GOLD = "ffb719"
 const SUN = "ffdc4c"
 const RUBBER = "252336"
@@ -71,52 +74,66 @@ func sync_belt(a: Puppet, slots: Array[String], cloaked: bool) -> void:
 			if insert.material_override!=paint:
 				insert.material_override = paint
 
+func _mission_patch(parent: Node3D, size: float) -> void:
+	var badge := joint(parent)
+	badge.scale = Vector3.ONE*size
+	part(badge,MISSION_BLUE,0,0,0,1.,1.,.092,OVAL)
+	part(badge,MISSION_ORANGE,0,0,.055,.51,.51,.06,OVAL,LED)
+	part(badge,SUIT_WHITE,0,0,.092,.92,.09,.04,PUFF,LED).rotation.z = .4
+	part(badge,SUIT_WHITE,-.22,.25,.06,.105,.105,.04,OVAL,LED)
+
 func _explorer(a: Puppet) -> void:
 	var b := a.body
-	part(b, enamel, 0,-.18,0, .56,.58,.5, PUFF)
+	part(b, SUIT_WHITE, 0,-.18,0, .56,.58,.5, PUFF)
 	part(b, RUBBER, 0,-.36,0, .58,.13,.51, BAND)
 	for slot in [-1,0,1]:
 		part(b, ALLOY, .155*slot,-.36,.245, .145,.132,.066, BLOCK)
 		part(b, SLATE, .155*slot,-.36,.267, .11,.093,.027, BLOCK)
 	part(b, SLATE, 0,-.03,0, .67,.28,.59, BAND)
-	part(b, trim, 0,.03,0, .69,.17,.62, BAND)
+	part(b, SUIT_WHITE, 0,.03,0, .69,.17,.62, BAND)
 	a.head = joint(b,.05,.38,.07)
 	var h := a.head
 	h.rotation.y = .52
-	part(h, enamel, 0,0,0, 1.04,.98,1., .86)
-	part(h, enamel, 0,-.029,.272, 1.012,.735,.693, PUFF, GLASS)
+	part(h, SUIT_WHITE, 0,0,0, 1.04,.98,1., .86)
+	# The stripes wrap over the crown and down the back of the helmet.
+	for side in [-1,1]:
+		part(h,MISSION_ORANGE,.252*side,0,0,.936,.112,.946,BAND).rotation.z = PI*.5
+		part(h,MISSION_BLUE,.34*side,0,0,.842,.039,.85,BAND).rotation.z = PI*.5
+	part(h, SUIT_WHITE, 0,-.029,.272, 1.012,.735,.693, PUFF, GLASS)
 	part(h, SIGNAL, -.302,.076,.598, .047,.088,.034, OVAL, LED).rotation.z = -.26
 	part(h, "1f95c6", -.338,.029,.582, .021,.041,.018, OVAL, LED)
 	for i in [-1,1]:
 		var ear := joint(h,.51*i,-.028,.01)
 		ear.rotation.z = PI*.5
-		part(ear, "924728", 0,0,0, .381,.102,.38, BAND)
-		part(ear, enamel, 0,-.033*i,0, .35,.12,.35, BAND)
-		part(ear, SLATE, 0,-.089*i,0, .219,.035,.219, BAND)
-		part(ear, ALLOY, 0,-.1*i,0, .151,.035,.151, BAND)
+		part(ear, MISSION_BLUE, 0,0,0, .381,.102,.38, BAND)
+		part(ear, SUIT_WHITE, 0,-.033*i,0, .35,.12,.35, BAND)
+		part(ear, MISSION_ORANGE, 0,-.089*i,0, .285,.035,.285, BAND)
+		var patch := joint(h,.623*i,-.028,.01)
+		patch.rotation.y = PI*.5*i
+		_mission_patch(patch,.238)
 		for j in 3:
 			part(h, "8c440e", (.053*j+.087)*i,-.374,.447, .024,.045,.051, PUFF)
 			part(h, "a04d12", .467*i,-.107+.077*j,.405, .022,.03,.021, PUFF)
 	var lamp := joint(h,0,.37,.391)
 	lamp.rotation.x = PI*.5
-	part(lamp, "b76111", 0,0,0, .287,.23,.287, BAND)
-	part(lamp, enamel, 0,.034,0, .261,.235,.261, BAND)
+	part(lamp, MISSION_BLUE, 0,0,0, .287,.23,.287, BAND)
+	part(lamp, MISSION_ORANGE, 0,.034,0, .261,.235,.261, BAND)
 	part(lamp, "fff6b8", 0,.153,0, .187,.018,.187, BAND,LED)
 	part(lamp, "ffffff", 0,.16,0, .141,.025,.141, BAND,LED)
 	glow(h,"ffcb53",0,.37,.617,.522,.55,.49)
 	# Rear shell detail visible when the astronaut turns towards the ladder.
-	part(h,"d97810",0,-.038,-.464,.66,.277,.112,PUFF)
+	part(h,MISSION_ORANGE,0,-.038,-.464,.66,.277,.112,PUFF)
 	part(h,SLATE,0,-.038,-.503,.547,.194,.073,PUFF)
 	for slot in [-1,0,1]:
 		part(h,SIGNAL,.127*slot,-.038,-.547,.084,.047,.021,BLOCK,LED)
 	for side in [-1,1]:
-		part(h,trim,side*.31,.208,-.338,.093,.233,.08,PUFF).rotation.z = .27*side
+		part(h,SUIT_WHITE,side*.31,.208,-.338,.093,.233,.08,PUFF).rotation.z = .27*side
 	for i in [-1,1]:
 		# 0.321 m to the hip, 0.496 m to the sole and half its 0.106 m thickness.
 		var leg := joint(b,.173*i,-.321,-.125*i)
 		a.legs.append(leg)
-		part(leg, enamel, 0,-.138,0, .252,.345,.258, PUFF)
-		part(leg, "ce6916", 0,-.214,0, .262,.061,.274, BAND)
+		part(leg, SUIT_WHITE, 0,-.138,0, .252,.345,.258, PUFF)
+		part(leg, MISSION_ORANGE, 0,-.214,0, .262,.061,.274, BAND)
 		var knee := joint(leg,0,-.214,0)
 		a.knees.append(knee)
 		part(knee, RUBBER, 0,-.102,0, .269,.18,.27, PUFF)
@@ -128,19 +145,19 @@ func _explorer(a: Puppet) -> void:
 		part(sole, "a58e78", 0,.088,.01, .41,.034,.336, BLOCK)
 		var fin := joint(sole,-.019,.044,.0)
 		a.fins.append(fin)
-		part(fin, enamel, .018,-.015,0, .318,.102,.323, PUFF)
+		part(fin, SUIT_WHITE, .018,-.015,0, .318,.102,.323, PUFF)
 		part(fin, "ff7510", 0,-.172,0, .144,.411,.36, PUFF)
 		for side in [-1,1]:
-			part(fin, accent, 0,-.178,side*.164, .084,.43,.075, PUFF).rotation.x = -.25*side
-		part(fin, trim, 0,-.268,.012, .151,.058,.399, PUFF)
+			part(fin, MISSION_ORANGE, 0,-.178,side*.164, .084,.43,.075, PUFF).rotation.x = -.25*side
+		part(fin, SUIT_WHITE, 0,-.268,.012, .151,.058,.399, PUFF)
 	a.hand = joint(b)
 	a.free_hand = joint(b,.211,-.116,-.128)
 	for hand in [a.hand,a.free_hand]:
-		part(hand, trim, 0,0,0, .309,.341,.31, PUFF)
-		part(hand, enamel, .015,-.151,.062, .27,.33,.31, PUFF)
+		part(hand, SUIT_WHITE, 0,0,0, .309,.341,.31, PUFF)
+		part(hand, SUIT_WHITE, .015,-.151,.062, .27,.33,.31, PUFF)
 		var elbow := joint(hand,.017,-.209,.087)
 		a.elbows.append(elbow)
-		part(elbow, accent, 0,-.035,0, .309,.108,.323, BAND)
+		part(elbow, MISSION_ORANGE, 0,-.035,0, .309,.108,.323, BAND)
 		part(elbow, SLATE, 0,-.061,0, .31,.04,.325, BAND)
 		part(elbow, RUBBER, .002,-.144,.03, .299,.272,.299, PUFF)
 		part(elbow, SLATE, .126,-.095,.132, .141,.163,.116)
@@ -153,29 +170,41 @@ func _explorer(a: Puppet) -> void:
 		a.bubbles.append(bubble)
 	var pack := joint(b,-.439,-.055,-.126)
 	a.pack = pack
-	part(pack, SLATE, 0,0,0, .434,.73,.573, BLOCK)
-	part(pack, trim, -.025,.215,0, .479,.343,.605, PUFF)
-	for i in [-1,1]:
-		var tank := joint(pack,-.139+.132*i,0,.244*i)
-		part(tank, RUBBER, 0,0,0, .322,.728,.321, PUFF)
-		part(tank, trim, 0,.072,0, .336,.628,.341, PUFF)
-		part(tank, enamel, 0,.262,0, .329,.076,.341, BAND)
-		part(tank, SLATE, 0,.049,0, .354,.136,.359, BAND)
-		for i_light in [-1,0,1]:
-			part(tank, SIGNAL, i_light*.057,.049,.177, .033,.067,.028, BLOCK,LED)
-		part(tank, ALLOY, 0,-.209,0, .344,.052,.349, BAND)
-		part(tank, SLATE, 0,-.298,0, .332,.156,.329, BAND)
-		part(tank, SIGNAL, 0,-.377,0, .267,.067,.254, BAND,LED)
-		glow(tank,"07edff",0,-.401,.136,.405,.274,.51)
-		var jet := joint(tank,0,-.388,0)
-		a.jets.append(jet)
-		glow(jet,"00bfff",0,-.604,.156,.856,2.127,.84)
-		glow(jet,"08eeff",0,-.174,.196,.575,.986,.94)
-		part(jet, "058bf8", 0,-.582,0, .306,1.234,.23, FLAME, LED)
-		part(jet, "04efff", 0,-.45,.078, .245,.992,.197, FLAME, LED)
-		part(jet, "ceffff", 0,-.28,.154, .178,.621,.164, FLAME, LED)
-		part(jet, "ffffff", 0,-.133,.182, .141,.342,.143, OVAL, LED)
-		part(jet, "9dffff", .08*i,-1.147,.052, .042,.204,.044, CUT, LED)
+	part(pack,MISSION_BLUE,.115,.025,0,.24,.49,.32,BLOCK)
+	for y in [-.14,.20]:
+		part(pack,ALLOY,.066,y,0,.36,.061,.34,BLOCK)
+	var tank := joint(pack,-.168,0,0)
+	part(tank,SLATE,0,.343,0,.143,.105,.143,BAND)
+	part(tank,ALLOY,0,.397,0,.178,.044,.178,BAND)
+	part(tank,SUIT_WHITE,0,.069,0,.399,.624,.399,PUFF)
+	part(tank,MISSION_BLUE,0,.247,0,.402,.031,.402,BAND)
+	part(tank,MISSION_ORANGE,0,.199,0,.413,.073,.413,BAND)
+	part(tank,MISSION_BLUE,0,-.153,0,.407,.066,.407,BAND)
+	part(tank,ALLOY,0,-.195,0,.36,.027,.36,BAND)
+	# Keep the gauge and the flag on the camera-facing side of the cylinder.
+	part(tank,MISSION_BLUE,-.112,.022,.172,.078,.223,.037,PUFF)
+	for k in 3:
+		part(tank,SIGNAL,-.112,-.039+.061*k,.194,.039,.042,.012,BLOCK,LED)
+	part(tank,MISSION_BLUE,.046,.069,.198,.186,.111,.018,BLOCK)
+	for k in 3:
+		part(tank,["07966f","ffffff","ed3538"][k],.046+.052*(k-1),.069,.21,.052,.075,.009,BLOCK,LED)
+		part(tank,SLATE,.046,-.024-.032*k,.198,.119,.015,.013,BLOCK)
+	part(tank,RUBBER,0,-.24,0,.216,.12,.216,BAND)
+	part(tank,MISSION_ORANGE,0,-.247,0,.234,.032,.234,BAND)
+	part(tank,SLATE,0,-.305,0,.291,.089,.291,BAND)
+	part(tank,MISSION_BLUE,0,-.356,0,.342,.067,.342,BAND)
+	part(tank,ALLOY,0,-.387,0,.358,.026,.358,BAND)
+	part(tank,SIGNAL,0,-.404,0,.303,.034,.303,BAND,LED)
+	glow(tank,"07edff",0,-.42,.156,.444,.19,.38)
+	var jet := joint(tank,0,-.414,0)
+	a.jets.append(jet)
+	glow(jet,"00bfff",0,-.604,.156,1.04,2.127,.84)
+	glow(jet,"08eeff",0,-.174,.196,.72,.986,.94)
+	part(jet,"058bf8",0,-.582,0,.392,1.234,.29,FLAME,LED)
+	part(jet,"04efff",0,-.45,.078,.31,.992,.236,FLAME,LED)
+	part(jet,"ceffff",0,-.28,.154,.222,.621,.188,FLAME,LED)
+	part(jet,"ffffff",0,-.133,.182,.16,.342,.143,OVAL,LED)
+	part(jet,"9dffff",-.062,-1.147,.052,.042,.204,.044,CUT,LED)
 	_climbing_gear(a)
 
 func _climbing_gear(a: Puppet) -> void:
@@ -189,9 +218,9 @@ func _climbing_gear(a: Puppet) -> void:
 		var lower := joint(limb)
 		a.sleeves.append(upper)
 		a.forearms.append(lower)
-		part(upper,trim,0,0,0,.273,1.27,.263,PUFF)
-		part(lower,enamel,0,0,0,.231,1.28,.222,PUFF)
-		part(lower,accent,0,.25,0,.249,.28,.244,BAND)
+		part(upper,SUIT_WHITE,0,0,0,.273,1.27,.263,PUFF)
+		part(lower,SUIT_WHITE,0,0,0,.231,1.28,.222,PUFF)
+		part(lower,MISSION_ORANGE,0,.25,0,.249,.28,.244,BAND)
 		var grip := joint(limb)
 		a.gloves.append(grip)
 		part(grip,RUBBER,0,0,0,.249,.262,.275,PUFF)
@@ -200,14 +229,14 @@ func _climbing_gear(a: Puppet) -> void:
 			part(grip,SLATE,.071*side,.082-.078*i,.083,.086,.061,.092,PUFF)
 		var thigh := joint(a.grips)
 		a.thighs.append(thigh)
-		part(thigh,enamel,0,0,0,.252,1.30,.245,PUFF)
+		part(thigh,SUIT_WHITE,0,0,0,.252,1.30,.245,PUFF)
 		part(thigh,"eb7713",0,-.13,0,.255,.16,.251,BAND)
 		var boot := joint(a.grips)
 		a.boots.append(boot)
 		part(boot,RUBBER,0,.127,0,.294,.254,.393,PUFF)
 		part(boot,SLATE,0,.147,.083,.311,.183,.263,PUFF)
 		part(boot,INK,0,.052,0,.323,.106,.445,BLOCK)
-		part(boot,trim,0,.116,.218,.268,.044,.023,BLOCK)
+		part(boot,SUIT_WHITE,0,.116,.218,.268,.044,.023,BLOCK)
 		for x in [-.081,0.,.081]:
 			part(boot,"55465a",x,.049,.223,.043,.058,.024,BLOCK)
 
@@ -218,10 +247,12 @@ func _storm_orb(a: Puppet, look: int) -> void:
 	a.shoulder = joint(arm)
 	a.sleeve = joint(a.shoulder)
 	if not look:
+		a.shoulder_anchor = Vector3(-.11,-.17,0.)
 		part(a.shoulder, SLATE, 0,0,0,.31,.316,.293, PUFF)
-		part(a.shoulder, trim, 0,0,.034,.288,.287,.29, PUFF)
-		part(a.sleeve, enamel, .504,0,.031, 1.18,.246,.235, PUFF)
-		part(a.sleeve, accent, .758,0,.047,.287,.224,.269,BAND).rotation.z = PI*.5
+		part(a.shoulder, SUIT_WHITE, 0,0,.034,.288,.287,.29, PUFF)
+		_mission_patch(joint(a.shoulder,0,0,.185),.195)
+		part(a.sleeve, SUIT_WHITE, .504,0,.031, 1.18,.246,.235, PUFF)
+		part(a.sleeve, MISSION_ORANGE, .758,0,.047,.287,.224,.269,BAND).rotation.z = PI*.5
 		part(arm, RUBBER, .343,0,0, .273,.334,.325, PUFF)
 		part(arm, trim, .514,0,0,.368,.447,.441, PUFF)
 		part(arm, "174463", .588,0,0, .474,.15,.474,BAND).rotation.z = PI*.5

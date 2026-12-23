@@ -17,6 +17,7 @@ var thighs: Array[Node3D] = []
 var boots: Array[Node3D] = []
 const RUNG := preload("res://arcade/burrow.gd").RUNG
 var shoulder: Node3D
+var shoulder_anchor := Vector3(.037,-.136,0.)
 var sleeve: Node3D
 var arm: Node3D
 var tip: Node3D
@@ -168,7 +169,7 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		jets[i].visible = thrust and not swimming
 		var sputter := .46+.19*sin(24.*t+2.*i)+.09*sin(49.*t)
 		jets[i].scale.y = (1.+.14*sin(37.*t+2.*i))*(1.-clog*sputter)
-		jets[i].rotation.z = -.37*clampf(velocity.x*.26*side,-1.,1.) + .087*(i-.5)
+		jets[i].rotation.z = -.37*clampf(velocity.x*.26*side,-1.,1.) + .087*(i-(jets.size()-1)*.5)
 	if swimming:
 		_swim(t,velocity)
 		return
@@ -201,7 +202,7 @@ func _stand_or_fly(t: float, grounded: bool, thrust: bool, aim: Vector2,
 	# Keep both soles at -0.87 m throughout the idle and landing poses.
 	body.position.y = -compression*.87
 	body.rotation.z = (charge*.084-(.27 if thrust else .113))*airborne
-	legs[0].rotation.z = -.97*airborne
+	legs[0].rotation.z = (-.29 if thrust and jets.size()==1 else -.97)*airborne
 	legs[1].rotation.z = 1.04*airborne
 	hand.rotation.z = -.09 + airborne*.69
 	head.rotation.z = -body.rotation.z*.39 + aim.y*.14
@@ -385,7 +386,7 @@ func _aim(t: float, direction: Vector2, charge: float) -> void:
 	arm.rotation.z = direction.angle()
 	# The tool pivots about the actor origin. Bridge its wrist to the animated
 	# shoulder in the projected XY plane, keeping the whole arm ahead of the visor.
-	var anchor := arm.transform.affine_inverse() * body.transform * Vector3(.037,-.136,0.)
+	var anchor := arm.transform.affine_inverse() * body.transform * shoulder_anchor
 	shoulder.position = Vector3(anchor.x,anchor.y,-.097)
 	var link := Vector2(.339-anchor.x,-anchor.y)
 	sleeve.rotation.z = link.angle()
