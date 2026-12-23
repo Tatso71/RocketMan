@@ -211,9 +211,9 @@ func effect(e: Dictionary) -> void:
 			flashes.append({"p":e.p,"r":1.12,"u":0.,"color":MINT,"speed":2.65})
 			spray(e.p,14,Color("d4fffc"),3.7,9,false)
 		"scorpion_pop":
-			spray(e.p,26,Color("ffd422"),3.9,5.,false)
+			spray(e.p,26,Color(Rush.GasBurst.PETROL),3.9,5.,false)
 			_scatter_armor(e.p)
-			flashes.append({"p":e.p,"r":.8,"u":0.,"color":Color("fff498"),"speed":5.})
+			flashes.append({"p":e.p,"r":.8,"u":0.,"color":Color(Rush.GasBurst.AQUA),"speed":5.})
 		"carapace":
 			spray(e.p,9,Color("ffe497"),3.6,4.,true)
 			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})

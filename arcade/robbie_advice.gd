@@ -4,14 +4,14 @@ extends RefCounted
 
 const Rush = preload("res://arcade/rush.gd")
 const READ_TIME := 4.5
-const READ_TIMES := {"cloud_yellow":8., "cloud_pink":9., "trail":9., "acid":8., "spit":8., "cloud":8.}
+const READ_TIMES := {"cloud_scorpion":8., "cloud_pink":9., "trail":9., "acid":8., "spit":8., "cloud":8.}
 const LINES := {
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
 	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
 	"quartz":["Il cristallo baionetta trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
 	"spikes":["Occhio agli anelli!","Le punte salgono dal fondo.","Nuota sopra di loro."],
 	"air":["Ossigeno esaurito!","Nuota verso la superficie","o cerca una sacca d’aria."],
-	"cloud_yellow":["Scorpiondino ha lasciato una nube gialla.","Il gas resta qui. Una cascata pulirà la tuta."],
+	"cloud_scorpion":["Scorpiondino ha lasciato una nube verde petrolio.","Il gas resta qui. Una cascata pulirà la tuta."],
 	"cloud":["Il gas verde. Bel travestimento!","Il residuo riduce la spinta del jetpack."],
 	"cloud_pink":["Il gas viola ti dona un bel rosa!","Il gas aderisce alla tuta e frena il jetpack."],
 	"acid":["Una doccia d’acido? Ottima idea.","L’acido colora la tuta e frena il jetpack."],
@@ -33,7 +33,7 @@ const STAIN_QUIPS := [
 	["Ti preferivo opaco.", "Forse è ora di lavarsi."],
 	["Spero che sia la moda del pianeta.","Altrimenti siamo messi male."],
 ]
-const STAIN_TOPICS := ["cloud","cloud_pink","cloud_yellow","acid","spit","trail"]
+const STAIN_TOPICS := ["cloud","cloud_pink","cloud_scorpion","acid","spit","trail"]
 const STAIN_QUIP_INTERVAL := 50.
 const STAIN_QUIP_DELAY := 9.
 var _stain_elapsed := 0.

@@ -636,7 +636,7 @@ func _scorpion(s,dt: float) -> void:
 		if age>=DEATH_TIME and death_ground_time>=.15:
 			gone = true
 			var center := origin+Vector2(0.,.36)
-			s.gas_bursts.append(GasBurst.new(center,GasBurst.YELLOW,.85))
+			s.gas_bursts.append(GasBurst.new(center,GasBurst.SCORPION,.85))
 			s.emit("scorpion_pop",center)
 		return
 	if phase!=Phase.ACTIVE and (not warning() or age<warning_time()-.3):

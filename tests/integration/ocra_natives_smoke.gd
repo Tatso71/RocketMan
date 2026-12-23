@@ -221,7 +221,7 @@ func run() -> void:
 	check(not ball.gone and falling.gas_bursts.is_empty() and ball.origin.y<0.,"Dead scorpion falls through open shaft before bursting")
 	for frame in 60:
 		ball.step(falling,1./60.)
-	check(ball.gone and falling.gas_bursts.size()==1 and ball.grounded(falling.world),"Yellow gas released on the floor")
+	check(ball.gone and falling.gas_bursts.size()==1 and ball.grounded(falling.world),"Scorpion gas released on the floor")
 	var a := find(s,H.AGAVE)
 	var total := s.loot.size()
 	s.pos = a.origin+Vector2(-1.,s.HALF.y)
@@ -363,11 +363,11 @@ func run() -> void:
 			h.step(s,1.)
 			check(h.gone and s.gas_bursts.size()==1,"A single cloud survives the scorpion")
 			s.update_bombs(12.)
-			check(s.gas_bursts.size()==1,"Yellow gas persists after bomb gas expires")
+			check(s.gas_bursts.size()==1,"Scorpion gas persists after bomb gas expires")
 			if not s.gas_bursts.is_empty():
 				s.pos = s.gas_bursts[0].center
 				s.update_suit(.1)
-				check(s.chemical==Rush.GasBurst.YELLOW and s.stain>0.,"Yellow cloud stains the suit")
+				check(s.chemical==Rush.GasBurst.SCORPION and s.stain>0.,"Scorpion cloud stains the suit")
 			continue
 		if mode=="blocked":
 			for x in range(s.world.LEFT,s.world.RIGHT):

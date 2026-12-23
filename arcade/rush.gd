@@ -19,7 +19,7 @@ const PET_SCALE := .8
 const MOSS_HALF := Vector2(.4,.41)*PET_SCALE
 const ECHO_HALF := Vector2(.4,.52)*PET_SCALE
 const TIP := 1.15*HERO_SCALE
-const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6"),Color("ffdc29")]
+const GAS_TINT := [Color.TRANSPARENT,Color("a7ff34"),Color("ff46c6"),Color(GasBurst.PETROL)]
 const GOAL := 50
 const CUBE_COST := 1
 const AIR_SECONDS := 12.
@@ -1012,8 +1012,8 @@ func update_suit(dt: float) -> void:
 	cloud_id = 0 if squad.has("sporello") else world.cloud(pos)
 	if cloud_id==0 and not squad.has("sporello"):
 		for cloud in gas_bursts:
-			if cloud.color==GasBurst.YELLOW and cloud.covers(world,pos):
-				cloud_id = GasBurst.YELLOW
+			if cloud.color==GasBurst.SCORPION and cloud.covers(world,pos):
+				cloud_id = GasBurst.SCORPION
 				break
 	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
@@ -1030,7 +1030,7 @@ func update_suit(dt: float) -> void:
 			stain_source = ""
 			emit("clean",pos)
 	elif struck or acid>0 or cloud_id>0:
-		var source := "cloud_yellow" if cloud_id==GasBurst.YELLOW else "cloud"
+		var source := "cloud_scorpion" if cloud_id==GasBurst.SCORPION else "cloud"
 		if struck:
 			source = "spit"
 			emit("acid_hit",contact.p)
@@ -1541,7 +1541,7 @@ func _spill_diamonds(direction: Vector2) -> int:
 func update_bombs(dt: float) -> void:
 	for i in range(gas_bursts.size()-1,-1,-1):
 		gas_bursts[i].age += dt
-		if gas_bursts[i].color!=GasBurst.YELLOW and gas_bursts[i].age>=GasBurst.LIFETIME:
+		if gas_bursts[i].color!=GasBurst.SCORPION and gas_bursts[i].age>=GasBurst.LIFETIME:
 			gas_bursts.remove_at(i)
 	for ball in flights.duplicate():
 		var incoming: Vector2 = ball.v

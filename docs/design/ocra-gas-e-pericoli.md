@@ -148,15 +148,15 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 ## Ricompense di Ocra
 
-**In gioco oggi** puoi ottenere una nube gialla colpendo il pungiglione dello Scorpiondino. Le piante si possono aggirare, ma non ancora uccidere. Le icone qui sotto mostrano le ricompense previste per una visita successiva. La prima partenza deve restare possibile senza gas.
+**In gioco oggi** puoi ottenere una nube verde petrolio colpendo il pungiglione dello Scorpiondino. Le piante si possono aggirare, ma non ancora uccidere. Le icone qui sotto mostrano le ricompense previste per una visita successiva. La prima partenza deve restare possibile senza gas.
 
 | Icona | Pericolo autoctono | Come ottieni la ricompensa | Destinazione |
 | --- | --- | --- | --- |
 | ![Diamante giallo](../../assets/ui/items/blob_gold.svg) | [Agave infame](atlante-fauna.html#Ocra-agave) | Uccidi la pianta e raccogli un solo diamante giallo. L’esca rimane falsa. | Saldo dei diamanti. Valore da bilanciare. |
 | ![Spine](../../assets/ui/items/sputaspine_spines.svg) | [Sputaspine](atlante-fauna.html#Ocra-sputaspine) | Raccogli le spine dopo la morte della pianta, anche se ha appena sparato. | Ingrediente per bombe. Quantità da stabilire. |
-| ![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) | [Scorpiondino](atlante-fauna.html#Ocra-scorpione) | Se una bomba a gas lo uccide, recuperi la punta integra. Lo Scorpiondino non esplode e non libera gas giallo. | Ingrediente per bombe. Il saldo dei diamanti resta invariato. |
+| ![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) | [Scorpiondino](atlante-fauna.html#Ocra-scorpione) | Se una bomba a gas lo uccide, recuperi la punta integra. Lo Scorpiondino non esplode e non libera gas verde petrolio. | Ingrediente per bombe. Il saldo dei diamanti resta invariato. |
 
-**La scelta di Elio.** Se ti serve gas giallo, mira alla punta con il fucile. Se vuoi la gemma, spendi una bomba a gas. La prima bomba deve poter essere costruita senza la gemma. Restano da scegliere il gas efficace e le ricette che useranno i due ingredienti.
+**La scelta di Elio.** Se ti serve gas verde petrolio, mira alla punta con il fucile. Se vuoi la gemma, spendi una bomba a gas. La prima bomba deve poter essere costruita senza la gemma. Restano da scegliere il gas efficace e le ricette che useranno i due ingredienti.
 
 **Lettura visiva.** In Godot il pungiglione è verde petrolio (`#176A70`) con un riflesso acquamarina, come l’icona della gemma. Verificare che si distingua dalle spine dritte d’avorio e dai diamanti anche in galleria, mentre la coda si muove.
 
@@ -211,19 +211,19 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 
 **Movimento.** Scorpiondino si gira verso Elio e avanza a scatti. Blocca la mira negli ultimi 0,3 s prima della puntura. Puoi passargli alle spalle.
 
-![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) **Gemma del pungiglione · in progetto.** Se lo uccidi con una bomba a gas, lo Scorpiondino non esplode e lascia la punta integra come ingrediente. Nessuna nube gialla. Con il raggio ottieni la nube, senza gemma. Colore proposto per punta e ingrediente · verde petrolio con riflesso acqua.
+![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) **Gemma del pungiglione · in progetto.** Se lo uccidi con una bomba a gas, lo Scorpiondino non esplode e lascia la punta integra come ingrediente. Nessuna nube verde petrolio. Con il raggio ottieni la nube, senza gemma. Colore proposto per punta e ingrediente · verde petrolio con riflesso acqua.
 
 **Prova giocabile · Rotolamento.** Colpisci la corazza con il raggio. Lo Scorpiondino si chiude a palla e rotola nella direzione del colpo. Si ferma contro i muri e cade se manca il terreno. Quando si rialza senti il sonaglio e parte il contrattacco. I colpi sulla corazza non possono interrompere questa risposta. Per eliminarlo mira al pungiglione quando torna visibile. Sul piano, un colpo orizzontale lo spinge di circa 1,9 blocchi. Il rotolamento non genera gas né ingredienti.
 
 ![Impatto, rotolamento e ritorno verso Elio](scorpiondino-rotolamento.png)
 
-**Morte e gas giallo.** Quando colpisci la punta, Scorpiondino raccoglie le zampe, chiude le chele e ripiega la coda. Se viene colpito in volo si chiude a palla e cade ruotando. A terra trema ed esplode dopo almeno 0,72 s dal colpo in una nube gialla di raggio 85 cm. Dodici frammenti di corazza color rame partono a raggiera, ruotano e rimbalzano sulla roccia senza fare danni. La nube resta sul pianeta durante la sessione, si ferma contro la roccia e sporca la tuta. Il contatto consente di attraversarla senza danno diretto. Raccolta e ricette del gas giallo restano da definire.
+**Morte e gas verde petrolio.** Quando colpisci la punta, Scorpiondino raccoglie le zampe, chiude le chele e ripiega la coda. Se viene colpito in volo si chiude a palla e cade ruotando. A terra trema ed esplode dopo almeno 0,72 s dal colpo in una nube verde petrolio di raggio 85 cm. Dodici frammenti di corazza color rame partono a raggiera, ruotano e rimbalzano sulla roccia senza fare danni. La nube resta sul pianeta durante la sessione, si ferma contro la roccia e sporca la tuta. Il contatto consente di attraversarla senza danno diretto. Raccolta e ricette del gas verde petrolio restano da definire.
 
 ![La coda avvolta attorno al corpo](scorpiondino-difesa.jpg)
 
-![La nube gialla permanente](scorpiondino-gas.jpg)
+![La nube verde petrolio permanente](scorpiondino-gas.jpg)
 
-- [ ] **TODO · Rinascita automatica su Ocra.** Studiare come garantire una fonte continua di gas giallo. Definire quando rinasce Scorpiondino, in quale pietra raggiungibile e quanti esemplari possono convivere. Simulare più cicli di raccolta e ritorno sul pianeta. Verificare che resti possibile trovare gas anche dopo aver eliminato tutti gli esemplari, evitando di saturare la zona di atterraggio e i passaggi obbligati.
+- [ ] **TODO · Rinascita automatica su Ocra.** Studiare come garantire una fonte continua di gas verde petrolio. Definire quando rinasce Scorpiondino, in quale pietra raggiungibile e quanti esemplari possono convivere. Simulare più cicli di raccolta e ritorno sul pianeta. Verificare che resti possibile trovare gas anche dopo aver eliminato tutti gli esemplari, evitando di saturare la zona di atterraggio e i passaggi obbligati.
 
 **Terreno e mira.** Se scavi sotto le zampe, Scorpiondino cade e riprende la caccia sul piano di atterraggio. Per raggiungerti più in alto cerca un pozzo libero e salta sul bordo, fino a quattro metri di dislivello. Può risalire ai lati della nave. Quando la tana si rompe, balza in 0,24 s sul bordo vicino. Se manca l’appoggio cade. Durante la caccia centra il corpo sui pozzi larghi un blocco, raccoglie le chele e si lascia cadere per seguire Elio. Riprende la corsa sul piano inferiore conservando il conteggio degli attacchi. Può saltare il varco verso la piattaforma una sola volta per attacco, poi deve pungere o cercare riparo. Durante la fuga evita i varchi più larghi del suo appoggio. Un colpo sulla corazza produce scintille e lo respinge senza ferirlo. Segui la punta verde petrolio che oscilla insieme alla coda e scatta verso Elio durante la puntura.
 
@@ -235,7 +235,7 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 
 **Raggio potenziato.** Se il primo colpo distrugge il blocco in un solo impulso, lo Scorpiondino fugge senza attaccare. Questa eccezione vale solo prima che sia iniziato il sonaglio.
 
-**Prova di gioco.** Predisponi una prima tana con spazio per arretrare. Confronta un singolo impulso e il fuoco continuo sulla pietra. In entrambi i casi la puntura deve partire dopo un secondo. Ripeti senza audio e verifica che il giallo e la vibrazione della coda bastino per mirare. Prova separatamente la schivata, il colpo al pungiglione e la distruzione al primo impulso con raggio potenziato.
+**Prova di gioco.** Predisponi una prima tana con spazio per arretrare. Confronta un singolo impulso e il fuoco continuo sulla pietra. In entrambi i casi la puntura deve partire dopo un secondo. Ripeti senza audio e verifica che il riflesso acquamarina e la vibrazione della coda bastino per mirare. Prova separatamente la schivata, il colpo al pungiglione e la distruzione al primo impulso con raggio potenziato.
 
 **Ocra · [Sputaspine](atlante-fauna.html#Ocra-sputaspine) · Godot · est, profondità 16 m.** Dodici bulbi color mirtillo emergono da una frattura. I due frammenti più grandi al centro e i due medi ai lati restano fermi mentre la pianta vibra. Le pietrine non offrono riparo. Ogni bulbo porta un aculeo d’avorio su un calice dorato. Allo sparo la pianta si ritrae nella frattura sollevando pietre e detriti. I frammenti rimbalzano sul terreno e non infliggono danni. La scarica è simultanea. Ogni bulbo rincula con una propria oscillazione, poi riaffiora e si rigonfia a un ritmo diverso. Quando Elio si avvicina, il corpo si contrae e vibra per un breve intervallo. La contrazione deve essere leggibile anche senza audio.
 

@@ -426,8 +426,8 @@ func _scorpion(a: Sculpt) -> void:
 		segments.append(segment)
 	var tip := Hazard.STINGER
 	barb = a.joint(tail)
-	a.part(barb,"176a70",0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
-	a.part(barb,"81ead6",-.038,.02,.061,.056,.32,.053,a.FLAME,a.LED)
+	a.part(barb,Hazard.GasBurst.PETROL,0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
+	a.part(barb,Hazard.GasBurst.AQUA,-.038,.02,.061,.056,.32,.053,a.FLAME,a.LED)
 	a.part(barb,"e78a26",0.,.16,-.05,.27,.25,.24,a.CUT)
 	signal_light.position = Vector3(tip.x,tip.y,.2)
 	a.glow(signal_light,"50e8cc",0.,0.,0.,.78,.78,.85)
