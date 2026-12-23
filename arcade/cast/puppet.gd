@@ -7,6 +7,14 @@ var body: Node3D
 var head: Node3D
 var hand: Node3D
 var free_hand: Node3D
+var window_rest: Vector3
+var face_window: Node3D
+var torso: Node3D
+var shins: Array[Node3D] = []
+var gun_light := false
+var _turn_time := -1.
+var _turn_amount := 0.
+var _hold_aim_until := -1.
 var pack: Node3D
 var grips: Node3D
 var climb_limbs: Array[Node3D] = []
@@ -17,6 +25,7 @@ var thighs: Array[Node3D] = []
 var boots: Array[Node3D] = []
 const RUNG := preload("res://arcade/burrow.gd").RUNG
 var shoulder: Node3D
+var shoulder_guard: Node3D
 var shoulder_anchor := Vector3(.037,-.136,0.)
 var sleeve: Node3D
 var arm: Node3D
@@ -58,6 +67,52 @@ var _flashing := false
 var _uncloaked := {}
 var belt_lights: Array[MeshInstance3D] = []
 
+var lens: Node3D
+var art_scale := 1.0
+var boot_offset := .042
+var _jump_start := -1.
+var nape: Node3D
+var visor: ShaderMaterial
+enum Face { REST, AIM, SURPRISE, PAIN, JOY }
+var face := Face.REST
+var face_until := 0.
+var face_start := 0.
+var aim_until := 0.
+
+func react(event: String, now: float) -> void:
+	if not visor:
+		return
+	var next := Face.REST
+	var duration := .55
+	match event:
+		"zap":
+			aim_until = now+.28
+			return
+		"hurt":
+			next = Face.PAIN
+		"rattle_loud","burrow_break","agave_snap","spine_burst":
+			next = Face.SURPRISE
+			duration = .46
+		"collect","rare","friend","gadget_found","heal":
+			next = Face.JOY
+			duration = .75
+		_:
+			return
+	if now<face_until and (face==next or face==Face.PAIN or (face==Face.SURPRISE and next==Face.JOY)):
+		return
+	face = next
+	face_start = now
+	face_until = now+duration
+
+func _express(t: float,charge: float) -> void:
+	if not visor:
+		return
+	if t>=face_until:
+		face = Face.AIM if charge>.01 or t<aim_until else Face.REST
+	visor.set_shader_parameter("expression",5 if face==Face.REST and fmod(t,3.8)>3.69 else face)
+	var nod := sin(PI*clampf((t-face_start)/.24,0.,1.)) if face_start>0. else 0.
+	nape.rotation.z = .012*sin(t*3.) + nod*(-.09 if face==Face.PAIN else .075)
+
 func set_cloak(active: bool) -> void:
 	var cloaked := not _uncloaked.is_empty()
 	if active==cloaked:
@@ -78,14 +133,22 @@ func set_cloak(active: bool) -> void:
 func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bool,
 		aim: Vector2, charge: float, squash: float, hit: float) -> void:
 	var side := -1. if facing < 0. else 1.
-	mirror.basis = Basis.from_scale(Vector3(side,1,1))
+	mirror.basis = Basis.from_scale(Vector3(side,1,1)*art_scale)
+	# Scale about the soles without moving the simulation or its collision box.
+	mirror.position.y = .87*(art_scale-1.)
 	var speed := clampf(absf(velocity.x)*.24,0.,1.)
 	var hop := sin(t*5.)
 	var compression := clampf(squash,-1.,1.)*.22
 	body.scale = Vector3(1.+compression*.65, 1.-compression, 1.)
 	_flash_hit(hit)
 	if kind == "hero":
+		_express(t,charge)
 		_explore(t,velocity,side,grounded,thrust,aim,clampf(charge,0.,1.),compression)
+		if visor:
+			# Scale the complete helmet about the neck after posing.
+			var neck: Vector3 = nape.get_parent().transform * nape.position
+			head.position += head.basis * neck * .1
+			head.scale *= .9
 		return
 	body.position.y = .023*hop - compression*.51
 	body.rotation.z = hop*.044 + hit*.14
@@ -135,21 +198,49 @@ func pose(t: float, velocity: Vector2, facing: float, grounded: bool, thrust: bo
 func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		thrust: bool, aim: Vector2, charge: float, compression: float) -> void:
 	var on_ladder := climbing and not swimming and not thrust
+	if visor:
+		if grounded or swimming or on_ladder or thrust:
+			_jump_start = -1.
+		elif _jump_start < 0.:
+			_jump_start = t
 	var on_land := grounded and not (on_ladder or swimming or thrust)
 	if not on_land:
 		_stride.reset()
-	var run := on_land and _stride.advance(t,position.x,side,scale.y,velocity.x)
+	var run := on_land and _stride.advance(t,position.x,side,scale.y*art_scale,velocity.x)
 	if _running and not run:
 		for i in 2:
 			legs[i].transform = Transform3D(Basis.IDENTITY,Vector3(.173*(2*i-1),-.321,-.125*(2*i-1)))
 			knees[i].transform = Transform3D(Basis.IDENTITY,Vector3(0,-.214,0))
-			soles[i].transform = Transform3D(Basis.IDENTITY,Vector3(.042,-.335,0))
+			soles[i].transform = Transform3D(Basis.IDENTITY,Vector3(boot_offset,-.335,0))
 		elbows[0].rotation.z = 0.
 		arm.position.y = 0.
 	_running = run
 	for fin in fins:
 		fin.visible = swimming
-	arm.visible = not swimming and (not on_ladder or charge > .001 or funnel.visible)
+	var aiming := charge > .001 or funnel.visible or gun_light
+	# Keep the muzzle responsive while the helmet catches up and settles.
+	if on_ladder and face_window:
+		var dt := clampf(t-_turn_time,0.,.05) if _turn_time>=0. else 0.
+		_turn_time = t
+		if aiming:
+			_hold_aim_until = t+.18
+		aiming = aiming or t<_hold_aim_until or t<aim_until
+		_turn_amount = move_toward(_turn_amount,1. if aiming else 0.,dt/(.22 if aiming else .26))
+	else:
+		_turn_time = -1.
+		_turn_amount = 0.
+		_hold_aim_until = -1.
+	arm.visible = not swimming and (not on_ladder or aiming)
+	if face_window:
+		# From the rear the weapon passes between the torso and the ladder.
+		arm.position.z = -.32 if on_ladder else 1.89
+		face_window.visible = not on_ladder
+		face_window.position = window_rest
+		face_window.rotation.y = -.52
+		face_window.scale = Vector3.ONE
+		torso.rotation.y = PI if on_ladder else 0.
+		for shin in shins:
+			shin.visible = on_ladder
 	grips.visible = on_ladder
 	hand.visible = not on_ladder
 	free_hand.visible = swimming
@@ -171,6 +262,9 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		jets[i].scale.y = (1.+.14*sin(37.*t+2.*i))*(1.-clog*sputter)
 		jets[i].rotation.z = -.37*clampf(velocity.x*.26*side,-1.,1.) + .087*(i-(jets.size()-1)*.5)
 	if swimming:
+		if visor:
+			for i in 2:
+				_roll_boot(i,0.)
 		_swim(t,velocity)
 		return
 	if _swim_time>=0.:
@@ -188,13 +282,47 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 	free_hand.scale.y = 1.
 	head.position.y = .38
 	if on_ladder:
-		_climb(velocity.y,side,1. if funnel.visible else charge)
+		_climb(velocity.y,side,1. if aiming else 0.)
 	elif run:
 		_run(side,aim,charge,compression)
 	else:
 		_stand_or_fly(t,grounded,thrust,aim,charge,compression)
+		if visor:
+			_jump_pose(t,velocity.y)
+	if visor:
+		head.scale *= .85
+		if not on_ladder:
+			head.position.x -= .087
+			head.position.y += .009
+			# Keep the neck anchored when the helmet follows the gun.
+			var local_neck: Vector3 = nape.get_parent().transform * nape.position
+			var anchor := (head.scale * local_neck).rotated(Vector3.UP,head.rotation.y)
+			head.position += anchor - anchor.rotated(Vector3.BACK,head.rotation.z)
+			nape.rotation.z += .06*aim.y
 	if arm.visible:
 		_aim(t,Vector2(aim.x*side,aim.y),charge)
+
+func _jump_pose(t: float, rise: float) -> void:
+	if _jump_start < 0.:
+		for i in 2:
+			knees[i].rotation.z = 0.
+			_roll_boot(i,0.)
+		return
+	# Lift the front thigh on takeoff and open the knee for landing.
+	var lift := smoothstep(0.,.115,t-_jump_start)
+	var tuck := lift * lerpf(.36,1.,smoothstep(-9.,-.8,rise))
+	legs[1].rotation.z = 1.43*tuck
+	knees[1].rotation.z = -1.68*tuck
+	_roll_boot(1,.38*tuck)
+	legs[0].rotation.z = -.15*tuck
+	knees[0].rotation.z = -.29*tuck
+	_roll_boot(0,.29*tuck)
+
+func _roll_boot(i: int, angle: float) -> void:
+	# Keep the sole centre for ground contact, but rotate around the ankle.
+	var rotation_basis := Basis(Vector3.BACK,angle)
+	var ankle := Vector3(0,-.185,0)
+	soles[i].transform = Transform3D(rotation_basis,ankle-rotation_basis*Vector3(-boot_offset,.15,0))
 
 func _stand_or_fly(t: float, grounded: bool, thrust: bool, aim: Vector2,
 		charge: float, compression: float) -> void:
@@ -228,10 +356,10 @@ func _place_boot(i: int, foot: Vector3, side: float) -> void:
 	# Work in the actor frame. The boot is independent of the torso's lean
 	# and squash, and its lowest corner clears the floor as the toe rolls.
 	var depth := -.125*(2*i-1)
-	var centre := Vector3((foot.x-position.x)*side/scale.x,
-			-.87+foot.y/scale.y+.209*absf(sin(foot.z)),depth)
+	var centre := Vector3((foot.x-position.x)*side/(scale.x*art_scale),
+			-.87+foot.y/(scale.y*art_scale)+.209*absf(sin(foot.z)),depth)
 	var shoe := Transform3D(Basis(Vector3.BACK,foot.z),centre)
-	var ankle := shoe*Vector3(-.042,.15,0.)
+	var ankle := shoe*Vector3(-boot_offset,.15,0.)
 	# Rotate the hips into the step so the short legs never cross at full reach.
 	var hip_x := lerpf(.173*(2*i-1),centre.x*.38,absf(_stride.lean))
 	var hip := body.transform*Vector3(hip_x,-.321,depth)
@@ -308,38 +436,60 @@ func _link(node: Node3D, a: Vector3, b: Vector3) -> void:
 	node.basis = Basis(Quaternion(Vector3.UP,axis.normalized()))*Basis.from_scale(Vector3(1.,axis.length(),1.))
 
 func _climb(vertical: float, side: float, charge: float) -> void:
-	var unit := scale.y
-	var shift := (floorf(position.x)+.5-position.x)*side/unit
+	var unit := scale.y*art_scale
+	var lift := mirror.position.y/art_scale
+	var shift := clampf((floorf(position.x)+.5-position.x)*side/unit,-.074,.074)
 	var balance := sin(PI*(position.y+.09)/RUNG)
 	body.scale = Vector3.ONE
 	body.rotation = Vector3.ZERO
-	body.position = Vector3(.048*balance,.013,0.)
-	head.position = Vector3(.024*balance,.41,.0)
+	body.position = Vector3(.034*balance+shift,.013,0.)
+	head.position = Vector3(.018*balance,.433,.0)
 	head.scale = Vector3.ONE*.93
 	var tilt := clampf(vertical*.043,-.102,.102)
-	head.rotation = Vector3(tilt,PI-.19-.082*balance,-.037*balance)
-	pack.position = Vector3(0.,-.11,.299)
+	head.rotation = Vector3(tilt,PI-.065*balance,-.037*balance)
+	var turn := smoothstep(0.,1.,_turn_amount) if face_window else charge
+	pack.position = Vector3(0.,-.154,.425)
 	pack.rotation = Vector3(0.,PI*.5,0.)
-	pack.scale = Vector3(.76,.71,.76)
-	if charge>.001:
-		# Twist to aim while keeping one hand and both boots planted.
-		head.rotation = Vector3(0.,.70,.08)
+	pack.scale = Vector3(.66,.546,.66)
+	# Interpolate yaw explicitly so both directions take the same route.
+	head.rotation = head.rotation.lerp(Vector3(0.,.52,.08),turn)
+	if face_window:
+		head.position.y -= .024*sin(PI*turn)
+		# Project the front layer onto the visible width of the turning helmet.
+		# Keep it in front of the solid rear shell throughout the reveal.
+		var width := smoothstep(.20,1.,_turn_amount)
+		face_window.visible = width>.015
+		face_window.scale.x = maxf(.01,width)
+		face_window.scale.y = sqrt(width*(2.-width)) if face_window.visible else 1.
+		face_window.rotation.y = -head.rotation.y
+		var front := window_rest.rotated(Vector3.UP,.52)
+		front.x = lerpf(.435,front.x,width)
+		front.z += .14*(1.-width)
+		face_window.position = front.rotated(Vector3.UP,-head.rotation.y)
 	for i in 2:
 		var s := float(i*2-1)
-		var grab := _contact(position.y+.244,i)
-		var step := _contact(position.y-.293,1-i)
-		var grip := Vector3(shift+s*(.411/unit+.076*grab.y),(.244+grab.x)/unit,-.54+.225*grab.y)-body.position
-		var foot := Vector3(shift+s*(.161/unit+.037*step.y),(-.293+step.x)/unit,-.377+.233*step.y)-body.position
-		var joint := Vector3(.30*s,-.067,.011)
-		var elbow := (joint+grip)*.5+Vector3(s*(.158+.045*grab.y),-.118,.113)
+		# Transfer opposite limbs together, two rung intervals apart.
+		var grab := _contact(position.y+.234,i)
+		var step := _contact(position.y+.234-2.*RUNG,1-i)
+		var grip := Vector3(shift+s*(.25/unit+.019*grab.y),(.234+grab.x)/unit-lift,-.48+.16*grab.y)-body.position
+		var foot := Vector3(shift+s*(.147/unit+.025*step.y),(.234-2.*RUNG+step.x)/unit-lift,-.35+.14*step.y)-body.position
+		var joint := Vector3(.273*s,-.072,.005)
+		var elbow := (joint+grip)*.5+Vector3(s*(.055+.033*grab.y),-.074,.058)
 		climb_limbs[i].visible = not (i==1 and charge>.001)
 		_link(sleeves[i],joint,elbow)
 		_link(forearms[i],elbow,grip)
 		gloves[i].position = grip
 		gloves[i].rotation.z = .19*s*grab.y
 		boots[i].position = foot
-		boots[i].rotation.x = -.52*step.y
-		_link(thighs[i],Vector3(.158*s,-.29,0.),foot+Vector3(0.,.17,.038))
+		boots[i].rotation.x = -.28*step.y
+		var hip := Vector3(.158*s,-.29,0.)
+		var ankle := foot+Vector3(0.,.15,.038)
+		if shins.is_empty():
+			_link(thighs[i],hip,ankle)
+		else:
+			var knee := (hip+ankle)*.5+Vector3(s*(.048+.073*step.y),.035,-.13-.09*step.y)
+			_link(thighs[i],hip,knee)
+			_link(shins[i],knee,ankle)
 
 # Cross the sill with the tool stowed. Use the independent boots and gloves
 # from the ladder rig for a rear view on the way in and a front view coming out.
@@ -358,6 +508,8 @@ func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float,
 	body.rotation.z = .055*stride
 	head.position.x = .05*(1.-turn)
 	head.rotation = Vector3(.06*stride,lerpf(.52,PI if entering else 0.,turn),-.08*stride)
+	if face_window:
+		face_window.visible = not entering or turn<.42
 	var angle := turn*PI*.5*(1. if entering else -1.)
 	pack.rotation.y = angle
 	pack.position = Vector3(-.439*cos(angle),-.09,.30*sin(angle))
@@ -384,9 +536,12 @@ func _aim(t: float, direction: Vector2, charge: float) -> void:
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT
 	arm.rotation.z = direction.angle()
+	if shoulder_guard:
+		shoulder_guard.rotation.z = body.rotation.z - arm.rotation.z
 	# The tool pivots about the actor origin. Bridge its wrist to the animated
-	# shoulder in the projected XY plane, keeping the whole arm ahead of the visor.
-	var anchor := arm.transform.affine_inverse() * body.transform * shoulder_anchor
+	# shoulder in the projected XY plane, independently of the depth layer.
+	var shoulder_point := Vector3(.09,-.117,0.) if visor and grips.visible else shoulder_anchor
+	var anchor := arm.transform.affine_inverse() * body.transform * shoulder_point
 	shoulder.position = Vector3(anchor.x,anchor.y,-.097)
 	var link := Vector2(.339-anchor.x,-anchor.y)
 	sleeve.rotation.z = link.angle()

@@ -998,6 +998,8 @@ func consume() -> void:
 		springs.update_terrain(s.world)
 		s.changed.clear()
 	for e in s.events:
+		if hero and (e.kind not in ["spine_burst","burrow_break","rattle_loud"] or s.pos.distance_to(e.p)<4.5):
+			hero.react(e.kind,s.time)
 		if hud.tutorial:
 			hud.tutorial.record(e)
 		hud.effect(e)
@@ -1114,8 +1116,12 @@ func render_run(dt: float) -> void:
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
 	set_position_xy(hero,s.pos+struggle)
 	hero.rotation.z = -1.65*struggle.x
+	hero.pack.visible = s.jetpack_available
+	hero.gun_light = hud.uses_torch() and hud.torch.lit
 	hero.climbing = s.climbing and not s.at_ladder_top()
-	hero.position.z = -.45 if hero.climbing else 0.
+	# Keep the entire rear-facing rig ahead of rock relief, including the
+	# rifle on the far side of the torso. Orthographic depth only.
+	hero.position.z = 1.89*Rush.HERO_SCALE*hero.art_scale if hero.climbing and hero.lens else (-.45 if hero.climbing else 0.)
 	hero.swimming = s.swimming
 	hero.clog = s.stain
 	hero.set_cloak(s.belt.cloak>0.)
@@ -1143,6 +1149,8 @@ func render_run(dt: float) -> void:
 	arc_light.light_energy = s.charge*(5.2+sin(s.time*84))
 	lamp.omni_range = s.belt.lamp_range(s.belt.levels.lamp if s.belt.slots.has("lamp") else 0)
 	lamp.position = hero.position+Vector3(0,0.44,1.3)
+	if hero.lens and hero.arm.visible:
+		lamp.position = hero.lens.global_position
 	set_position_xy(buddy,s.buddy)
 	buddy.visible = not s.world.solid(s.buddy)
 	buddy.position.z = -1.02 if s.buddy_single_file or s.buddy.distance_to(s.pos)<1.02 else .2
@@ -1190,7 +1198,7 @@ func render_run(dt: float) -> void:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)
 	if hud.torch:
-		hud.torch.sync(s,focus,dt,Vector2.INF if hud.pad or hud.in_transit else hud.world_pointer())
+		hud.torch.sync(s,focus,dt,Vector2.INF if hud.pad or hud.in_transit else hud.world_pointer(),Vector2(lamp.position.x,lamp.position.y))
 
 func onscreen(p: Vector2) -> bool:
 	return absf(p.x-center.x)<12.4 and absf(p.y-center.y)<7.5

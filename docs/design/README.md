@@ -10,6 +10,10 @@
 
 [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
+## TODO · Interfaccia
+
+- [ ] **Torcia del fucile.** Aggiornare testi e icone dell’interfaccia che indicano ancora la luce sul casco. Mostrare la torcia montata sul fucile di Elio.
+
 ## TODO · Creature amiche
 
 - [ ] **Grafica coerente per ogni specie.** Confrontare fianco a fianco ritratto nell’atlante, scheda del catalogo, album e modello in gioco. Partire da [Luccivola](../../design/preview/index.html?atlante=Ocra#species_luccivola). Sostituire il segnaposto marrone con un occhio solo con la creatura verde dalle ali azzurre traslucide e dalle antenne luminose dell’[atlante](atlante-fauna.html#Ocra). Verificare che si riconosca anche in miniatura. Annotare le specie ancora senza grafica definitiva.
@@ -27,6 +31,8 @@ Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di g
 **Cascate dinamiche.** Ogni getto visibile deve avere una sorgente raggiungibile nel livello. La colonna d’acqua si ferma sul primo blocco solido, scende quando lo scavi e si accorcia se costruisci un ripiano. Il getto lava la tuta e intercetta i proiettili acidi. Sul fondale usare roccia, foschia e vegetazione. Rappresentare le sacche finite con una superficie orizzontale.
 
 [Viridia · Set grafico e prima mappa della foresta](viridia-proposta.md)
+
+[Elio · Volto in gioco](elio-volto-visiera-concept.png) · Capelli sale e pepe, barba corta e torcia sul fucile. Dietro la visiera Elio batte le palpebre a riposo, si concentra quando spara e reagisce con sorpresa, dolore o gioia.
 
 [Elio · Tuta bianca e jetpack a bombola singola](arcade.html#elio)
 
