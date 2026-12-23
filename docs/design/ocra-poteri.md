@@ -41,11 +41,11 @@ Nel menu **Creature** puoi posare o spostare una creatura per specie. Echofin vi
 
 Montaggio e potenziamento avvengono a bordo. Scorte, cariche, livelli e slot si conservano tra pianeti nella stessa partita.
 
-Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slot cicli fra le specie e i pericoli già scoperti. I potenziamenti aggiungono i nomi e la ricerca simultanea delle creature. La luce del casco ha un raggio base di 5,2 m. La pila montata porta il raggio a 6,7, 8,2 o 9,7 m. I due gadget sono riutilizzabili.
+Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slot cicli fra le specie e i pericoli già scoperti. I potenziamenti aggiungono i nomi e la ricerca simultanea delle creature. La luce del fucile ha un raggio base di 5,2 m. Il gadget **Luce sul fucile** montato porta il raggio a 6,7, 8,2 o 9,7 m. I due gadget sono riutilizzabili.
 
 ## Proposte per prove future
 
-- [ ] **Casco illuminante.** Su [Ombra](ombra.md#la-torcia-segue-la-mira) il fascio segue il mouse e si accende o spegne con F. Nel launcher «Ombra · Prova torcia» sono già provabili grandangolo, lente di profondità, flash e filtro ultravioletto. Sblocco, costi e rapporto con la pila da definire.
+- [ ] **Torcia del fucile.** Su [Ombra](ombra.md#la-torcia-segue-la-mira) il fascio segue il mouse e si accende o spegne con F. Nel launcher «Ombra · Prova torcia» sono già provabili grandangolo, lente di profondità, flash e filtro ultravioletto. Sblocco, costi e rapporto con la pila da definire.
 
 - Misurare quanto tempo richiede il rientro e quante volte il giocatore perde il percorso. Valutare scorciatoie permanenti all’interno della singola spedizione.
 - Provare due posti in squadra solo quando la scelta offre alternative utili. Verificare che ogni lago rimanga accessibile con un solo compagno.

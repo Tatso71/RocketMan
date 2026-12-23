@@ -69,7 +69,9 @@ var belt_lights: Array[MeshInstance3D] = []
 
 var lens: Node3D
 var art_scale := 1.0
-var boot_offset := .042
+var boot_offset: float:
+	get: return _stride.boot_offset
+	set(value): _stride.boot_offset = value
 var _jump_start := -1.
 var nape: Node3D
 var visor: ShaderMaterial

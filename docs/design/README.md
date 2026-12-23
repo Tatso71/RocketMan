@@ -12,7 +12,7 @@
 
 ## TODO · Interfaccia
 
-- [ ] **Torcia del fucile.** Aggiornare testi e icone dell’interfaccia che indicano ancora la luce sul casco. Mostrare la torcia montata sul fucile di Elio.
+- [x] **Torcia del fucile.** La scheda in plancia indica la torcia sopra la canna. Il gadget passivo ne aumenta la portata.
 
 ## TODO · Creature amiche
 
@@ -22,7 +22,7 @@
 
 ## Direzione visiva dei pianeti
 
-[Ombra · Torcia del casco e cristalli](ombra.md) · [Concept di superficie e sottosuolo](atlante-fauna.html#Ombra)
+[Ombra · Torcia del fucile e cristalli](ombra.md) · [Concept di superficie e sottosuolo](atlante-fauna.html#Ombra)
 
 Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di gioco e le illustrazioni di riferimento. Seleziona un’immagine per aprirla nella scheda del pianeta. I comandi e le creature raffigurati nelle illustrazioni sono indicativi. Su Cenere, Ocra, Viridia, Ferrum e Nox la stessa vista include il sottosuolo ripreso nel gioco. Le mappe degli habitat e i ritratti descrivono gli incontri previsti. Gadget e ritrovamenti verranno definiti per ciascun mondo.
 

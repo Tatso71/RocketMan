@@ -65,7 +65,32 @@ func check_roll() -> void:
 				break
 		check(h.strikes==2 and s.hearts<3.,"Counterattack connects "+mode)
 
+func check_agave_approach() -> void:
+	for side in [-1,1]:
+		for vertical in [-1,1]:
+			for equipped in [false,true]:
+				var s := expedition()
+				var plant := find(s,H.AGAVE)
+				s.belt.slots[0] = "jetpack" if equipped else ""
+				s.pos = plant.origin+Vector2(-side*.91,s.HALF.y)
+				s.vel = Vector2.ZERO
+				var aim := Vector2(.16*side,vertical).normalized()
+				var caught := -1
+				var snaps := 0
+				var label := "Agave side %d, aim %d, jetpack %s" % [side,vertical,equipped]
+				for frame in 65:
+					s.events.clear()
+					s.tick(1./60.,Vector2(side,0),aim,false,false,false,false,false)
+					snaps += s.events.filter(func(e): return e.kind=="agave_snap").size()
+					if s.gripping_agave and caught<0:
+						caught = frame
+					if not s.gripping_agave and caught>=0:
+						check(frame-caught==30 and s.hearts==2.5 and snaps==1,label)
+						break
+				check(caught>0 and not s.gripping_agave,label+" releases")
+
 func run() -> void:
+	check_agave_approach()
 	check_roll()
 	var s := expedition()
 	check(s.hazards.size()==5,"Published Ocra has five native encounters")
