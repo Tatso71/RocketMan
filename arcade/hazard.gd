@@ -1,5 +1,6 @@
 extends RefCounted
 ## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const LIANA := "Liana affamata"
 const AGAVE := "Agave infame"
 const GasBurst = preload("res://arcade/gas_burst.gd")
 const DEATH_TIME := .72
@@ -23,6 +24,7 @@ const REGROW := 5.
 # Interleave opposite sides of the cluster, independently of pod inflation.
 const SPINE_RANK := [3,8,1,6,9,10,5,0,7,4,11,2]
 const STONE_TREMOR := .55
+const STINGER_RADIUS := .34
 const SCORPION_RUN := 4.6
 const TAIL_SEARCH := .35
 const CHASE_WARNING := 1.5
@@ -38,12 +40,12 @@ const POUR := 2.4
 const COOL := 2.6
 const STAGGER := .26
 const ENCOUNTERS := {
-	"Viridia":{},
+	"Viridia":{LIANA:[Vector2(-12.5,-1)]},
 	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
 	"Abisso":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
-const DELAY := {AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
+const DELAY := {LIANA:.45,AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
 const SPIKE_TIME := .75
 enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING, ROLL }
@@ -106,7 +108,7 @@ func _init(type: String, p: Vector2) -> void:
 	kind = type
 	hidden = type==SCORPION
 	origin = p
-	support = Vector2i(p.floor())+Vector2i.UP
+	support = Vector2i(p.floor()) if type==LIANA else Vector2i(p.floor())+Vector2i.UP
 
 func warning() -> bool:
 	return phase==Phase.WARNING and age>=0.
@@ -127,9 +129,26 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if kind==LIANA and phase==Phase.DYING:
+		var before := age
+		age += dt
+		vine_length = vine_start*(1.-pow(minf(age/VINE_RETURN,1.),2.4))
+		if before<HEAD_BURST and age>=HEAD_BURST:
+			s.emit("vine_burst",death_tip)
+		if age>=VINE_RETURN:
+			_enter(Phase.IDLE)
+		return
 	if gone:
+		if severed and not s.world.cells.has(support):
+			hidden = true
 		return
 	age += dt
+	if kind==LIANA:
+		var previous_length := vine_length
+		_step_vine(s,dt)
+		if not gone and not hidden and phase in [Phase.ACTIVE,Phase.REST]:
+			_vine_contact(s,previous_length,dt)
+		return
 	if kind==SCORPION:
 		_scorpion(s,dt)
 		return
@@ -740,6 +759,7 @@ func _scorpion_step(s,dt: float) -> void:
 			proximity_ready = true
 		elif proximity_ready and distance_to_hero<=2.5 and s.world.clear_path(origin+Vector2(0.,.25),s.pos):
 			proximity_ready = false
+			stone_tremor = STONE_TREMOR
 			s.emit("rattle_near",origin)
 		if not s.world.cells.has(support):
 			seek_stone(s)
@@ -945,3 +965,138 @@ func _move_darts(s,dt: float) -> void:
 			darts.remove_at(i)
 		elif travel<distance or dart.life<=0.:
 			darts.remove_at(i)
+
+const HEAD_BURST := .115
+const VINE_RETURN := .26
+const VINE_DIVE := .16
+const VINE_STUN := 1.
+var rewinding := false
+var pushed_up := false
+var pushed_down := false
+var bite_connected := false
+const JAW_RADIUS := .43
+const BUD_LENGTH := .67
+var vine_length := BUD_LENGTH
+var vine_start := 0.
+var vine_target := 0.
+var bitten := false
+var severed := false
+
+func sever_vine() -> void:
+	if not vine_stunned():
+		return
+	gone = true
+	severed = true
+	vine_start = vine_length
+	death_tip = vine_head()
+	_enter(Phase.DYING)
+
+func vine_head() -> Vector2:
+	return origin-Vector2(0,vine_length)
+
+func vine_hold() -> float:
+	return .16 if bitten else VINE_STUN
+
+func vine_stunned() -> bool:
+	return phase==Phase.REST and not bitten and age<VINE_STUN
+
+func _step_vine(s,dt: float) -> void:
+	if not s.world.cells.has(support):
+		gone = true
+		return
+	var top := origin-Vector2(0,.01)
+	var gap: float = .01+s.world.reach(top,Vector2.UP,top.y-s.world.BOTTOM)
+	floor_depth = gap
+	hidden = gap<1.1
+	if hidden:
+		_enter(Phase.IDLE)
+		return
+	var limit := gap-.5
+	var idle := minf(limit,BUD_LENGTH)
+	vine_length = minf(vine_length,limit)
+	var dx: float = s.pos.x-origin.x
+	match phase:
+		Phase.IDLE:
+			vine_length = move_toward(vine_length,idle,4.*dt)
+			if absf(dx)<1.1 and absf(vine_length-idle)<.05 and s.pos.y<=vine_head().y+s.HALF.y and s.world.clear_path(vine_head(),s.pos):
+				vine_start = vine_length
+				bitten = false
+				_enter(Phase.WARNING)
+		Phase.WARNING:
+			# Unroll in tall shafts during the warning. Only the final two metres bite.
+			vine_length = minf(limit,lerpf(vine_start,maxf(.53,limit-2.),smoothstep(.12,DELAY[LIANA],age)))
+			if age>=DELAY[LIANA]:
+				vine_start = vine_length
+				vine_target = minf(limit,vine_start+2.)
+				rewinding = false
+				pushed_up = false
+				pushed_down = false
+				bite_connected = false
+				s.emit("vine_attack",vine_head())
+				_enter(Phase.ACTIVE)
+		Phase.ACTIVE:
+			vine_length = minf(limit,lerpf(vine_start,vine_target,pow(minf(1.,age/VINE_DIVE),2.35)))
+			if not bitten and absf(dx)<JAW_RADIUS+s.HALF.x and absf(s.pos.y-vine_head().y)<.44+s.HALF.y and s.world.clear_path(vine_head(),s.pos):
+				bitten = true
+				bite_connected = s.invulnerable<=0. and s.hearts>0.
+				s._hurt(.5,Vector2(0.,1.),LIANA)
+			if age>=VINE_DIVE:
+				vine_target = vine_length
+				if not bitten:
+					s.emit("vine_impact",vine_head()-Vector2(0,.43))
+				_enter(Phase.REST)
+		Phase.REST:
+			var hold := vine_hold()
+			if age<hold:
+				var bounce := sin(PI*minf(1.,age/.115))
+				vine_length = minf(limit,vine_target-.095*bounce)
+				return
+			if not rewinding:
+				rewinding = true
+				s.emit("vine_rewind",vine_head())
+			var u := clampf((age-hold)/VINE_RETURN,0.,1.)
+			vine_length = minf(limit,lerpf(vine_target,idle,pow(u,2.4)))
+			if u>=1.:
+				_enter(Phase.IDLE)
+
+# Only the pilot collides with the vine. Keep the beam and other actors free.
+func _vine_contact(s,previous_length: float,dt: float) -> void:
+	var depth: float = origin.y-s.pos.y
+	if depth < -s.HALF.y or depth > maxf(previous_length,vine_length)+.44+s.HALF.y:
+		return
+	var jaw: bool = depth>=minf(previous_length,vine_length)-.44-s.HALF.y
+	var clearance: float = s.HALF.x+(JAW_RADIUS if jaw else .10)
+	var dx: float = s.pos.x-origin.x
+	var rising := rewinding
+	var diving := phase==Phase.ACTIVE or (phase==Phase.REST and age==0.)
+	var shove := jaw and ((rising and not pushed_up) or (diving and not pushed_down))
+	if absf(dx)>clearance+(.005 if shove else 0.):
+		return
+	var side := signf(dx)
+	if is_zero_approx(side):
+		side = -1. if s.vel.x>0. else 1.
+	var supported: bool = s.world.blocked(s.pos-Vector2(0,.04),s.HALF)
+	for direction: float in [side,-side]:
+		var target := Vector2(origin.x+direction*clearance,s.pos.y)
+		if s.world.blocked(target,s.HALF):
+			continue
+		if supported and not s.world.blocked(target-Vector2(0,.04),s.HALF):
+			continue
+		# Resolve a central strike over several physics ticks, not a teleport.
+		var delta := Vector2(clampf(target.x-s.pos.x,-11.*dt,11.*dt),0)
+		s.pos = s.world.slide(s.pos,delta,s.HALF)
+		s.boost = 0.
+		if direction*s.vel.x<0.:
+			s.vel.x = 0.
+		if shove:
+			if diving and bite_connected:
+				s.start_vine_kick(direction,origin.x+dx,supported)
+			var beyond := target+Vector2(direction*.22,0)
+			if not s.world.blocked(beyond,s.HALF) and (not supported or s.world.blocked(beyond-Vector2(0,.04),s.HALF)):
+				s.vel.x = direction*4.2
+			s.climbing = false
+			if rising:
+				pushed_up = true
+			else:
+				pushed_down = true
+		return

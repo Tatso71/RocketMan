@@ -361,15 +361,20 @@ func _retire_hazard(i: int) -> void:
 
 func exposure(world: Burrow, hero: Vector2, half: Vector2, dt: float) -> Dictionary:
 	for i in range(fading_beads.size()-1,-1,-1):
-		fading_beads[i].remaining -= dt
-		if fading_beads[i].remaining<=0.:
+		var bead := fading_beads[i]
+		bead.remaining -= dt
+		bead.p += bead.v*dt
+		if bead.remaining<=0. or world.solid(bead.p) or world.shower(bead.p):
 			fading_beads.remove_at(i)
 	var contact := {}
 	for i in range(hazards.size()-1,-1,-1):
 		var h := hazards[i]
 		h.life -= dt
 		h.p += h.v*dt
-		if h.life<=0. or world.solid(h.p) or world.shower(h.p):
+		if world.solid(h.p) or world.shower(h.p):
+			hazards.remove_at(i)
+			continue
+		if h.life<=0.:
 			_retire_hazard(i)
 			continue
 		var mist: bool = h.kind=="violet"

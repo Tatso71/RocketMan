@@ -12,6 +12,24 @@ const CORNERS := [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE, Vector2i.DOWN]
 const EDGES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 var _cells: Dictionary
+var _cracked := {}
+
+# Only rebuild a chunk when a stone enters or leaves the damaged state.
+func sync_cracks(wear: Dictionary) -> void:
+	if wear.is_empty() and _cracked.is_empty():
+		return
+	var chunks := {}
+	for c: Vector2i in _cracked.keys():
+		if not wear.has(c) or _cells.get(c)!=Map.STONE:
+			_cracked.erase(c)
+			chunks[c-Vector2i(posmod(c.x,CHUNK),posmod(c.y,CHUNK))] = true
+	for c: Vector2i in wear:
+		if _cells.get(c)==Map.STONE and not _cracked.has(c):
+			_cracked[c] = -1 - (hash(c) & 1)
+			chunks[c-Vector2i(posmod(c.x,CHUNK),posmod(c.y,CHUNK))] = true
+	for chunk in chunks:
+		_rebuild(chunk)
+
 var _chunks: Dictionary[Vector2i, MeshInstance3D] = {}
 var _material := ShaderMaterial.new()
 var _mask := Image.create_empty(Map.RIGHT-Map.LEFT+4,Map.CEILING-Map.BOTTOM+4,false,Image.FORMAT_RGBA8)
@@ -159,7 +177,7 @@ func _stamp(pos: Vector2i) -> void:
 
 func _garden(pos: Vector2i) -> bool:
 	# Ocra, Ferrum and Nox use interactive plants managed by grass.gd.
-	if _training or _planet not in ["Viridia","Abisso"]:
+	if _training or _planet!="Abisso":
 		return false
 	return _cells.get(pos) not in [Map.BLUE_CUBE,Map.LANDING_PAD] and posmod(pos.x+pos.y,4)==0
 
@@ -359,10 +377,12 @@ func outcrop(g: Facets, mouth: Vector2) -> void:
 # Freshly chipped faces expose the same stone as the surrounding blocks.
 func fissure_material(at: Vector2) -> ShaderMaterial:
 	var edge := _bedrock(.56,.35,_depth(at)) if _planet in ["Ocra","Ferrum"] else _night_rock(.83)
+	if _planet=="Viridia":
+		edge = Color("31605a")
 	var stone := ShaderMaterial.new()
 	stone.shader = preload("res://arcade/rock/fissure.gdshader")
 	stone.set_shader_parameter("bedrock",Vector3(edge.r,edge.g,edge.b))
-	stone.set_shader_parameter("moss",_planet=="Nox")
+	stone.set_shader_parameter("moss",_planet in ["Nox","Viridia"])
 	stone.set_shader_parameter("basalt",_planet=="Abisso")
 	return stone
 
@@ -497,11 +517,11 @@ func _block(pos: Vector2i, kind: int) -> void:
 			_colors[-2] = body * (1.0 + (face[j].y-center.y)*.45)
 	if wall:
 		return
-	if special:
+	if special or (kind==Map.STONE and _cracked.has(pos)):
 		# Each triangle keeps its material up to the chipped edge of its own cell.
 		# World position keeps the grain continuous across neighbouring blocks.
 		_rock_data.resize(_vertices.size())
-		var tag := Vector2(kind,hash(pos)%997/997.)
+		var tag := Vector2(_cracked[pos] if kind==Map.STONE else kind,hash(pos)%997/997.)
 		for vertex in range(first_face,_vertices.size()):
 			_rock_data[vertex] = tag
 	# Thin glints and tapered hairline fractures follow individual planes.
@@ -586,15 +606,6 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
-	if _planet=="Viridia":
-		for i in range(-2,3):
-			var root := base + Vector3(0,-.06,-.18)
-			var tip := root + Vector3(i*.22,.68-absi(i)*.16,.06)
-			var rib := root.lerp(tip,.54)+Vector3(0,.06,.10)
-			var edge := Vector3(.10,-i*.04,-.09)
-			_quad(root,rib-edge,tip,rib,Color("35bb85"))
-			_quad(root,rib,tip,rib+edge,Color("177958"))
-		return
 	if _planet not in ["Ocra","Ferrum"]:
 		_glow_caps(base)
 		return

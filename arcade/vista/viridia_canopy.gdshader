@@ -40,10 +40,9 @@ void fragment() {
 		v = 1. - h * 16. / 8.6;
 	} else {
 		float wind = .035*sin(clock*1.6 + x*.77) + .016*sin(clock*2.7 + x*1.2);
-		float height = layer == 1 ? .66 + .34*sin(x*.69+.24) : .78 + .22*cos(x*1.52);
-		v = 1. - h / height;
+		// The fern strip is 3:1. Let the tips sway without warping the roots.
 		x += wind*h*h;
-		u = layer == 1 ? .24 + x / 12.8 : .84 - x / 5.3;
+		u = layer == 1 ? .24 + x / 10.95 : .84 - x / 4.8;
 	}
 	// Mirrored continuation keeps the edges joined while travelling.
 	u = 1. - abs(mod(u,2.) - 1.);

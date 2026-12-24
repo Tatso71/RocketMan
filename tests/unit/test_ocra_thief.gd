@@ -25,7 +25,8 @@ func defeat(s: Rush, e: Dictionary) -> void:
 func test_no_automatic_thief() -> void:
 	for planet in ["Ocra","Nox","Abisso"]:
 		var s := room(planet)
-		s.friends[0].p = s.pos+Vector2.RIGHT
+		if not s.friends.is_empty():
+			s.friends[0].p = s.pos+Vector2.RIGHT
 		s.gas_cargo.append({"color":1,"amount":47})
 		for i in 310:
 			s.tick(DT,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
@@ -121,7 +122,7 @@ func test_steals_only_one_vial_and_returns_the_exact_partial_amount() -> void:
 
 func test_death_returns_a_stolen_friend_to_its_habitat() -> void:
 	var s := room()
-	var f := s.friends[1]
+	var f := s.friends[0]
 	f.p = s.pos+Vector2.LEFT
 	s.joined[f.kind] = 0
 	s.spawn_blob("thief",f.p)
@@ -173,6 +174,7 @@ func test_cloak_ship_and_equipped_companions_are_safe() -> void:
 	s.pos = Rush.START
 	advance(s,5)
 	assert_array(s.enemies).is_empty()
+	s.friend("luccivola",s.pos)
 	var f := s.friends[0]
 	s.joined[f.kind] = 0
 	s.aboard[f.kind] = true

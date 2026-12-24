@@ -457,17 +457,7 @@ func _climb(vertical: float, side: float, charge: float) -> void:
 	head.rotation = head.rotation.lerp(Vector3(0.,.52,.08),turn)
 	if face_window:
 		head.position.y -= .024*sin(PI*turn)
-		# Project the front layer onto the visible width of the turning helmet.
-		# Keep it in front of the solid rear shell throughout the reveal.
-		var width := smoothstep(.20,1.,_turn_amount)
-		face_window.visible = width>.015
-		face_window.scale.x = maxf(.01,width)
-		face_window.scale.y = sqrt(width*(2.-width)) if face_window.visible else 1.
-		face_window.rotation.y = -head.rotation.y
-		var front := window_rest.rotated(Vector3.UP,.52)
-		front.x = lerpf(.435,front.x,width)
-		front.z += .14*(1.-width)
-		face_window.position = front.rotated(Vector3.UP,-head.rotation.y)
+		_project_window(smoothstep(.20,1.,_turn_amount))
 	for i in 2:
 		var s := float(i*2-1)
 		# Transfer opposite limbs together, two rung intervals apart.
@@ -493,12 +483,24 @@ func _climb(vertical: float, side: float, charge: float) -> void:
 			_link(thighs[i],hip,knee)
 			_link(shins[i],knee,ankle)
 
+# Keep the illustrated visor facing the camera as the solid helmet turns.
+func _project_window(width: float) -> void:
+	face_window.visible = width>.015
+	face_window.scale.x = maxf(.01,width)
+	face_window.scale.y = sqrt(width*(2.-width)) if face_window.visible else 1.
+	face_window.rotation.y = -head.rotation.y
+	var front := window_rest.rotated(Vector3.UP,.52)
+	front.x = lerpf(.435,front.x,width)
+	front.z += .14*(1.-width)
+	face_window.position = front.rotated(Vector3.UP,-head.rotation.y)
+
 # Cross the sill with the tool stowed. Use the independent boots and gloves
 # from the ladder rig for a rear view on the way in and a front view coming out.
 func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float, squash: float) -> void:
 	_stride.reset()
-	pose(t,Vector2.ZERO,side,true,false,Vector2.RIGHT,0.,squash,0.)
+	# _aim solves the shoulder in arm-local space using this frame's scale.
 	arm.scale = Vector3.ONE*maxf(.01,1.-smoothstep(0.,.43,turn))
+	pose(t,Vector2.ZERO,side,true,false,Vector2(side,0.),0.,squash,0.)
 	if turn<=0.:
 		return
 	arm.visible = turn<.43
@@ -508,10 +510,11 @@ func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float,
 	var bounce := .055*stride*stride
 	body.position.y += bounce
 	body.rotation.z = .055*stride
-	head.position.x = .05*(1.-turn)
-	head.rotation = Vector3(.06*stride,lerpf(.52,PI if entering else 0.,turn),-.08*stride)
+	head.position.x *= 1.-turn
+	head.rotation = Vector3(.06*stride,lerpf(.52,PI if entering else .52,turn),-.08*stride)
 	if face_window:
-		face_window.visible = not entering or turn<.42
+		_project_window(smoothstep(.20,1.,1.-turn) if entering else 1.)
+		torso.rotation.y = PI if entering and turn>.5 else 0.
 	var angle := turn*PI*.5*(1. if entering else -1.)
 	pack.rotation.y = angle
 	pack.position = Vector3(-.439*cos(angle),-.09,.30*sin(angle))

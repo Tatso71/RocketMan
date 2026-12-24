@@ -78,6 +78,55 @@ vec3 breccia(vec2 point, vec3 matrix) {
 	return mix(matrix,pebble,smoothstep(.04,.16,gap)*(.67+.33*tint));
 }
 
+
+
+float cutline(vec2 q,vec2 a,vec2 b,float w,float v){
+ vec2 u=b-a; float k=clamp(dot(q-a,u)/dot(u,u),0.,1.);
+ return length(q-a-u*k)-mix(w,v,k);
+}
+float crack(vec2 q, int pattern){
+ float d=1.;
+
+ if (pattern == -1) {
+  d=min(d,cutline(q,vec2(0.0,0.0),vec2(-0.09,0.1),0.026,0.019));
+  d=min(d,cutline(q,vec2(-0.09,0.1),vec2(-0.07,0.15),0.019,0.012));
+  d=min(d,cutline(q,vec2(-0.07,0.15),vec2(-0.19,0.23),0.012,0.009));
+  d=min(d,cutline(q,vec2(-0.19,0.23),vec2(-0.23,0.38),0.009,0.001));
+  d=min(d,cutline(q,vec2(0.0,0.0),vec2(0.12,0.04),0.024,0.017));
+  d=min(d,cutline(q,vec2(0.12,0.04),vec2(0.17,0.02),0.017,0.012));
+  d=min(d,cutline(q,vec2(0.17,0.02),vec2(0.31,0.09),0.012,0.007));
+  d=min(d,cutline(q,vec2(0.31,0.09),vec2(0.4,0.06),0.007,0.001));
+  d=min(d,cutline(q,vec2(0.0,0.0),vec2(0.02,-0.12),0.026,0.016));
+  d=min(d,cutline(q,vec2(0.02,-0.12),vec2(-0.04,-0.18),0.016,0.012));
+  d=min(d,cutline(q,vec2(-0.04,-0.18),vec2(0.0,-0.31),0.012,0.005));
+  d=min(d,cutline(q,vec2(0.0,-0.31),vec2(-0.04,-0.41),0.005,0.001));
+  d=min(d,cutline(q,vec2(-0.09,0.1),vec2(-0.21,0.08),0.013,0.007));
+  d=min(d,cutline(q,vec2(-0.21,0.08),vec2(-0.31,0.14),0.007,0.001));
+  d=min(d,cutline(q,vec2(0.17,0.02),vec2(0.21,-0.07),0.011,0.006));
+  d=min(d,cutline(q,vec2(0.21,-0.07),vec2(0.29,-0.11),0.006,0.001));
+  d=min(d,cutline(q,vec2(-0.04,-0.18),vec2(-0.15,-0.21),0.009,0.005));
+  d=min(d,cutline(q,vec2(-0.15,-0.21),vec2(-0.21,-0.29),0.005,0.001));
+  d=min(d,cutline(q,vec2(-0.19,0.23),vec2(-0.14,0.31),0.006,0.001));
+ } else {
+  d=min(d,cutline(q,vec2(-0.3,-0.39),vec2(-0.17,-0.24),0.001,0.024));
+  d=min(d,cutline(q,vec2(-0.17,-0.24),vec2(-0.17,-0.17),0.024,0.038));
+  d=min(d,cutline(q,vec2(-0.17,-0.17),vec2(0.01,-0.03),0.038,0.049));
+  d=min(d,cutline(q,vec2(0.01,-0.03),vec2(-0.02,0.09),0.049,0.034));
+  d=min(d,cutline(q,vec2(-0.02,0.09),vec2(0.13,0.16),0.034,0.027));
+  d=min(d,cutline(q,vec2(0.13,0.16),vec2(0.17,0.29),0.027,0.017));
+  d=min(d,cutline(q,vec2(0.17,0.29),vec2(0.28,0.42),0.017,0.001));
+  d=min(d,cutline(q,vec2(0.01,-0.03),vec2(0.12,-0.09),0.034,0.022));
+  d=min(d,cutline(q,vec2(0.12,-0.09),vec2(0.17,-0.18),0.022,0.013));
+  d=min(d,cutline(q,vec2(0.17,-0.18),vec2(0.31,-0.22),0.013,0.001));
+  d=min(d,cutline(q,vec2(-0.02,0.09),vec2(-0.15,0.16),0.021,0.011));
+  d=min(d,cutline(q,vec2(-0.15,0.16),vec2(-0.22,0.28),0.011,0.001));
+  d=min(d,cutline(q,vec2(-0.17,-0.17),vec2(-0.29,-0.14),0.018,0.006));
+  d=min(d,cutline(q,vec2(-0.29,-0.14),vec2(-0.41,-0.17),0.006,0.001));
+  d=min(d,cutline(q,vec2(0.17,0.29),vec2(0.1,0.37),0.009,0.001));
+ }
+ return d+(grain(q*68.)-.5)*.009+(grain(q*141.)-.5)*.005;
+}
+
 void fragment() {
 	vec3 n = normalize(cross(dFdx(p),dFdy(p)));
 	n *= sign(n.z);
@@ -219,6 +268,22 @@ void fragment() {
 		}
 		color += vec3(.045,.31,.64)*power/(1.+.62*power);
 	}
+
+ if(UV.x < -0.5){
+ int pattern=int(round(UV.x));
+ vec2 q=p.xy-UV2-vec2(.5);
+ float d=crack(q,pattern);
+ float e=.004;
+ vec2 grad=normalize(vec2(crack(q+vec2(e,0.),pattern)-d,crack(q+vec2(0.,e),pattern)-d)+vec2(.000001));
+ float shade=dot(grad,normalize(vec2(.48,-.88)));
+ float bevel=.022;
+ float rim=1.-smoothstep(.0,bevel,d);
+ vec3 stone=color;
+ color=mix(color,stone*(1.+shade*.82)+vec3(.17,.13,.09)*max(0.,shade),rim);
+ vec3 inner=vec3(.055,.041,.067)+stone*max(0.,shade)*.43*smoothstep(-bevel*1.6,0.,d);
+ color=mix(inner,color,smoothstep(-.003,.003,d));
+ ALBEDO*=smoothstep(-.01,.018,d);
+ }
 	EMISSION = OUTPUT_IS_SRGB ? color : pow(max(vec3(0.),color),vec3(2.2));
 }
 

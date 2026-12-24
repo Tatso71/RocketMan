@@ -49,15 +49,34 @@ func run() -> void:
 	game.map_preview = true
 	holder.add_child(game)
 	launch(game)
+	var battery = game.hud.chart.battery
+	check(battery.gauge()=="0/3" and not game.hud.chart.allowed(0),"Cenere parte con batteria scarica")
 	check(game.hud.chart.travel_targets.is_empty(),"First tutorial can only preview orbit")
 	game.restart("Ocra",true)
 	check(holder.get_child(0)==game,"Cannot skip first tutorial")
 	game.hud.tutorial.battery_charged = true
 	game.restart("Ocra",true)
 	var ocra = holder.get_child(0)
+	ocra.s.joined.luccivola = 0
+	check(ocra.s.transporting("luccivola") and ocra.crew.aboard.is_empty(),"La bolla non è un deposito")
+	launch(ocra)
+	check(ocra.s.squad==["luccivola"],"Luccivola si unisce al primo deposito")
+	await travel("Viridia")
+	var forest = holder.get_child(0)
+	check(forest.s.world.creature_positions.size()==1 and forest.s.world.creature_positions.has("echofin") and forest.s.local_deliveries()==0,"Solo Echofin conta su Viridia")
+	check(forest.s.can_open(forest.s.Burrow.ROOTS) and forest.s.cargo_used()==0,"Luccivola apre le radici senza occupare bolle")
+	forest.s.joined.echofin = 1
+	forest.s.levels.team = 2
+	launch(forest)
+	forest.s.diamond_balance = forest.s.STUDY_COST
+	check(forest.s.study("echofin") and forest.s.toggle_companion("echofin"),"Studio e squadra su Viridia")
+	await travel("Ocra")
+	ocra = holder.get_child(0)
+	check(ocra.s.squad==["luccivola","echofin"] and ocra.s.friends.size()==2 and ocra.s.studied.has("echofin"),"Rientro con squadra ordinata senza duplicati")
 	launch(ocra)
 	check(not ocra.s.expedition_returned and ocra.s.blue_available==0,"Ocra still incomplete")
 	var original = ocra.s
+	check(ocra.hud.chart.battery==battery and battery.gauge()=="3/3" and ocra.hud.chart.cost(7)==4,"Ocra con batteria piena di livello 1")
 	check(not ocra.hud.chart.can_travel(7),"Ferrum requires more range")
 	for cycle in 2:
 		var chart = ocra.hud.chart
@@ -76,6 +95,7 @@ func run() -> void:
 	ocra.s.belt.charges = 1
 	await travel("Ferrum")
 	var ferrum = holder.get_child(0)
+	check(ferrum.hud.chart.battery==battery and battery.gauge()=="4/4","Ferrum conserva la batteria potenziata")
 	check(ferrum.s.belt.stock.recall==1 and ferrum.s.belt.charges==1,"Scorta tra pianeti")
 	ferrum.s.belt.discover("lamp")
 	check(ferrum.s.levels.team==3 and ferrum.s.levels.cargo==2,"Seconda bolla su Ferrum")

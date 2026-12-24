@@ -38,3 +38,7 @@
 - Per realizzare una nuova direzione richiesta dall'utente puoi sostituire o riscrivere i sistemi coinvolti e rimuoverne le implementazioni superate. Non mantenere vecchi renderer, scene, API o test solo per salvaguardare il comportamento abbandonato. Aggiorna invece i test al nuovo contratto e verifica che la nuova esperienza funzioni.
 - Quando cambiano livelli o formati, e' accettabile richiedere una nuova partita. Segnala chiaramente questa necessita' e rifiuta i dati incompatibili senza alterare la partita corrente; non cancellare automaticamente i vecchi file.
 - Questa scelta non autorizza a eliminare varianti attualmente supportate, modifiche locali dell'utente o funzionalita' correnti non coinvolte dalla richiesta.
+
+## Animazioni
+
+- Evita sempre le animazioni a velocità costante. Scegli una curva di accelerazione e decelerazione coerente con il gesto, il peso e il ritmo. Verifica in movimento la preparazione, l’impatto e il ritorno, anche nei passaggi tra pose e scene.

@@ -442,11 +442,13 @@ func _planet_task_list() -> Array:
 		var phase := 2 if s.expedition_returned else (1 if s.blue_available>=Rush.Expedition.GOAL else 0)
 		var short := "Batteria carica" if phase==2 else ("Torna alla nave" if phase==1 else "%d / %d"%[s.blue_available,Rush.Expedition.GOAL])
 		return [{"id":"battery","phase":phase,"short":short,"lines":_expedition_task(),"gem":"blue" if phase==0 else ""}]
+	var delivered := s.local_deliveries()
+	var total := s.world.creature_positions.size()
 	return [
 		{"id":"diamonds","phase":int(s.banked_progress()>=Rush.GOAL),"short":"Valore  %d / %d"%[s.banked_progress(),Rush.GOAL],
 			"lines":["Deposita diamanti.","%d / %d blu a bordo"%[s.banked_progress(),Rush.GOAL]]},
-		{"id":"animals","phase":int(s.aboard.size()>=s.friends.size()),"short":"Creature  %d / %d"%[s.aboard.size(),s.friends.size()],
-			"lines":["Consegna le creature.","%d / %d a bordo"%[s.aboard.size(),s.friends.size()]]}]
+		{"id":"animals","phase":int(delivered>=total),"short":"Creature  %d / %d"%[delivered,total],
+			"lines":["Consegna la creatura locale.","%d / %d a bordo"%[delivered,total]]}]
 
 func task_at(point: Vector2) -> String:
 	return "" if tutorial or paused or in_transit or s.ended else planet_tasks.at(point)

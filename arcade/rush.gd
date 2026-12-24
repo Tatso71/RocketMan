@@ -145,9 +145,18 @@ var sway_speed := Vector2.ZERO
 var gems := 0
 var diamond_balance := 0
 var blue_available := 0
-var studied := {}
-var aboard := {}
-var squad: Array[String] = []
+class Crew:
+	var studied := {}
+	var aboard := {}
+	var squad: Array[String] = []
+
+var crew := Crew.new()
+var studied: Dictionary:
+	get: return crew.studied
+var aboard: Dictionary:
+	get: return crew.aboard
+var squad: Array[String]:
+	get: return crew.squad
 var robbie_pickup_at := 0.
 var levels := {"robbie":1,"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"ladder":1,
 	"bomb":1,"vacuum":1,"cargo":1,"team":1}
@@ -182,6 +191,10 @@ var fork := Vector2.ZERO
 var fork_time := 0.0
 var coyote := 0.1
 var buffer := 0.0
+const VINE_KICK_TIME := .31
+var vine_kick_left := 0.
+var vine_kick_end := 0.
+var vine_kick_ground := false
 var boost := 0.0
 var boost_wait := 0.0
 var boost_dir := Vector2.RIGHT
@@ -304,6 +317,23 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for gem in world.site.colored_diamonds:
 		loot.append({"p":gem.p,"v":Vector2.ZERO,"age":0.0,"kind":gem.kind})
 
+# Rebuild only missing follower actors on arrival. Wild animals and bubbles
+# belong to this expedition, while deposited companions travel with the ship.
+func board_crew(shared: Crew) -> void:
+	crew = shared
+	for kind in aboard:
+		if not joined.has(kind):
+			joined[kind] = joined.size()
+		if not friends.any(func(f): return f.kind==kind):
+			friend(kind,START)
+
+func local_deliveries() -> int:
+	var count := 0
+	for kind in world.creature_positions:
+		if aboard.has(kind):
+			count += 1
+	return count
+
 func friend(kind: String, p: Vector2) -> void:
 	friends.append({"kind":kind,"p":p,"home":p,"spawn":p,"phase":rng.randf()*TAU,"v":Vector2.ZERO,"dir":1.,
 		"seen":false,"flee":0.})
@@ -321,7 +351,7 @@ func dock() -> bool:
 	hearts = minf(MAX_HEARTS,ceilf(hearts))
 	for kind in joined:
 		aboard[kind] = true
-		if expedition_enabled and not studied.has(kind):
+		if expedition_enabled and kind=="luccivola" and not studied.has(kind):
 			studied[kind] = true
 			if squad.size()<levels.team:
 				squad.append(kind)
@@ -405,21 +435,74 @@ func _lose_cargo() -> void:
 	diamond_balance -= risk_value()
 	var lost_blue := int(pending_gems.get("blue",0))-pending_spent
 	blue_available -= lost_blue
-	if practice_enabled:
-		# Return lost training blues to the landing pad for the next attempt.
-		for i in mini(lost_blue,8):
-			var pickup := START+Vector2(1.24+.19*i,.09+float(i%2)*.34)
-			loot.append({"p":pickup,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
-	if expedition_enabled:
-		# Finite ore must remain recoverable after a failed trip.
-		for i in range(lost_blue):
-			var pickup := START+Vector2(1.24+.19*(i%10),.09+.34*floori(float(i)/10.))
-			loot.append({"p":pickup,"v":Vector2.ZERO,"age":0.0,"kind":"blue"})
+	if lost_crystals>0:
+		score = maxi(0,score-10*risk_value())
+		_scatter_lost_gems(lost_blue)
 	gems = banked_progress()
 	for kind in pending_gems:
 		gem_counts[kind] -= pending_gems[kind]
 	pending_gems.clear()
 	pending_spent = 0
+
+# Flood from the ship through open tunnels and rock the equipped ray can dig.
+# Only empty, dry cells receive loot. Draw without replacement across the map.
+func _scatter_lost_gems(lost_blue: int) -> void:
+	var occupied := world.crystals.duplicate()
+	for item in loot:
+		occupied[Vector2i(item.p.floor())] = true
+	for h in hazards:
+		for dx in range(-1,2):
+			occupied[Vector2i(h.origin.floor())+Vector2i(dx,0)] = true
+	for p in world.gadget_positions.values():
+		occupied[Vector2i(p.floor())] = true
+	for e in enemies:
+		occupied[Vector2i(e.p.floor())] = true
+	var left := Burrow.PRACTICE_LEFT if practice_enabled else Burrow.LEFT
+	var right := Burrow.PRACTICE_RIGHT if practice_enabled else Burrow.RIGHT-1
+	var bottom := -9 if practice_enabled else Burrow.BOTTOM
+	var queue: Array[Vector2i] = [Vector2i(START.floor())]
+	var seen := {}
+	var places: Array[Vector2] = []
+	var reserve: Array[Vector2] = []
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		if seen.has(c) or c.x<left or c.x>right or c.y<bottom or c.y>0:
+			continue
+		seen[c] = true
+		if world.cells.has(c) and world.required_hits(c,Burrow.Tool.RAY,levels.ray)==0:
+			continue
+		for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			queue.append(c+d)
+		if world.cells.has(c) or occupied.has(c) or world.rung(c):
+			continue
+		var point := Vector2(c)+Vector2(.5,.5)
+		if point.distance_squared_to(START)<25. or world.wet(point) or world.shower(point):
+			continue
+		if c.y<0:
+			places.append(point)
+		else:
+			reserve.append(point)
+	if places.size()<lost_crystals:
+		places.append_array(reserve)
+	# If a very small map fills up, reuse shuffled sites with a small offset.
+	if places.is_empty():
+		places.append(pos)
+	var remaining := places.size()
+	var cycle := 0
+	for kind in pending_gems:
+		var count: int = lost_blue if kind=="blue" else pending_gems[kind]
+		for i in count:
+			if remaining==0:
+				remaining = places.size()
+				cycle += 1
+			var index := rng.randi_range(0,remaining-1)
+			var point := places[index]
+			remaining -= 1
+			places[index] = places[remaining]
+			places[remaining] = point
+			if cycle>0:
+				point += Vector2.from_angle(cycle*2.4)*.24
+			loot.append({"p":point,"v":Vector2.ZERO,"age":0.,"kind":kind})
 
 func _service_suit() -> void:
 	belt.reset_effects()
@@ -436,6 +519,7 @@ func respawn() -> void:
 	if not ended or won:
 		return
 	pos = START
+	vine_kick_left = 0.
 	vel = Vector2.ZERO
 	buddy_route.clear()
 	buddy_replan = 0.
@@ -486,7 +570,7 @@ func _pay_lab(cost: int) -> void:
 	blue_available = mini(blue_available,diamond_balance)
 
 func study(kind: String) -> bool:
-	if expedition_enabled or not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or diamond_balance<STUDY_COST:
+	if not at_ship() or ended or not aboard.has(kind) or studied.has(kind) or diamond_balance<STUDY_COST:
 		return false
 	_pay_lab(STUDY_COST)
 	studied[kind] = true
@@ -575,6 +659,10 @@ func _object_signals() -> Array[Dictionary]:
 		for i in fungi.caps.size():
 			if fungi.alive[i] and fungi.exposed[i]:
 				found.append({"p":fungi.caps[i]})
+	elif sonar_target==Album.BUD:
+		for cell: Vector2i in world.buds:
+			if world.bud_visible(cell):
+				found.append({"p":world.bud_center(cell)})
 	elif Album.NATIVE_FLORA.has(sonar_target):
 		for cell: Vector2i in world.crystals:
 			if world.crystals[cell]==sonar_target and not world.cells.has(cell):
@@ -582,7 +670,7 @@ func _object_signals() -> Array[Dictionary]:
 	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
-				found.append({"p":h.origin})
+				found.append({"p":h.vine_head() if h.kind==Hazard.LIANA else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -727,6 +815,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		thrust = false
 	else:
 		motion(dt,move,jump,hold_jump)
+	if vine_kick_left>0.:
+		_step_vine_kick(dt)
 	var prev := pos
 	pos = world.slide(pos,Vector2(vel.x*dt,0),HALF)
 	if absf(pos.x-prev.x) < absf(vel.x*dt)-0.0001:
@@ -780,7 +870,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		album.obstacles(self)
 	_breathe(dt)
 	update_enemies(dt)
-	if hearts <= 0 or (not practice_enabled and not expedition_enabled and not completed and aboard.size() == friends.size() and banked_progress() >= GOAL):
+	if hearts <= 0 or (not practice_enabled and not expedition_enabled and not completed and local_deliveries() == world.creature_positions.size() and banked_progress() >= GOAL):
 		ended = true
 		won = hearts > 0
 		if won:
@@ -1239,7 +1329,9 @@ func lightning() -> void:
 		var tip := h.origin+h.stinger_offset()
 		var offset := tip-pos
 		var along := offset.dot(aim)
-		if h.phase!=Hazard.Phase.ROLL and along>=0. and along<dist and absf(offset.cross(aim))<.2 and world.clear_path(pos,tip):
+		# At point blank, aiming down at the nest must still strike the rock.
+		var radius := lerpf(.20,Hazard.STINGER_RADIUS,smoothstep(.22,.65,along))
+		if h.phase!=Hazard.Phase.ROLL and along>=0. and along<dist and absf(offset.cross(aim))<=radius and world.clear_path(pos,tip):
 			sting = h
 			armor = null
 			dist = along
@@ -1250,6 +1342,26 @@ func lightning() -> void:
 			armor = h
 			sting = null
 			dist = projection
+	var flower: Hazard
+	for h in hazards:
+		if h.kind!=Hazard.LIANA or h.hidden or h.gone:
+			continue
+		var offset := h.vine_head()-pos
+		var along := offset.dot(aim)
+		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,h.vine_head()):
+			flower = h
+			dist = along
+	if flower:
+		endpoint = flower.vine_head()
+		pulse_wait = PULSE
+		emit("zap",endpoint)
+		if flower.vine_stunned():
+			flower.sever_vine()
+			emit("vine_rewind",endpoint)
+			album.record("liana",world.planet)
+		else:
+			emit("carapace",endpoint)
+		return
 	if armor:
 		armor.hit_shell(aim)
 		endpoint = pos+aim*dist
@@ -2036,7 +2148,26 @@ func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void
 	invulnerable = 1.8
 	apply_knockback(kick)
 
+func start_vine_kick(direction: float,hit_x: float,supported: bool) -> void:
+	vine_kick_left = VINE_KICK_TIME
+	vine_kick_end = hit_x+direction*2.15
+	vine_kick_ground = supported
+
+func _step_vine_kick(dt: float) -> void:
+	# Quadratic ease-out from the current position, including jaw separation.
+	var fraction := minf(1.,dt/vine_kick_left)
+	var dx := (vine_kick_end-pos.x)*fraction*(2.-fraction)
+	vine_kick_left = maxf(0.,vine_kick_left-dt)
+	var target := pos+Vector2(dx,0.)
+	var ground := target-Vector2(0,.06)
+	if world.blocked(target,HALF) or (vine_kick_ground and not world.blocked(ground,HALF)):
+		vine_kick_left = 0.
+		vel.x = 0.
+		return
+	vel.x = dx/dt
+
 func apply_knockback(kick: Vector2) -> void:
+	vine_kick_left = 0.
 	climbing = false
 	grounded = false
 	boost = 0.

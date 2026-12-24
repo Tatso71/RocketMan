@@ -7,14 +7,15 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
-	Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
+	Hazard.LIANA:"liana", Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
 const CRYSTAL := "ombra_crystal"
-const NATIVE_FLORA := {CRYSTAL:"Cristallo timido"}
+const BUD := "viridia_bud"
+const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
 const NATIVE_HAZARDS := {
-	"agave":Hazard.AGAVE,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
+	"agave":Hazard.AGAVE,"liana":Hazard.LIANA,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }
@@ -53,6 +54,10 @@ func record(id: String, planet: String) -> void:
 	dirty = true
 
 func obstacles(s) -> void:
+	if not found.has(BUD):
+		for cell: Vector2i in s.world.buds:
+			if s.world.bud_visible(cell):
+				observe(s,BUD,s.world.bud_center(cell),Vector2(.4,.4))
 	if not found.has("electric_fungi"):
 		for i in s.fungi.caps.size():
 			if s.fungi.exposed[i]:
@@ -66,6 +71,8 @@ func obstacles(s) -> void:
 		match h.kind:
 			Hazard.AGAVE,Hazard.CACTUS:
 				observe(s,id,h.origin+Vector2(0,.55),Vector2(.58,.52))
+			Hazard.LIANA:
+				observe(s,id,h.vine_head(),Vector2(.44,.44))
 			Hazard.SCORPION:
 				observe(s,id,h.origin+Hazard.STINGER,Vector2(.22,.2))
 			Hazard.LAVA:

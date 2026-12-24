@@ -22,12 +22,10 @@ const AREAS := [
 	Rect2(57,683,387,106),Rect2(1103,571,477,109),Rect2(715,618,110,104),Rect2(838,618,110,104),Rect2(78,175,216,77),Rect2(363,116,280,156),Rect2(587,299,147,82)]
 var modal := ""
 var focus := 0
-var battery_level := 1
 var inspecting := false
 var message := ""
 
-func reset(level: int) -> void:
-	battery_level = level
+func reset() -> void:
 	modal = ""
 	inspecting = false
 	message = ""
@@ -102,7 +100,6 @@ func activate(g, i: int) -> void:
 			"chart":
 				inspecting = true
 				h.chart.begin(g._chart_planet())
-				h.chart.level = battery_level
 				h.chart.landed = true
 				h.chart.local_action_enabled = true
 				h.chart.completion[g._chart_planet()] = g._chart_completion()
@@ -268,10 +265,10 @@ func draw(h) -> void:
 	_level(h,robbie.position+Vector2(79,44),s.levels.robbie,4,15)
 	h.box(Rect2(robbie.end-Vector2(43,55),Vector2(33,33)),9,CYAN)
 	h.title("+",robbie.end-Vector2(26,39),26,DARK)
-	var cap: int = h.chart.CAPACITY[battery_level-1]
+	var battery = h.chart.battery
 	h.draw_rect(Rect2(1395,164,232,50),DARK)
-	_level(h,Vector2(1401,174),cap,6,21,Color("c4fa30"))
-	h.title("%d/6"%cap,Vector2(1593,185),29)
+	_level(h,Vector2(1401,174),battery.charge,battery.capacity,21,Color("c4fa30"))
+	h.title(battery.gauge(),Vector2(1593,185),29)
 	h.draw_rect(Rect2(1290,426,161,39),DARK)
 	_level(h,Vector2(1306,434),1,4,25)
 	# Ripristina la griglia sotto i compagni, senza le bolle della vecchia plancia.
@@ -367,8 +364,8 @@ func _popup(h) -> void:
 			detail = "Decollo e atterraggio sullo stesso pianeta sono gratuiti."
 		"capacity":
 			caption = "Potenzia batteria"
-			info = "Autonomia massima" if battery_level==4 else "Prossimo livello   ·   Rotte fino a %d cariche"%h.chart.CAPACITY[battery_level]
-			detail = "Costo del potenziamento da definire." if battery_level<4 else ""
+			info = "Autonomia massima" if h.chart.level==h.chart.Battery.CAPACITIES.size() else "Prossimo livello   ·   Rotte fino a %d cariche"%h.chart.Battery.CAPACITIES[h.chart.level]
+			detail = "Costo del potenziamento da definire." if h.chart.level<h.chart.Battery.CAPACITIES.size() else ""
 		"health":
 			caption = "Rigenera cuori"
 			info = "Al rientro la nave completa il cuore parzialmente pieno."
@@ -383,7 +380,7 @@ func _popup(h) -> void:
 			caption = "Laboratorio ingredienti"
 			for kind in Rush.INGREDIENTS:
 				info = "%s   × %d"%[Rush.INGREDIENTS[kind],s.stored_ingredients.get(kind,0)]
-			detail = "Evoluzioni delle creature in preparazione."
+			detail = "Succo di liana affamata · Viridia · Raccolta in preparazione"
 		_:
 			info = "Livello %d   ·   "%s.levels[modal]+s.tool_info(modal)
 			if modal=="robbie" and not _locked(h,modal):

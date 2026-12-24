@@ -278,8 +278,19 @@ func test_discovery_and_study_are_distinct_and_payment_is_atomic() -> void:
 	assert_bool(run.study("luccivola")).is_false()
 	assert_int(run.diamond_balance).is_equal(50)
 
+# Synthetic three-species fixture for tests exercising several skills at once.
+func _mixed_habitat(run: Rush) -> void:
+	run.friends.clear()
+	run.world.creature_positions.clear()
+	run.world.creature_positions.luccivola = run.world.site.roost
+	run.world.creature_positions["sporello" if run.world.planet=="Nox" else "mossback"] = run.world.site.den+Vector2(0,.328)
+	run.world.creature_positions.echofin = run.world.pools[1].get_center()
+	for kind in run.world.creature_positions:
+		run.friend(kind,run.world.creature_positions[kind])
+
 func test_lab_upgrades_and_study_do_not_reduce_mission_progress() -> void:
 	var run := Rush.new()
+	_mixed_habitat(run)
 	run.enemies.clear()
 	run.loot.clear()
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
@@ -327,10 +338,11 @@ func test_night_sites_are_distinct_playable_expeditions() -> void:
 		advance(run,40,Vector2.ZERO,Vector2(0,-1),true)
 		advance(run,28)
 		assert_bool(run.joined.is_empty()).is_true()
-		assert_bool(run.friends[0].seen).is_false()
+		assert_bool(run.friends.any(func(f): return f.seen)).is_false()
 
 func test_only_equipped_animals_apply_skills_and_switching_is_free() -> void:
 	var run := Rush.new()
+	_mixed_habitat(run)
 	run.levels.team = 3
 	run.pos = Vector2(Rush.Burrow.SHAFT,Rush.HALF.y)
 	run.diamond_balance = Rush.STUDY_COST*3
@@ -808,6 +820,7 @@ func _mine_and_bank(run: Rush, x: int) -> void:
 
 func _complete_route(run: Rush) -> void:
 	var site := run.world.site
+	_mixed_habitat(run)
 	var planet := run.world.planet
 	if planet!="Ocra":
 		_mine_and_bank(run,-3 if planet=="Abisso" else 3)
@@ -1208,7 +1221,8 @@ func test_acid_stains_on_contact_in_both_colours_and_persists_on_land() -> void:
 func test_mossback_falls_to_each_new_floor_and_can_still_join() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
-	var moss := run.friends[1]
+	run.friend("mossback",Vector2(4.,Rush.MOSS_HALF.y))
+	var moss: Dictionary = run.friends.back()
 	moss.p = Vector2(4.,Rush.MOSS_HALF.y)
 	moss.home = moss.p
 	advance(run,45)
@@ -1258,7 +1272,8 @@ func test_distant_red_blob_finishes_falling_while_violet_stays_up() -> void:
 func test_echofin_swims_until_the_pool_drains_then_falls() -> void:
 	var run := Rush.new()
 	run.enemies.clear()
-	var fish := run.friends[2]
+	run.friend("echofin",run.world.pools[1].get_center())
+	var fish: Dictionary = run.friends.back()
 	advance(run,60)
 	assert_bool(run.world.wet(fish.p)).is_true()
 	var pool: Rect2 = run.world.pools[1]

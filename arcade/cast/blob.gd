@@ -7,13 +7,25 @@ var jelly := ShaderMaterial.new()
 class Opening extends MeshInstance3D:
 	var source: Blobs.Fissure
 
-	func _init(f: Blobs.Fissure, stone: ShaderMaterial) -> void:
+	func _init(f: Blobs.Fissure, stone: ShaderMaterial, forest := false) -> void:
 		source = f
 		var sheet := QuadMesh.new()
 		sheet.size = Vector2(.88,.82)
 		mesh = sheet
 		position = Vector3(f.origin.x,f.origin.y,-3.3)
-		material_override = stone
+		if forest:
+			# The illustrated opening is centred at 58% across, 46% down.
+			var art := preload("res://arcade/rock/viridia_nest.png")
+			var height := (f.origin.y+.115)/.54
+			sheet.size = Vector2(height*art.get_width()/art.get_height(),height)
+			position -= Vector3(.08*sheet.size.x,.04*height,0.)
+			var nest := StandardMaterial3D.new()
+			nest.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			nest.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			nest.albedo_texture = art
+			material_override = nest
+		else:
+			material_override = stone
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 var species := ""

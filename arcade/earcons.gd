@@ -68,6 +68,9 @@ func _ready() -> void:
 	patch("rattle_near",2700,1750,.115,.92)
 	patch("rattle",3100,1900,.19,.92)
 	patch("quartz",530,1720,.47,.035)
+	bank["vine_attack"] = preload("res://arcade/sfx/vine_attack.wav")
+	bank["vine_burst"] = preload("res://arcade/sfx/vine_death.wav")
+	bank["vine_rewind"] = preload("res://arcade/sfx/vine_rewind.wav")
 	bank["spine_burst"] = preload("res://arcade/sfx/sputaspine.wav")
 	bank["agave_draw"] = preload("res://arcade/sfx/agave-stridio.wav")
 	patch("agave_snap",1380,175,.115,.68)
@@ -205,6 +208,12 @@ func cue(kind: String, t: float) -> void:
 			return
 		last_chime = t
 		play("collect",1.3 if kind=="ingredient" else 1.,-16)
+	elif kind=="vine_burst":
+		play(kind,.91,-3.)
+	elif kind=="vine_attack":
+		play(kind,1.42,-3.)
+	elif kind=="vine_rewind":
+		play(kind,.93,-5.)
 	elif kind=="agave_snap":
 		play(kind,1.,-3.)
 	elif kind=="agave_draw":

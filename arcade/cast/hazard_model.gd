@@ -2,6 +2,8 @@ extends Node3D
 
 const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
+const Vine = preload("res://arcade/cast/liana.gd")
+var vine: Vine
 var leaves: Array[Node3D] = []
 var rubble: Array[MeshInstance3D] = []
 static var pod_meshes: Array[ArrayMesh] = []
@@ -37,6 +39,10 @@ func setup(h: Hazard, art: Sculpt) -> void:
 		Hazard.QUARTZ: _quartz(art)
 		Hazard.LAVA: _lava(art)
 	art.group_parts(self,"hazard/"+h.kind)
+	if h.kind==Hazard.LIANA:
+		vine = Vine.new()
+		add_child(vine)
+		vine.build(art)
 	sync(0.)
 
 func _lava(a: Sculpt) -> void:
@@ -166,11 +172,13 @@ func _spike(a: Sculpt) -> void:
 
 func sync(t: float) -> void:
 	var h := hazard
-	visible = not h.gone and (not h.hidden or not h.darts.is_empty())
+	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
 		return
 	var u := h.progress()
 	signal_light.visible = h.warning()
+	if vine:
+		vine.sync(h,t)
 	match h.kind:
 		Hazard.AGAVE:
 			var grip := 0.

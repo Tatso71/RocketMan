@@ -244,6 +244,13 @@ func effect(e: Dictionary) -> void:
 				var edge: Vector2 = e.p+Vector2(.23*side,.04)
 				spray(edge,6,Color("a25126"),1.85,5.,true)
 				spray(edge,4,Color("e99b4c"),1.25,3.,true)
+		"vine_impact":
+			spray(e.p,6,Color("947451"),1.35,5,true)
+			spray(e.p,4,Color("658322"),1.65,7,true)
+		"vine_burst":
+			spray(e.p,17,Color("e71957"),4.6,12,true)
+			spray(e.p,10,Color("ff6190"),3.7,7,false)
+			spray(e.p,6,Color("729728"),3.1,8,true)
 		"chips":
 			var tint := Color("b4533b" if e.value==1 else "cf723f")
 			if s.world.planet=="Nox":
@@ -823,10 +830,9 @@ func _draw() -> void:
 		return
 	_capsules()
 	for cell: Vector2i in s.world.wear:
+		if s.world.cells.get(cell)==Rush.Burrow.STONE:
+			continue
 		var center := Vector2(cell)+Vector2(.5,.5)
-		for hazard in s.hazards:
-			if hazard.kind==Rush.Hazard.SCORPION and hazard.support==cell and not hazard.gone:
-				center.x += hazard.rock_motion()
 		var cut := screen(center)
 		if not Rect2(-32,-32,1344,784).has_point(cut):
 			continue

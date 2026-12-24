@@ -28,6 +28,10 @@ Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedi
 
 **Regola generale.** Le mappe non contengono mai ingredienti già pronti, nemmeno nascosti nella roccia. Ogni ingrediente nasce da un’azione del giocatore. La mappa può contenere la fonte, per esempio un fungo elettrico. La lista completa e le ricette che consumano gli ingredienti sono da definire.
 
+### Succo di liana affamata
+
+**Previsto su Viridia.** Si otterrà uccidendo la Liana affamata con un metodo ancora da definire. La goccia rosa che tradisce il bocciolo è solo un indizio. Il laboratorio elenca il succo tra gli ingredienti in preparazione.
+
 ### Pezzetti di funghi elettrici maledetti
 
 **Giocabile solo su Nox.** Seleziona la modalità provvisoria **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali.

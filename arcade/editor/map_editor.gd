@@ -31,6 +31,7 @@ const FISSURE := 42
 const NO_FISSURE := 43
 const BLOB_THIEF := 44
 const NO_LAVA := 45
+const BUD := 47
 const CRYSTAL := 46
 const ERASE_CRYSTAL := 48
 var darkness := HSlider.new()
@@ -46,7 +47,8 @@ const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const AGAVE := 70
 const SCORPION := 71
 const CACTUS := 72
-const ENCOUNTER_TOOLS := {AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+const LIANA := 73
+const ENCOUNTER_TOOLS := {LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -334,6 +336,8 @@ func _select_section(next: int) -> void:
 func _tool_icon(id: int) -> String:
 	if ENCOUNTER_TOOLS.has(id):
 		return "hazard:"+ENCOUNTER_TOOLS[id]
+	if id==BUD:
+		return Visuals.BUD
 	if id==CRYSTAL:
 		return Design.CRYSTAL
 	if id>=CREATURE_BASE:
@@ -361,12 +365,15 @@ func _gadgets() -> Array:
 	return Rush.Belt.RECIPES.keys()
 
 func _section_entries() -> Array:
+	if section==4 and world!=null and world.planet=="Viridia":
+		return [[LIANA,Hazard.LIANA]]+SECTIONS[4]
 	if section==4 and world!=null and world.expedition_world:
 		return [[AGAVE,Hazard.AGAVE],[SCORPION,Hazard.SCORPION],[CACTUS,Hazard.CACTUS],[NO_HAZARD,"Togli pericolo"]]
 	if section==5:
 		var creatures := []
 		for i in Rush.NAMES.size():
-			creatures.append([CREATURE_BASE+i,Rush.NAMES.values()[i]])
+			if world and not world.practice_world and Map.NATIVE_PET.get(world.planet)==Rush.NAMES.keys()[i]:
+				creatures.append([CREATURE_BASE+i,Rush.NAMES.values()[i]])
 		creatures.append([NO_CREATURE,"Togli creatura"])
 		return creatures
 	if section==6:
@@ -376,6 +383,8 @@ func _section_entries() -> Array:
 		rewards.append([NO_GADGET,"Togli gadget"])
 		return rewards
 	if section==8:
+		if world!=null and world.planet=="Viridia":
+			return [[BUD,"Bocciolo pendulo"]]+FLORA_TOOLS
 		return FLORA_TOOLS
 	if section==7:
 		return ENVIRONMENT_TOOLS
@@ -512,8 +521,26 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
 	if tool==ERASE_CRYSTAL:
-		if world.crystals.erase(cell):
+		if world.buds.erase(cell):
+			status.text = "Bocciolo rimosso."
+		elif world.crystals.erase(cell):
 			status.text = "Cristallo rimosso."
+		return
+	if world.buds.has(cell) or (tool==0 and world.buds.has(cell+Vector2i.UP)):
+		status.text = "Usa Togli flora per il bocciolo."
+		return
+	if tool in [BUD,LIANA]:
+		for dx in range(-2,3):
+			var other := cell+Vector2i(dx,0)
+			if (abs(dx)<=1 and world.cells.has(other)) or world.buds.has(other) or world.hazard_positions.get(Hazard.LIANA,[]).has(Vector2(other)+Vector2(.5,1.)):
+				status.text = "Il cespuglio richiede tre celle libere affiancate."
+				return
+	if tool==BUD:
+		if world.planet!="Viridia" or not world.bud_visible(cell) or world.rung(cell) or world.crystals.has(cell):
+			status.text = "Scegli una cella libera subito sotto il soffitto."
+			return
+		world.buds[cell] = true
+		status.text = "Bocciolo pendulo · innocuo."
 		return
 	if world.crystals.has(cell) and tool!=CRYSTAL:
 		status.text = "Usa Togli flora per il cristallo."
@@ -609,6 +636,11 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 		else:
 			status.text = "Il cuore richiede spazio libero."
 		return
+	for anchor: Vector2 in world.hazard_positions.get(Hazard.LIANA,[]):
+		var root_cell := Vector2i(anchor.floor())
+		if (tool==0 and cell==root_cell) or (tool!=0 and cell in [root_cell+Vector2i.UP,root_cell+2*Vector2i.UP]):
+			status.text = "Rimuovi prima la Liana affamata."
+			return
 	for family in Hazard.OCRA:
 		for anchor: Vector2 in world.hazard_positions.get(family,[]):
 			var base_cell := Vector2i(anchor.floor())
@@ -662,7 +694,12 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.LAVA:
+	if kind==Hazard.LIANA:
+		if world.planet!="Viridia" or not world.cells.has(cell+Vector2i.DOWN) or world.cells.has(cell+Vector2i.UP):
+			status.text = "Scegli la prima cella sotto il soffitto con almeno due celle libere in verticale."
+			return
+		at = Vector2(cell.x+.5,cell.y+1.)
+	elif kind==Hazard.LAVA:
 		# Vents belong to the background. Snap to the ceiling when immediately above.
 		if world.cells.has(cell+Vector2i(0,1)):
 			at = Vector2(cell.x+.5,cell.y+1.)
@@ -701,7 +738,7 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 		var positions: Array = world.hazard_positions[kind]
 		for i in positions.size():
 			var p: Vector2 = positions[i]
-			var distance := point.distance_to(p)
+			var distance := point.distance_to(p-Vector2(0,.5) if kind==Hazard.LIANA else p)
 			if kind==Hazard.LAVA:
 				var mouth := p-Vector2(0,.01)
 				var depth: float = .01+world.reach(mouth,Vector2.UP,mouth.y-world.BOTTOM)

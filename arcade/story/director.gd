@@ -203,6 +203,7 @@ func _open_scene(id: StringName) -> void:
 	var opened: CanvasLayer = scenes[id].script.new()
 	clip = opened
 	if id==DEPARTURE and game_root.get_child_count():
+		opened.map.chart.battery = game_root.get_child(0).hud.chart.battery
 		opened.map_muted = game_root.get_child(0).audio.muted
 	if opened.has_signal("finished"):
 		opened.finished.connect(func():

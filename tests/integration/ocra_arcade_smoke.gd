@@ -179,6 +179,14 @@ func check_bonus() -> void:
 func check_acid_fade() -> void:
 	var s = game.s
 	var blobs = s.blobs
+	var start := Vector2(0.5,3.5)
+	var velocity := Vector2(5.6,0.)
+	blobs.hazards.append({"kind":"green","p":start,"v":velocity,"life":.01})
+	check(blobs.exposure(s.world,start,s.HALF,.01).is_empty(),"No hit when fade starts")
+	var halfway := start+velocity*.11
+	check(blobs.exposure(s.world,halfway,s.HALF,.1).is_empty(),"Harmless during flight")
+	check(blobs.fading_beads.size()==1 and blobs.fading_beads[0].p.is_equal_approx(halfway),"Preserve velocity during fade")
+	blobs.exposure(s.world,halfway,s.HALF,.11)
 	blobs.hazards.append({"kind":"green","p":s.pos,"v":Vector2.ZERO,"life":1.})
 	var hit: Dictionary = blobs.exposure(s.world,s.pos,s.HALF,.01)
 	check(hit.get("kind")=="green" and blobs.hazards.is_empty(),"Green bead removed on contact")

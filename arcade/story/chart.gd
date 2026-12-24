@@ -5,7 +5,7 @@ const Atlas = preload("res://arcade/story/stellar_atlas.gd")
 const PLANETS := Atlas.PLANETS
 const Levels = preload("res://arcade/story/chart_test_launch.gd")
 const Audio = preload("res://arcade/earcons.gd")
-const CAPACITY := [3,4,5,6]
+const Battery = preload("res://arcade/ship_battery.gd")
 const CENTRES := Atlas.CENTRES
 const TINT := Atlas.TINT
 const RADIUS := [29.,32.,26.,22.,25.,23.,31.,37.,28.,46.,24.,34.,49.,22.]
@@ -33,7 +33,10 @@ var requested_travel := -1
 var local_action_enabled := false
 var landed := false
 var start := 0
-var level := 1
+var battery := Battery.new()
+var level: int:
+	get: return battery.level
+	set(value): battery.level = value
 var path: Array[int] = [0]
 var completion: Dictionary = {}
 var label_hits: Dictionary = {}
@@ -74,7 +77,6 @@ func begin(planet: String) -> void:
 	offset = Vector2.ZERO
 	dragging = false
 	start = maxi(0,PLANETS.find(planet))
-	level = 1
 	path.assign([start])
 
 # Project a tilted orbital plane. Screen-space spheres retain their round silhouettes.
@@ -194,17 +196,17 @@ func cost(to: int) -> int:
 
 func direct_route(origin: String, target: String) -> bool:
 	var distance := Atlas.distance(PLANETS.find(origin),PLANETS.find(target))
-	return distance>0 and distance<=CAPACITY[level-1]
+	return battery.permits(distance)
 
 func can_travel(to: int) -> bool:
 	return PLANETS[to] in travel_targets and direct_route(PLANETS[start],PLANETS[to])
 
 func allowed(to: int) -> bool:
-	return cost(to)>0 and cost(to)<=CAPACITY[level-1]
+	return battery.permits(cost(to))
 
 func choose(index: int) -> void:
 	if index==LEVEL:
-		level = level%CAPACITY.size()+1
+		level = level%Battery.CAPACITIES.size()+1
 		path.assign([start])
 	elif index==RESET:
 		path.assign([start])
@@ -458,7 +460,7 @@ func _route(h, i: int, j: int) -> void:
 	var distance := Atlas.distance(i,j)
 	if distance<=0:
 		return
-	var available: bool = distance<=CAPACITY[level-1] and (path.back()==i or path.back()==j)
+	var available: bool = battery.permits(distance) and (path.back()==i or path.back()==j)
 	var color: Color = Color("63ef9e") if available else Color("778298")
 	var direction := a.direction_to(b)
 	var from := a+direction*(planet_radius(i)+4.*_scale(centres[i]))
@@ -483,7 +485,7 @@ func _route_costs(h) -> void:
 		if VIEW.has_point(mouse) and dist<closest and planet_at(mouse)<0:
 			closest = dist
 			hovered = edge
-		var ready: bool = path.back() in [edge[0],edge[1]] and edge[2]<=CAPACITY[level-1]
+		var ready: bool = path.back() in [edge[0],edge[1]] and battery.permits(edge[2])
 		if zoom<1. and not ready:
 			continue
 		var rect := Rect2(mid-Vector2(22,12),Vector2(44,24))
@@ -492,7 +494,7 @@ func _route_costs(h) -> void:
 		taken.append(rect)
 		_battery_cost(h,mid,edge[2],Color("63ef9e") if ready else Color("bac4d6"),ready)
 	if not hovered.is_empty():
-		var ready: bool = path.back() in [hovered[0],hovered[1]] and hovered[2]<=CAPACITY[level-1]
+		var ready: bool = path.back() in [hovered[0],hovered[1]] and battery.permits(hovered[2])
 		h.title(_name(hovered[0])+"  ↔  "+_name(hovered[1]),Vector2(600,676),17,h.CREAM)
 		_battery_cost(h,Vector2(765,676),hovered[2],Color("63ef9e") if ready else Color("bac4d6"),ready)
 
@@ -622,11 +624,13 @@ func _draw_battery(h) -> void:
 	var cell := Rect2(22,21,24,16)
 	h.draw_rect(cell,tint,false,2.,true)
 	h.draw_rect(Rect2(47,25,4,8),tint)
-	h.draw_rect(cell.grow(-4),tint)
+	if battery.charged:
+		h.draw_rect(cell.grow(-4),tint)
 	h.title(Text.line("MAP_BATTERY"),Vector2(132,30),15,h.CREAM)
-	for i in 6:
-		h.box(Rect2(219+i*23,22,19,15),4,h.MINT if i<CAPACITY[level-1] else Color("374969"))
-	h.title("%d/%d"%[CAPACITY[level-1],CAPACITY.back()],Vector2(389,30),17,h.MINT)
+	var step := 138./battery.capacity
+	for i in battery.capacity:
+		h.box(Rect2(219+i*step,22,step-4,15),4,h.MINT if i<battery.charge else Color("374969"))
+	h.title(battery.gauge(),Vector2(389,30),17,h.MINT)
 
 func _draw_popup(h, can_go: bool, draw_go: bool) -> void:
 	if inspected<0:
@@ -673,7 +677,9 @@ func _draw_popup(h, can_go: bool, draw_go: bool) -> void:
 			elif can_travel(inspected):
 				caption = "MAP_TRAVEL"
 			h.title(Text.line(caption),go_rect().get_center(),17,h.CREAM)
-	elif distance>CAPACITY[level-1]:
+	elif distance>battery.capacity:
+		h.title(Text.line("MAP_CAPACITY_REQUIRED")%distance,Vector2(center,p.y+188),14,Color("f1b08a"),0,false)
+	elif distance>battery.charge:
 		h.title(Text.line("MAP_BLOCKED_BATTERY"),Vector2(center,p.y+188),14,Color("f1b08a"),0,false)
 	elif inspected==path.back():
 		h.title(Text.line("MAP_HERE"),Vector2(center,p.y+188),14,h.MINT,0,false)

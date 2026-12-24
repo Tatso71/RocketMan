@@ -8,7 +8,7 @@ func build(parent: Node3D, layer: int, planet: String) -> MeshInstance3D:
 	var mycelium := planet=="Nox"
 	var desert := planet=="Ocra"
 	var ferrum := planet=="Ferrum"
-	var heights := [16.,4.75,1.55] if desert else [16.,3.65,1.0]
+	var heights := [16.,4.75,1.55] if desert else [16.,3.65,1.6]
 	if ferrum:
 		heights = [16.,5.3,2.4]
 	if mycelium:
@@ -18,6 +18,8 @@ func build(parent: Node3D, layer: int, planet: String) -> MeshInstance3D:
 	plane.position = Vector3(0., quad.size.y*.5-.01, -24.+layer*7.)
 	# Both outcrop layers share a transparent lower margin. Bury the
 	# painted baseline behind the uneven terrain, at each plane’s scale.
+	if planet=="Viridia" and layer>0:
+		plane.position.y -= .35 if layer==1 else .27
 	if desert and layer > 0:
 		plane.position.y -= quad.size.y * .14 + .09
 	if ferrum and layer > 0:

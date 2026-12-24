@@ -12,6 +12,21 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
+	var mixed := Rush.new("Ocra",1,2,false,false,true,{})
+	var initial := mixed.loot.size()
+	mixed.pending_gems = {"blue":5,"green":2}
+	mixed.pending_spent = 2
+	mixed.gem_counts["blue"] = 5
+	mixed.gem_counts["green"] = 2
+	mixed.blue_available = 3
+	mixed.diamond_balance = mixed.risk_value()
+	mixed.gems = Rush.Gems.value(mixed.pending_gems)
+	mixed._lose_cargo()
+	var returned := mixed.loot.slice(initial)
+	check(returned.size()==5 and returned.filter(func(item):return item.kind=="blue").size()==3 and returned.filter(func(item):return item.kind=="green").size()==2,"Restituisce solo i diamanti non spesi, mantenendo i colori")
+	mixed._lose_cargo()
+	check(mixed.loot.size()==initial+5,"Una seconda morte non duplica i diamanti")
+
 	# This route asserts the generator's fixed rooms, ore and shaft coordinates.
 	# Authored maps have their own geometry and are covered by the ladder alignment test.
 	var s := Rush.new("Ocra",1,2,false,false,true,{})
@@ -65,7 +80,12 @@ func _initialize() -> void:
 	s.diamond_balance = Expedition.GOAL
 	s.loot.clear()
 	s._lose_cargo()
-	check(s.blue_available==0 and s.loot.size()==Expedition.GOAL,"Lost blues return to the landing pad")
+	check(s.blue_available==0 and s.loot.size()==Expedition.GOAL,"Lost blues return to the level")
+	var locations := {}
+	for item in s.loot:
+		check(item.p.distance_to(Rush.START)>=5. and not s.world.solid(item.p) and not s.world.wet(item.p),"Safe recovery site away from ship")
+		locations[item.p] = true
+	check(locations.size()==Expedition.GOAL,"One recovery site per diamond")
 	for i in Expedition.GOAL:
 		if s.loot.is_empty():
 			break

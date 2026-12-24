@@ -24,6 +24,36 @@ func find(s: Rush, kind: String) -> H:
 func _initialize() -> void:
 	call_deferred("run")
 
+# Conservative count through the first four galleries. Exclude bombs, enemy
+# drops, coloured gems, occupied cells and all rewards below the fourth floor.
+func check_blue_supply(s: Rush) -> void:
+	var w := s.world
+	var seen := {}
+	for h in s.hazards:
+		seen[h.support] = true
+		seen[Vector2i(h.origin.floor())] = true
+	var pending: Array[Vector2i] = [Vector2i(Rush.START.floor())]
+	var blue := 0
+	var free := {}
+	for p in w.site.diamonds:
+		free[Vector2i(p.floor())] = true
+	while not pending.is_empty():
+		var c: Vector2i = pending.pop_back()
+		if seen.has(c) or c.y>0 or c.y< -23 or c.x<w.LEFT or c.x>=w.RIGHT:
+			continue
+		seen[c] = true
+		if w.cells.has(c):
+			if w.required_hits(c,w.Tool.RAY,1)==0:
+				continue
+			if w.cells[c]==w.CYAN:
+				blue += Rush.Gems.TIERS.blue.pieces
+		elif free.has(c):
+			blue += 1
+		for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			pending.append(c+d)
+	print("Ocra · blu raggiungibili fino a 23 m con il raggio base: ",blue)
+	check(blue>=Rush.Expedition.GOAL,"Blu sufficienti prima delle sacche profonde")
+
 func check_roll() -> void:
 	for mode in ["right","left","wall","drop"]:
 		var s := expedition()
@@ -89,11 +119,32 @@ func check_agave_approach() -> void:
 						break
 				check(caught>0 and not s.gripping_agave,label+" releases")
 
+func check_vein_edge() -> void:
+	var scene := expedition()
+	var vein := Vector2i(-17,-24)
+	var ledge := vein+Vector2i.LEFT
+	scene.world.cells[ledge] = Rush.Burrow.CORE
+	scene.world.cells[vein] = Rush.Burrow.CYAN
+	scene.pos = Vector2(vein)+Vector2(-.72,1.+Rush.HALF.y)
+	scene.aim = scene.pos.direction_to(Vector2(vein)+Vector2(.5,.42))
+	scene.lightning()
+	check(scene.world.cells.has(vein),"Il bordo indistruttibile blocca il tiro coperto")
+	scene.pulse_wait = 0.
+	scene.aim = scene.pos.direction_to(Vector2(vein)+Vector2(.7,.42))
+	scene.lightning()
+	check(not scene.world.cells.has(vein) and scene.world.cells.has(ledge),"Il tiro sulla faccia esposta libera la vena accanto all'agave")
+
 func run() -> void:
+	check_vein_edge()
 	check_agave_approach()
 	check_roll()
 	var s := expedition()
-	check(s.hazards.size()==5,"Published Ocra has five native encounters")
+	for kind in H.OCRA:
+		var positions: Array = s.world.hazard_positions.get(kind,[])
+		check(positions.size()>=2 and positions.any(func(p): return p.y<=-10),kind+" in profondità")
+		for at in positions:
+			check(not s.world.solid(at+Vector2(0,.5)) and s.world.solid(at-Vector2(0,.5)),kind+" su terreno valido")
+	check_blue_supply(s)
 	for x in [-12,-2]:
 		var surface := expedition()
 		var rock := Vector2i(x,-1)
@@ -101,6 +152,7 @@ func run() -> void:
 		var nest := H.new(H.SCORPION,Vector2(x+.5,0.))
 		surface.vel.x = 4.
 		nest.step(surface,.3)
+		check(nest.stone_tremor>0. and nest.hidden,"Il primo avviso fa tremare la roccia")
 		surface.vel.x = 0.
 		nest.step(surface,.9)
 		check(nest.stone_tremor==0.,"Running and a short pause leave the stone still")
@@ -113,7 +165,7 @@ func run() -> void:
 		nest.step(surface,.1)
 		surface.pos.x -= 4.
 		nest.step(surface,.1)
-		check(surface.events.filter(func(e):return e.kind=="rattle_near").size()==2,"Warning resets after leaving")
+		check(nest.stone_tremor>0. and surface.events.filter(func(e):return e.kind=="rattle_near").size()==2,"Warning resets after leaving")
 		nest.step(surface,.95)
 		check(surface.events.any(func(e):return e.kind=="rattle_loud"),"Standing triggers loud rattle")
 		nest.step(surface,1.)
@@ -337,7 +389,7 @@ func run() -> void:
 		h.step(s,.02)
 		check(s.hearts==(2.25 if mode in ["dig","wait"] else 3.),"One-second attack "+mode)
 	s = expedition()
-	for mode in ["move","blocked","kill","redirect","fall","armor"]:
+	for mode in ["move","blocked","kill","redirect","fall","armor","edge"]:
 		s = expedition()
 		var h := find(s,H.SCORPION)
 		var old := h.support
@@ -376,6 +428,13 @@ func run() -> void:
 			check(not h.gone and h.recoil>0. and s.events.any(func(e): return e.kind=="carapace"),"Armor deflects the ray")
 			h.step(s,.18)
 			check(h.recoil==0. and not h.gone,"Recoil ends without killing the scorpion")
+			continue
+		if mode=="edge":
+			s.pulse_wait = 0.
+			var delta := h.origin+h.stinger_offset()-s.pos
+			s.aim = delta.normalized().rotated(asin(.29/delta.length()))
+			s.lightning()
+			check(h.phase==H.Phase.DYING,"Il bordo luminoso del pungiglione è vulnerabile")
 			continue
 		if mode=="kill":
 			s.pulse_wait = 0.
@@ -511,6 +570,7 @@ func run() -> void:
 			scene.shatter(Vector2(cell)+Vector2(.5,.5),.2)
 			check(not scene.world.cells.has(cell),"Dead roots release "+str(cell))
 	var patch := Design.read(s.world)
+	check(s.world.site.diamonds.size()==patch.diamonds.size(),"Tutti i blu liberi della mappa sono fuori dalla roccia")
 	for other in ["Nox","Ferrum","Viridia"]:
 		var other_game := Rush.new(other,1,2,false,false,false,{"hazards":patch.hazards})
 		check(other_game.hazards.is_empty(),"No Ocra hazards on "+other)

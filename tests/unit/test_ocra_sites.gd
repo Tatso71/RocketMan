@@ -123,8 +123,9 @@ func test_three_different_wild_sites() -> void:
 		if planet=="Nox":
 			assert_int(grid.gas_zones.size()).is_greater_equal(12)
 		assert_int(grid.pool_kinds.count(1)+grid.pool_kinds.count(2)).is_greater_equal(10)
-		assert_int(s.friends.size()).is_equal(3)
-		assert_bool(s.friends[1].kind=="sporello").is_equal(planet=="Nox")
+		assert_int(s.friends.size()).is_equal(int(Map.NATIVE_PET.has(planet)))
+		if Map.NATIVE_PET.has(planet):
+			assert_str(s.friends[0].kind).is_equal(Map.NATIVE_PET[planet])
 		for f in s.friends:
 			assert_float(s.pos.distance_to(f.p)).is_greater(11.)
 			assert_bool(f.get("seen",true)).is_false()
@@ -257,7 +258,7 @@ func test_a_blast_on_the_roof_reveals_a_side_entrance_but_cannot_breach_the_lake
 		assert_bool(s.lake_open()).is_false()
 		assert_bool(s.known_gates.is_empty()).is_false()
 		s.album.found["echofin"] = planet
-		assert_bool(s.signals().has(s.friends[2])).is_false()
+		assert_bool(s.signals().any(func(f): return f.kind=="echofin")).is_false()
 
 func test_spore_filter_opens_both_passages_and_sporello_only_filters_natural_clouds() -> void:
 	var s := Rush.new("Nox")

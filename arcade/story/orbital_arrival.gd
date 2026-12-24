@@ -36,7 +36,7 @@ func _ready() -> void:
 	chart.zoom = source.zoom
 	chart.offset = source.offset
 	chart.centres = source.centres.duplicate()
-	chart.level = source.level
+	chart.battery = source.battery
 	chart.completion = source.completion.duplicate()
 	chart.path.assign(source.path)
 	initial_phase = source.orbit_angle()
@@ -49,7 +49,7 @@ func _ready() -> void:
 	flight_chart.zoom = chart.zoom
 	flight_chart.offset = chart.offset
 	flight_chart.centres = chart.centres.duplicate()
-	flight_chart.level = chart.level
+	flight_chart.battery = chart.battery
 	flight_chart.completion = chart.completion.duplicate()
 	flight.chart = flight_chart
 	target_phase = flight.arrival_phase()

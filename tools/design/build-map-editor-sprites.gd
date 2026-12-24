@@ -50,6 +50,13 @@ func run() -> void:
 func _make_model(id: String, view: SubViewport, camera: Camera3D) -> Node3D:
 	camera.size = 1.65
 	camera.position = Vector3(0,0,6.)
+	if id==Visuals.BUD:
+		var bud := HazardModel.Vine.new()
+		view.add_child(bud)
+		bud.build(Sculpt.new(),true)
+		camera.size = 3.2
+		camera.position.y = -.55
+		return bud
 	if id.begins_with("pet:"):
 		var pet = preload("res://arcade/cast/actors.gd").new().make(id.trim_prefix("pet:"),0)
 		view.add_child(pet)
@@ -87,6 +94,9 @@ func _make_model(id: String, view: SubViewport, camera: Camera3D) -> Node3D:
 	view.add_child(model)
 	model.setup(hazard,Sculpt.new())
 	camera.position.y = .45
+	if hazard.kind==Hazard.LIANA:
+		camera.size = 3.2
+		camera.position.y = -.55
 	if hazard.kind==Hazard.LAVA:
 		camera.size = 3.2
 		camera.position.y = -.65

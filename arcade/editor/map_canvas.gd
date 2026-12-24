@@ -239,8 +239,8 @@ func _hazards() -> void:
 					draw_line(from,to,Color("ff64153c"),maxf(3.,scale_px*.84),true)
 					draw_dashed_line(from,to,Color("ffb448c0"),maxf(1.,scale_px*.055),maxf(4.,scale_px*.22),true,true)
 			if detail and scale_px>=18.:
-				var icon_center := p+Vector2(0,.45) if kind not in [Hazard.LAVA,Hazard.SCORPION] else p-Vector2(0,.5)
-				_icon(icon_center,"hazard:"+kind,clampf(scale_px*1.65,14.,210.))
+				var icon_center := p+Vector2(0,.45) if kind not in [Hazard.LAVA,Hazard.SCORPION,Hazard.LIANA] else p-Vector2(0,.5)
+				_icon(icon_center,"hazard:"+kind,scale_px*3.2 if kind==Hazard.LIANA else clampf(scale_px*1.65,14.,210.))
 			else:
 				_marker(p,Color("ff6940") if kind==Hazard.LAVA else Color("ffaf48"),"circle")
 
@@ -307,6 +307,8 @@ func _draw() -> void:
 		for fall: Rect2 in world.falls:
 			draw_rect(_world_rect(fall),Color("70b9ee55"))
 		_hazards()
+		for c: Vector2i in world.buds:
+			_icon(Vector2(c)+Vector2(.5,.5),Visuals.BUD,maxf(10.,scale_px*3.2))
 		for c: Vector2i in world.crystals:
 			_icon(Vector2(c)+Vector2(.5,.45),world.crystals[c],maxf(10.,scale_px*.92))
 		for species in world.creature_positions:

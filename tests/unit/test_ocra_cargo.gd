@@ -225,6 +225,8 @@ func test_team_capacity_is_independent_from_bubbles() -> void:
 	var s := Rush.new("Ocra",1,2,false,false,true,{})
 	s.diamond_balance = 30
 	for kind in ["luccivola","mossback","echofin"]:
+		if kind!="luccivola":
+			s.studied[kind] = true
 		s.joined[kind] = s.joined.size()
 		s.dock()
 	assert_int(s.squad.size()).is_equal(1)
@@ -336,8 +338,8 @@ func test_aim_charge_changes_landing_and_caps_at_full_power() -> void:
 				break
 		assert_int(s.placed.size()).is_equal(1)
 		distances.append(s.placed[0].x-s.pos.x)
-	assert_float(distances[0]).is_equal_approx(0.,.01)
-	assert_float(distances[1]).is_greater(1.)
+	assert_float(distances[0]).is_greater(.82)
+	assert_float(distances[1]).is_greater(distances[0])
 	assert_float(distances[2]).is_greater(distances[1]+1.)
 	assert_float(distances[2]).is_equal_approx(distances[3],.01)
 
@@ -345,7 +347,7 @@ func test_gas_and_diamonds_only_become_secure_at_dock() -> void:
 	var s := _run()
 	s.gems = 48
 	s.diamond_balance = 48
-	s.aboard = {"luccivola":true,"mossback":true,"echofin":true}
+	s.aboard.luccivola = true
 	s.joined = s.aboard.duplicate()
 	_take(s,"green")
 	_frame(s)

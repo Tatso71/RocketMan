@@ -114,10 +114,10 @@ func run() -> void:
 	s.friends[0].home = s.pos
 	s.friends[0].p = s.pos
 	step(38)
-	check(s.transporting("luccivola") and s.ability("luccivola").is_empty(),"unknown ability in transport bubble")
+	check(s.transporting("sporello") and s.ability("sporello").is_empty(),"unknown ability in transport bubble")
 	s.pos.x = s.Burrow.SHAFT
 	step(16)
-	check(s.transporting("luccivola"),"passing the door does not deposit the animal")
+	check(s.transporting("sporello"),"passing the door does not deposit the animal")
 	await snap("trasporto")
 	s.diamond_balance = 0
 	await passage(true)
@@ -125,7 +125,7 @@ func run() -> void:
 	game.select(12)
 	game.select(1)
 	game.select(0)
-	check(s.aboard.has("luccivola") and s.studied.is_empty(),"free deposit without free study")
+	check(s.aboard.has("sporello") and s.studied.is_empty(),"free deposit without free study")
 	await passage(false)
 	step(2)
 	check(not game.pets[0].visible and s.squad.is_empty(),"deposited animal stays on board")
@@ -151,7 +151,7 @@ func run() -> void:
 	check(s.diamond_balance==44-s.STUDY_COST and s.squad.is_empty(),"study reveals skill without equipping")
 	await snap("studio")
 	game.select(1)
-	check(s.squad.has("luccivola") and s.diamond_balance==44-s.STUDY_COST,"free squad choice")
+	check(s.squad.has("sporello") and s.diamond_balance==44-s.STUDY_COST,"free squad choice")
 	game.select(0)
 	game.select(17)
 	game.select(1)
@@ -173,7 +173,7 @@ func run() -> void:
 	await snap("mobilita")
 	await passage(false)
 	step(40)
-	check(game.pets[0].visible and not s.transporting("luccivola"),"equipped companion flies outside")
+	check(game.pets[0].visible and not s.transporting("sporello"),"equipped companion flies outside")
 	await snap("missione")
 	await passage(true)
 	game.select(12)

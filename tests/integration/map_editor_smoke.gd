@@ -70,7 +70,7 @@ func run() -> void:
 	editor.tool = editor.NO_GADGET
 	editor._paint_cell(reward)
 	editor._select_section(5)
-	editor.tool = editor.CREATURE_BASE+Rush.NAMES.keys().find("mossback")
+	editor.tool = editor.CREATURE_BASE+Rush.NAMES.keys().find("luccivola")
 	editor._paint_cell(reward)
 	editor._select_section(2)
 	editor.tool = editor.BLOB_THIEF
@@ -78,7 +78,7 @@ func run() -> void:
 	editor._paint_cell(Vector2i(13,1))
 	var authored := Design.build_patch(editor.base,editor.world)
 	var trial := Rush.new("Ocra",77,1,false,true,true,authored)
-	check(trial.friends.any(func(f): return f.kind=="mossback" and f.p==Vector2(8.5,1.5)),"Creatura nel punto scelto")
+	check(trial.friends.any(func(f): return f.kind=="luccivola" and f.p==Vector2(8.5,1.5)),"Creatura nel punto scelto")
 	check(trial.enemies.filter(func(e): return e.kind=="thief").size()==1,"Un ladro")
 	trial.update_enemies(.1)
 	check(trial.enemies.any(func(e): return e.kind=="thief" and e.p==Vector2(13.5,1.5)),"Ladro distante presente")
@@ -86,7 +86,7 @@ func run() -> void:
 	editor._paint_cell(Vector2i(13,1))
 	editor.tool = editor.NO_CREATURE
 	editor._paint_cell(reward)
-	check(not editor.world.creature_positions.has("mossback") and not editor.world.site.nests.any(func(n): return n.kind=="thief"),"Rimozione creatura e ladro")
+	check(not editor.world.creature_positions.has("luccivola") and not editor.world.site.nests.any(func(n): return n.kind=="thief"),"Rimozione creatura e ladro")
 	editor._select_section(0)
 	editor._restore({})
 	var canvas = editor.canvas

@@ -126,6 +126,7 @@ messages = {
 &"MAP_NO_ROUTE": &"Nessuna rotta diretta",
 &"MAP_COST": &"Costo del salto  %d",
 &"MAP_TRAVEL": &"VAI",
+&"MAP_CAPACITY_REQUIRED": &"Capacità richiesta · %d cariche",
 &"MAP_BLOCKED_BATTERY": &"Batteria insufficiente",
 &"MAP_BACK": &"Indietro",
 &"MAP_LEVEL": &"Simula livello %d  ›",

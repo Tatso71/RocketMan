@@ -24,10 +24,10 @@ var story_route := false
 var ocra_departed := false
 # Keep simulation data only. Rebuild the 3D scene on each visit.
 var expeditions := {}
+var crew: Rush.Crew
 var ship_belt: Rush.Belt
 var bubble_capacity := 1
 var team_capacity := 1
-var battery_level := 1
 var depart_ocra: Callable
 const OrbitalExit = preload("res://arcade/story/orbital_exit.gd")
 const OrbitalArrival = preload("res://arcade/story/orbital_arrival.gd")
@@ -43,6 +43,7 @@ var grass := Grass.new()
 var vista := Vista.new()
 var cast := Cast.new()
 var fungi: FungiModel
+var buds := {}
 var encounters: Array[HazardModel] = []
 var hero: Node3D
 var shock := preload("res://arcade/cast/shock.gd").new()
@@ -91,14 +92,20 @@ func _ready() -> void:
 	var training := training_requested and destination=="Ocra"
 	if not s:
 		s = Rush.new(destination,randi(),randi(),training,true,expedition_requested,map_patch)
+	if crew:
+		s.board_crew(crew)
+	else:
+		crew = s.crew
+	if crew.aboard or ship_belt:
+		s.levels.team = team_capacity
 	if ship_belt and not training:
 		s.levels.cargo = bubble_capacity
-		s.levels.team = team_capacity
 		s.belt = ship_belt
 		s.belt.reset_effects()
 	hud.preferences.load_preferences()
 	if training:
 		hud.tutorial = hud.Tutorial.new()
+		hud.tutorial.battery = hud.chart.battery
 		hud.tutorial.battery_charged = ocra_departed
 		s.tutorial_guiding = not ocra_departed
 		hud.tutorial_projection.pilot = tutorial_pilot
@@ -136,6 +143,12 @@ func _ready() -> void:
 	grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
+	for cell: Vector2i in s.world.buds:
+		var bud := HazardModel.Vine.new()
+		add_child(bud)
+		bud.position = Vector3(cell.x+.5,cell.y+1.,-.32)
+		bud.build(cast,true)
+		buds[cell] = bud
 	for h in s.hazards:
 		var model := HazardModel.new()
 		add_child(model)
@@ -181,9 +194,9 @@ func _ready() -> void:
 		enemies.append(node)
 	var outcrops := Facets.new()
 	for f in s.blobs.fissures:
-		if f.origin.y>=0.:
+		if f.origin.y>=0. and destination!="Viridia":
 			terrain.outcrop(outcrops,f.origin)
-		var opening := Blob.Opening.new(f,terrain.fissure_material(f.origin))
+		var opening := Blob.Opening.new(f,terrain.fissure_material(f.origin),destination=="Viridia" and f.origin.y>=0.)
 		add_child(opening)
 		openings.append(opening)
 	if not outcrops.points.is_empty():
@@ -434,7 +447,7 @@ func _finish_passage() -> void:
 		pause_run(true)
 		surface_mask = camera.cull_mask
 		camera.cull_mask = 0 # La plancia copre tutta la scena 3D.
-		hud.board.reset(battery_level)
+		hud.board.reset()
 		hud.page = "training_ship" if hud.tutorial else ("expedition_ship" if s.expedition_enabled else "lab")
 		var bubbles := "1 bolla" if cargo==1 else "%d bolle"%cargo
 		hud.notice = "Al sicuro   ·   %s   ·   %s"%[bubbles,Rush.Gems.amount(value)] if cargo or value else ""
@@ -470,7 +483,6 @@ func _arrive_from_chart(target: int) -> void:
 func _finish_chart_arrival(target: int) -> void:
 	arrival = null
 	if target==hud.chart.start:
-		battery_level = hud.chart.level
 		hud.orbital_origin = ""
 		hud.chart_from_pause = false
 		landing_left = LANDING_SECONDS
@@ -496,7 +508,6 @@ func _launch_to_chart() -> void:
 	var here := _chart_planet()
 	hud.chart.begin(here)
 	hud.chart.local_action_enabled = true
-	hud.chart.level = battery_level
 	if not hud.tutorial or hud.tutorial.battery_charged:
 		hud.chart.travel_targets = Design.PLAYABLE.duplicate()
 		if not ocra_departed and not hud.tutorial:
@@ -577,7 +588,6 @@ func select(index: int) -> void:
 		if index==hud.destinations().size()+1:
 			hud.chart_from_pause = false
 			hud.chart.begin(_chart_planet())
-			hud.chart.level = battery_level
 			hud.chart.local_action_enabled = true
 			hud.chart.landed = true
 			hud.chart.completion[_chart_planet()] = _chart_completion()
@@ -594,7 +604,6 @@ func select(index: int) -> void:
 	if hud.page.is_empty() and index==hud.labels().size()-1:
 		var here := _chart_planet()
 		hud.chart.begin(here)
-		hud.chart.level = battery_level
 		hud.chart.local_action_enabled = true
 		hud.chart.landed = true
 		hud.chart.completion[here] = _chart_completion()
@@ -634,7 +643,6 @@ func restart(planet := destination, orbital_landing := false) -> void:
 			return
 		if not hud.chart.direct_route(here,planet):
 			return
-		battery_level = hud.chart.level
 		expeditions[here] = s
 		hud.chart.completion[here] = _chart_completion()
 	elif (ocra_departed or hud.tutorial) and planet!=destination:
@@ -653,12 +661,14 @@ func restart(planet := destination, orbital_landing := false) -> void:
 	next.ocra_departed = ocra_departed or (orbital_landing and hud.tutorial!=null)
 	next.expedition_requested = planet=="Ocra" and not next.training_requested
 	next.story_route = story_route or training_requested
-	next.battery_level = battery_level
+	next.hud.chart.battery = hud.chart.battery
 	next.hud.chart.completion = hud.chart.completion.duplicate()
 	next.expeditions = expeditions
+	next.crew = crew
+	next.team_capacity = s.levels.team
+	next.ship_belt = ship_belt
 	if orbital_landing:
 		next.ship_belt = ship_belt if hud.tutorial else s.belt
-		next.team_capacity = team_capacity if hud.tutorial else s.levels.team
 		next.bubble_capacity = bubble_capacity if hud.tutorial else s.levels.cargo
 		next.s = expeditions.get(planet)
 		expeditions.erase(planet)
@@ -1139,7 +1149,11 @@ func render_run(dt: float, fraction := 1.) -> void:
 	if fungi:
 		fungi.sync(s.time)
 		terrain.sync_lightning(s.fungi)
+	terrain.sync_cracks(s.world.wear)
 	terrain.sync_tremors(s.hazards)
+	for cell: Vector2i in buds:
+		var bud: HazardModel.Vine = buds[cell]
+		bud.visible = absf(cell.x-focus.x)<16. and absf(cell.y-focus.y)<10. and s.world.bud_visible(cell)
 	for model in encounters:
 		model.sync(s.time)
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO

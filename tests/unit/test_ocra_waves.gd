@@ -49,7 +49,8 @@ func test_wave_spares_and_pushes_survivors_and_wildlife() -> void:
 		s.spawn_blob(kind,Vector2(14.,Rush.Blobs.HALF[kind].y))
 		var carrier := s.spawn_blob(kind,Vector2(12.,.65))
 		carrier.gem = "gold"
-		var moss := s.friends[1]
+		s.friend("mossback",Vector2(8.,Rush.MOSS_HALF.y))
+		var moss: Dictionary = s.friends.back()
 		moss.p = Vector2(8.,Rush.MOSS_HALF.y)
 		moss.home = moss.p
 		moss.phase = 0.
@@ -125,7 +126,8 @@ func test_a_blast_stirs_a_partially_collected_cloud_without_creating_more_gas() 
 
 func test_blast_moves_a_swimmer_inside_the_pool_and_does_not_detach_cargo() -> void:
 	var s := _room()
-	var fish := s.friends[2]
+	s.friend("echofin",s.world.pools[1].get_center())
+	var fish: Dictionary = s.friends.back()
 	var start: Vector2 = fish.p
 	# Isolate the wave from drainage through the breakable shelf.
 	for cell: Vector2i in s.world.cells:

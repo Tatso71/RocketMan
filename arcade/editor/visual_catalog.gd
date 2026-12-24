@@ -4,6 +4,7 @@ const Album = preload("res://arcade/encounter_album.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Hazard = preload("res://arcade/hazard.gd")
+const BUD := "flora:bud"
 const TILE := 192
 const ROCK_TILE := 96
 const BRECCIA_ATLAS := "res://arcade/editor/breccia_sprites.res"
@@ -23,6 +24,7 @@ static func model_ids() -> Array[String]:
 		ids.append("enemy:"+kind)
 	for kind in Hazard.DELAY:
 		ids.append("hazard:"+kind)
+	ids.append(BUD)
 	ids.append(ELECTRIC_FUNGUS)
 	ids.sort()
 	return ids
@@ -34,7 +36,7 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
-	if not id.begins_with("pet:") and not id.begins_with("enemy:") and not id.begins_with("hazard:"):
+	if id!=BUD and not id.begins_with("pet:") and not id.begins_with("enemy:") and not id.begins_with("hazard:"):
 		return Icons.texture(id)
 	if _textures.has(id):
 		return _textures[id]

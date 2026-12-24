@@ -54,9 +54,18 @@ var plant_roots := {}
 var hazard_positions: Dictionary = {}
 var darkness := 0
 # The crystal roots are on the back wall. Excavating the foreground does not remove them.
+var buds := {} # First open cell below the ceiling.
+
+func bud_visible(cell: Vector2i) -> bool:
+	return cells.has(cell+Vector2i.DOWN) and not cells.has(cell)
+
+func bud_center(cell: Vector2i) -> Vector2:
+	return Vector2(cell)+Vector2(.5,1.-Hazard.BUD_LENGTH)
+
 var crystals := {} # Vector2i -> icon ID
 var electric_caps: Array[Vector2] = []
 var gadget_positions := {}
+const NATIVE_PET := {"Ocra":"luccivola","Viridia":"echofin","Ferrum":"mossback","Nox":"sporello"}
 var creature_positions := {}
 var fissure_positions: Array[Vector2] = []
 var resisted := {}
@@ -75,6 +84,8 @@ var gates: Array[Vector2i] = []
 
 func _init(seed_value := 71, destination := "Ocra", training := false, expedition := false) -> void:
 	planet = destination
+	if planet=="Viridia":
+		buds[Vector2i(-17,-2)] = true
 	site = Site.new(planet)
 	practice_world = training and planet=="Ocra"
 	expedition_world = expedition and planet=="Ocra"
@@ -142,11 +153,10 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	liquid = Liquid.new(cells,volumes,kinds)
 	fall_offsets.resize(falls.size())
 	_update_falls()
-	creature_positions.luccivola = site.roost
-	if planet=="Viridia":
-		creature_positions.sporello = Vector2(-10.5,-10.+.328)
-	creature_positions["sporello" if planet=="Nox" else "mossback"] = site.den+Vector2(0,.328)
-	creature_positions.echofin = pools[1].get_center()
+	match NATIVE_PET.get(planet,""):
+		"luccivola": creature_positions.luccivola = site.roost
+		"echofin": creature_positions.echofin = pools[1].get_center()
+		"mossback","sporello": creature_positions[NATIVE_PET[planet]] = site.den+Vector2(0,.328)
 	if planet=="Nox":
 		gadget_positions.jetpack = Vector2(-1.5,.5)
 
@@ -551,7 +561,11 @@ func carve(at: Vector2, radius: float, forward := Vector2.ZERO, tool := Tool.BOM
 					var half_span := .5*(absf(forward.x)+absf(forward.y))
 					if along<=-half_span+.0001 or along>half_span+.0001:
 						continue
-					if not clear_path(source,Vector2(c)+Vector2(.5,.5),c):
+					# A grazing shot may reach the face even when the centre is hidden.
+					# Keep the centre test for neighbouring cells in the broad sweep.
+					var probe := at+forward*.001
+					var target := probe if Vector2i(probe.floor())==c else Vector2(c)+Vector2(.5,.5)
+					if not clear_path(source,target,c):
 						continue
 			var hits := required_hits(c,tool,level)
 			targets[c] = hits

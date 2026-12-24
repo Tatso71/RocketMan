@@ -15,7 +15,10 @@ var climb_started := false
 var climbed_ladder := false
 var threw_bomb := false
 var detonated := false
-var battery_charged := false
+var battery := preload("res://arcade/ship_battery.gd").new(false)
+var battery_charged: bool:
+	get: return battery.charged
+	set(value): battery.charged = value
 var health_hint_until := -1.
 var boarded_hearts := 0.
 var restored_hearts := 0.

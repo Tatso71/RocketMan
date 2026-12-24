@@ -59,6 +59,13 @@ static func apply(world, patch: Dictionary) -> void:
 	world.liquid.wake()
 	if typeof(patch.get("darkness")) in [TYPE_INT,TYPE_FLOAT]:
 		world.darkness = clampi(int(patch.darkness),0,100)
+	if world.planet=="Viridia" and patch.get("buds") is Array:
+		world.buds.clear()
+		for row in patch.buds:
+			if row is Array and row.size()==2:
+				var c := cell_at(row)
+				if within(world,c) and world.bud_visible(c):
+					world.buds[c] = true
 	if patch.get("crystals") is Array:
 		world.crystals.clear()
 		for row in patch.crystals:
@@ -100,7 +107,7 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.get("creatures") is Array and not world.practice_world:
 		world.creature_positions.clear()
 		for row in patch.creatures:
-			if row is Array and row.size()==3 and Album.PETS.has(row[0]):
+			if row is Array and row.size()==3 and world.NATIVE_PET.get(world.planet)==row[0] and Album.PETS.has(row[0]):
 				var at := Vector2(float(row[1]),float(row[2]))
 				if within(world,Vector2i(at.floor())) and not world.solid(at):
 					world.creature_positions[row[0]] = at
@@ -134,6 +141,8 @@ static func apply(world, patch: Dictionary) -> void:
 		for row in patch.hazards:
 			if row is Array and row.size()==3 and Hazard.DELAY.has(row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
+				if row[0]==Hazard.LIANA and world.planet!="Viridia":
+					continue
 				if row[0] in Hazard.OCRA and not world.expedition_world:
 					continue
 				if row[0]==Hazard.SCORPION and world.cells.get(Vector2i(p.floor())+Vector2i.UP)!=world.STONE:
@@ -166,6 +175,12 @@ static func build_patch(base, edited) -> Dictionary:
 	var patch := {"version":VERSION,"world":id_for(base),"terrain":terrain}
 	if edited.darkness!=base.darkness:
 		patch.darkness = edited.darkness
+	if edited.buds!=base.buds:
+		patch.buds = []
+		var buds: Array = edited.buds.keys()
+		buds.sort()
+		for c: Vector2i in buds:
+			patch.buds.append([c.x,c.y])
 	if edited.crystals!=base.crystals:
 		patch.crystals = []
 		var positions: Array = edited.crystals.keys()
