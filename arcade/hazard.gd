@@ -1,5 +1,8 @@
 extends RefCounted
 ## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const Moth = preload("res://arcade/soffialia.gd")
+const MOTH := Moth.NAME
+var moth: Moth
 const SEED := "Saltabaccello"
 const Seed = preload("res://arcade/saltabaccello.gd")
 var seedling: Seed
@@ -48,7 +51,7 @@ const ENCOUNTERS := {
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
 	"Abisso":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
-const DELAY := {SEED:Seed.OPEN_TIME,LIANA:.45,AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
+const DELAY := {MOTH:Moth.CHARGE,SEED:Seed.OPEN_TIME,LIANA:.45,AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
 const SPIKE_TIME := .75
 enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING, ROLL }
@@ -109,11 +112,18 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2) -> void:
 	kind = type
+	if kind==MOTH:
+		moth = Moth.new(p)
 	if kind==SEED:
 		seedling = Seed.new(p)
 	hidden = type==SCORPION
 	origin = p
 	support = Vector2i(p.floor()) if type==LIANA else Vector2i(p.floor())+Vector2i.UP
+
+func target_center() -> Vector2:
+	if moth:
+		return moth.center
+	return origin+Seed.CENTER if seedling else vine_head()
 
 func warning() -> bool:
 	return phase==Phase.WARNING and age>=0.
@@ -134,6 +144,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if moth:
+		moth.step(s,dt)
+		return
 	if seedling:
 		if not gone:
 			seedling.step(self,s,dt)

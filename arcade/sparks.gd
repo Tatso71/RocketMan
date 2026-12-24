@@ -561,6 +561,70 @@ func _acid_bead(p: Vector2, velocity: Vector2, alpha: float) -> void:
 	_bead(p-tail*1.8,5.,c)
 	_bead(p,9.,c)
 
+func _enemy_health_bar(at: Vector2,stats: Dictionary,capacity: int) -> void:
+	if stats.wounds<=0.:
+		return
+	var left := at-Vector2(22,0)
+	var ratio := 1.-Rush.Blobs.Thief.Regen.remaining_damage(stats)/capacity
+	segment(left-Vector2(2,0),left+Vector2(46,0),Color("120c25"),9.)
+	segment(left,left+Vector2(44.*ratio,0),MINT if stats.heal>Rush.Blobs.Thief.HEAL_DELAY else Color("ff519e"),5.)
+	for i in range(1,capacity):
+		var split := left+Vector2(i*44./capacity,0)
+		segment(split-Vector2(0,3),split+Vector2(0,3),Color("120c25"),1.5)
+
+func _moth(m: Rush.Hazard.Moth) -> void:
+	var at := screen(m.center)
+	if not Rect2(-270,-100,1820,920).has_point(at):
+		return
+	if m.cloud<m.LIFE:
+		var alpha := 1.-smoothstep(m.LIFE-.6,m.LIFE,m.cloud)
+		for i in 84:
+			var u := fposmod(.618*i+m.cloud*.18,1.)
+			var offset := Vector2(m.wind*m.width*u,sin(i*2.7+m.cloud*3.)*m.HEIGHT*(.45+.53*sin(u*PI)))
+			var pt := m.source+offset
+			if not s.world.clear_path(m.source,pt):
+				continue
+			var dot := screen(pt)
+			if i%3==0:
+				halo(dot,25.+8.*sin(i+m.cloud*4.),Color(.67,1.,.04,.24*alpha))
+			disc(dot,1.35+.8*sin(i+6.*m.cloud),Color(.89,1.,.25,.84*alpha))
+	if m.dead:
+		return
+	var charging := m.phase==m.Phase.CHARGE_UP
+	var charge := smoothstep(0.,m.CHARGE,m.age) if charging else 0.
+	var flap := .5+.5*sin(m.wing_phase)
+	var opening := 1.
+	if m.phase==m.Phase.REST:
+		opening = 0.
+	elif charging:
+		opening = smoothstep(0.,.15,m.age)
+	elif m.phase==m.Phase.RETURN:
+		opening = smoothstep(0.,.2,m.duration-m.age)
+	var spread := lerpf(.25,.42+.58*flap,opening)
+	var lean := m.angle
+	var tex := Icons.texture("moth_wings")
+	var half := tex.get_size()*Vector2(.5,1.)
+	halo(at,33.+charge*22.,Color(.72,1.,.18,.24+.35*charge))
+	if opening>0.:
+		for side: float in [-1.,1.]:
+			draw_set_transform(at,lean+side*(.4-spread*.48),Vector2(spread,1.))
+			draw_texture_rect_region(tex,Rect2(minf(0.,side*42.),-47,42,78),Rect2(maxf(0.,side)*half.x,0,half.x,half.y),Color(1,1,1,opening))
+	draw_set_transform(at,lean)
+	draw_texture_rect(preload("res://arcade/cast/soffialia_body.svg"),Rect2(-18,-28,36,48),false)
+	if opening<1.:
+		for side: float in [-1.,1.]:
+			var hinge := at+Vector2(side*2.,-10.).rotated(lean)
+			var tilt := deg_to_rad(17. if side<0. else -14.)-side*opening*1.15
+			var size := Vector2(.91,.96) if side<0. else Vector2(.87,1.02)
+			draw_set_transform(hinge,lean+tilt,size)
+			draw_texture_rect(preload("res://arcade/cast/soffialia_leaf.svg"),Rect2(-16,-1,32,48),false,Color(1,1,1,1.-opening))
+	draw_set_transform(Vector2.ZERO)
+	if charging:
+		for i in 13:
+			var u := fposmod(i*.61+m.age*1.7,1.)
+			disc(at+Vector2(m.side*(9.+u*24.),sin(i*4.)*14.-u*14.),1.8,Color(.9,1.,.18,charge))
+	_enemy_health_bar(at-Vector2(0,48),m.body,m.HEARTS)
+
 func _blob_details() -> void:
 	for h in s.blobs.fading_beads:
 		_acid_bead(screen(h.p),h.v,smoothstep(0.,Rush.Blobs.BEAD_FADE,h.remaining))
@@ -594,13 +658,7 @@ func _blob_details() -> void:
 		if e.kind=="thief":
 			if e.charge>0.:
 				_blink_warning(e)
-			if e.wounds>0.:
-				var left := screen(e.p)-Vector2(22,37)
-				segment(left-Vector2(2,0),left+Vector2(46,0),Color("120c25"),9.)
-				segment(left,left+Vector2(44.*s.thief.health(e),0),MINT if e.heal>Rush.Blobs.Thief.HEAL_DELAY else Color("ff519e"),5.)
-				for i in [1,2]:
-					var split := left+Vector2(i*44./3.,0)
-					segment(split-Vector2(0,3),split+Vector2(0,3),Color("120c25"),1.5)
+			_enemy_health_bar(screen(e.p)-Vector2(0,37),e,3)
 			if not s.thief.cargo.is_empty():
 				continue
 		if e.kind=="electric" and (e.charge>0. or e.flash>0.):
@@ -965,6 +1023,8 @@ func _draw() -> void:
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("ffe678"),4)
 	_blob_details()
 	for h in s.hazards:
+		if h.moth:
+			_moth(h.moth)
 		if h.seedling and h.seedling.ripple>0. and not h.gone:
 			_seed_burst(h)
 		if h.kind==Rush.Hazard.AGAVE and not h.hidden and not h.gone:

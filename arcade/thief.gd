@@ -6,8 +6,9 @@ const HALF := Vector2(.42,.42)
 const BLINK_WARNING := .45
 const BLINK_COOLDOWN := 5.
 const ARRIVAL := .3
-const HEAL_DELAY := .85
-const HEAL_TIME := 1.15
+const Regen = preload("res://arcade/regeneration.gd")
+const HEAL_DELAY := Regen.HEAL_DELAY
+const HEAL_TIME := Regen.HEAL_TIME
 const DIRS := [Vector2i.RIGHT,Vector2i.LEFT,Vector2i.UP,Vector2i.DOWN]
 
 # The cargo dictionary itself changes hands. A friend stays in the roster
@@ -120,10 +121,8 @@ func lose(s) -> void:
 
 func hit(e: Dictionary) -> bool:
 	# Keep already regenerated health when the next hit interrupts healing.
-	e.wounds = remaining_damage(e)+1.
-	e.heal = 0.
 	e.grace = .16
-	return e.wounds>=3.
+	return Regen.wound(e,3)
 
 func _open(world: Burrow, p: Vector2) -> bool:
 	return not world.blocked(p,HALF) and not world.wet(p) and not world.shower(p)
@@ -209,10 +208,7 @@ func _blink(s, e: Dictionary, dt: float) -> bool:
 
 func step(s, e: Dictionary, dt: float) -> void:
 	e.grace = maxf(0.,e.grace-dt)
-	if e.wounds>0.:
-		e.heal += dt
-		if e.heal>=HEAL_DELAY+HEAL_TIME:
-			e.wounds = 0.
+	Regen.recover(e,dt)
 	e.wait = maxf(0.,e.wait-dt)
 	e.arrival = maxf(0.,e.arrival-dt)
 	var fleeing := not cargo.is_empty()
@@ -255,8 +251,5 @@ func _position_cargo(point: Vector2) -> void:
 	if cargo.has("kind"):
 		cargo.p = at
 
-func remaining_damage(e: Dictionary) -> float:
-	return e.wounds*(1.-clampf((e.heal-HEAL_DELAY)/HEAL_TIME,0.,1.))
-
 func health(e: Dictionary) -> float:
-	return 1.-remaining_damage(e)/3.
+	return 1.-Regen.remaining_damage(e)/3.

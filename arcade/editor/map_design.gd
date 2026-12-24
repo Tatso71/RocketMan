@@ -141,7 +141,7 @@ static func apply(world, patch: Dictionary) -> void:
 		for row in patch.hazards:
 			if row is Array and row.size()==3 and Hazard.DELAY.has(row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
-				if row[0] in [Hazard.LIANA,Hazard.SEED] and world.planet!="Viridia":
+				if row[0] in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH] and world.planet!="Viridia":
 					continue
 				if row[0] in Hazard.OCRA and not world.expedition_world:
 					continue

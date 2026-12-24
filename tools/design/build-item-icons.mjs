@@ -99,6 +99,31 @@ add('scorpiondino_tip', 'Gemma del pungiglione',
   p('M31 54 40 35Q52 29 52 14L51 34 46 46Z','#20938c','stroke="none"') +
   p('M36 49 47 36 52 22 49 38Z','#b6ffea','stroke="none"') +
   p('M15 31 20 26 18 34 12 38Z','#f1fff7','stroke="none"'));
+const vein = (d, color, width) => p(d,'none',`stroke="${color}" stroke-width="${width}"`);
+const leafWing =
+  p('M2 32 Q27 30 23 43 Q22 48 18 49 L19 52 Q13 52 9 59 Q2 54 2 32Z','url(#hind)','stroke="#b2ffff" stroke-width=".85"') +
+  p('M3 38 Q12 47 21 41 Q19 47 14 48 L15 50 Q11 51 9 55 Z','#035e6b') +
+  p('M4 38 Q9 48 17 45 Q12 47 9 52Z','#37edcb') +
+  vein('M4 38Q7 48 9 57M7 47L16 43','#d4ff99',.56) +
+  p('M1 42 C-1 22 8 12 30 4 Q31 15 27 21 L30 19 Q29 26 25 29 L28 28 Q24 40 1 42Z','url(#blade)','stroke="#eeffab" stroke-width=".95"') +
+  p('M2 39 Q9 19 29 6 Q23 19 19 23 Q23 23 27 21 Q20 29 14 28 Q23 30 26 27 Q20 36 2 39Z','#07896b') +
+  p('M4 33 Q7 18 26 7 Q15 16 11 25Z','#d4ff54') +
+  p('M4 39 Q18 28 26 30 Q21 39 4 39Z','#064454') +
+  p('M6 38 Q16 31 22 32 Q18 37 6 38Z','#fec33e') +
+  p('M11 36 Q16 32 21 32 Q18 35 11 36Z','#fffdb1') +
+  vein('M2 39 Q10 23 29 6','#074739',1.45) +
+  vein('M2 39 Q10 23 29 6 M8 29 Q8 21 13 16 M15 21 L19 12 M20 15 L26 13 M13 24 Q21 22 26 17 M8 30 Q17 30 24 24','#e9ff9d',.72) +
+  vein('M2 38 Q10 22 29 6','#fffdd1',.32) +
+  [[25,10,1.1],[26,15,.65],[21,19,.9],[18,26,.66],[14,27,.45],[23,28,.55],[19,42,1.12],[16,44,.68],[13,44,.47],[10,49,.8]].map(([x,y,r])=>circle(x,y,r,'#fff78c')).join('');
+add('moth_wings', 'Ali di Soffialia',
+  '<defs><linearGradient id="blade" x1=".7" x2=".28" y2="1"><stop stop-color="#fffdbc"/><stop offset=".24" stop-color="#bbf335"/><stop offset=".62" stop-color="#2abf48"/><stop offset="1" stop-color="#025c64"/></linearGradient><linearGradient id="hind" x2=".35" y2="1"><stop stop-color="#053158"/><stop offset=".68" stop-color="#00b99e"/><stop offset="1" stop-color="#a8ffd6"/></linearGradient></defs>' +
+  [1,-1].map(side=>`<g transform="translate(32 0) scale(${side} 1)" stroke="none">${leafWing}</g>`).join(''));
+add('fairy_wing_piece', 'Pezzo d’ala fatato',
+  '<defs><linearGradient id="shard" x2=".35" y2="1"><stop stop-color="#f7ffa5"/><stop offset=".38" stop-color="#a8f640"/><stop offset="1" stop-color="#009887"/></linearGradient></defs>' +
+  p('M8 52Q10 19 52 6Q55 22 44 31L49 30Q44 41 34 44L28 40 25 51 18 48 13 57Z','url(#shard)','stroke="#eaffbc" stroke-width="2.5"') +
+  p('M11 53Q22 32 51 8M20 39L22 24M30 28L44 24','none','stroke="#ffe887" stroke-width="2.4"') +
+  p('M30 37Q37 29 44 31Q39 39 30 37Z','#fff585','stroke="none"') +
+  p('M12 5L14 12 21 14 14 16 12 23 10 16 3 14 10 12Z M51 40L53 48 61 50 53 52 51 60 49 52 41 50 49 48Z','#fff9bd','stroke="none"'));
 add('pod_shell', 'Gusci di baccello',
   '<defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="#ffce57"/><stop offset=".48" stop-color="#ff8011"/><stop offset="1" stop-color="#bc3506"/></linearGradient></defs>' +
   p('M3 42C4 18 18 7 37 10Q57 12 61 39Q62 44 55 42Q37 33 16 53Q2 59 3 42Z', 'url(#cap)', 'stroke="#ffe396" stroke-width="2"') +

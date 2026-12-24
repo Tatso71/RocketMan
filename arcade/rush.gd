@@ -51,7 +51,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {"pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {"fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -255,6 +255,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
+			if hazard.moth:
+				hazard.moth.settle(world,spawn_seed ^ hash(origin))
 			if hazard.seedling:
 				hazard.seedling.pause_rng.seed = spawn_seed ^ hash(origin)
 			hazards.append(hazard)
@@ -672,7 +674,7 @@ func _object_signals() -> Array[Dictionary]:
 	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
-				found.append({"p":h.vine_head() if h.kind==Hazard.LIANA else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1346,19 +1348,21 @@ func lightning() -> void:
 			dist = projection
 	var flower: Hazard
 	for h in hazards:
-		if h.kind not in [Hazard.LIANA,Hazard.SEED] or h.hidden or h.gone:
+		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH] or h.hidden or h.gone:
 			continue
-		var center := h.origin+Hazard.Seed.CENTER if h.seedling else h.vine_head()
+		var center := h.target_center()
 		var offset := center-pos
 		var along := offset.dot(aim)
 		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,center):
 			flower = h
 			dist = along
 	if flower:
-		endpoint = flower.origin+Hazard.Seed.CENTER if flower.seedling else flower.vine_head()
+		endpoint = flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.seedling:
+		if flower.moth:
+			flower.moth.hit(flower,self)
+		elif flower.seedling:
 			_hit_seed(flower)
 		elif flower.vine_stunned():
 			flower.sever_vine()
@@ -1516,6 +1520,8 @@ func _hit_seed(h: Hazard) -> void:
 
 func smash(p: Vector2, radius: float) -> void:
 	for h in hazards:
+		if h.moth and not h.gone and p.distance_to(h.moth.center)<radius and world.clear_path(p,h.moth.center):
+			h.moth.hit(h,self)
 		if h.seedling and not h.gone:
 			var center := h.origin+Hazard.Seed.CENTER
 			if p.distance_to(center)<radius and world.clear_path(p,center):
@@ -1821,7 +1827,8 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var hover := (.325 if piece.get("kind")=="pod_shell" else height)+BOB*sin(time*3.7+piece.phase)
+			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece"] else height
+			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)
 			return

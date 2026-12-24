@@ -102,6 +102,14 @@
       "name": "Gemma del pungiglione",
       "path": "assets/ui/items/scorpiondino_tip.svg"
     },
+    "moth_wings": {
+      "name": "Ali di Soffialia",
+      "path": "assets/ui/items/moth_wings.svg"
+    },
+    "fairy_wing_piece": {
+      "name": "Pezzo d’ala fatato",
+      "path": "assets/ui/items/fairy_wing_piece.svg"
+    },
     "pod_shell": {
       "name": "Gusci di baccello",
       "path": "assets/ui/items/pod_shell.svg"
