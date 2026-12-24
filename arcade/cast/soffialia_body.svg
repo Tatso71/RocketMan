@@ -1,0 +1,32 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="240" height="320" viewBox="0 0 48 64">
+<defs>
+ <radialGradient id="velvet" cx=".35" cy=".29" r=".72">
+  <stop stop-color="#844bb0"/><stop offset=".37" stop-color="#51217e"/><stop offset=".77" stop-color="#2c104d"/><stop offset="1" stop-color="#150825"/>
+ </radialGradient>
+ <linearGradient id="ruby" x2=".35" y2="1">
+  <stop stop-color="#ff988b"/><stop offset=".32" stop-color="#ff3846"/><stop offset=".8" stop-color="#c30731"/><stop offset="1" stop-color="#670c36"/>
+ </linearGradient>
+ <g id="curl" fill="none" stroke-linecap="round">
+  <path d="M22 22 Q20 4 10 5 C0 6 5 17 11 13 C16 10 9 6 9 10" stroke="#1b092b" stroke-width="3.1"/>
+  <path d="M22 22 Q20 4 10 5 C0 6 5 17 11 13 C16 10 9 6 9 10" stroke="#ad549c" stroke-width="1.7"/>
+  <path d="M19 11Q14 2 7 6M6 12Q8 15 11 12" stroke="#ffa4b4" stroke-width=".92"/>
+  <circle cx="9" cy="10" r="1.95" fill="url(#ruby)"/>
+ </g>
+ <g id="ring">
+  <path d="M-7 0Q0 -4 7 0C9 6 5 10 0 11C-5 10 -9 6 -7 0Z" fill="url(#velvet)" stroke="#19082b" stroke-width=".86"/>
+  <path d="M-6.7 2Q-6 7 -1 8Q-4 5 -4 3ZM6.7 2Q6 7 1 8Q4 5 4 3Z" fill="url(#ruby)"/>
+  <path d="M-3.6 2Q-2 1 1 2.7Q-2 2.4 -3.2 3Z" fill="#b486e5"/>
+ </g>
+</defs>
+<use xlink:href="#curl"/><use xlink:href="#curl" transform="translate(48) scale(-1 1)"/>
+<path d="M24 60Q13 53 16 24Q17 14 24 14Q31 14 32 24Q35 53 24 60Z" fill="#240d40" stroke="#ba8ada" stroke-width=".7"/>
+<use xlink:href="#ring" transform="translate(24 50) scale(.63 .86)"/>
+<use xlink:href="#ring" transform="translate(24 44) scale(.85 .92)"/>
+<use xlink:href="#ring" transform="translate(24 37)"/>
+<use xlink:href="#ring" transform="translate(24 30) scale(1.09 1.05)"/>
+<use xlink:href="#ring" transform="translate(24 23) scale(1.08 1.05)"/>
+<path d="M16 24C16 9 32 9 32 24Q26 26 24 29Q22 26 16 24Z" fill="url(#velvet)" stroke="#200b37"/>
+<path d="M18 22Q18 15 24 15Q20 17 18 22Z" fill="#bc8de4"/>
+<path d="M24 15Q30 21 24 26Q19 21 24 15" fill="url(#ruby)"/>
+<path d="M24 17L23 22Q21 20 24 17" fill="#ffb5a2"/>
+</svg>

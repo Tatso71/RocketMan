@@ -36,6 +36,8 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
+	if id=="hazard:"+Hazard.MOTH:
+		return Icons.texture("moth_wings")
 	if id=="hazard:"+Hazard.SEED:
 		return Icons.texture("pod_shell")
 	if id!=BUD and not id.begins_with("pet:") and not id.begins_with("enemy:") and not id.begins_with("hazard:"):

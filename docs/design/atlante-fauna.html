@@ -208,6 +208,11 @@ const shadowPanel=`<div id="Ombra-pericoli">
  ${nativeCard(0)}
  <div class="native-row">${[1,2].map(nativeCard).join('')}</div>
  </div></div>`;
+const viridiaDangers=[
+ ['Liana affamata','Una goccia rossa ogni 7,65 s tradisce il bocciolo sul soffitto. Schiva il morso di lato. Se manca il bersaglio, hai un secondo per colpire la testa chiusa. Il Succo di liana affamata è ancora in progetto.','Mappa base'],
+ ['Saltabaccello','Entro 2,35 m balza fuori dall’erba. Riparati dalla scarica dietro la roccia. Colpisci il guscio aperto per ottenere due gusci di baccello. La sfera chiusa rimbalza se colpita.','Mappa base'],
+ ['Soffialia','Due foglie ripiegate sul tronco si aprono se ti avvicini entro 3,15 m o le colpisci. Evita la nube velenosa, che dura 2,45 s anche se abbatti la falena. Le cinque tacche iniziano a rigenerarsi dopo 0,85 s. Lascia un Pezzo d’ala fatato.','Editor e prova giocabile']
+];
 const dangers=[
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
  ['Cristallo baionetta','Ferrum','Esclusivo di Ferrum. Le punte di quarzo vibrano ed emergono in sequenza dal terreno. Aspetta che rientrino o sorvolale.'],
@@ -229,6 +234,9 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <h3>Già in Godot · Mappe di base</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,where)).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Viridia-pericoli">Viridia · Tre pericoli autoctoni ↗</a></h3>
+<div class="grid">${viridiaDangers.map(d=>dangerCard(...d)).join('')}</div>
+<p><a href="#Viridia-flora">Flora di Viridia · Come riconoscere i boccioli immobili ↗</a></p>
 <h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
 <div class="grid">${[0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],'Proposta')).join('')}</div>
 <h3>Ricompense di Ocra · in progetto</h3>
@@ -298,8 +306,15 @@ for(const [name,color,status,description,path,animals] of worlds){
  <h3>${name==='Ombra'?'Sei specie ospiti · Risposte alla torcia':animals.length===0?'Nessuna creatura amica':animals.length===1?'Una creatura amica':animals.length+' creature amiche'}</h3>
  <div class="grid">${cards}</div>
  </figure>
- <figure data-label="Pericoli autoctoni">
- ${name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
+ <figure data-label="${name==='Viridia'?'Pericoli e flora autoctona':'Pericoli autoctoni'}">
+ ${name==='Viridia'?`<div id="Viridia-pericoli"><h3>Pericoli autoctoni di Viridia</h3>
+ <div class="grid">${viridiaDangers.map(d=>dangerCard(...d)).join('')}</div>
+ <p>Registra i pericoli nell’album avvicinandoti con la visuale libera oppure eliminandoli. Riporta i gusci e il frammento d’ala alla nave nelle bolle di Robbie.</p>
+ <a href="viridia-soffialia.png"><img src="viridia-soffialia.png" alt="Soffialia a riposo e in volo e Pezzo d’ala fatato"></a>
+ <h3 id="Viridia-flora">Flora autoctona · Bocciolo pendulo</h3>
+ <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
+ <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
+ <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
  <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
  ${name==='Ocra'?`<h3 id="Ocra-agave">Agave infame · Ocra</h3>
  <p><strong>Radici.</strong> Le radici tengono insieme i due blocchi in verticale sotto la pianta. Finché è viva, né il fucile né lo scatto né le bombe possono romperli. Alla sua morte ogni blocco recupera la resistenza del proprio materiale. Nel prototipo la pianta non si può ancora uccidere. Per passare, scava di lato o sotto il secondo blocco.</p>

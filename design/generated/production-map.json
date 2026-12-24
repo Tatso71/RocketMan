@@ -466,8 +466,15 @@
 		"ingredients": {
 			"action_only": true,
 			"bank_at_hatch": true,
+			"fairy_wing_piece": {
+				"count": 1,
+				"output_icon": "assets/ui/items/fairy_wing_piece.svg",
+				"planet": "Viridia",
+				"source": "soffialia"
+			},
 			"items": {
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
+				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"pod_shell": "Gusci di baccello"
 			},
 			"overload": {

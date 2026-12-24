@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" viewBox="-16 -1 32 48"><defs>
+<linearGradient id="l" x1="0" x2=".95" y1=".1" y2=".9"><stop stop-color="#f6ff87"/><stop offset=".23" stop-color="#a8e928"/><stop offset=".6" stop-color="#32aa31"/><stop offset="1" stop-color="#00604d"/></linearGradient>
+<linearGradient id="r" x1=".8" x2=".2" y1="0" y2="1"><stop stop-color="#abeb3a"/><stop offset=".5" stop-color="#078540"/><stop offset="1" stop-color="#033d3a"/></linearGradient>
+</defs>
+<g id="leaf" stroke-linejoin="round">
+<path d="M0 0 Q-16 4 -14 22L-11 19Q-13 30 0 46Q13 30 11 19L14 22Q16 4 0 0" fill="url(#l)" stroke="#d3fa64" stroke-width=".8"/>
+<path d="M0 1 Q14 6 13 20L10 17Q12 30 0 45Q6 21 0 1" fill="url(#r)"/>
+<path d="M-12 17Q-10 5 0 1Q-6 6 -12 17M-9 24Q-7 32 -2 35L-6 28" fill="#eaff8e"/>
+<path d="M0 1Q5 23 0 45M1 10Q-4 9 -10 14M2 19Q-4 17 -10 22M2 27L-6 25M2 15L10 9M2 24L10 17M1 34L8 27" fill="none" stroke="#d7f863" stroke-width=".82"/>
+<path d="M-7 15Q-4 12 0 14Q-3 17 -7 15" fill="#ffef83"/>
+<circle cx="7" cy="14" r="1.1" fill="#deff6a"/><circle cx="5" cy="18" r=".7" fill="#fff485"/>
+</g></svg>
