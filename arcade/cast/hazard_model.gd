@@ -3,6 +3,8 @@ extends Node3D
 const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
 const Vine = preload("res://arcade/cast/liana.gd")
+const Hopper = preload("res://arcade/cast/saltabaccello.gd")
+var hopper: Hopper
 var vine: Vine
 var leaves: Array[Node3D] = []
 var rubble: Array[MeshInstance3D] = []
@@ -39,6 +41,10 @@ func setup(h: Hazard, art: Sculpt) -> void:
 		Hazard.QUARTZ: _quartz(art)
 		Hazard.LAVA: _lava(art)
 	art.group_parts(self,"hazard/"+h.kind)
+	if h.seedling:
+		hopper = Hopper.new()
+		add_child(hopper)
+		hopper.build(art)
 	if h.kind==Hazard.LIANA:
 		vine = Vine.new()
 		add_child(vine)
@@ -174,6 +180,10 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if hopper:
+		position = Vector3(h.origin.x,h.origin.y,.08)
+		hopper.sync(h.seedling,t)
 		return
 	var u := h.progress()
 	signal_light.visible = h.warning()

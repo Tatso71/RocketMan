@@ -51,7 +51,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {"pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -255,6 +255,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
+			if hazard.seedling:
+				hazard.seedling.pause_rng.seed = spawn_seed ^ hash(origin)
 			hazards.append(hazard)
 			if kind in [Hazard.AGAVE,Hazard.CACTUS]:
 				for cell in [hazard.support,hazard.support+Vector2i.UP]:
@@ -1344,18 +1346,21 @@ func lightning() -> void:
 			dist = projection
 	var flower: Hazard
 	for h in hazards:
-		if h.kind!=Hazard.LIANA or h.hidden or h.gone:
+		if h.kind not in [Hazard.LIANA,Hazard.SEED] or h.hidden or h.gone:
 			continue
-		var offset := h.vine_head()-pos
+		var center := h.origin+Hazard.Seed.CENTER if h.seedling else h.vine_head()
+		var offset := center-pos
 		var along := offset.dot(aim)
-		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,h.vine_head()):
+		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,center):
 			flower = h
 			dist = along
 	if flower:
-		endpoint = flower.vine_head()
+		endpoint = flower.origin+Hazard.Seed.CENTER if flower.seedling else flower.vine_head()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.vine_stunned():
+		if flower.seedling:
+			_hit_seed(flower)
+		elif flower.vine_stunned():
 			flower.sever_vine()
 			emit("vine_rewind",endpoint)
 			album.record("liana",world.planet)
@@ -1493,7 +1498,28 @@ func destroy(e: Dictionary) -> void:
 		drop(e.p,1,e.gem)
 	emit("pop",e.p,e)
 
+func _hit_seed(h: Hazard) -> void:
+	var center := h.origin+Hazard.Seed.CENTER
+	if not h.seedling.exposed():
+		h.seedling.rebound(h,world)
+		emit("pod_bounce",center)
+		return
+	h.gone = true
+	emit("pod_crack",center)
+	album.record("saltabaccello",world.planet)
+	drop(center,2,"pod_shell")
+	# Let the halves separate before the pilot can collect either one.
+	for i in 2:
+		var shell := loot[-1-i]
+		shell.v = Vector2(2.6 if i==0 else -2.6,4.2)
+		shell.pickup_delay = .45
+
 func smash(p: Vector2, radius: float) -> void:
+	for h in hazards:
+		if h.seedling and not h.gone:
+			var center := h.origin+Hazard.Seed.CENTER
+			if p.distance_to(center)<radius and world.clear_path(p,center):
+				_hit_seed(h)
 	for e: Dictionary in enemies.duplicate():
 		if p.distance_to(e.p) < radius and world.clear_path(p,e.p):
 			destroy(e)
@@ -1795,7 +1821,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var hover := height+BOB*sin(time*3.7+piece.phase)
+			var hover := (.325 if piece.get("kind")=="pod_shell" else height)+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)
 			return

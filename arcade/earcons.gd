@@ -208,6 +208,22 @@ func cue(kind: String, t: float) -> void:
 			return
 		last_chime = t
 		play("collect",1.3 if kind=="ingredient" else 1.,-16)
+	elif kind=="pod_roll":
+		play("rattle_loud",1.48,-18.)
+	elif kind=="pod_leap":
+		play("vine_attack",1.72,-10.)
+	elif kind=="pod_shock":
+		play("discharge",.93,-6.)
+		play("rattle_near",1.22,-14.)
+	elif kind=="pod_dig":
+		play("rattle_near",.73,-17.)
+	elif kind=="pod_land":
+		play("land",1.48,-18.)
+	elif kind=="pod_bounce":
+		play("bounce",.83,-8.)
+	elif kind=="pod_crack":
+		play("spine_burst",1.55,-8.)
+		play("split",.88,-12.)
 	elif kind=="vine_burst":
 		play(kind,.91,-3.)
 	elif kind=="vine_attack":

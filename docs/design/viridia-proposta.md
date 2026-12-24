@@ -2,15 +2,17 @@
 
 [Confronta le viste nell’atlante](atlante-fauna.html#Viridia)
 
-## Liana affamata in prova, Saltabaccello e Soffialia proposti
+## Liana affamata e Saltabaccello in prova, Soffialia proposta
 
 ![Saltabaccello, Liana affamata e Soffialia](viridia-nemici-proposta.png)
 
 | Nemico | Preavviso | Attacco | Come reagire |
 | --- | --- | --- | --- |
-| Saltabaccello | Piega le zampe per 0,6 s e fissa il bersaglio. | Salta verso la posizione memorizzata. Non corregge la traiettoria in volo. | Spostati dopo il caricamento e colpiscilo quando atterra. |
+| Saltabaccello | Quando Elio è entro 2,35 m e in vista, esce già aperto dalla tana con un salto e uno spruzzo di pietrisco. Durante l’inseguimento rotola pulsando di giallo e si apre in volo. Un colpo sulla sfera la fa rimbalzare indietro. | Salta come un rospo. Al culmine del salto emette lampi in tutte le direzioni. Entro 1,28 m toglie mezzo cuore e spinge Elio fino a 2,15 m. | Colpiscilo a guscio aperto. Riparati dietro la roccia per evitare la scarica. |
 | Liana affamata | Apre le fauci per 0,45 s. | Accelera per gli ultimi due metri in 0,16 s e serra le fauci anche a vuoto. | Esci dalla verticale. Dopo un morso a vuoto resta stordita per 1 secondo. Colpisci la testa chiusa. |
 | Soffialia | La falena resta ferma, raccoglie le ali a foglia e solleva polline. | Una raffica orizzontale spinge al massimo di 1 metro senza danno diretto. | Riparati dietro la roccia o cambia quota. |
+
+Il Saltabaccello si nasconde nell’erba a 9,5 m a destra della nave. Ha quattro zampe a uncino, senza testa né antenne. Insegue Elio a vista e rientra al cespuglio quando lo perde o fallisce un salto senza avvicinarsi. Scava con tre oscillazioni sempre più piccole, sollevando detriti. Circa una volta ogni tre atterraggi resta a guscio aperto per altri 0,25–0,40 s, mai due volte di fila. Lascia due gusci che galleggiano a mezza altezza e viaggiano nella stessa bolla. Il suo pennello è fra i pericoli di Viridia, separato dalla flora.
 
 La prima Liana è appesa nella galleria a sinistra della nave, a x = −12,5 m. Il cespuglio copre tre celle. A riposo il bocciolo resta fermo a filo delle foglie. Il fusto nascosto si estende durante il preavviso in base alla profondità e il fiore resta della stessa dimensione. I nemici sono senza occhi. Il bocciolo si apre prima del morso, che costa mezzo cuore. Dopo una schivata la testa chiusa pulsa per un secondo. La Liana abbassata blocca il passaggio. La testa spinge di lato durante la discesa e la risalita. Solo il morso infligge danni. Il morso riuscito respinge il pilota di circa due metri se ha spazio. Cadono foglie in discesa e solo tre al rientro della testa nel cespuglio. La bava compare soltanto a riposo. Dopo ogni attacco il conteggio riparte dal rientro completo nel cespuglio e la prima goccia attende 7,65 secondi. Un colpo di raggio stacca la testa, che esplode in petali con un breve grido vegetale. Lo stelo si ritrae e il cespuglio resta innocuo anche tornando sul pianeta nella stessa partita. Nell’editor usa il pennello dei pericoli di Viridia sulla prima cella libera sotto il soffitto.
 

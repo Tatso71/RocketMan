@@ -102,6 +102,10 @@
       "name": "Gemma del pungiglione",
       "path": "assets/ui/items/scorpiondino_tip.svg"
     },
+    "pod_shell": {
+      "name": "Gusci di baccello",
+      "path": "assets/ui/items/pod_shell.svg"
+    },
     "cursed_fungus": {
       "name": "Pezzetti di funghi elettrici maledetti",
       "path": "assets/ui/items/cursed_fungus.svg"

@@ -14,6 +14,10 @@
 
 - [x] **Torcia del fucile.** La scheda in plancia indica la torcia sopra la canna. Il gadget passivo ne aumenta la portata.
 
+## TODO · Creature generiche
+
+- [ ] **Verme delle rocce.** Si muove attraverso blocchi di roccia contigui. Le rocce si sollevano e si riassestano una dopo l’altra al suo passaggio, rivelandone la traiettoria. Quando arriva vicino a Elio, attacca.
+
 ## TODO · Creature amiche
 
 - [ ] **Grafica coerente per ogni specie.** Confrontare fianco a fianco ritratto nell’atlante, scheda del catalogo, album e modello in gioco. Partire da [Luccivola](../../design/preview/index.html?atlante=Ocra#species_luccivola). Sostituire il segnaposto marrone con un occhio solo con la creatura verde dalle ali azzurre traslucide e dalle antenne luminose dell’[atlante](atlante-fauna.html#Ocra). Verificare che si riconosca anche in miniatura. Annotare le specie ancora senza grafica definitiva.

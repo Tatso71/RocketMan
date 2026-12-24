@@ -47,8 +47,9 @@ const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const AGAVE := 70
 const SCORPION := 71
 const CACTUS := 72
+const SEEDLING := 74
 const LIANA := 73
-const ENCOUNTER_TOOLS := {LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+const ENCOUNTER_TOOLS := {SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -366,7 +367,7 @@ func _gadgets() -> Array:
 
 func _section_entries() -> Array:
 	if section==4 and world!=null and world.planet=="Viridia":
-		return [[LIANA,Hazard.LIANA]]+SECTIONS[4]
+		return [[LIANA,Hazard.LIANA],[SEEDLING,Hazard.SEED]]+SECTIONS[4]
 	if section==4 and world!=null and world.expedition_world:
 		return [[AGAVE,Hazard.AGAVE],[SCORPION,Hazard.SCORPION],[CACTUS,Hazard.CACTUS],[NO_HAZARD,"Togli pericolo"]]
 	if section==5:
