@@ -7,7 +7,7 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
-	Hazard.LIANA:"liana", Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
+	Hazard.SEED:"saltabaccello", Hazard.LIANA:"liana", Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
@@ -15,7 +15,7 @@ const CRYSTAL := "ombra_crystal"
 const BUD := "viridia_bud"
 const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
 const NATIVE_HAZARDS := {
-	"agave":Hazard.AGAVE,"liana":Hazard.LIANA,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
+	"agave":Hazard.AGAVE,"saltabaccello":Hazard.SEED,"liana":Hazard.LIANA,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }
@@ -69,6 +69,8 @@ func obstacles(s) -> void:
 		if found.has(id):
 			continue
 		match h.kind:
+			Hazard.SEED:
+				observe(s,id,h.origin+Hazard.Seed.CENTER,Hazard.Seed.HALF)
 			Hazard.AGAVE,Hazard.CACTUS:
 				observe(s,id,h.origin+Vector2(0,.55),Vector2(.58,.52))
 			Hazard.LIANA:

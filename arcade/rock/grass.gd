@@ -10,6 +10,7 @@ const PALETTES := {
 	"Nox":[Color("432786"),Color("b765f6"),Color("ffb9f4")],
 	"Abisso":[Color("342467"),Color("9766de"),Color("ffafe3")],
 }
+var nests := {}
 var _roots: Dictionary[Vector2i,Transform3D] = {}
 var _material := ShaderMaterial.new()
 var _plants: MultiMeshInstance3D
@@ -23,6 +24,9 @@ func _supports_patch(world: Map, cell: Vector2i) -> bool:
 
 func setup(s: Rush) -> void:
 	var world := s.world
+	for h in s.hazards:
+		if h.seedling:
+			nests[h.support] = true
 	var rng := RandomNumberGenerator.new()
 	for cell: Vector2i in world.cells:
 		if world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
@@ -37,7 +41,7 @@ func setup(s: Rush) -> void:
 			density = .32 if cell.y==-1 else .24
 		if world.planet=="Viridia":
 			density = .94 if cell.y==-1 else .62
-		if rng.randf() > density or _reserved(s,cell):
+		if not nests.has(cell) and (rng.randf() > density or _reserved(s,cell)):
 			continue
 		var width := rng.randf_range(.62,1.)
 		var x := cell.x+.5+rng.randf_range(-.25,.25)*(1.-width)
@@ -117,10 +121,10 @@ func refresh(world: Map) -> void:
 		if world.shower(Vector2(cell)+Vector2(.5,1.05)):
 			continue
 		multimesh.set_instance_transform(count,_roots[cell])
-		if _plants and (cell.y < -1 or world.planet in ["Ocra","Ferrum","Nox"]):
+		if _plants and (nests.has(cell) or cell.y < -1 or world.planet in ["Ocra","Ferrum","Nox"]):
 			var patch := _roots[cell]
 			var seed_value := hash(cell)
-			var front := seed_value % 3 == 0
+			var front: bool = nests.has(cell) or seed_value % 3 == 0
 			patch.origin.z = 1.1 if front else -.85
 			patch.basis = patch.basis.scaled(Vector3(1.38,.85 if front else 1.18,1.))
 			_plants.multimesh.set_instance_transform(plants,patch)

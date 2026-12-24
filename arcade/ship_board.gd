@@ -379,7 +379,7 @@ func _popup(h) -> void:
 		"ingredients":
 			caption = "Laboratorio ingredienti"
 			for kind in Rush.INGREDIENTS:
-				info = "%s   × %d"%[Rush.INGREDIENTS[kind],s.stored_ingredients.get(kind,0)]
+				info += ("     " if not info.is_empty() else "")+"%s × %d"%[Rush.INGREDIENTS[kind],s.stored_ingredients.get(kind,0)]
 			detail = "Succo di liana affamata · Viridia · Raccolta in preparazione"
 		_:
 			info = "Livello %d   ·   "%s.levels[modal]+s.tool_info(modal)

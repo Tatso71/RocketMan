@@ -1,5 +1,8 @@
 extends RefCounted
 ## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const SEED := "Saltabaccello"
+const Seed = preload("res://arcade/saltabaccello.gd")
+var seedling: Seed
 const LIANA := "Liana affamata"
 const AGAVE := "Agave infame"
 const GasBurst = preload("res://arcade/gas_burst.gd")
@@ -40,12 +43,12 @@ const POUR := 2.4
 const COOL := 2.6
 const STAGGER := .26
 const ENCOUNTERS := {
-	"Viridia":{LIANA:[Vector2(-12.5,-1)]},
+	"Viridia":{SEED:[Vector2(9.5,0)],LIANA:[Vector2(-12.5,-1)]},
 	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
 	"Abisso":{SPIKE:[Vector2(-12.5,-19),Vector2(-11.5,-19)]},
 }
-const DELAY := {LIANA:.45,AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
+const DELAY := {SEED:Seed.OPEN_TIME,LIANA:.45,AGAVE:0.,SCORPION:1.,CACTUS:.9,FUNGUS:.7,SPIKE:1.,QUARTZ:.85,LAVA:1.35}
 const SPORE_RADIUS := 1.3
 const SPIKE_TIME := .75
 enum Phase { IDLE, WARNING, ACTIVE, REST, FLEE, SEARCH, CLIMB, BURROW, DYING, ROLL }
@@ -106,6 +109,8 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2) -> void:
 	kind = type
+	if kind==SEED:
+		seedling = Seed.new(p)
 	hidden = type==SCORPION
 	origin = p
 	support = Vector2i(p.floor()) if type==LIANA else Vector2i(p.floor())+Vector2i.UP
@@ -129,6 +134,10 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if seedling:
+		if not gone:
+			seedling.step(self,s,dt)
+		return
 	if kind==LIANA and phase==Phase.DYING:
 		var before := age
 		age += dt

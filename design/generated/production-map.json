@@ -467,7 +467,8 @@
 			"action_only": true,
 			"bank_at_hatch": true,
 			"items": {
-				"cursed_fungus": "Pezzetti di funghi elettrici maledetti"
+				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
+				"pod_shell": "Gusci di baccello"
 			},
 			"overload": {
 				"count": 3,
@@ -477,6 +478,12 @@
 				"planet": "Nox",
 				"shared_magazine": true,
 				"source": "discharging_fungus"
+			},
+			"pod_shell": {
+				"count": 2,
+				"output_icon": "assets/ui/items/pod_shell.svg",
+				"planet": "Viridia",
+				"source": "saltabaccello"
 			}
 		},
 		"intake_cone_deg": [

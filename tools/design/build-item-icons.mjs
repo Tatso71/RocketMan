@@ -99,6 +99,12 @@ add('scorpiondino_tip', 'Gemma del pungiglione',
   p('M31 54 40 35Q52 29 52 14L51 34 46 46Z','#20938c','stroke="none"') +
   p('M36 49 47 36 52 22 49 38Z','#b6ffea','stroke="none"') +
   p('M15 31 20 26 18 34 12 38Z','#f1fff7','stroke="none"'));
+add('pod_shell', 'Gusci di baccello',
+  '<defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="#ffce57"/><stop offset=".48" stop-color="#ff8011"/><stop offset="1" stop-color="#bc3506"/></linearGradient></defs>' +
+  p('M3 42C4 18 18 7 37 10Q57 12 61 39Q62 44 55 42Q37 33 16 53Q2 59 3 42Z', 'url(#cap)', 'stroke="#ffe396" stroke-width="2"') +
+  p('M10 50Q28 25 58 40Q34 36 16 53Z', '#78260b', 'stroke="#ffac40" stroke-width="2"') +
+  p('M9 29Q15 12 34 13Q18 17 9 29', '#fff6cb') +
+  [ [17,32,-40], [28,22,-18], [42,27,22] ].map(([x,y,a]) => '<ellipse cx="'+x+'" cy="'+y+'" rx="5.6" ry="3.3" transform="rotate('+a+' '+x+' '+y+')" fill="#ffef44" stroke="#fff9b0"/>').join(''));
 add('cursed_fungus', 'Pezzetti di funghi elettrici maledetti',
   p('M5 38Q7 7 36 6L58 34 44 31 48 43 33 39 28 54 11 47Z', '#171336', 'stroke="#67faff" stroke-width="4"') +
   p('M9 38Q17 29 32 36L26 49 14 45Z', '#7568f4') +

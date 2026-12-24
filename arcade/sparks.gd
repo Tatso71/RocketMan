@@ -162,6 +162,18 @@ func _scatter_stones(center: Vector2) -> void:
 			"size":rng.randf_range(5.5,8.) if large else rng.randf_range(1.3,3.),
 			"spin":side*rng.randf_range(6.,15.),"c":Color("b45624").lightened(rng.randf_range(0.,.16))})
 
+func _pod_gravel(at: Vector2,count: int) -> void:
+	for i in count:
+		if specks.size()>=300:
+			break
+		var side := -1. if i%2 else 1.
+		var life := rng.randf_range(.33,.51)
+		specks.append({"p":at+Vector2(side*rng.randf_range(.14,.31),.06),
+			"v":Vector2(side*rng.randf_range(.85,2.1),rng.randf_range(2.2,3.8)),
+			"life":life,"total":life,"shard":true,"stone":true,
+			"size":rng.randf_range(3.5,6.2),"spin":side*rng.randf_range(7.,19.),
+			"c":Color("397863").lightened(rng.randf_range(0.,.24)),"top":Color("b1e6bf")})
+
 func _fragment_flight(a: Dictionary,dt: float) -> void:
 	var remaining := dt
 	while remaining>0.:
@@ -182,6 +194,10 @@ func _fragment_flight(a: Dictionary,dt: float) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"pod_dig","pod_gravel":
+			_pod_gravel(e.p,4)
+		"pod_emerge":
+			_pod_gravel(e.p,8)
 		"blink_pop":
 			flashes.append({"p":e.p,"r":.92,"u":0.,"color":Color("ff9be1"),"speed":4.6,"bounce":true})
 			spray(e.p,12,Color("ff8acf"),4.6,3.,false)
@@ -785,6 +801,91 @@ func _draw_heart_bonus() -> void:
 	draw_texture_rect(HeartBonus,Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 	sparkle(p+Vector2(13,-11),3.+4.*beat,Color("fff4b7"))
 
+var bolt_rng := RandomNumberGenerator.new()
+
+func _seed_ring(center_world: Vector2,radius: float,alpha: float) -> void:
+	var prev := Vector2.INF
+	for n in 49:
+		var edge := center_world+Vector2.from_angle(TAU*n/48.)*radius
+		if not s.world.clear_path(center_world,edge):
+			prev = Vector2.INF
+			continue
+		var point := screen(edge)
+		if prev.is_finite():
+			segment(prev,point,Color(1.,.88,.18,alpha),1.25)
+		prev = point
+
+func _seed_burst(h: Rush.Hazard) -> void:
+	var p := h.seedling
+	var strength := smoothstep(0.,.065,p.flash)
+	var center_world := h.origin+p.CENTER
+	for i in 2:
+		var u := (p.RIPPLE_TIME-p.ripple-.1*i)/.32
+		if u>=0. and u<1.:
+			var radius := p.REACH*(1.-(.56+.18*i)*pow(1.-u,2.))
+			_seed_ring(center_world,radius,.52*(1.-smoothstep(.06,1.,u)))
+	if p.flash<=0.:
+		return
+	# Use a private clocked sequence so redraws never affect gameplay or other effects.
+	bolt_rng.seed = hash(Vector2i(floori(s.time*46.),h.support.x))
+	halo(screen(center_world),p.REACH*SCALE,Color(1.,.74,.06,.36*strength))
+	var count := bolt_rng.randi_range(13,20)
+	var offset := bolt_rng.randi_range(0,2)
+	for i in count:
+		var dir := Vector2.from_angle(TAU*(i+bolt_rng.randf_range(-.45,.45))/count)
+		var rank := (i+offset)%3
+		var length := p.REACH*bolt_rng.randf_range(.35,.52)
+		if rank==1:
+			length = p.REACH*bolt_rng.randf_range(.55,.88)
+		elif rank==2:
+			length = p.REACH*bolt_rng.randf_range(.91,1.)
+		var limit := s.world.reach(center_world,dir,length)
+		if limit<.32:
+			continue
+		var path := PackedVector2Array()
+		var steps := bolt_rng.randi_range(3,5)+rank
+		for j in steps+1:
+			var u := float(j)/steps
+			var d := lerpf(.28,limit,u)
+			var bend := bolt_rng.randf_range(-.14,.14)*limit*sin(PI*u)
+			var point := center_world+dir*d+dir.orthogonal()*bend
+			if s.world.solid(point):
+				break
+			path.append(screen(point))
+		if path.size()<2:
+			continue
+		var width := bolt_rng.randf_range(.32,.68) if rank==0 else bolt_rng.randf_range(.65,1.95)
+		_seed_bolt(path,width,strength)
+		if path.size()>4 and bolt_rng.randf()<.44:
+			var branch := PackedVector2Array([path[2],path[3]+dir.orthogonal()*5.,path[4]+dir.orthogonal()*9.])
+			_seed_bolt(branch,width*.43,strength)
+
+# Share both edges at each bend. All three layers converge on the same tip.
+func _seed_bolt(path: PackedVector2Array,width: float,strength: float) -> void:
+	var last := path.size()-1
+	var edges := PackedVector2Array()
+	var normal := path[0].direction_to(path[1]).orthogonal()
+	edges.append(normal*width)
+	for i in range(1,last):
+		var next := path[i].direction_to(path[i+1]).orthogonal()
+		var join := (normal+next).normalized()
+		var taper := pow(1.-float(i)/last,1.18)
+		edges.append(join*width*taper/maxf(.64,join.dot(next)))
+		normal = next
+	_seed_ribbon(path,edges,3.8,Color(1.,.59,.01,.46*strength))
+	_seed_ribbon(path,edges,2.1,Color(1.,.94,.09,strength))
+	_seed_ribbon(path,edges,.84,Color(1.,1.,.89,strength))
+
+func _seed_ribbon(path: PackedVector2Array,edges: PackedVector2Array,radius: float,tint: Color) -> void:
+	var left := path[0]+edges[0]*radius
+	var right := path[0]-edges[0]*radius
+	for i in range(1,edges.size()):
+		var offset := edges[i]*radius
+		draw_primitive([left,path[i]+offset,path[i]-offset,right],[tint],[])
+		left = path[i]+offset
+		right = path[i]-offset
+	draw_primitive([left,path[-1],right],[tint],[])
+
 func _agave_lure(h: Rush.Hazard) -> void:
 	var spin := s.time*3.+h.origin.x
 	var lift := h.stem_lift()
@@ -864,6 +965,8 @@ func _draw() -> void:
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("ffe678"),4)
 	_blob_details()
 	for h in s.hazards:
+		if h.seedling and h.seedling.ripple>0. and not h.gone:
+			_seed_burst(h)
 		if h.kind==Rush.Hazard.AGAVE and not h.hidden and not h.gone:
 			_agave_lure(h)
 	for g: Dictionary in s.loot:
@@ -873,7 +976,7 @@ func _draw() -> void:
 		var a := s.time*3+float(g.p.x)
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
-		var tint := MINT if ingredient else gem_tint(kind)
+		var tint := Color("ffb32b") if kind=="pod_shell" else (MINT if ingredient else gem_tint(kind))
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
 			var tail: Vector2 = g.v*FLIP*2.35
@@ -892,7 +995,7 @@ func _draw() -> void:
 		elif not g.has("launch") and not g.has("pull"):
 			p = _static_gem_position(p,a)
 		if ingredient:
-			var r := 15.+launch*4.
+			var r := (19. if kind=="pod_shell" else 15.)+launch*4.
 			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))
 			draw_set_transform(p,launch*TAU+.14*sin(a+g.phase))
 			draw_texture_rect(Icons.texture(kind),Rect2(-r,-r,r*2,r*2),false)
@@ -970,7 +1073,7 @@ func _draw() -> void:
 				var top := p-axis*.48-cross_axis*.78
 				var base := p+axis*.38+cross_axis*.86
 				var point := p+axis*.13-cross_axis*.16
-				fill_shape([p-axis,top,p+axis,point],Color("ffca6c"))
+				fill_shape([p-axis,top,p+axis,point],a.get("top",Color("ffca6c")))
 				fill_shape([p-axis,point,base],a.c)
 				fill_shape([base,point,p+axis],a.c.darkened(.42))
 				continue
