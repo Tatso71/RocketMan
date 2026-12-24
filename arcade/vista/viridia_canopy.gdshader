@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform sampler2D art : source_color, filter_linear_mipmap, repeat_disable;
 uniform int layer;
+uniform bool viridia;
 uniform bool desert;
 uniform bool mycelium;
 uniform bool ferrum;
@@ -61,5 +62,11 @@ void fragment() {
 		pixel.rgb *= vec3(.82,.93,.87);
 	}
 	ALBEDO = pixel.rgb;
+	if (viridia) {
+		// Anchor the shaded band to the terrain while the camera moves.
+		float height = layer == 0 ? h * 16. : h * 3.65 - 1.74;
+		float shade = 1. - smoothstep(.3, 3.8, height);
+		ALBEDO = mix(pixel.rgb, vec3(.025,.19,.205), shade * (layer == 0 ? .79 : .69));
+	}
 	ALPHA = pixel.a;
 }

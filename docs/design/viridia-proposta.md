@@ -6,7 +6,16 @@
 
 [Apri le schede nell’atlante](atlante-fauna.html#Viridia-pericoli) · [Distingui i boccioli immobili](atlante-fauna.html#Viridia-flora)
 
-La mappa base contiene la Liana affamata e il Saltabaccello. La Soffialia è giocabile nelle prove e si può aggiungere dall’editor. La tavola seguente mostra i primi bozzetti. Nel gioco tutti e tre i nemici sono privi di occhi.
+La mappa ufficiale comprende 5 Liane affamate, 5 Saltabaccelli, 11 Soffialie e 14 boccioli immobili. Le Soffialie partono in gruppi sui tronchi e si spostano autonomamente dopo il decollo.
+
+| Profondità del ripiano | Soffialie | Zona |
+| --- | --- | --- |
+| 10 m | 2 | Galleria centrale |
+| 19 m | 3 | Giardino occidentale |
+| 28 m | 2 | Grotta delle radici |
+| 40 m | 4 | Camera profonda a ovest |
+
+La tavola seguente mostra i primi bozzetti. Nel gioco tutti e tre i nemici sono privi di occhi.
 
 ![Saltabaccello, Liana affamata e Soffialia](viridia-nemici-proposta.png)
 
@@ -18,9 +27,13 @@ La mappa base contiene la Liana affamata e il Saltabaccello. La Soffialia è gio
 
 ## Saltabaccello
 
+![Saltabaccello in volo](viridia-saltabaccello.png)
+
 Il Saltabaccello si nasconde nell’erba a 9,5 m a destra della nave. Ha quattro zampe a uncino, senza testa né antenne. Insegue Elio a vista e rientra al cespuglio quando lo perde o fallisce un salto senza avvicinarsi. Scava con tre oscillazioni sempre più piccole, sollevando detriti. Circa una volta ogni tre atterraggi resta a guscio aperto per altri 0,25–0,40 s, mai due volte di fila. Lascia due gusci che galleggiano a mezza altezza e viaggiano nella stessa bolla. Il suo pennello è fra i pericoli di Viridia, separato dalla flora.
 
 ## Liana affamata
+
+![Liana prima del morso](viridia-liana.png)
 
 La prima Liana è appesa nella galleria a sinistra della nave, a x = −12,5 m. Il cespuglio copre tre celle. A riposo il bocciolo resta fermo a filo delle foglie. Il fusto nascosto si estende durante il preavviso in base alla profondità e il fiore resta della stessa dimensione. Il bocciolo si apre prima del morso, che costa mezzo cuore. Dopo una schivata la testa chiusa pulsa per un secondo. La Liana abbassata blocca il passaggio. La testa spinge di lato durante la discesa e la risalita. Solo il morso infligge danni. Il morso riuscito respinge il pilota di circa due metri se ha spazio. Cadono foglie in discesa e solo tre al rientro della testa nel cespuglio. La bava compare soltanto a riposo. Dopo ogni attacco il conteggio riparte dal rientro completo nel cespuglio e la prima goccia attende 7,65 secondi. Un colpo di raggio stacca la testa, che esplode in petali con un breve grido vegetale. Lo stelo si ritrae e il cespuglio resta innocuo anche tornando sul pianeta nella stessa partita. Nell’editor usa il pennello dei pericoli di Viridia sulla prima cella libera sotto il soffitto.
 
@@ -35,6 +48,8 @@ Il polline si propaga fino a 3,65 m in orizzontale. La roccia ferma la nube, che
 Alla morte lascia un **Pezzo d’ala fatato**. Il frammento galleggia a mezza cella dal suolo. Come i gusci, occupa una bolla di Robbie fino al deposito sulla nave.
 
 ## Flora autoctona e album
+
+![Bocciolo pendulo immobile](viridia-bocciolo.png)
 
 Il **Bocciolo pendulo** è il fiore immobile dei soffitti. Rimane chiuso anche quando Elio gli passa sotto. Non morde, non gocciola e non dà ingredienti. Anche la Liana resta immobile a riposo. Una goccia rossa o i denti che si aprono la tradiscono. Per distinguere i due fiori da lontano, osserva il cespuglio per un ciclo completo di gocciolamento.
 

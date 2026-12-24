@@ -16,6 +16,7 @@
 
 ## TODO · Creature generiche
 
+- [ ] **Gas sulla tuta.** Alcuni nemici ignorano Elio se la tuta è sporca di un particolare gas. Prima prova su Viridia: con il gas verde sulla tuta, il Saltabaccello resta nella tana anche quando Elio si avvicina.
 - [ ] **Verme delle rocce.** Si muove attraverso blocchi di roccia contigui. Le rocce si sollevano e si riassestano una dopo l’altra al suo passaggio, rivelandone la traiettoria. Quando arriva vicino a Elio, attacca.
 
 ## TODO · Creature amiche
