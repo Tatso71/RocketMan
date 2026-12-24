@@ -68,7 +68,7 @@ func run() -> void:
 	s.aim = Vector2.RIGHT
 	s.facing = 1.
 	game.render_run(.5)
-	check(light.clusters[2].power<.2,"Falsoquarzo esposto")
+	check(light.clusters[2].power==1.,"Il Cristallo timido resta acceso sotto la torcia")
 	check(s.build_cube(Vector2i(2,-4)),"Ricostruzione muro")
 	game.render_run(2.)
 	check(not light.illuminated(s,point) and light.depths.get_pixel(0,0).r<1.4 and light.clusters[2].power==1., "Luce bloccata dal cubo")

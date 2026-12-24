@@ -32,7 +32,7 @@ La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di 
 | Lente grandangolare | Allarga la visione periferica. Puoi scorgere un bordo di lato mentre tieni la mira sul soffitto. |
 | Lente di profondità | Allunga il fascio. Dal bordo di un pozzo puoi controllare un appiglio più lontano. |
 | Flash | Un lampo a 360° rivela per un istante lo spazio attorno a Elio. Prima di ripeterlo devi attendere la ricarica. |
-| Filtro ultravioletto | Fa emergere tracce biologiche e dettagli del mimetismo, come il profilo vivo alla base di Falsoquarzo. |
+| Filtro ultravioletto | Fa emergere tracce biologiche. |
 
 **Regole da provare.** Il grandangolo potrebbe attirare Vespro mentre respingi Falce. Mantieni invariata la fascia che provoca reazioni e usa la periferia aggiuntiva solo per vedere. Anche il flash serve solo a orientarsi. Non respinge Falce e non attira Vespro. Nessun potenziamento vede attraverso le pareti.
 
@@ -40,9 +40,9 @@ La torcia base ha un fascio corto e stretto. Funziona senza consumo continuo di 
 
 Il cursore **Buio** vale per il singolo livello. A 0% resta la luce normale, al 95% rimane il 5% di luce ambiente come nella prova di Ombra, al 100% restano solo le sorgenti locali. Sopra lo 0% è disponibile la torcia del fucile (**F**). Per mantenere leggibile la griglia, l’editor limita l’oscuramento dell’anteprima. Usa **Prova** per vedere la luce effettiva.
 
-Il **Cristallo di Ombra** è flora autoctona. Il **Falsoquarzo** è un pericolo autoctono che imita la pianta. Nell’editor i due pennelli sono nelle rispettive categorie e restano disponibili sulle altre mappe per le prove. Scegli una cella libera e asciutta sulla parete di fondo. Usa **Togli flora** per il cristallo e **Togli pericolo** per il Falsoquarzo. La bozza conserva posizioni e buio.
+Il **Cristallo timido** è la flora autoctona di Ombra. In **Flora autoctona** scegli una cella libera e asciutta sulla parete di fondo. Per rimuoverlo usa **Togli flora**.
 
-L’album registra la prima reazione visibile all’avvicinamento. Per il Falsoquarzo conta anche la reazione al fascio diretto. Il biosonar può cercare ciascuna specie dopo la scoperta.
+L’album registra il primo ritiro visibile all’avvicinamento. Da quel momento il biosonar può cercare la pianta.
 
 ### Comandi nella prova
 
@@ -51,14 +51,14 @@ La grotta usa grafica e musica di Nox su una mappa separata. Dal portello, vai a
 | Tasto | Effetto nella prova |
 |---|---|
 | F | Accende o spegne la torcia senza consumare carica. |
-| G | Alterna grandangolo e cono stretto. Solo il centro fa ritrarre il Falsoquarzo oltre la parete. |
+| G | Alterna grandangolo e cono stretto. |
 | H | Alterna la portata base di 5,2 m e quella di 9,7 m. |
-| U | Attiva il filtro UV per vedere la pista e i punti luminosi alla base del Falsoquarzo. |
+| U | Attiva il filtro UV per vedere la pista. |
 | V | Produce un lampo anche a torcia spenta. Si ricarica in 4 secondi. |
 
-Se Elio arriva a meno di 2,3 m senza pareti in mezzo, le punte fanno un balzo e si ritirano in 0,2 secondi sollevando sassolini. Resta un bagliore alla base. A 2,8 m le punte attendono 0,4 secondi e riemergono una alla volta, a intervalli di mezzo secondo. Ogni punta impiega 0,42 secondi a distendersi. Ognuna ripristina un terzo della luce mancante. Se Elio si riavvicina, le punte già emerse si ritraggono e le altre restano nascoste. Il Falsoquarzo reagisce anche alla luce diretta da lontano.
+Se Elio arriva a meno di 2,3 m senza pareti in mezzo, le punte fanno un balzo e si ritirano in 0,2 secondi sollevando sassolini. Resta un bagliore alla base. A 2,8 m le punte attendono 0,4 secondi e riemergono una alla volta, a intervalli di mezzo secondo. Ogni punta impiega 0,42 secondi a distendersi. Ognuna ripristina un terzo della luce mancante. Se Elio si riavvicina, le punte già emerse si ritraggono e le altre restano nascoste. La torcia non provoca il ritiro.
 
-I valori servono al confronto in questa scena. Falsoquarzo è un campione visivo senza danno. Il secondo pozzo conduce a un Blob. Gli altri abitanti di Ombra restano proposte.
+I valori servono al confronto in questa scena. Il secondo pozzo conduce a un Blob. Gli altri abitanti di Ombra restano proposte.
 
 Il gadget [Luce sul fucile](ocra-poteri.md) estende già il raggio della luce del fucile. Resta da decidere come collegarla alla lente di profondità, insieme a costi, ordine di sblocco, comando e ricarica del flash.
 
@@ -70,11 +70,11 @@ Al minimo zoom, punta la torcia all’indietro sul bordo del pozzo. Devi poter a
 
 ## Pericoli autoctoni
 
-[Apri i ritratti e confronta le reazioni alla torcia](atlante-fauna.html#Ombra-pericoli). **Falsoquarzo è approvato nel design.** Falce, Scaglia e Vespro sono proposte. I quattro pericoli restano separati dai [sei amici](atlante-fauna.html#Ombra-creature).
+[Apri i ritratti e confronta le reazioni alla torcia](atlante-fauna.html#Ombra-pericoli). Falce, Scaglia e Vespro sono proposte. I tre pericoli restano separati dai [sei amici](atlante-fauna.html#Ombra-creature).
 
 **Falce** si appende alla volta. Se due artigli si aprono e cade polvere, alza la torcia verso gli occhi. Una passata di luce interrompe la preparazione e lo fa arretrare fino a lasciarti attraversare il varco. Se gli artigli sono già scattati, spostati di lato. Nel primo incontro Falce afferra una pietra, così puoi osservare il gesto da un ripiano sicuro.
 
-**Scaglia** smuove la terra che cade sul ripiano sottostante. **Vespro** plana verso il fascio e copre per un istante il bordo del salto. **Falsoquarzo** imita una fonte di luce, ma si ritrae quando il fascio lo investe. I tre incontri sono facoltativi.
+**Scaglia** smuove la terra che cade sul ripiano sottostante. **Vespro** plana verso il fascio e copre per un istante il bordo del salto. Entrambi gli incontri sono facoltativi.
 
 Solo il fascio del fucile provoca queste risposte. Cristalli, Luccivola e lampi delle armi non tengono Falce bloccato. Se Elio scava via il suo appiglio, Falce interrompe il colpo e si ritira. Se manca un nuovo appiglio, lascia libera la stanza.
 

@@ -223,6 +223,8 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 
 ![La nube verde petrolio permanente](scorpiondino-gas.jpg)
 
+- [ ] **TODO · È troppo difficile colpire il pungiglione dello Scorpiondino?** Provare la mira quando esce dalla roccia e quando torna all’attacco dopo il rotolamento. Se troppi colpi finiscono sulla corazza, valutare una variante con barra dell’energia. Decisione aperta.
+
 - [ ] **TODO · Rinascita automatica su Ocra.** Studiare come garantire una fonte continua di gas verde petrolio. Definire quando rinasce Scorpiondino, in quale pietra raggiungibile e quanti esemplari possono convivere. Simulare più cicli di raccolta e ritorno sul pianeta. Verificare che resti possibile trovare gas anche dopo aver eliminato tutti gli esemplari, evitando di saturare la zona di atterraggio e i passaggi obbligati.
 
 **Terreno e mira.** Se scavi sotto le zampe, Scorpiondino cade e riprende la caccia sul piano di atterraggio. Per raggiungerti più in alto cerca un pozzo libero e salta sul bordo, fino a quattro metri di dislivello. Può risalire ai lati della nave. Quando la tana si rompe, balza in 0,24 s sul bordo vicino. Se manca l’appoggio cade. Durante la caccia centra il corpo sui pozzi larghi un blocco, raccoglie le chele e si lascia cadere per seguire Elio. Riprende la corsa sul piano inferiore conservando il conteggio degli attacchi. Può saltare il varco verso la piattaforma una sola volta per attacco, poi deve pungere o cercare riparo. Durante la fuga evita i varchi più larghi del suo appoggio. Un colpo sulla corazza produce scintille e lo respinge senza ferirlo. Segui la punta verde petrolio che oscilla insieme alla coda e scatta verso Elio durante la puntura.

@@ -5,7 +5,6 @@ const DRAFT_DIRECTORY := "user://map-drafts"
 const VERSION := 1
 const Album = preload("res://arcade/encounter_album.gd")
 const CRYSTAL := Album.CRYSTAL
-const MIMIC := Album.MIMIC
 const Belt = preload("res://arcade/belt.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
@@ -63,7 +62,7 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.get("crystals") is Array:
 		world.crystals.clear()
 		for row in patch.crystals:
-			if row is Array and row.size()==3 and row[2] in [CRYSTAL,MIMIC]:
+			if row is Array and row.size()==3 and row[2]==CRYSTAL:
 				var c := cell_at(row)
 				if within(world,c) and not world.cells.has(c):
 					world.crystals[c] = row[2]

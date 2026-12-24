@@ -21,10 +21,9 @@ func run() -> void:
 	await process_frame
 	check(not Design.has_changes(editor.saved) and editor.world.darkness==0,"Mappa senza impostazioni di luce")
 	editor._select_section(7)
-	check(not editor._section_entries().any(func(row): return row[0] in [editor.CRYSTAL,editor.MIMIC]),"Ambiente senza flora e imitatori")
-	editor._select_section(4)
-	check(editor._section_entries().has([editor.MIMIC,"Falsoquarzo · Ombra"]),"Imitatore tra i pericoli")
+	check(not editor._section_entries().any(func(row): return row[0] ==editor.CRYSTAL),"Ambiente senza flora")
 	editor._select_section(8)
+	check(editor._section_entries().has([editor.CRYSTAL,"Cristallo timido"]) and Design.Album.NATIVE_FLORA[Design.CRYSTAL]=="Cristallo timido","Nome coerente tra flora e album")
 	check(editor.tool==editor.CRYSTAL and editor.section_picker.get_item_text(8)=="Flora autoctona","Pennello flora")
 	editor.darkness.drag_started.emit()
 	editor.darkness.value = 25
@@ -35,20 +34,16 @@ func run() -> void:
 	editor._redo()
 	check(editor.world.darkness==95,"Ripristina regolazione")
 	for x in [-12,-11,-10,-3,-2,-1]:
-		editor.tool = editor.MIMIC if x==-2 else editor.CRYSTAL
+		editor.tool = editor.CRYSTAL
 		editor._paint(Vector2i(x,2),true)
 		editor._finish_stroke()
 	check(editor.world.crystals.size()==6,"Sei cristalli")
 	editor.tool = editor.ERASE_CRYSTAL
 	editor._paint(Vector2i(-2,2),true)
 	editor._finish_stroke()
-	check(editor.world.crystals.size()==6,"Togli flora rispetta il Falsoquarzo")
-	editor.tool = editor.NO_HAZARD
-	editor._paint(Vector2i(-2,2),true)
-	editor._finish_stroke()
-	check(editor.world.crystals.size()==5,"Togli pericolo rimuove il Falsoquarzo")
+	check(editor.world.crystals.size()==5,"Togli flora rimuove il cristallo")
 	editor._undo()
-	check(editor.world.crystals.get(Vector2i(-2,2))==Design.MIMIC,"Ripristino Falsoquarzo")
+	check(editor.world.crystals.get(Vector2i(-2,2))==Design.CRYSTAL,"Ripristino cristallo")
 	editor._save()
 	editor._load_planet(1)
 	check(editor.world.crystals.size()==6 and editor.world.darkness==95,"Rilettura bozza")
@@ -67,16 +62,16 @@ func run() -> void:
 	editor._switch_planet(1)
 	editor._play()
 	game = editor.trial_holder.get_child(0)
-	check(game.hud.torch.sources.size()==6 and game.hud.torch.mimics.size()==1,"Prova oltre quattro luci")
+	check(game.hud.torch.sources.size()==6,"Prova oltre quattro luci")
 	var s = game.s
 	s.pos = Vector2(-6,2.3)
 	s.levels.sonar = 2
 	game.hud.torch.lit = false
 	game.hud.torch.sync(s,s.pos,.1)
-	check(not s.set_sonar_target(Design.MIMIC),"Imitatore ancora mimetizzato")
+	check(not s.set_sonar_target(Design.CRYSTAL),"Cristallo ancora distante")
 	game.hud.torch.lit = true
 	game.hud.torch.sync(s,s.pos,.1,Vector2(-1.5,2.3))
-	check(s.set_sonar_target(Design.MIMIC) and s.signals().size()==1,"Scoperta del Falsoquarzo alla luce diretta")
+	check(not s.set_sonar_target(Design.CRYSTAL),"La sola luce non registra la pianta")
 	s.pos = Vector2(-10,2.3)
 	game.hud.torch.sync(s,s.pos,.1)
 	check(s.set_sonar_target(Design.CRYSTAL) and s.signals().size()==3,"Flora scoperta al ritiro e tre segnali")

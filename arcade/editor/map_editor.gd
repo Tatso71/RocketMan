@@ -32,9 +32,7 @@ const NO_FISSURE := 43
 const BLOB_THIEF := 44
 const NO_LAVA := 45
 const CRYSTAL := 46
-const MIMIC := 47
 const ERASE_CRYSTAL := 48
-const CRYSTAL_ICONS := {CRYSTAL:Design.CRYSTAL, MIMIC:Design.MIMIC}
 var darkness := HSlider.new()
 var darkness_label := Label.new()
 var dragging_darkness := false
@@ -64,10 +62,10 @@ const SECTIONS := [
 	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
 	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,Hazard.QUARTZ_NAME],
-	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[MIMIC,"Falsoquarzo · Ombra"],[NO_HAZARD,"Togli pericolo"]]
+	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
 const ENVIRONMENT_TOOLS := [[LAVA,"Cascata di lava"],[NO_LAVA,"Togli lava"]]
-const FLORA_TOOLS := [[CRYSTAL,"Cristallo di Ombra"],[ERASE_CRYSTAL,"Togli flora"]]
+const FLORA_TOOLS := [[CRYSTAL,"Cristallo timido"],[ERASE_CRYSTAL,"Togli flora"]]
 var section := 0
 var section_picker := OptionButton.new()
 var palette := GridContainer.new()
@@ -336,8 +334,8 @@ func _select_section(next: int) -> void:
 func _tool_icon(id: int) -> String:
 	if ENCOUNTER_TOOLS.has(id):
 		return "hazard:"+ENCOUNTER_TOOLS[id]
-	if CRYSTAL_ICONS.has(id):
-		return CRYSTAL_ICONS[id]
+	if id==CRYSTAL:
+		return Design.CRYSTAL
 	if id>=CREATURE_BASE:
 		return "pet:"+str(Rush.NAMES.keys()[id-CREATURE_BASE])
 	if id>=GADGET_BASE and id<NO_CREATURE:
@@ -408,12 +406,12 @@ func _rebuild_palette() -> void:
 		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
 		if BLOB_KINDS.has(id) and world!=null:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
-		if (section in [3,5,6] or id in [MIMIC,NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
+		if (section in [3,5,6] or id in [NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
 		if id==SCORPION:
 			b.tooltip_text = "Posa sulla roccia dura con spazio libero sopra."
-		if id in [CRYSTAL,MIMIC]:
-			b.tooltip_text = "Si ritrae quando ti avvicini" + (" e con la luce diretta" if id==MIMIC else "")
+		if id==CRYSTAL:
+			b.tooltip_text = "Si ritrae quando ti avvicini"
 		if id==ELECTRIC_FUNGUS and world!=null and world.planet!=Fungi.HOME:
 			b.disabled = true
 			b.tooltip_text = "Pericolo esclusivo di " + Fungi.HOME
@@ -513,21 +511,14 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
-	var plant: String = world.crystals.get(cell,"")
-	if tool==ERASE_CRYSTAL or (tool==NO_HAZARD and plant==Design.MIMIC):
-		if plant==Design.CRYSTAL and tool==ERASE_CRYSTAL:
-			world.crystals.erase(cell)
+	if tool==ERASE_CRYSTAL:
+		if world.crystals.erase(cell):
 			status.text = "Cristallo rimosso."
-		elif plant==Design.MIMIC and tool==NO_HAZARD:
-			world.crystals.erase(cell)
-			status.text = "Falsoquarzo rimosso."
 		return
-	if plant!="" and CRYSTAL_ICONS.get(tool,"")!=plant:
-		status.text = "Usa Togli pericolo per il Falsoquarzo." if plant==Design.MIMIC else "Usa Togli flora per il cristallo."
+	if world.crystals.has(cell) and tool!=CRYSTAL:
+		status.text = "Usa Togli flora per il cristallo."
 		return
-	if CRYSTAL_ICONS.has(tool):
-		if tool==MIMIC and world.practice_world:
-			return
+	if tool==CRYSTAL:
 		if world.cells.has(cell) or world.rung(cell) or world.wet(center) or _fixed_object_at(cell) or world.gadget_positions.find_key(center)!=null or not _nearest_gem(center,.7).is_empty():
 			status.text = "Scegli una cella libera e asciutta."
 			return
@@ -535,8 +526,8 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 			if Vector2i(at.floor())==cell:
 				status.text = "Rimuovi prima la creatura."
 				return
-		world.crystals[cell] = CRYSTAL_ICONS[tool]
-		status.text = ("Falsoquarzo" if tool==MIMIC else "Cristallo") + " sulla parete di fondo. Premi Prova per vedere la luce."
+		world.crystals[cell] = Design.CRYSTAL
+		status.text = "Cristallo timido sulla parete di fondo. Premi Prova per vedere la luce."
 		return
 	for species in world.creature_positions:
 		if Vector2i(world.creature_positions[species].floor())==cell:

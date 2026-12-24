@@ -181,12 +181,11 @@ const natives = [
  ['Falce','Predatore della volta','Si sposta sopra Elio. Un raschio, polvere e due artigli distesi indicano il punto in cui sta per colpire.','Alla prima luce sugli occhi ripiega gli artigli e arretra. Appena lascia cadere la polvere, alza la torcia.','Punta gli occhi prima dello scatto. Quando Falce si ritira, riabbassa la torcia e passa. Se è già partito, esci dalla zona segnata.'],
  ['Scaglia','Scavatore delle tane','Esce dalle fessure. Si sente il ticchettio delle piastre.','Con la luce di taglio alza il muso e raspa la terra friabile. La terra smossa cade sul ripiano sottostante.','Si chiude a palla. Sposta il fascio per farlo uscire. Non blocca mai il passaggio.'],
  ['Vespro','Falena delle voragini','Riposa sotto una sporgenza con le ali chiuse.','Apre le ali e plana verso il punto illuminato. Le ali coprono per un istante il bordo del salto.','Se lo illumini direttamente, si posa e richiude le ali. Aspetta che il bordo sia visibile prima di saltare.'],
- ['Falsoquarzo','Imitatore dei cristalli','Sembra una scheggia viola. Due occhi si aprono alla base e il bagliore oscilla col respiro.','Una zampa si muove e la sua ombra scivola sulla roccia.','Ritrae il prisma e fugge. I veri cristalli restano accesi. Ogni bivio importante ha sempre un riferimento autentico.']
 ];
 const visitors = {0:'Traccia un arco e poi si posa.',14:'Solleva il cappello e disperde poche spore.',31:'Si affaccia quando allontani la luce.',30:'Riflette un ventaglio di colori sulla parete.',32:'Ripete l’ultimo lampo dopo una breve pausa.',35:'Accende in sequenza i puntini sul dorso.'};
 function nativeCard(i){
  const [name,role]=natives[i];
- return `<article><strong>${name}</strong><em>${role} · ${i===3?'Approvato nel design':'Proposta'}</em><p data-reaction="${i}">${natives[i][2]}</p></article>`;
+ return `<article><strong>${name}</strong><em>${role} · Proposta</em><p data-reaction="${i}">${natives[i][2]}</p></article>`;
 }
 const shadowPanel=`<div id="Ombra-pericoli">
  <h3>Pericoli autoctoni di Ombra</h3>
@@ -207,8 +206,7 @@ const shadowPanel=`<div id="Ombra-pericoli">
  <div aria-live="polite">
  <a href="ombra-falce.png"><img src="ombra-falce.png" alt="Falce aggrappato alla volta"></a>
  ${nativeCard(0)}
- <a href="ombra-autoctoni.png"><img src="ombra-autoctoni.png" alt="Da sinistra Scaglia, Vespro e Falsoquarzo"></a>
- <div class="native-row">${[1,2,3].map(nativeCard).join('')}</div>
+ <div class="native-row">${[1,2].map(nativeCard).join('')}</div>
  </div></div>`;
 const dangers=[
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
@@ -232,7 +230,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,where)).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
 <h3><a href="#Ombra-pericoli">Ombra · Reazioni alla torcia ↗</a></h3>
-<div class="grid">${[3,0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],i===3?'Approvato nel design':'Proposta')).join('')}</div>
+<div class="grid">${[0,1,2].map(i=>dangerCard(natives[i][0],natives[i][1],'Proposta')).join('')}</div>
 <h3>Ricompense di Ocra · in progetto</h3>
 <div style="display:flex;flex-wrap:wrap;gap:18px">
 <a href="#Ocra-agave"><img src="../../assets/ui/items/blob_gold.svg" width="64" height="64" alt=""><br>Agave · Diamante giallo</a>

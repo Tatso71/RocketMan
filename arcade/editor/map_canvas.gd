@@ -334,7 +334,7 @@ func _draw() -> void:
 		draw_rect(rect,Color("6fe9ff"),false,2.)
 		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
 			var blob_brush := brush_icon.begins_with("enemy:")
-			var centered := brush_icon in ["ombra_crystal","false_quartz"] or blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
+			var centered := brush_icon =="ombra_crystal" or blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
 			var point := Vector2(hover)+Vector2(.5,.5) if centered else hover_point
 			var diameter := clampf(scale_px*1.40,14.,230.) if blob_brush else minf(scale_px*.8,70.)
 			_icon(point,brush_icon,diameter,Color(brush_tint,.6))

@@ -13,7 +13,6 @@ func _ready() -> void:
 	hud.torch.trial = true
 	s.world.darkness = 95
 	hud.torch.sources = [Vector2(-2.78,.32),Vector2(-5.4,-4.65),Vector2(4.95,-4.62),Vector2(-2.7,-9.6)]
-	hud.torch.mimics[2] = true
 	super()
 
 func _build_cave(w: Map) -> void:

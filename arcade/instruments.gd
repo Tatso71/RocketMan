@@ -886,7 +886,7 @@ func _album() -> void:
 	panel(Rect2(20,96,290,528),26)
 	title("Album",Vector2(80,125),23,YELLOW)
 	title("%d / %d"%[book.found.size(),book.names.size()],Vector2(245,125),18,MINT)
-	var groups := {"sporello":"ANIMALI","thief":"AVVERSARI",Rush.Album.MIMIC:"PERICOLI AUTOCTONI",
+	var groups := {"sporello":"ANIMALI","thief":"AVVERSARI","agave":"PERICOLI AUTOCTONI",
 		"lava":"AMBIENTE",Rush.Album.CRYSTAL:"FLORA AUTOCTONA"}
 	var spacing := 421. / (book.names.size()+groups.size())
 	var y := 149.

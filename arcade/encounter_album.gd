@@ -12,11 +12,9 @@ const HAZARDS := {
 }
 const ENVIRONMENT := {"lava":Hazard.LAVA}
 const CRYSTAL := "ombra_crystal"
-const MIMIC := "false_quartz"
-const NATIVE_FLORA := {CRYSTAL:"Cristallo di Ombra"}
+const NATIVE_FLORA := {CRYSTAL:"Cristallo timido"}
 const NATIVE_HAZARDS := {
 	"agave":Hazard.AGAVE,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
-	MIMIC:"Falsoquarzo",
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
 }

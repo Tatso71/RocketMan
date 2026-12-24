@@ -5,7 +5,6 @@ const Design = preload("res://arcade/editor/map_design.gd")
 var trial := false
 var enabled := false
 var sources: Array[Vector2] = []
-var mimics := {}
 var visible: Array[int] = []
 var glows: SubViewport
 var lamps := {}
@@ -37,8 +36,6 @@ func setup(parent: Node, world) -> void:
 	enabled = world.darkness>0
 	lit = enabled
 	for c: Vector2i in world.crystals:
-		if world.crystals[c]==Design.MIMIC:
-			mimics[sources.size()] = true
 		sources.append(Vector2(c)+Vector2(.5,.3))
 	for i in sources.size():
 		withdrawn.append(false)
@@ -139,11 +136,9 @@ func sync(s, focus: Vector2, dt: float, target := Vector2.INF, lens := Vector2.I
 		visible.append(i)
 		var threshold := 2.8 if withdrawn[i] else 2.3
 		withdrawn[i] = s.pos.distance_to(p)<threshold and s.world.clear_path(s.pos,p)
-		var mimic := mimics.has(i)
-		var hide: bool = withdrawn[i] or (enabled and mimic and illuminated(s,p,true))
-		if hide and not trial and dt>0. and bounds.grow(-GLOW_RADIUS).has_point(p):
-			s.album.record(Design.MIMIC if mimic else Design.CRYSTAL,s.world.planet)
-		clusters[i].advance(hide,dt)
+		if withdrawn[i] and not trial and dt>0. and bounds.grow(-GLOW_RADIUS).has_point(p):
+			s.album.record(Design.CRYSTAL,s.world.planet)
+		clusters[i].advance(withdrawn[i],dt)
 		if enabled:
 			_glow(s.world,i,focus)
 	if not enabled:
@@ -177,9 +172,6 @@ func _cluster(h, i: int) -> void:
 		h.fill_shape([root,knee,tip,knee+side,root+side],Color("d886ff"))
 		h.fill_shape([knee-side,tip,knee+side,knee],Color("fff0ff"))
 	h.fill_shape([base+Vector2(-21,2),base+Vector2(-10,-5),base+Vector2(12,-4),base+Vector2(18,3)],Color("442f78"))
-	if mimics.has(i) and ultraviolet and illuminated(h.s,p):
-		for j in 5:
-			h.disc(base+Vector2((j-2)*6,abs(j-2)*2-6),2.6,Color("65fff0"))
 
 func draw(h) -> void:
 	if not eye.is_finite():
