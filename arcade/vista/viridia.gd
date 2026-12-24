@@ -19,7 +19,8 @@ func build(parent: Node3D, layer: int, planet: String) -> MeshInstance3D:
 	# Both outcrop layers share a transparent lower margin. Bury the
 	# painted baseline behind the uneven terrain, at each plane’s scale.
 	if planet=="Viridia" and layer>0:
-		plane.position.y -= .35 if layer==1 else .27
+		plane.position.y -= 1.73 if layer==1 else .27
+		plane.visible = layer != 2
 	if desert and layer > 0:
 		plane.position.y -= quad.size.y * .14 + .09
 	if ferrum and layer > 0:
@@ -30,6 +31,7 @@ func build(parent: Node3D, layer: int, planet: String) -> MeshInstance3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://arcade/vista/viridia_canopy.gdshader")
 	mat.set_shader_parameter("layer",layer)
+	mat.set_shader_parameter("viridia",planet=="Viridia")
 	mat.set_shader_parameter("desert",desert)
 	mat.set_shader_parameter("ferrum",ferrum)
 	mat.set_shader_parameter("mycelium",mycelium)

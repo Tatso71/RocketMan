@@ -54,6 +54,7 @@ button:hover{border-color:var(--ink)}
 button[aria-pressed=true]{background:var(--ink);border-color:transparent;color:#081822}
 .gallery img{width:100%;display:block;border-radius:14px}
 .gallery > figure{margin:0}
+.vir-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:16px 0}.vir-photos a{display:grid;gap:6px;text-decoration:none}.vir-photos span{color:#b8cacf;font-size:14px}
 .gallery figcaption{font-size:13px}
 h3{margin:20px 0 10px;font-size:17px}
 .inventory{margin-top:20px;border-top:1px solid #33515b;padding:15px 0;color:#a8bec3;font-size:14px}
@@ -69,10 +70,12 @@ h3{margin:20px 0 10px;font-size:17px}
  .gallery > figure:not(.concept) img,.gallery > figure:not(:only-child) svg{height:44mm;object-fit:contain}
  .gallery > figure:only-child svg{height:95mm}
  .gallery > figure:not(:only-child):nth-child(2):last-child{grid-column:1/-1}
- .gallery figcaption{line-height:1.2}
+ .vir-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:16px 0}.vir-photos a{display:grid;gap:6px;text-decoration:none}.vir-photos span{color:#b8cacf;font-size:14px}
+.gallery figcaption{line-height:1.2}
  .pending{font-size:12px;margin-top:3px}
  .grid i{width:63px}
- .gallery figcaption{font-size:12px}
+ .vir-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:16px 0}.vir-photos a{display:grid;gap:6px;text-decoration:none}.vir-photos span{color:#b8cacf;font-size:14px}
+.gallery figcaption{font-size:12px}
  .gallery .concept img{height:80mm;object-fit:contain}
  #Viridia .gallery .concept img{height:53mm}
  #Viridia .gallery > figure:last-child{grid-column:1/-1}
@@ -211,8 +214,14 @@ const shadowPanel=`<div id="Ombra-pericoli">
 const viridiaDangers=[
  ['Liana affamata','Una goccia rossa ogni 7,65 s tradisce il bocciolo sul soffitto. Schiva il morso di lato. Se manca il bersaglio, hai un secondo per colpire la testa chiusa. Il Succo di liana affamata è ancora in progetto.','Mappa base'],
  ['Saltabaccello','Entro 2,35 m balza fuori dall’erba. Riparati dalla scarica dietro la roccia. Colpisci il guscio aperto per ottenere due gusci di baccello. La sfera chiusa rimbalza se colpita.','Mappa base'],
- ['Soffialia','Due foglie ripiegate sul tronco si aprono se ti avvicini entro 3,15 m o le colpisci. Evita la nube velenosa, che dura 2,45 s anche se abbatti la falena. Le cinque tacche iniziano a rigenerarsi dopo 0,85 s. Lascia un Pezzo d’ala fatato.','Editor e prova giocabile']
+ ['Soffialia','Due foglie ripiegate sul tronco si aprono se ti avvicini entro 3,15 m o le colpisci. Evita la nube velenosa, che dura 2,45 s anche se abbatti la falena. Le cinque tacche iniziano a rigenerarsi dopo 0,85 s. Lascia un Pezzo d’ala fatato.','Mappa base']
 ];
+const viridiaPhotos=[
+ ['liana','Liana affamata','Fauci aperte prima del morso'],
+ ['bocciolo','Bocciolo pendulo','Fiore immobile e innocuo'],
+ ['saltabaccello','Saltabaccello','Guscio aperto durante il balzo']
+];
+const viridiaGallery=`<div class="vir-photos">${viridiaPhotos.map(([file,title,caption])=>`<a href="viridia-${file}.png"><img src="viridia-${file}.png" alt="${title} · ${caption}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>`;
 const dangers=[
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
  ['Cristallo baionetta','Ferrum','Esclusivo di Ferrum. Le punte di quarzo vibrano ed emergono in sequenza dal terreno. Aspetta che rientrino o sorvolale.'],
@@ -286,6 +295,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  <div class="gallery">
  ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
  ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
+ ${name==='Viridia'?`<h3>Incontri nelle grotte</h3>${viridiaGallery}<p><a href="#Viridia-pericoli">Soffialia, pericoli e flora autoctona ↗</a></p>`:''}
  ${name==='Ombra'?`<h3>Esplorare al buio</h3>
  <p>Il mouse orienta insieme torcia e fucile. Clic sinistro per sparare, F per accendere o spegnere la torcia. Puoi arretrare tenendo la luce puntata sulla volta.</p>
  <p><a href="#Ombra-pericoli">Torcia, potenziamenti e reazioni alla luce ↗</a></p>
@@ -307,7 +317,9 @@ for(const [name,color,status,description,path,animals] of worlds){
  <div class="grid">${cards}</div>
  </figure>
  <figure data-label="${name==='Viridia'?'Pericoli e flora autoctona':'Pericoli autoctoni'}">
- ${name==='Viridia'?`<div id="Viridia-pericoli"><h3>Pericoli autoctoni di Viridia</h3>
+ ${name==='Viridia'?`<div id="Viridia-pericoli"><h3>Pericoli autoctoni e flora di Viridia</h3>
+ ${viridiaGallery}
+ <p>La prima Liana è nella galleria a sinistra della nave. Cerca le Soffialie sui tronchi in gruppi di due a 10 m, tre a 19 m, due a 28 m e quattro a 40 m di profondità.</p>
  <div class="grid">${viridiaDangers.map(d=>dangerCard(...d)).join('')}</div>
  <p>Registra i pericoli nell’album avvicinandoti con la visuale libera oppure eliminandoli. Riporta i gusci e il frammento d’ala alla nave nelle bolle di Robbie.</p>
  <a href="viridia-soffialia.png"><img src="viridia-soffialia.png" alt="Soffialia a riposo e in volo e Pezzo d’ala fatato"></a>

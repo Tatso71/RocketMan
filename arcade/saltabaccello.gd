@@ -224,7 +224,9 @@ func _advance(h,s,dt: float) -> void:
 	if failed_edge.is_finite():
 		var closer: bool = s.pos.distance_to(failed_edge+CENTER)<failed_distance-.45
 		var restored := missing_landing.is_finite() and floor_at(w,missing_landing)
-		if missed>.24 or closer or restored:
+		# A failed pursuit elsewhere must not suppress a point-blank ambush at home.
+		var at_nest := state==State.HIDDEN and sees and delta.length()<=REACH
+		if missed>.24 or closer or restored or at_nest:
 			failed_edge = Vector2.INF
 	var alert := sees and not failed_edge.is_finite()
 	if state==State.HIDDEN:

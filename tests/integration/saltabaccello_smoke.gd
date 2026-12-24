@@ -133,5 +133,16 @@ func _initialize() -> void:
 	gap.world.cells[Vector2i(-13,-29)] = gap.world.DIRT
 	pod.step(gap,.01)
 	check(pod.seedling.state==Seed.State.STRIKE,"Nuovo inseguimento con appoggio ripristinato")
+	s = Rush.new("Viridia",1,1)
+	var retry := Rush.Hazard.new(Rush.Hazard.SEED,nest)
+	retry.seedling.failed_edge = nest+Vector2(3.,0.)
+	retry.seedling.failed_distance = 2.
+	retry.seedling.enter(Seed.State.HIDDEN)
+	s.pos = nest+Vector2(0.,s.HALF.y)
+	retry.step(s,.1)
+	check(retry.seedling.state==Seed.State.HIDDEN,"Completa lo scavo prima di riemergere")
+	for i in 50:
+		retry.step(s,.01)
+	check(retry.seedling.state==Seed.State.STRIKE,"Agguato sopra la tana dopo un salto fallito altrove")
 	print("Saltabaccello ", "KO" if failed else "OK")
 	quit(int(failed))
