@@ -1,5 +1,6 @@
 extends Node3D
-## Standalone presentation. Indices reference the sample set, not saved inventory.
+signal finished
+var delivery := false
 const NAMES := ["Luccivola","Viridia","Saltabaccello","Elio"]
 const ART := [preload("cards.png"),preload("../story/planets/viridia.png"),preload("cards.png"),preload("elio.png")]
 const BACK := preload("back.png")
@@ -118,7 +119,7 @@ func build_pack():
 
 func _ready():
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--cards="):
+		if not delivery and arg.begins_with("--cards="):
 			count = clampi(arg.get_slice("=",1).to_int(),1,4)
 	add_child(camera)
 	camera.position.z = 14
@@ -196,7 +197,10 @@ func action():
 	if active>=0 or clock<3.:
 		return
 	if revealed.size()==count:
-		restart()
+		if delivery:
+			finished.emit()
+		else:
+			restart()
 	else:
 		auto = true
 		choose_next()
@@ -214,10 +218,10 @@ func choose(i: int):
 
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode>=KEY_1 and event.keycode<=KEY_4:
+		if not delivery and event.keycode>=KEY_1 and event.keycode<=KEY_4:
 			count = event.keycode-KEY_1+1
 			restart()
-		elif event.keycode==KEY_R:
+		elif not delivery and event.keycode==KEY_R:
 			restart()
 		elif event.keycode==KEY_SPACE:
 			action()
@@ -306,9 +310,9 @@ func _process(dt):
 	var ready_now := clock>=3. and active<0
 	var complete := revealed.size()==count
 	button.visible = ready_now
-	button.text = "Riapri il box" if complete else "Scopri tutte"
+	button.text = ("Torna a bordo" if delivery else "Riapri il box") if complete else "Scopri tutte"
 	hint.visible = ready_now
-	hint.text = "Raccolta completa" if complete else "Scegli una figurina"
+	hint.text = ("Figurine a bordo" if delivery else "Raccolta completa") if complete else "Scegli una figurina"
 	hover = pick(get_viewport().get_mouse_position()) if ready_now else -1
 	var flare := smoothstep(1.24,1.65,clock)*(1.-smoothstep(1.9,2.8,clock))
 	var zoom := 0.

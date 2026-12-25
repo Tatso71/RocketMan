@@ -176,6 +176,11 @@ add('landing_pad', 'Base di atterraggio', rect(5,14,54,36,'#665363') + rect(5,13
 const ombraCluster = p('M17 51 3 28 6 16 21 24 31 48 24 18 32 3 40 18 36 48 45 29 60 22 58 36 45 53Z','#9765fa') + p('M24 18 32 3 40 18Z M6 16 21 24 3 28Z M45 29 60 22 58 36Z','#f4e3ff') + p('M32 18 40 18 36 49 32 49Z','#e697ff') + p('M6 57 16 48H48L58 57Z','#553497');
 add('ombra_crystal', 'Cristallo timido', ombraCluster);
 add('blue_cube', 'Cubo di cristallo blu', p('M7 17 30 5l27 10v32L32 60 7 47z','#2063de') + p('M7 17 30 5l27 10-25 13z','#90ffff') + p('M7 17l25 11v32L7 47z','#1dccff') + p('M12 24l16 8-11 12z','#7bfcff') + p('M36 31l17-9-5 21-12 9z','#139ffa') + p('m17 16 13-7 12 5-11 6z','#fff'));
+add('sticker_pack', 'Box di figurine', rect(12,2,40,60,'#253558') + rect(15,4,34,56,'#ffe4b2') +
+  rect(18,9,28,23,'#193262') + p('M23 27Q30 12 41 13Q40 24 23 27Z','#fff') +
+  circle(34,18,3,'#4fc3ff') + p('M21 25L27 25L24 31Z','#ff753c') +
+  rect(11,33,42,15,'#8e35ca') + p('M18 36H26V45H18V43H23V42H20V39H23V38H18Z','#fff6cf') +
+  [32,39,46].map(x=>circle(x,40,2.7,'#fff')).join('') + rect(22,52,20,3,'#7044c5'));
 add('bubble_pack', 'Portabolle', rect(11,14,42,42,'#ed9332') + rect(18,9,28,8,'#fff2cd') + rect(16,19,32,31,'#25567b') + circle(27,30,8,'#74faff') + circle(39,40,6,'#a4edff') + circle(24,27,2,'#fff'));
 add('gas_intake', 'Aspiratore', p('M14 30L23 34L14 56L5 51Z','#f6a12c') + rect(8,21,30,19,'#19527b') + rect(14,20,7,21,'#5bfdf2') + p('M25 21L44 9V52L25 40Z','#ffba29') + '<ellipse cx="45" cy="30" rx="11" ry="23" fill="#fff2dc"/>' + '<ellipse cx="46" cy="30" rx="8" ry="19" fill="#126485"/>' + '<ellipse cx="47" cy="30" rx="4" ry="12" fill="#50fff1"/>' + circle(55,20,5,'#bcff51') + circle(57,37,5,'#fa78ed'));
 for (const [id, name, tint, light] of [['green','verde','#95e735','#ebff98'],['violet','viola','#c156ef','#ffb9ff']]) {

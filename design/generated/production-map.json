@@ -105,7 +105,7 @@
 					"icon": "assets/ui/items/biosonar.svg",
 					"levels": [
 						"Distanze e bersagli",
-						"+ nome della specie",
+						"+ nome specie e ricerca box",
 						"Tutte le creature"
 					],
 					"name": "Biosonar",

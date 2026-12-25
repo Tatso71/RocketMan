@@ -89,7 +89,7 @@ func description(kind: String, level: int) -> String:
 		"cloak": return "Invisibile ai Blob per %d s"%int(cloak_seconds(level))
 		"recall": return "Rientro in %.1f s da fermo"%recall_seconds(level)
 		"heal": return "Ripristina tutti i cuori" if level==1 else "Cura e scudo per %d s"%(level-1)
-		"sonar": return ["Distanze e bersagli","+ nome della specie","Tutte le creature"][level-1]
+		"sonar": return ["Distanze e bersagli","+ nome specie e ricerca box","Tutte le creature"][level-1]
 		"lamp": return "Luce a %.1f m"%lamp_range(level)
 		"magnet": return "Raccolta a +%.2f m"%(.6*level)
 	return ""
@@ -180,9 +180,11 @@ func use(s, slot: int) -> void:
 		return
 	if slots[slot]=="sonar":
 		var targets: Array = [s.ANIMALS]+s.album.found.keys()
+		if s.pack_scan_enabled():
+			targets.insert(1,s.PACK_ICON)
 		var target: String = targets[(targets.find(s.sonar_target)+1)%targets.size()]
 		if s.set_sonar_target(target):
-			s.emit("belt",s.pos,"Biosonar · "+str(s.album.names.get(target,"Creature conosciute")))
+			s.emit("belt",s.pos,"Biosonar · "+("Box figurine" if target==s.PACK_ICON else str(s.album.names.get(target,"Creature conosciute"))))
 		return
 	if slots[slot]=="builder":
 		s.emit("belt",s.pos,"Crea blocchi · Maiusc + clic o LT + X")
@@ -253,7 +255,7 @@ func advance(s, dt: float, interrupt: bool) -> void:
 	for vial in s.gas_cargo:
 		vial.erase("p")
 		vial.erase("follow_v")
-	for bubble in s.gadget_cargo:
+	for bubble in s.parcels():
 		bubble.erase("follow_v")
 		bubble.p = s.buddy
 	for f in s.friends:

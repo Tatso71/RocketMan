@@ -66,6 +66,9 @@ func reset_trip() -> void:
 func bomb_hit() -> void:
 	_remaining["bomb_hit"] = 6.
 
+func pack_found() -> void:
+	_remaining["pack"] = 5.
+
 func blocked() -> void:
 	_blocked = READ_TIME
 
@@ -95,6 +98,8 @@ func _choose(s: Rush) -> String:
 			return stain_topic
 	if _blocked>0. and s.cargo_used()>=s.levels.cargo:
 		return "full"
+	if s.pack_bubble and _remaining.get("pack",0.)>0.:
+		return "pack"
 	if s.submerged and _unread("swim"):
 		return "swim"
 	if not s.album.announcements.is_empty():
@@ -187,12 +192,14 @@ func lines(s: Rush, pad: bool) -> Array:
 				"Rilascia per lanciare."]
 		return [Rush.MODES[mode]+" pronta!","Selezionala con %s."%("B" if pad else str(mode+1)),
 			"Tieni premuto X e rilascia." if pad else "Tieni il clic e poi rilascia."]
+	if topic=="pack":
+		return ["Tre figurine! Le porto io.", "Torniamo alla nave per aprirle.", "Premi %s al portello."%("Back" if pad else "E")]
 	if topic in ["cargo","full"]:
 		var action := "Premi %s alla nave per scaricare."%("Back" if pad else "E")
 		if topic=="cargo":
 			return ["Carico in bolla","Ogni bolla occupa un posto.",action]
 		var reason := "Ogni bolla occupa un posto."
 		if s.levels.cargo==1:
-			reason = "Hai già un ingrediente in bolla." if s.pending_ingredients else "Hai già un gadget in bolla." if s.gadget_cargo else "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
+			reason = "Ho già le figurine in bolla." if s.pack_bubble else "Hai già un ingrediente in bolla." if s.pending_ingredients else "Hai già un gadget in bolla." if s.gadget_cargo else "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
 		return ["Bolle occupate  %d/%d"%[s.cargo_used(),s.levels.cargo],reason,action]
 	return LINES[topic]

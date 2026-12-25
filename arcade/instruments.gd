@@ -752,7 +752,7 @@ const SONAR_LABELS := {"electric_fungi":"Fungo ⚡","lava":"Lava","quartz":"Quar
 	"spikes":"Spuntoni","puffball":"Soffietto"}
 
 func _object_guidance(placed: Array[Vector2]) -> void:
-	var label: String = SONAR_LABELS.get(s.sonar_target,s.album.names[s.sonar_target])
+	var label: String = "Box figurine" if s.sonar_target==Rush.PACK_ICON else SONAR_LABELS.get(s.sonar_target,s.album.names[s.sonar_target])
 	var tint := Color("ffac64") if s.sonar_target=="lava" else MINT
 	for target in s.signals():
 		var at := screen(target.p)

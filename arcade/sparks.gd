@@ -644,7 +644,9 @@ func _blob_details() -> void:
 	if not s.thief.cargo.is_empty():
 		var prize := screen(s.thief.at)
 		var cargo := s.thief.cargo
-		if cargo.has("gadget"):
+		if cargo.has("cards"):
+			_rescue_bubble(prize,0.,Rush.PACK_ICON)
+		elif cargo.has("gadget"):
 			_rescue_bubble(prize,0.,cargo.gadget)
 		elif cargo.has("ingredient"):
 			_rescue_bubble(prize,0.,cargo.ingredient)
@@ -838,7 +840,7 @@ func _rescue_bubble(center: Vector2, phase: float, item := "") -> void:
 	stroke_arc(Vector2.ZERO,radius-3.,3.7,4.35,12,Color.WHITE,2.4)
 	disc(Vector2(2,-13),1.6,Color.WHITE)
 	if item:
-		var icon := item if Rush.INGREDIENTS.has(item) else Rush.Belt.pickup_icon(item)
+		var icon := item if item==Rush.PACK_ICON or Rush.INGREDIENTS.has(item) else Rush.Belt.pickup_icon(item)
 		draw_texture_rect(Icons.texture(icon),Rect2(-11,-11,22,22),false)
 	draw_set_transform(Vector2.ZERO,0.)
 
@@ -1070,9 +1072,36 @@ func _draw() -> void:
 			if not s.world.solid(at):
 				_rescue_bubble(screen(at),float(slot),ingredient)
 			slot += 1
-		for bubble in s.gadget_cargo:
+		for bubble in s.parcels():
 			if not s.world.solid(bubble.p):
-				_rescue_bubble(screen(bubble.p),0.,bubble.gadget)
+				_rescue_bubble(screen(bubble.p),0.,bubble.get("gadget",Rush.PACK_ICON))
+	if s.pack_available() and not s.pack_visible():
+		var seam := screen(s.pack_origin)
+		var edge := Vector2(8,-4)
+		segment(seam-edge,seam+edge,Color("263146"),5.)
+		segment(seam-edge,seam+edge,Color("b1bfc9"),2.)
+		var glint := sin(s.time*1.6)
+		segment(seam+edge*glint-Vector2(1,2),seam+edge*glint+Vector2(1,2),Color.WHITE,1.5)
+	if s.pack_visible():
+		var pack_at := screen(s.pack_position())
+		var age: float = s.pack_drop.get("age",0.)
+		if age<.48:
+			var u := age/.48
+			for i in 7:
+				var ray := Vector2.from_angle(i*TAU/7.+.22)
+				var at := screen(s.pack_origin)+ray*(18.+(48.+9.*(i%3))*ease(u,.4))
+				sparkle(at,8.-5.*u,Color(.9,.95,1.,1.-u))
+		for i in 8:
+			var t := fposmod(age*(.67+.09*(i%3))+i*.38197,1.)
+			var at := pack_at+Vector2((24.+8.*sin(t*PI+i))*(-1 if i%2 else 1),32.-76.*t)
+			if t<.01 or t>.99:
+				continue
+			var pulse := sin(PI*t)
+			var tint := Color("ffe198") if i%3==0 else Color("debcff")
+			halo(at,10.*pulse,Color(tint,.55*pulse))
+			sparkle(at,(4.+i%3)*pulse,Color(tint,pulse))
+		halo(pack_at,42.+4.*sin(3.*s.time),Color("ab68ff99"))
+		draw_texture_rect(Icons.texture(Rush.PACK_ICON),Rect2(pack_at-Vector2(34,34),Vector2(68,68)),false)
 	for gadget in s.world.gadget_positions:
 		if not s.gadget_visible(gadget):
 			continue

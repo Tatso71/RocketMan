@@ -26,7 +26,7 @@ func ingredient_position(s, kind: String) -> Vector2:
 func gas_position(s, i: int) -> Vector2:
 	if s.gas_cargo[i].has("p"):
 		return s.gas_cargo[i].p
-	var n: int = s.joined.size()-s.aboard.size()+s.gadget_cargo.size()+s.pending_ingredients.size()+i
+	var n: int = s.joined.size()-s.aboard.size()+s.parcels().size()+s.pending_ingredients.size()+i
 	return s._bubble_target(n)
 
 func _take(s, e: Dictionary) -> void:
@@ -46,7 +46,7 @@ func _take(s, e: Dictionary) -> void:
 			nearest = e.p.distance_to(p)
 			item = {"ingredient":kind,"amount":s.pending_ingredients[kind]}
 			target = p
-	for bubble in s.gadget_cargo:
+	for bubble in s.parcels():
 		if e.p.distance_to(bubble.p)<nearest and not s.world.solid(bubble.p):
 			nearest = e.p.distance_to(bubble.p)
 			item = bubble
@@ -65,6 +65,9 @@ func _take(s, e: Dictionary) -> void:
 		cargo = item
 		s.pending_ingredients.erase(item.ingredient)
 		s.ingredient_flights.erase(item.ingredient)
+	elif item.has("cards"):
+		cargo = item
+		s.pack_bubble = {}
 	elif item.has("gadget"):
 		cargo = item
 		s.gadget_cargo.erase(item)
@@ -99,6 +102,9 @@ func recover(s) -> void:
 		s.joined[cargo.kind] = s.joined.size()
 	elif cargo.has("ingredient"):
 		s.pending_ingredients[cargo.ingredient] = s.pending_ingredients.get(cargo.ingredient,0)+cargo.amount
+	elif cargo.has("cards"):
+		cargo.p = at
+		s.pack_bubble = cargo
 	elif cargo.has("gadget"):
 		cargo.p = at
 		s.gadget_cargo.append(cargo)
