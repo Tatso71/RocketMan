@@ -1,5 +1,7 @@
 # RocketMan Specifica di contenuti e sistemi
 
+[Album di bordo · Carta interattiva del Saltabaccello](carte/index.html) — Prototipo grafico separato dal gioco. Clicca o trascina la carta per girarla. Sul retro ogni voce può restare nascosta con `??`. Le modalità di acquisizione delle carte e di sblocco delle singole informazioni sono da definire.
+
 [Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta e a un ingrediente esclusivo. La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
 
 **Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia e Nox hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.

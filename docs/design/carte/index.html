@@ -1,0 +1,42 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Saltabaccello · Album di bordo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#113d58,#060e21 68%);color:#fff3d4;font:16px system-ui;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px}
+header{letter-spacing:.24em;font:bold 12px system-ui;color:#89edff}
+main{width:min(85vw,47svh,440px);aspect-ratio:536/820;perspective:1200px;container-type:inline-size}
+button{color:inherit;cursor:pointer;font:inherit}
+#card{position:relative;background:none;border:0;padding:0;width:100%;height:100%;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.33,.02,.17,1);touch-action:none;user-select:none;border-radius:10%/6.5%;display:block}
+.face{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;background:url(orbita.png) 1.58% 22.31% /311.94% auto no-repeat;overflow:hidden;box-shadow:0 12px 32px #0007}
+.face:first-child::after{content:"";position:absolute;inset:81.9% 2.45% 7.8%;background:radial-gradient(ellipse at center,#164362,#06142c 78%);border-radius:0 0 5cqw 5cqw;border-bottom:1px solid #6494af}
+.face:first-child::before{content:"✦";position:absolute;z-index:1;inset:82% 7% 8%;display:grid;place-items:center;color:#75efff;font-size:8cqw;text-shadow:0 0 14px cyan;background:linear-gradient(90deg,transparent,#458098 35%,transparent 42% 58%,#458098 65%,transparent) center/100% 1px no-repeat}
+.back{transform:rotateY(180deg)}
+.panel{position:absolute;inset:3.6% 4.3% 6.4%;background:radial-gradient(circle at 50% 28%,#104061,#06162e 55%);border:1px solid #53dcff;border-radius:6cqw;display:flex;flex-direction:column;justify-content:space-evenly;padding:2cqw 5cqw;text-align:left;font-size:4.15cqw;line-height:1.32}
+small{font:bold 3.2cqw system-ui;letter-spacing:.15em;color:#72ecff}strong{font:900 italic 8.3cqw system-ui}svg{width:100%;height:33%;background:repeating-linear-gradient(#69ebff16 0 1px,transparent 1px 5cqw),repeating-linear-gradient(90deg,#69ebff16 0 1px,transparent 1px 5cqw)}
+b{color:#77efff;display:block;margin-bottom:.6cqw;font-size:3.6cqw;letter-spacing:.09em}section{border-top:1px solid #358299;padding-top:2cqw}section:last-child b{color:#ffcb54}
+#flip{background:#7deeff;color:#06233b;border:none;border-radius:32px;padding:10px 24px;font-weight:800}footer{font-size:13px;color:#afd1e3}
+@media(prefers-reduced-motion:reduce){#card{transition:none}}
+.unknown{color:#d0dfed;letter-spacing:.13em;font-weight:800;font-size:5.5cqw}</style>
+<header>ALBUM DI BORDO</header>
+<main><button id="card" aria-label="Gira la carta Saltabaccello"><span class="face"></span><span class="face back"><span class="panel">
+<small>VIRIDIA　 /　 MOSTRO</small><strong>Saltabaccello</strong>
+<svg viewBox="0 0 300 150" fill="none" stroke="#77efff" stroke-width="1.6">
+<circle cx="150" cy="75" r="71" stroke-dasharray="3 5"/><path d="M15 75H285M150 0V150" opacity=".5"/>
+<g stroke="#ffad46" fill="#613516"><path d="M87 72Q92 12 150 12Q208 12 213 72Q150 87 87 72ZM90 95Q150 108 210 95Q150 171 90 95Z"/><path d="M108 87Q78 35 55 102L73 91L70 111Z M192 87Q222 35 245 102L227 91L230 111Z"/>
+<g fill="#ffdb58"><ellipse cx="149" cy="31" rx="9" ry="5"/><circle cx="120" cy="47" r="7"/><circle cx="178" cy="47" r="7"/></g></g>
+<path d="M114 87H186M104 85L68 42L74 57L36 24M196 85L228 44L224 57L265 22" stroke-width="3"/><path d="M160 87L225 122H278"/><circle cx="160" cy="87" r="3" fill="cyan"/></svg>
+<section><b>01　AGGUATO</b><span class="unknown">??</span></section>
+<section><b>02　DIFESA</b><span class="unknown">??</span></section>
+<section><b>03　PUNTO DEBOLE</b><span class="unknown">??</span></section>
+</span></span></button></main>
+<button id="flip">↻　Gira la carta</button><footer>Clicca o trascina in orizzontale</footer>
+<script>
+const c=document.querySelector('#card'),f=document.querySelector('#flip')
+let a=0,x=null,d=0
+function draw(t){c.style.transform='rotateY('+t+'deg)'}
+function turn(n){a+=n*180;c.style.transition='';draw(a);f.textContent=a%360?'↻　Torna al fronte':'↻　Gira la carta'}
+c.onpointerdown=e=>{if(x!==null||e.button!==0)return;x=e.clientX;d=0;c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(x===null||!c.hasPointerCapture(e.pointerId))return;d=(e.clientX-x)/c.offsetWidth;if(Math.abs(d)>.02){c.style.transition='none';draw(a+Math.max(-180,Math.min(180,d*300)))}}
+c.onpointerup=e=>{if(x===null||!c.hasPointerCapture(e.pointerId))return;x=null;turn(Math.abs(d)<.03?1:Math.abs(d)>.25?Math.sign(d):0)}
+c.onpointercancel=()=>{x=null;turn(0)}
+c.onclick=e=>{if(!e.detail)turn(1)}
+f.onclick=()=>turn(1)
+</script></html>
