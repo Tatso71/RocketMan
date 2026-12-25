@@ -1,6 +1,6 @@
 # RocketMan Specifica di contenuti e sistemi
 
-[Album di bordo · Carta interattiva del Saltabaccello](carte/index.html) — Prototipo grafico separato dal gioco. Clicca o trascina la carta per girarla. Sul retro ogni voce può restare nascosta con `??`. Le modalità di acquisizione delle carte e di sblocco delle singole informazioni sono da definire.
+[Album di bordo · Carta interattiva del Saltabaccello](carte/index.html) — Prototipo grafico separato dal gioco. Clicca o trascina la carta per girarla. Tutte le figurine hanno lo stesso dorso con l’astrolabio. Le modalità di acquisizione delle carte sono da definire.
 
 [Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta e a un ingrediente esclusivo. La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
 
