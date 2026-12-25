@@ -298,7 +298,7 @@ func _start_passage(inward: bool) -> void:
 	entering = inward
 	passage_time = 0.
 	passenger_starts.clear()
-	for bubble in s.gadget_cargo:
+	for bubble in s.parcels():
 		bubble.start = bubble.p
 	for f in s.friends:
 		passenger_starts.append(f.p)
@@ -401,7 +401,7 @@ func _passengers(t: float, u: float) -> void:
 	buddy.pose(t,Vector2.ZERO,s.facing,false,false,s.aim,0.,0.,0.)
 	hud.bubble_scale = 1.-smoothstep(.53,.71,u) if entering else 1.
 	if entering:
-		for bubble in s.gadget_cargo:
+		for bubble in s.parcels():
 			var progress := smoothstep(.18,.71,u)
 			bubble.p = bubble.start.lerp(doorway,progress)+Vector2.UP*.44*sin(PI*progress)
 	for i in pets.size():
@@ -1064,6 +1064,9 @@ func consume() -> void:
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
 				hud.toast_time = 2.
+			"pack_found":
+				audio.play("upgrade")
+				hud.advice.pack_found()
 			"gadget_found":
 				hud.toast = "%s in bolla! Portalo alla nave."%Rush.Belt.pickup_name(e.value)
 				hud.toast_time = 3.5

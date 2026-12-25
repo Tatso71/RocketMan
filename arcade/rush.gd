@@ -225,6 +225,50 @@ var builder_available: bool:
 var jetpack_available: bool:
 	get: return belt.slots.has("jetpack") and not practice_enabled
 var gadget_cargo: Array[Dictionary] = []
+# Optional test encounter. The thief and Robbie transfer the same parcel.
+const PACK_ICON := "sticker_pack"
+var pack_origin := Vector2.INF
+var pack_drop := {}
+var pack_bubble := {}
+var delivered_cards: Array[String] = []
+
+func pack_visible() -> bool:
+	return pack_available() and not world.cells.has(Vector2i(pack_origin.floor()))
+
+func pack_scan_enabled() -> bool:
+	return pack_origin.is_finite() and belt.slots.has("sonar") and belt.levels.sonar>=2
+
+func pack_available() -> bool:
+	return pack_origin.is_finite() and delivered_cards.is_empty() and pack_bubble.is_empty() and not thief.cargo.has("cards")
+
+func parcels() -> Array:
+	return gadget_cargo if pack_bubble.is_empty() else gadget_cargo+[pack_bubble]
+
+func pack_position() -> Vector2:
+	return pack_drop.get("p",pack_origin)
+
+func _update_pack(dt: float) -> void:
+	if not pack_visible():
+		return
+	if pack_drop.is_empty():
+		pack_drop = {"p":pack_origin,"v":Vector2(0,5.7),"phase":0.,"age":0.}
+	pack_drop.age += dt
+	_fall_or_hover(pack_drop,dt,Vector2(.20,.29),.21)
+	collect_pack()
+
+func collect_pack() -> void:
+	if not pack_visible() or pack_drop.get("age",0.)<.32:
+		return
+	var at := pack_position()
+	if pos.distance_to(at)>.76 or not world.clear_path(pos,at):
+		return
+	if cargo_used()>=levels.cargo:
+		_full_hint()
+		return
+	pack_bubble = {"cards":["Luccivola","Viridia","Saltabaccello"],"p":at}
+	pack_drop.clear()
+	emit("pack_found",at)
+
 
 func carrying_gadget(kind: String) -> bool:
 	return thief.cargo.get("gadget","")==kind or gadget_cargo.any(func(b): return b.gadget==kind)
@@ -361,6 +405,9 @@ func dock() -> bool:
 				squad.append(kind)
 	for bubble in gadget_cargo:
 		belt.discover(bubble.gadget)
+	if pack_bubble:
+		delivered_cards.assign(pack_bubble.cards)
+		pack_bubble = {}
 	gadget_cargo.clear()
 	for vial in gas_cargo:
 		gas_bank[vial.color] += vial.amount
@@ -376,7 +423,7 @@ func dock() -> bool:
 	return true
 
 func cargo_used() -> int:
-	return joined.size()-aboard.size()+gas_cargo.size()+gadget_cargo.size()+pending_ingredients.size()
+	return joined.size()-aboard.size()+gas_cargo.size()+gadget_cargo.size()+int(not pack_bubble.is_empty())+pending_ingredients.size()
 
 func partial_vial(color: int) -> Dictionary:
 	for vial in gas_cargo:
@@ -420,6 +467,7 @@ func _lose_cargo() -> void:
 	var stolen_count := int(thief.cargo.amount) if thief.cargo.has("ingredient") else 0
 	thief.lose(self)
 	lost_bubbles = cargo_used()+int(lost_item)
+	pack_bubble = {}
 	lost_crystals = risk_count()
 	lost_ingredients = ingredient_count(pending_ingredients)+stolen_count
 	pending_ingredients.clear()
@@ -647,16 +695,25 @@ func sonar_level() -> int:
 	return maxi(levels.sonar,1+belt.levels.sonar) if belt.slots.has("sonar") else levels.sonar
 
 func active_target() -> String:
+	if sonar_target==PACK_ICON and not pack_scan_enabled():
+		return ANIMALS
 	return sonar_target if sonar_level()>=2 else ANIMALS
 
 func set_sonar_target(target: String) -> bool:
-	if target!=ANIMALS and (sonar_level()<2 or not album.found.has(target)):
+	if target==PACK_ICON:
+		if not pack_scan_enabled():
+			return false
+	elif target!=ANIMALS and (sonar_level()<2 or not album.found.has(target)):
 		return false
 	sonar_target = target
 	return true
 
 func _object_signals() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	if sonar_target==PACK_ICON and pack_scan_enabled():
+		if pack_available():
+			found.append({"p":pack_position(),"distance":pos.distance_to(pack_position())})
+		return found
 	if sonar_level()<2 or not album.found.has(sonar_target):
 		return found
 	if sonar_target=="electric_fungi":
@@ -845,6 +902,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		facing = signf(vel.x)
 	grounded = landed
 	_refill_jetpack(dt,hold_jump)
+	_update_pack(dt)
 	for kind in world.gadget_positions:
 		var pickup: Vector2 = world.gadget_positions[kind]
 		if pos.distance_to(pickup)<.7 and gadget_visible(kind) and world.clear_path(pos,pickup):
@@ -2083,7 +2141,7 @@ func update_friends(dt: float) -> void:
 				f.rewarded = true
 			emit("friend",f.p,f.kind)
 
-	for bubble in gadget_cargo:
+	for bubble in parcels():
 		_follow_item(bubble,_bubble_target(cargo),dt)
 		cargo += 1
 	for kind in pending_ingredients:

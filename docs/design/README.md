@@ -14,6 +14,8 @@
 
 ## TODO · Interfaccia
 
+- [ ] **Biosonar.** Definire per ogni livello di potenziamento quali bersagli rileva, quali informazioni mostra e quali scoperte richiede. Decidere anche da quale livello segnala i pacchetti di figurine nascosti nelle rocce.
+
 - [x] **Torcia del fucile.** La scheda in plancia indica la torcia sopra la canna. Il gadget passivo ne aumenta la portata.
 
 ## TODO · Creature generiche
