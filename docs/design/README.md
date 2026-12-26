@@ -1,6 +1,8 @@
 # RocketMan Specifica di contenuti e sistemi
 
-[Album di bordo · Carta interattiva del Saltabaccello](carte/index.html) — Prototipo grafico separato dal gioco. Clicca o trascina la carta per girarla. Tutte le figurine hanno lo stesso dorso con l’astrolabio. Le modalità di acquisizione delle carte sono da definire.
+[Album di bordo · Catalogo delle figurine e distribuzione dei pacchetti](album-figurine.md) · Proposta per la collezione senza doppioni, con gli indizi e il piano di posa per pianeta.
+
+[Prototipo grafico del Saltabaccello](carte/index.html) · Clicca o trascina la carta per girarla. Nel gioco i pacchetti viaggiano nelle bolle di Robbie e si aprono a bordo. La prova su Viridia comprende sei carte distinte e un doppione.
 
 [Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta e a un ingrediente esclusivo. La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
 

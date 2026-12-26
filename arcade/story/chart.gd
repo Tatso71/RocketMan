@@ -30,6 +30,7 @@ var _clicked := -1
 var inspected := -1
 var travel_targets: Array = []
 var requested_travel := -1
+var orbit_only := false
 var local_action_enabled := false
 var landed := false
 var start := 0
@@ -46,6 +47,8 @@ const ORBIT_SPEED := .75
 var flight_phase := NAN
 var transfer_ship := Vector2.INF
 var transfer_heading := 0.
+var transfer_radius := 8.
+var transfer_behind := false
 
 func orbit_angle() -> float:
 	if not is_nan(flight_phase):
@@ -71,6 +74,7 @@ func begin(planet: String) -> void:
 	inspected = -1
 	travel_targets.clear()
 	requested_travel = -1
+	orbit_only = false
 	local_action_enabled = false
 	landed = false
 	zoom = .65
@@ -129,7 +133,15 @@ func popup_rect() -> Rect2:
 	var position := Vector2(x,y).clamp(VIEW.position+Vector2(12,12),VIEW.end-POPUP_SIZE-Vector2(12,12))
 	return Rect2(position,POPUP_SIZE)
 
+func split_actions() -> bool:
+	return inspected>=0 and inspected!=start and can_travel(inspected) and allowed(inspected)
+
+func orbit_rect() -> Rect2:
+	return Rect2(popup_rect().position+Vector2(12,168),Vector2(137,38))
+
 func go_rect() -> Rect2:
+	if split_actions():
+		return Rect2(popup_rect().position+Vector2(155,168),Vector2(143,38))
 	return Rect2(popup_rect().position+Vector2(20,168),Vector2(270,36))
 
 func handle(event: InputEvent, route_selection := false) -> bool:
@@ -151,8 +163,10 @@ func handle(event: InputEvent, route_selection := false) -> bool:
 	var p: Vector2 = event.position
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 		if inspected>=0 and popup_rect().has_point(p):
-			if event.pressed and not route_selection and go_rect().has_point(p) and (allowed(inspected) or (local_action_enabled and inspected==start)):
+			var orbit := split_actions() and orbit_rect().has_point(p)
+			if event.pressed and not route_selection and (orbit or go_rect().has_point(p)) and (allowed(inspected) or (local_action_enabled and inspected==start)):
 				if (local_action_enabled and inspected==start) or can_travel(inspected):
+					orbit_only = orbit
 					requested_travel = inspected
 				else:
 					choose(inspected+1)
@@ -410,6 +424,15 @@ func orbit_point(p: Vector2, world_radius: float, angle: float) -> Vector2:
 	var tilt := -.3 if ringed else -.22
 	return p+Vector2(cos(angle)*radius,sin(angle)*radius*flattening).rotated(tilt)
 
+# Transform the origin into unit-circle coordinates and select the forward tangent.
+func tangent_phase(origin: Vector2) -> float:
+	var radius := planet_radius(start)
+	var axis := orbit_point(Vector2.ZERO,radius,0.)
+	var minor := orbit_point(Vector2.ZERO,radius,PI*.5)
+	var delta := origin-project(centres[start])
+	var local := Vector2(delta.dot(axis)/axis.length_squared(),delta.dot(minor)/minor.length_squared())
+	return local.angle()+acos(1./maxf(1.,local.length()))
+
 func orbit_rotation(angle: float) -> float:
 	# A quarter-turn in the ellipse parameter gives the exact tangent.
 	return orbit_point(Vector2.ZERO,1.,angle+PI*.5).angle()+PI*.5
@@ -564,6 +587,34 @@ func draw_neighbors(h) -> void:
 
 func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 	draw_space(h)
+	_draw_landmarks(h)
+	for edge: Array in Atlas.ROUTES:
+		_route(h,edge[0],edge[1])
+	var angle := orbit_angle()
+	var ship_behind := sin(angle)<0.
+	if transfer_ship.is_finite() and transfer_behind:
+		_ship_body(h,transfer_ship,transfer_radius,transfer_heading)
+	elif ship_behind and not landed and not transfer_ship.is_finite():
+		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
+	for i in PLANETS.size():
+		_planet(h,i,selected==i)
+	if landed:
+		_landed_ship(h)
+	elif transfer_ship.is_finite():
+		if not transfer_behind:
+			_ship_body(h,transfer_ship,transfer_radius,transfer_heading)
+	elif not ship_behind:
+		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
+	_draw_overlay(h,selected)
+
+func draw_arrival_overlay(h, story_map: bool) -> void:
+	# The flight already renders space, routes, planets and the orbiting ship.
+	_draw_landmarks(h)
+	_draw_overlay(h,-1)
+	if not story_map:
+		_draw_controls(h)
+
+func _draw_landmarks(h) -> void:
 	var sun: Vector2 = Atlas.SUN
 	for radius in [130.,220.,300.,380.,465.,550.,640.]:
 		var orbit := PackedVector2Array()
@@ -576,20 +627,8 @@ func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 	preload("res://arcade/story/chart_sun.gd").draw(h,project(sun),zoom)
 	h.title(Atlas.STAR_NAME,project(sun)+Vector2(0,26.*zoom+10.),14,Color("ffe8a6"),2)
 	_draw_anomalies(h)
-	for edge: Array in Atlas.ROUTES:
-		_route(h,edge[0],edge[1])
-	var angle := orbit_angle()
-	var ship_behind := sin(angle)<0.
-	if ship_behind and not landed and not transfer_ship.is_finite():
-		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
-	for i in PLANETS.size():
-		_planet(h,i,selected==i)
-	if landed:
-		_landed_ship(h)
-	elif transfer_ship.is_finite():
-		_ship_body(h,transfer_ship,8.,transfer_heading)
-	elif not ship_behind:
-		draw_orbiter(h,project(centres[start]),planet_radius(start),angle)
+
+func _draw_overlay(h, selected: int) -> void:
 	_draw_labels(h,selected)
 	h.draw_rect(Rect2(0,0,1280,62),Color("080e27"))
 	_draw_battery(h)
@@ -612,12 +651,16 @@ func draw_departure(h, destination: int, _selected: bool) -> void:
 
 func draw(h, on_surface := false) -> void:
 	_draw_atlas(h,-1,inspected,on_surface)
+	_draw_controls(h)
+	_draw_popup(h, inspected>=0 and (allowed(inspected) or (local_action_enabled and inspected==start)), true)
+
+func _draw_controls(h) -> void:
 	for i in [BACK,LEVEL,RESET]:
 		var rect := button(i)
 		h.box(rect,8,Color("263f64"))
 		var caption: String = labels()[i]
 		h.title(caption%level if i==LEVEL else caption,rect.get_center(),13,h.CREAM,0,false)
-	_draw_popup(h, inspected>=0 and (allowed(inspected) or (local_action_enabled and inspected==start)), true)
+
 
 func _draw_battery(h) -> void:
 	var tint := Color("63ef9e")
@@ -669,7 +712,12 @@ func _draw_popup(h, can_go: bool, draw_go: bool) -> void:
 	if can_go:
 		if local_action_enabled and inspected==start:
 			h.title(Text.line("MAP_FREE_ORBIT"),Vector2(center,p.y+151),13,h.MINT,0,false)
-		if draw_go:
+		if draw_go and split_actions():
+			h.box(orbit_rect(),8,Color("28547c"))
+			h.title(Text.line("MAP_ORBIT"),orbit_rect().get_center(),14,h.CREAM,0,false)
+			h.box(go_rect(),8,Color("137e72"))
+			h.title(Text.line("MAP_LAND"),go_rect().get_center(),14,h.CREAM,0,false)
+		elif draw_go:
 			h.box(go_rect(),8,Color("137e72"))
 			var caption := "MAP_SIMULATE"
 			if local_action_enabled and inspected==start:

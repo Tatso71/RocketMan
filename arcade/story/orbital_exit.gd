@@ -25,6 +25,7 @@ var jets: Array[MeshInstance3D] = []
 var planet_center := CENTER
 var radius := 0.
 var angle := 0.
+var stage: SubViewport
 var icon := 0.
 
 func _ready() -> void:
@@ -44,7 +45,7 @@ func _ready() -> void:
 		material.set_shader_parameter("isolated_disc",true)
 		closeup.material = material
 		add_child(closeup)
-	var stage := SubViewport.new()
+	stage = SubViewport.new()
 	stage.transparent_bg = true
 	stage.own_world_3d = true
 	stage.size = Vector2i.ONE*VIEW_SIZE
@@ -104,7 +105,11 @@ func _path(t: float) -> Vector2:
 	return _arc((t-TURN)/span,span,left,climb,bend,end,tangent*speed,tangent*accel-end*speed*speed)
 
 func _phase(t: float) -> float:
-	return 2.55+Chart.ORBIT_SPEED*(t-.16)+2.05*smoothstep(.16,REVEAL,t)
+	var turn := smoothstep(.16,REVEAL,t)
+	if arriving:
+		var u := clampf((t-.16)/(DURATION-.16),0.,1.)
+		turn = u*u*u*(10.+u*(6.*u-15.))
+	return 2.55+Chart.ORBIT_SPEED*(t-.16)+2.05*turn
 
 # Constant acceleration from a small initial speed. Brake over the final
 # 160 ms with matching velocity so the map takes over without a snap.
@@ -128,7 +133,12 @@ func arrival_phase() -> float:
 
 func seek(seconds: float) -> void:
 	clock = clampf(seconds,0.,DURATION)
+	# The outgoing shot holds on the chart. On arrival start moving at once,
+	# with zero initial velocity and acceleration at the handoff.
 	var zoom_out := _pullback(clock)
+	if arriving:
+		var u := clampf(1.-clock/DURATION,0.,1.)
+		zoom_out = 1.-u*u*u*(10.+u*(6.*u-15.))
 	var i := chart.start
 	var extent := chart.orbit_point(Vector2.ZERO,1.,0.).length()
 	var start_radius := minf(294.,540./extent)
@@ -164,6 +174,8 @@ func seek(seconds: float) -> void:
 		move_child(ship,-1)
 		move_child(symbol,-1)
 	ship.visible = clock>LIFTOFF and icon<1.
+	if ship.visible:
+		stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	ship.position = planet_center+_path(clock)*radius
 	var tangent := _path(clock+.002)-_path(clock-.002)
 	if arriving:

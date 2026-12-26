@@ -22,6 +22,7 @@ var pivot := Node3D.new()
 var cabin := Cabin.new()
 var plumes: Array[MeshInstance3D] = []
 var map := Chart.new()
+var orbit_action: Button
 var action := Button.new()
 var editor := HBoxContainer.new()
 var timeline := HSlider.new()
@@ -80,6 +81,10 @@ func _build_chart() -> void:
 			box.set_border_width_all(2)
 		box.set_corner_radius_all(14)
 		action.add_theme_stylebox_override(style,box)
+	orbit_action = action.duplicate() as Button
+	orbit_action.hide()
+	orbit_action.pressed.connect(_route_action.bind(true))
+	add_child(orbit_action)
 	action.pressed.connect(_route_action)
 	action.hide()
 	add_child(action)
@@ -161,19 +166,29 @@ func _set_chart_visible(value: bool) -> void:
 	frame.visible = not value
 	map.visible = value
 	action.visible = value
+	orbit_action.hide()
 	if value:
 		map.chart.begin("Cenere")
 		map.chart.completion["Cenere"] = 100
 		map.chart.local_action_enabled = true
+		map.chart.travel_targets = ["Ocra"]
 		map.route_selected = false
 		_update_action()
 
 func _update_action() -> void:
 	action.visible = showing_chart and map.chart.inspected in [map.DESTINATION,map.chart.start] and map.route_selected
+	var split := action.visible and not editing and map.chart.split_actions()
+	orbit_action.visible = split
+	if split:
+		orbit_action.add_theme_font_size_override("font_size",14)
+		orbit_action.text = Text.line("MAP_ORBIT")
+		orbit_action.position = map.chart.orbit_rect().position
+		orbit_action.size = map.chart.orbit_rect().size
+	action.add_theme_font_size_override("font_size",14 if split else 19)
 	if action.visible:
 		action.position = map.chart.go_rect().position
 		action.size = map.chart.go_rect().size
-	action.text = Text.line("MAP_TRAVEL")
+	action.text = Text.line("MAP_LAND" if split else "MAP_TRAVEL")
 	action.disabled = editing and map.route_selected
 	if action.disabled:
 		action.text = Text.line("MAP_PREVIEW")
@@ -181,13 +196,14 @@ func _update_action() -> void:
 		action.grab_focus()
 	map.queue_redraw()
 
-func _route_action() -> void:
+func _route_action(stay := false) -> void:
 	if not showing_chart:
 		return
 	if not map.route_selected:
 		map.route_selected = true
 		_update_action()
 	elif not editing:
+		map.chart.orbit_only = stay
 		route_confirmed.emit(map.chart.PLANETS[map.chart.inspected])
 
 func _unhandled_input(event: InputEvent) -> void:

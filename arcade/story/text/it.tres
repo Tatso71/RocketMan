@@ -125,6 +125,8 @@ messages = {
 &"MAP_COMPLETION": &"Completamento  %d%%",
 &"MAP_NO_ROUTE": &"Nessuna rotta diretta",
 &"MAP_COST": &"Costo del salto  %d",
+&"MAP_ORBIT": &"Vai e orbita",
+&"MAP_LAND": &"Vai e atterra",
 &"MAP_TRAVEL": &"VAI",
 &"MAP_CAPACITY_REQUIRED": &"Capacità richiesta · %d cariche",
 &"MAP_BLOCKED_BATTERY": &"Batteria insufficiente",

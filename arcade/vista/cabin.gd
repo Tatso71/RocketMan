@@ -24,6 +24,7 @@ var _halo := StandardMaterial3D.new()
 var _beacon: Node3D
 var _shell_material: ShaderMaterial
 var _fittings_material: ShaderMaterial
+var _landing_material: ShaderMaterial
 
 
 func build(host: Node3D, grounded := true) -> void:
@@ -50,7 +51,9 @@ func build(host: Node3D, grounded := true) -> void:
 	g.finish(lander,"Hull",material)
 	lander.add_child(gear)
 	_legs()
-	g.finish(gear,"Landing gear",material)
+	_landing_material = material.duplicate() as ShaderMaterial
+	_landing_material.set_shader_parameter("landing_gear",true)
+	g.finish(gear,"Landing gear",_landing_material)
 	deploy(1. if grounded else 0.)
 	_hatch()
 	hatch = g.finish(lander,"Hatch",material.duplicate())
@@ -58,7 +61,7 @@ func build(host: Node3D, grounded := true) -> void:
 
 
 func set_space_light(key: Vector3,portal: float,planet: float) -> void:
-	for material: ShaderMaterial in [_shell_material,_fittings_material,hatch.material_override,porthole.material_override]:
+	for material: ShaderMaterial in [_shell_material,_fittings_material,_landing_material,hatch.material_override,porthole.material_override]:
 		material.set_shader_parameter("cinematic_light",true)
 		material.set_shader_parameter("cinematic_sun",key)
 		material.set_shader_parameter("portal_fill",portal)
@@ -189,11 +192,26 @@ func _legs() -> void:
 		for z: float in [-.53,.53]:
 			var knee := Vector3(1.52*side,.66,z)
 			var foot := Vector3(1.81*side,0,z)
+			var ankle := foot+Vector3.UP*.15
+			var axis := ankle-knee
 			g.tube(Vector3(1.05*side,1.13,z),knee,.17,.13,IRON)
-			g.tube(knee,foot+Vector3.UP*.12,.095,.085,CERAMIC)
-			g.tube(knee-Vector3.BACK*.14,knee+Vector3.BACK*.14,.16,.16,WARM,18)
-			g.tube(foot,foot+Vector3.UP*.07,.31,.31,DARK,20)
-			g.tube(foot+Vector3.UP*.07,foot+Vector3.UP*.19,.31,.21,ORANGE,20)
+			# Enamel sleeve, seal and exposed piston.
+			g.tube(knee,knee+axis*.56,.117,.102,CERAMIC,16)
+			g.tube(knee+axis*.39,knee+axis*.48,.111,.109,ORANGE,16)
+			g.tube(knee+axis*.54,knee+axis*.63,.11,.095,DARK,16)
+			g.tube(knee+axis*.62,ankle,.071,.071,Color("c4d2ec"),16)
+			g.tube(knee+axis*.88,ankle,.105,.12,IRON,16)
+			# Recessed axle with a six-sided bolt on each outer face.
+			g.tube(knee-Vector3.BACK*.14,knee+Vector3.BACK*.14,.174,.174,DARK,20)
+			for sign_z in [-1.,1.]:
+				var normal := Vector3.BACK*float(sign_z)
+				g.tube(knee+normal*.14,knee+normal*.17,.157,.128,ORANGE,20)
+				g.tube(knee+normal*.17,knee+normal*.18,.099,.085,IRON,16)
+				g.tube(knee+normal*.18,knee+normal*.19,.062,.054,CERAMIC,6)
+			g.tube(foot,foot+Vector3.UP*.055,.305,.315,DARK,20)
+			g.tube(foot+Vector3.UP*.055,foot+Vector3.UP*.078,.315,.309,IRON,20)
+			g.tube(foot+Vector3.UP*.078,foot+Vector3.UP*.164,.31,.218,ORANGE,20)
+			g.tube(foot+Vector3.UP*.164,foot+Vector3.UP*.19,.218,.153,WARM,20)
 
 
 func _curve_portal(first: int) -> void:

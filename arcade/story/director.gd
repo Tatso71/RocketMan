@@ -183,15 +183,24 @@ func _fly_to_destination(planet: String) -> void:
 	arrival.source = clip.map.chart
 	arrival.destination = arrival.source.PLANETS.find(planet)
 	arrival.story_map = true
-	arrival.finished.connect(_finish_arrival.bind(planet),CONNECT_DEFERRED)
+	arrival.orbit_only = arrival.source.orbit_only
+	arrival.finished.connect(_finish_arrival.bind(planet,arrival.orbit_only),CONNECT_DEFERRED)
 	add_child(arrival)
 
-func _finish_arrival(planet: String) -> void:
+func _finish_arrival(planet: String, orbit_only: bool) -> void:
+	var route = clip.map.chart
 	arrival = null
 	choosing_route = false
 	resume_game(true)
 	var game = game_root.get_child(0)
-	if planet=="Cenere":
+	if orbit_only:
+		game.hud.chart = route
+		route.travel_targets = game.Design.PLAYABLE.duplicate()
+		game.hud.orbital_origin = "training_ship"
+		game.hud.page = "chart"
+		game.hud.selected = route.start+1
+		game.hud.queue_redraw()
+	elif planet=="Cenere":
 		game.landing_left = game.LANDING_SECONDS
 		game._start_passage(false)
 	else:
