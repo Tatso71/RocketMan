@@ -196,7 +196,16 @@ func _ready() -> void:
 		enemies.append(node)
 	var outcrops := Facets.new()
 	for f in s.blobs.fissures:
-		if f.origin.y>=0. and destination!="Viridia":
+		if f.origin.y>=0. and destination=="Ferrum":
+			var rock_sprite := Sprite3D.new()
+			rock_sprite.texture = preload("res://arcade/rock/ferrum_outcrop.png")
+			# Align the solid face (53% across, 43% above the base) with the shader.
+			rock_sprite.pixel_size = maxf(.98, (f.origin.y+.08)/.43) / rock_sprite.texture.get_height()
+			rock_sprite.offset = Vector2(-.03,.47) * rock_sprite.texture.get_size()
+			rock_sprite.position = Vector3(f.origin.x,-.08,-3.96)
+			rock_sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(rock_sprite)
+		elif f.origin.y>=0. and destination!="Viridia":
 			terrain.outcrop(outcrops,f.origin)
 		var opening := Blob.Opening.new(f,terrain.fissure_material(f.origin),destination=="Viridia" and f.origin.y>=0.)
 		add_child(opening)

@@ -1,5 +1,7 @@
 # RocketMan Specifica di contenuti e sistemi
 
+[Guida tecnica alle tane dei Blob sui nuovi pianeti](../technical/tane-blob.md) · Grafica, ancoraggio e collaudo.
+
 [Album di bordo · Catalogo delle figurine e distribuzione dei pacchetti](album-figurine.md) · Proposta per la collezione senza doppioni, con gli indizi e il piano di posa per pianeta.
 
 [Prototipo grafico del Saltabaccello](carte/index.html) · Clicca o trascina la carta per girarla. Nel gioco i pacchetti viaggiano nelle bolle di Robbie e si aprono a bordo. La prova su Viridia comprende sei carte distinte e un doppione.
