@@ -50,6 +50,7 @@ const CACTUS := 72
 const MOTH := 75
 const SEEDLING := 74
 const LIANA := 73
+const REMOVE_PACK := 80
 const ENCOUNTER_TOOLS := {MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -211,7 +212,7 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali","Flora autoctona"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali","Flora autoctona","Pacchetti di figurine"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
@@ -342,6 +343,8 @@ func _tool_icon(id: int) -> String:
 		return Visuals.BUD
 	if id==CRYSTAL:
 		return Design.CRYSTAL
+	if id>=REMOVE_PACK:
+		return "" if id==REMOVE_PACK else Rush.pack_icon(id-REMOVE_PACK)
 	if id>=CREATURE_BASE:
 		return "pet:"+str(Rush.NAMES.keys()[id-CREATURE_BASE])
 	if id>=GADGET_BASE and id<NO_CREATURE:
@@ -384,6 +387,8 @@ func _section_entries() -> Array:
 			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(_gadgets()[i])])
 		rewards.append([NO_GADGET,"Togli gadget"])
 		return rewards
+	if section==9:
+		return [[81,"1 figurina"],[82,"2 figurine"],[83,"3 figurine"],[84,"4 figurine"],[REMOVE_PACK,"Togli pacchetto"]]
 	if section==8:
 		if world!=null and world.planet=="Viridia":
 			return [[BUD,"Bocciolo pendulo"]]+FLORA_TOOLS
@@ -522,6 +527,19 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	if tool==REMOVE_PACK:
+		if world.sticker_packs.erase(cell):
+			status.text = "Pacchetto rimosso."
+		return
+	if tool>REMOVE_PACK:
+		if _fixed_object_at(cell) or not world.conceal(cell,"pack",tool-REMOVE_PACK):
+			status.text = "Scegli una roccia scavabile senza vena o altri premi."
+			return
+		status.text = "Pacchetti nella mappa · %d   –   Figurine · %d"%[world.sticker_packs.size(),world.sticker_packs.values().reduce(func(a,b): return a+b,0)]
+		return
+	if world.hidden_kind(cell)!="":
+		status.text = "Usa Togli pacchetto prima di modificare questa roccia."
+		return
 	if tool==ERASE_CRYSTAL:
 		if world.buds.erase(cell):
 			status.text = "Bocciolo rimosso."

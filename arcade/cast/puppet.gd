@@ -565,10 +565,10 @@ func bind_suit(shared: ShaderMaterial) -> void:
 	# The visor frame and unbatched limbs have their own enamel materials.
 	# Keep them local to this astronaut so Robbie retains his own colours.
 	var paints := {}
-	for root in [body, shoulder]:
+	for root in [body, arm]:
 		for piece in root.find_children("*","MeshInstance3D",true,false):
 			var paint := piece.material_override as ShaderMaterial
-			if not paint or paint.shader!=shared.shader:
+			if not paint or paint.shader not in [shared.shader,preload("res://arcade/cast/helmet_frame.gdshader")]:
 				continue
 			if not paints.has(paint):
 				paints[paint] = paint.duplicate()

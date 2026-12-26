@@ -166,7 +166,7 @@ func run() -> void:
 					check(h.page=="belt" and h.belt_slot==0 and h.selected==index and h.button(index).has_area(),"torcia selezionata e visibile dalla plancia")
 					check(s.belt.slots[0]=="lamp","apertura senza smontare la torcia")
 				else:
-					check(s.sonar_level()==2 and s.belt.stock.lamp==1,"biosonar attivo")
+					check(s.sonar_level()==2 and s.belt.stock.lamp==1,"radar attivo")
 		game.select(0)
 		game.advance_passage(2.)
 		game._process(0.)

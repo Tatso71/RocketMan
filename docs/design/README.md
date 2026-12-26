@@ -14,7 +14,12 @@
 
 ## TODO · Interfaccia
 
-- [ ] **Biosonar.** Definire per ogni livello di potenziamento quali bersagli rileva, quali informazioni mostra e quali scoperte richiede. Decidere anche da quale livello segnala i pacchetti di figurine nascosti nelle rocce.
+- [ ] **Album di bordo.** Aggiungere il pulsante «Album» nel menu dell’astronave per consultare le figurine raccolte.
+
+- [ ] **Impulso del Radar.** A un livello da decidere, emettere cerchi concentrici. Evidenziare temporaneamente ogni roccia con un contenuto nascosto quando il fronte dell’onda la raggiunge.
+
+- [ ] **Radar potenziato.** Mostrare più cerchietti contemporaneamente, uno per bersaglio, ciascuno con direzione e distanza. Definire quanti bersagli seguire per livello. Nel prototipo il Radar segnala già fino a tre box dal livello 2.
+- [ ] **Radar.** Definire per ogni livello di potenziamento quali bersagli rileva, quali informazioni mostra e quali scoperte richiede. Decidere anche da quale livello segnala i pacchetti di figurine nascosti nelle rocce.
 
 - [x] **Torcia del fucile.** La scheda in plancia indica la torcia sopra la canna. Il gadget passivo ne aumenta la portata.
 

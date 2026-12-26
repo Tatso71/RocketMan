@@ -102,14 +102,14 @@
 				},
 				{
 					"effect": "Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album.",
-					"icon": "assets/ui/items/biosonar.svg",
+					"icon": "assets/ui/items/radar.svg",
 					"levels": [
 						"Distanze e bersagli",
 						"+ nome specie e ricerca box",
 						"Tutte le creature"
 					],
-					"name": "Biosonar",
-					"output": "biosonar",
+					"name": "Radar",
+					"output": "radar",
 					"prices": [
 						5,
 						10

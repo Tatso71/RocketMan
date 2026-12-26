@@ -6,7 +6,7 @@ uniform float gloss;
 uniform bool visor;
 uniform bool grouped;
 uniform int illustration = 0;
-uniform vec4 stain;
+#include "res://arcade/cast/stain.gdshaderinc"
 varying vec3 local_point;
 varying vec3 surface_normal;
 
@@ -18,15 +18,10 @@ void vertex() {
 void fragment() {
 	vec3 base = grouped ? COLOR.rgb : tint;
 	float sheen = grouped ? COLOR.a * 4. - 1. : gloss;
-	// A solid tint reads at a distance. Patches of gloss stay on the
-	// moving suit panels, leaving rubber, lights and visor glass readable.
 	if (stain.a > .001 && sheen >= 0. && (base.r > .49 || illustration > 0)) {
-		vec3 p = local_point * 13.;
-		float spread = sin(p.x+.7*cos(p.y)) + sin(p.y+p.z) + .4*cos(2.6*p.z-p.x);
-		float mask = smoothstep(.32,.54,spread);
-		vec3 coat = mix(stain.rgb * vec3(.77,.85,.85),stain.rgb * 1.18,mask);
-		base = mix(base,coat,stain.a);
-		sheen += .45*mask*stain.a;
+		float coverage = residue(local_point);
+		base = mix(base,stain.rgb*(.79+.31*coverage),coverage);
+		sheen += .48*coverage;
 	}
 	vec3 n = normalize(surface_normal);
 	float ndv = abs(n.z);

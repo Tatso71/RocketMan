@@ -42,9 +42,9 @@
       "name": "Officina della nave",
       "path": "assets/ui/items/ship_workshop.svg"
     },
-    "biosonar": {
-      "name": "Biosonar",
-      "path": "assets/ui/items/biosonar.svg"
+    "radar": {
+      "name": "Radar",
+      "path": "assets/ui/items/radar.svg"
     },
     "blue_diamond": {
       "name": "Diamante blu",
@@ -174,9 +174,21 @@
       "name": "Cubo di cristallo blu",
       "path": "assets/ui/items/blue_cube.svg"
     },
-    "sticker_pack": {
-      "name": "Box di figurine",
-      "path": "assets/ui/items/sticker_pack.svg"
+    "sticker_pack_1": {
+      "name": "Box da 1 figurina",
+      "path": "assets/ui/items/sticker_pack_1.svg"
+    },
+    "sticker_pack_2": {
+      "name": "Box da 2 figurine",
+      "path": "assets/ui/items/sticker_pack_2.svg"
+    },
+    "sticker_pack_3": {
+      "name": "Box da 3 figurine",
+      "path": "assets/ui/items/sticker_pack_3.svg"
+    },
+    "sticker_pack_4": {
+      "name": "Box da 4 figurine",
+      "path": "assets/ui/items/sticker_pack_4.svg"
     },
     "bubble_pack": {
       "name": "Portabolle",

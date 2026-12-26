@@ -111,6 +111,14 @@ static func apply(world, patch: Dictionary) -> void:
 				var at := Vector2(float(row[1]),float(row[2]))
 				if within(world,Vector2i(at.floor())) and not world.solid(at):
 					world.creature_positions[row[0]] = at
+	if patch.get("hidden") is Array:
+		for contents in world.hidden.values():
+			contents.clear()
+		for row in patch.hidden:
+			if row is Array and row.size()==4 and row[2] is String and within(world,cell_at(row)):
+				if row[2]=="pack" and not (row[3] is int or row[3] is float):
+					continue
+				world.conceal(cell_at(row),row[2],int(row[3]) if row[2]=="pack" else row[3])
 	if patch.get("gadgets") is Array and not world.practice_world:
 		world.gadget_positions.clear()
 		for row in patch.gadgets:
@@ -206,6 +214,13 @@ static func build_patch(base, edited) -> Dictionary:
 		for kind in edited.creature_positions:
 			var at: Vector2 = edited.creature_positions[kind]
 			patch.creatures.append([kind,at.x,at.y])
+	if edited.hidden!=base.hidden:
+		patch.hidden = []
+		for kind in edited.hidden:
+			var tiles: Array = edited.hidden[kind].keys()
+			tiles.sort()
+			for c in tiles:
+				patch.hidden.append([c.x,c.y,kind,edited.hidden[kind][c]])
 	if edited.gadget_positions!=base.gadget_positions:
 		patch["gadgets"] = []
 		for kind in Belt.RECIPES:

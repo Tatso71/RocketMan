@@ -53,10 +53,19 @@ func run() -> void:
 	game.hud.advice.bomb_hit()
 	game.render_run(STEP)
 	check(game.hud.robbie_speaking() and game.buddy.speaking and not game.buddy.projecting and game.buddy.mouth.visible,"Advice uses the white comic balloon and an animated mouth")
+	var balloon = game.hud.speech
+	var size := Vector2(310,99)
+	var first: Rect2 = balloon._stable_bounds("bomb_hit",Vector2(490,350),Vector2(640,380),size,[])
+	var running: Rect2 = balloon._stable_bounds("bomb_hit",Vector2(765,331),Vector2(630,368),size,[])
+	check(first==running and first.end.y<280.,"Balloon stays still above the action when Robbie changes sides")
+	balloon = null
 	var before: Vector3 = game.buddy.mouth.scale
 	s.time += .21
 	game.render_run(STEP)
 	check(not game.buddy.mouth.scale.is_equal_approx(before),"The mouth changes shape while talking")
+	game.hud.advice.update(s,3.1)
+	game.hud.advice.update(s,STEP)
+	check(game.hud.advice.topic!="bomb_hit","Bomb line expires after three seconds")
 	game.hud.advice.reset_trip()
 	s.stain = .8
 	s.chemical = 2

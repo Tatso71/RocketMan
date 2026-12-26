@@ -22,6 +22,26 @@ func run() -> void:
 	await process_frame
 	editor._restore({})
 	check(editor.world.gadget_positions.is_empty(),"Nessun gadget obbligatorio")
+	editor._select_section(9)
+	var tiles := []
+	for cell in editor.world.cells:
+		if editor.world.can_conceal(cell) and not editor.protected.has(cell) and not editor._fixed_object_at(cell):
+			tiles.append(cell)
+		if tiles.size()==4:
+			break
+	for i in 4:
+		editor.tool = editor.REMOVE_PACK+1+i
+		editor._paint_cell(tiles[i])
+	editor._restore(JSON.parse_string(JSON.stringify(Design.build_patch(editor.base,editor.world))))
+	for i in 4:
+		check(editor.world.sticker_packs.get(tiles[i])==i+1,"Box salvato e riaperto")
+	editor.tool = editor.REMOVE_PACK+4
+	editor._paint_cell(tiles[0])
+	check(editor.world.sticker_packs.get(tiles[0])==4,"Sostituzione box")
+	editor.tool = editor.REMOVE_PACK
+	for cell in tiles:
+		editor._paint_cell(cell)
+	check(editor.world.sticker_packs.is_empty(),"Rimozione box")
 	editor._select_section(6)
 	editor.tool = editor.GADGET_BASE+Rush.Belt.RECIPES.keys().find("recall")
 	var reward := Vector2i(8,1)

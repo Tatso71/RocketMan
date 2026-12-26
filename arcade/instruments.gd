@@ -88,7 +88,7 @@ func _ready() -> void:
 	heavy.font_names = PackedStringArray(["Segoe UI Black","Arial Black","DejaVu Sans"])
 	heavy.font_weight = 900
 	heavy.font_italic = true
-	sonar_icon = Icons.texture("biosonar")
+	sonar_icon = Icons.texture("radar")
 	ray_icon = Icons.texture("arc_ray")
 	cube_icon = Icons.texture("blue_cube")
 	ladder_icon = Icons.texture("ladder")
@@ -331,6 +331,8 @@ func _draw() -> void:
 			var top := task_top()
 			planet_tasks.draw(self,_planet_task_list(),s.time,top,comms)
 		var message := robbie_message()
+		if advice.topic.is_empty():
+			speech.dismiss()
 		if message.is_empty():
 			comms.dismiss()
 		elif robbie_speaking():
@@ -751,10 +753,52 @@ func guidance() -> void:
 const SONAR_LABELS := {"electric_fungi":"Fungo ⚡","lava":"Lava","quartz":"Quarzo",
 	"spikes":"Spuntoni","puffball":"Soffietto"}
 
+var _pack_tracks := {}
+
+# The number measures from Elio. The arrow starts at the displayed disc.
+func _pack_marker(player: Vector2, target: Vector2, placed: Array[Vector2], track: Dictionary, now: float) -> Dictionary:
+	var delta := target-player
+	var distance := delta.length()
+	var bearing := delta.normalized()
+	if distance<26.:
+		bearing = track.get("bearing",Vector2.DOWN)
+	# Swing to the side near Elio, keeping the arrowhead outside the rock.
+	var lateral := 1.-smoothstep(100.,230.,distance)
+	var offset := (-bearing*maxf(78.,distance*.45)).lerp(bearing.orthogonal()*92.,lateral)
+	var p := (target+offset).clamp(Vector2(96,148),Vector2(1184,574))
+	if COLLECTION.grow(48.).has_point(p):
+		p.y = COLLECTION.end.y+48.
+	for other in placed:
+		if other!=target and p.distance_to(other)<64.:
+			p.y = other.y+(66. if other.y<510. else -66.)
+	if track and now>=track.time and now-track.time<.25:
+		p = track.p.lerp(p,1.-exp(-18.*(now-track.time)))
+	var dir := p.direction_to(target)
+	if p.distance_to(target)<76.:
+		if dir.is_zero_approx():
+			dir = -bearing.orthogonal()
+		p = target-dir*76.
+	return {"bearing":bearing,"dir":dir,"p":p,"time":now}
+
 func _object_guidance(placed: Array[Vector2]) -> void:
 	var label: String = "Box figurine" if s.sonar_target==Rush.PACK_ICON else SONAR_LABELS.get(s.sonar_target,s.album.names[s.sonar_target])
 	var tint := Color("ffac64") if s.sonar_target=="lava" else MINT
-	for target in s.signals():
+	var signals := s.signals()
+	if s.sonar_target==Rush.PACK_ICON:
+		var next := {}
+		for target in signals:
+			placed.append(screen(target.anchor))
+		for target in signals:
+			var track: Dictionary = _pack_tracks.get(target.cell,{})
+			var marker := _pack_marker(screen(s.pos),screen(target.anchor),placed,track,s.time)
+			var p: Vector2 = marker.p
+			var dir: Vector2 = marker.dir
+			next[target.cell] = marker
+			placed.append(p)
+			_marker_disc(p,dir,roundf(target.distance),"",tint)
+		_pack_tracks = next
+		return
+	for target in signals:
 		var at := screen(target.p)
 		if not Rect2(74,114,1132,470).has_point(at):
 			_marker(at,target.distance,label,tint,placed)
@@ -789,6 +833,9 @@ func _marker(at: Vector2, distance: float, label: String, tint: Color, placed: A
 			p = trial
 			break
 	placed.append(p)
+	_marker_disc(p,dir,distance,label,tint)
+
+func _marker_disc(p: Vector2,dir: Vector2,distance: float,label: String,tint: Color) -> void:
 	var tri := p+dir*28
 	var v := dir.orthogonal()*7
 	fill_shape([tri+dir*13,tri-v,tri+v],tint)

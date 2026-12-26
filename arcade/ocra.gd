@@ -78,6 +78,8 @@ var map_patch: Variant = null
 var album_loaded := false
 var album_retry_at := 0.
 var input_disabled := false
+const Opening := preload("res://arcade/album/opening.tscn")
+var reveal: Node3D
 var tutorial_pilot := preload("res://arcade/tutorial_pilot.gd").new()
 var entering := false
 const LANDING_SECONDS := 2.2
@@ -264,6 +266,8 @@ func actor(kind: String) -> Node3D:
 	return node
 
 func _exit_tree() -> void:
+	if is_instance_valid(reveal):
+		reveal.queue_free()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if get_viewport():
 		get_viewport().msaa_3d = old_aa as Viewport.MSAA
@@ -464,6 +468,34 @@ func _finish_passage() -> void:
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
 	render_run(0.)
+
+	if aboard and s.pack_receipts:
+		input_disabled = true
+		hud.get_parent().hide()
+		hide()
+		_next_pack()
+
+func _next_pack() -> void:
+	if is_instance_valid(reveal):
+		reveal.queue_free()
+		reveal = null
+	if s.pack_receipts:
+		reveal = Opening.instantiate()
+		reveal.delivery = true
+		var receipt: Dictionary = s.pack_receipts.pop_front()
+		reveal.selection = receipt.selection
+		reveal.count = receipt.selection.size()
+		reveal.rewards = receipt.rewards
+		reveal.more_boxes = not s.pack_receipts.is_empty()
+		reveal.finished.connect(_next_pack,CONNECT_ONE_SHOT)
+		get_parent().add_child(reveal)
+		return
+	camera.make_current()
+	show()
+	hud.get_parent().show()
+	hud.notice = "Figurine a bordo · %d"%s.delivered_cards.size()
+	hud.queue_redraw()
+	input_disabled = false
 
 func reorder(index: int, step: int) -> void:
 	if aboard and hud.page=="order" and index>0:
@@ -1124,6 +1156,30 @@ func consume() -> void:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	s.events.clear()
 
+const PackModel = preload("res://arcade/album/pack_model.gd")
+var floating_boxes := {}
+
+func _sync_boxes(focus: Vector2) -> void:
+	for cell in floating_boxes.keys():
+		if not s.pack_drops.has(cell) or not Rect2(focus-Vector2(14,9),Vector2(28,18)).has_point(s.pack_position(cell)):
+			floating_boxes[cell].queue_free()
+			floating_boxes.erase(cell)
+	for cell in s.pack_drops:
+		var at := s.pack_position(cell)
+		if not Rect2(focus-Vector2(13,8),Vector2(26,16)).has_point(at):
+			continue
+		if not floating_boxes.has(cell):
+			var model := PackModel.new()
+			model.count = s.world.sticker_packs[cell]
+			model.build_pack()
+			model.scale = Vector3.ONE*.29
+			add_child(model)
+			floating_boxes[cell] = model
+		var node: Node3D = floating_boxes[cell]
+		var phase: float = s.pack_drops[cell].age
+		node.position = Vector3(at.x,at.y,1.)
+		node.rotation = Vector3(-.12,-.3+.24*sin(phase*2.),.07*sin(phase*2.7)+.38*(1.-smoothstep(0.,.62,phase)))
+
 func render_run(dt: float, fraction := 1.) -> void:
 	if shock.visible:
 		shock.restore()
@@ -1146,6 +1202,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 	shake = move_toward(shake,0,dt*0.88)
 	var focus := center+Vector2(cos(149*s.time),sin(115*s.time))*shake
 	camera.position = Vector3(focus.x,focus.y,28)
+	_sync_boxes(focus)
 	vista.follow(focus,s.time)
 	grass.sync(s)
 	springs.sync(s.time,focus,s.world.liquid.revision)

@@ -67,7 +67,7 @@ func _take(s, e: Dictionary) -> void:
 		s.ingredient_flights.erase(item.ingredient)
 	elif item.has("cards"):
 		cargo = item
-		s.pack_bubble = {}
+		s.pack_bubbles.erase(item)
 	elif item.has("gadget"):
 		cargo = item
 		s.gadget_cargo.erase(item)
@@ -104,7 +104,7 @@ func recover(s) -> void:
 		s.pending_ingredients[cargo.ingredient] = s.pending_ingredients.get(cargo.ingredient,0)+cargo.amount
 	elif cargo.has("cards"):
 		cargo.p = at
-		s.pack_bubble = cargo
+		s.pack_bubbles.append(cargo)
 	elif cargo.has("gadget"):
 		cargo.p = at
 		s.gadget_cargo.append(cargo)

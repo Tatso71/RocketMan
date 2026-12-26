@@ -64,7 +64,41 @@ func bud_center(cell: Vector2i) -> Vector2:
 
 var crystals := {} # Vector2i -> icon ID
 var electric_caps: Array[Vector2] = []
+# Contents never change the material read by the terrain renderer.
+const Belt = preload("res://arcade/belt.gd")
+const Blobs = preload("res://arcade/blobs.gd")
+var hidden := {"pack":{}, "enemy":{}, "diamond":{}, "reward":{}}
+var sticker_packs: Dictionary:
+	get: return hidden.pack
+
+func hidden_kind(cell: Vector2i) -> String:
+	for kind in hidden:
+		if hidden[kind].has(cell):
+			return kind
+	return ""
+
+func conceal(cell: Vector2i, kind: String, value: Variant) -> bool:
+	if not hidden.has(kind) or not can_conceal(cell):
+		return false
+	var existing := hidden_kind(cell)
+	if existing!="" and existing!=kind:
+		return false
+	if kind=="pack" and value not in [1,2,3,4]:
+		return false
+	if kind=="diamond" and not Gems.TIERS.has(value):
+		return false
+	if kind=="enemy" and not Blobs.NAMES.has(value):
+		return false
+	if kind=="reward" and not Belt.RECIPES.has(value):
+		return false
+	hidden[kind][cell] = value
+	return true
+
 var gadget_positions := {}
+
+func can_conceal(cell: Vector2i) -> bool:
+	return cells.get(cell) in [DIRT,STONE,COMPACT,BRECCIA] and not rooted(cell) and not quartz_supports.has(cell)
+
 const NATIVE_PET := {"Ocra":"luccivola","Viridia":"echofin","Ferrum":"mossback","Nox":"sporello"}
 var creature_positions := {}
 var fissure_positions: Array[Vector2] = []
