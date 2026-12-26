@@ -235,7 +235,8 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 	arm.visible = not swimming and (not on_ladder or aiming)
 	if face_window:
 		# From the rear the weapon passes between the torso and the ladder.
-		arm.position.z = -.32 if on_ladder else 1.89
+		arm.rotation.y = 0.
+		arm.position = Vector3(0,0,-.32 if on_ladder else 1.89)
 		face_window.visible = not on_ladder
 		face_window.position = window_rest
 		face_window.rotation.y = -.52
@@ -498,12 +499,16 @@ func _project_window(width: float) -> void:
 # from the ladder rig for a rear view on the way in and a front view coming out.
 func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float, squash: float) -> void:
 	_stride.reset()
-	# _aim solves the shoulder in arm-local space using this frame's scale.
-	arm.scale = Vector3.ONE*maxf(.01,1.-smoothstep(0.,.43,turn))
+	# Stow the full-size tool by turning it into depth around the shoulder.
+	arm.transform = Transform3D(Basis.IDENTITY,Vector3(0,0,1.89))
 	pose(t,Vector2.ZERO,side,true,false,Vector2(side,0.),0.,squash,0.)
 	if turn<=0.:
 		return
-	arm.visible = turn<.43
+	var fold := smoothstep(0.,.53,turn)
+	var pivot := arm.transform*shoulder.position
+	arm.rotation.y = fold*PI*.5
+	arm.position = pivot-arm.basis*shoulder.position
+	arm.visible = fold<.99
 	hand.visible = false
 	grips.visible = true
 	var stride := sin(walk*TAU*2.)
@@ -518,7 +523,7 @@ func hatch_pose(t: float, side: float, entering: bool, turn: float, walk: float,
 	var angle := turn*PI*.5*(1. if entering else -1.)
 	pack.rotation.y = angle
 	pack.position = Vector3(-.439*cos(angle),-.09,.30*sin(angle))
-	pack.scale = Vector3.ONE*(1.-.24*turn)
+	pack.scale = Vector3.ONE
 	for i in 2:
 		legs[i].hide()
 		climb_limbs[i].visible = i==0 or not arm.visible

@@ -384,12 +384,12 @@ func _cross_sill(t: float, u: float) -> void:
 	var turn := smoothstep(.06,.27,phase)
 	var walk := clampf((u-(.05 if entering else .30))/.62,0.,1.)
 	var sole := (s.pos.y-Rush.HALF.y)*(1.-align)
-	var size := Rush.HERO_SCALE*(1.-.22*depth)
+	var size := Rush.HERO_SCALE*(1.-.08*depth)
 	var x := lerpf(s.pos.x,Map.SHAFT,align)
 	hero.position = Vector3(x,sole+.87*size,(vista.cabin.SHIP.z-.67)*depth)
 	hero.scale = Vector3.ONE*size
 	var impact := maxf(0.,u-(.49 if entering else .83))
-	var landing := .59*sin(impact*39.)*exp(-19.*impact)
+	var landing := .12*sin(impact*39.)*exp(-19.*impact)
 	hero.hatch_pose(t,s.facing,entering,turn,walk,landing)
 	hud.healing_origin = Vector2(hero.position.x,hero.position.y)
 	if entering and s.stain>0.:
@@ -509,12 +509,17 @@ func _arrive_from_chart(target: int) -> void:
 	arrival = OrbitalArrival.new()
 	arrival.source = hud.chart
 	arrival.destination = target
-	arrival.finished.connect(_finish_chart_arrival.bind(target),CONNECT_DEFERRED)
+	arrival.orbit_only = hud.chart.orbit_only and target!=hud.chart.start
+	arrival.finished.connect(_finish_chart_arrival.bind(target,arrival.orbit_only),CONNECT_DEFERRED)
 	add_child(arrival)
 
-func _finish_chart_arrival(target: int) -> void:
+func _finish_chart_arrival(target: int, orbit_only: bool) -> void:
 	arrival = null
-	if target==hud.chart.start:
+	if orbit_only:
+		hud.selected = target+1
+		hud.queue_redraw()
+		return
+	if hud.chart.PLANETS[target]==_chart_planet():
 		hud.orbital_origin = ""
 		hud.chart_from_pause = false
 		landing_left = LANDING_SECONDS
@@ -603,6 +608,9 @@ func select(index: int) -> void:
 			hud.page = "training_ship" if hud.tutorial else ("expedition_ship" if s.expedition_enabled else "lab")
 			hud.selected = 4
 		elif index==hud.chart.BACK and not hud.orbital_origin.is_empty():
+			if hud.chart.PLANETS[hud.chart.start]!=_chart_planet():
+				_arrive_from_chart(hud.chart.start)
+				return
 			hud.page = hud.orbital_origin
 			hud.orbital_origin = ""
 			hud.selected = Instruments.Lab.LAUNCH if hud.page=="lab" else 1
@@ -673,7 +681,8 @@ func restart(planet := destination, orbital_landing := false) -> void:
 			return
 		if planet not in Design.PLAYABLE or (planet=="Cenere" and not ocra_departed):
 			return
-		if not hud.chart.direct_route(here,planet):
+		var origin := here if hud.orbital_origin.is_empty() else str(hud.chart.PLANETS[hud.chart.start])
+		if origin!=planet and not hud.chart.direct_route(origin,planet):
 			return
 		expeditions[here] = s
 		hud.chart.completion[here] = _chart_completion()
