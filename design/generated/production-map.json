@@ -475,7 +475,8 @@
 			"items": {
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
-				"pod_shell": "Gusci di baccello"
+				"pod_shell": "Gusci di baccello",
+				"scream_drop": "Goccia d’urlo"
 			},
 			"overload": {
 				"count": 3,
@@ -491,6 +492,12 @@
 				"output_icon": "assets/ui/items/pod_shell.svg",
 				"planet": "Viridia",
 				"source": "saltabaccello"
+			},
+			"scream_drop": {
+				"count": 1,
+				"output_icon": "assets/ui/items/scream_drop.svg",
+				"planet": "Ferrum",
+				"source": "rimbombo"
 			}
 		},
 		"intake_cone_deg": [

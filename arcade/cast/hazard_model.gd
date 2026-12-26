@@ -4,6 +4,8 @@ const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
 const Vine = preload("res://arcade/cast/liana.gd")
 const Hopper = preload("res://arcade/cast/saltabaccello.gd")
+const RumbleModel = preload("res://arcade/cast/rimbombo.gd")
+var rumble: RumbleModel
 var hopper: Hopper
 var vine: Vine
 var leaves: Array[Node3D] = []
@@ -41,6 +43,9 @@ func setup(h: Hazard, art: Sculpt) -> void:
 		Hazard.QUARTZ: _quartz(art)
 		Hazard.LAVA: _lava(art)
 	art.group_parts(self,"hazard/"+h.kind)
+	if h.rumble:
+		rumble = RumbleModel.new()
+		add_child(rumble)
 	if h.seedling:
 		hopper = Hopper.new()
 		add_child(hopper)
@@ -180,6 +185,10 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if rumble:
+		position = Vector3(h.rumble.center.x,h.rumble.center.y,.08)
+		rumble.sync(h.rumble,t)
 		return
 	if hopper:
 		position = Vector3(h.origin.x,h.origin.y,.08)

@@ -51,6 +51,7 @@ var cells := {}
 var wear := {}
 var quartz_supports := {}
 var plant_roots := {}
+var living_rocks := {}
 var hazard_positions: Dictionary = {}
 var darkness := 0
 # The crystal roots are on the back wall. Excavating the foreground does not remove them.
@@ -454,7 +455,10 @@ func extend_ladder(p: Vector2, limit := 1, from_current_level := false) -> int:
 	return count
 
 func solid(p: Vector2) -> bool:
-	return cells.has(Vector2i(p.floor()))
+	return occupied(Vector2i(p.floor()))
+
+func occupied(c: Vector2i) -> bool:
+	return cells.has(c) or living_rocks.has(c)
 
 func cube_obstacle(c: Vector2i) -> String:
 	if c.x<=LEFT or c.x>=RIGHT-1 or c.y<=BOTTOM or c.y>=CEILING-1:
@@ -463,7 +467,7 @@ func cube_obstacle(c: Vector2i) -> String:
 		return "Spazio della nave"
 	if rung(c):
 		return "Scala"
-	if cells.has(c):
+	if occupied(c):
 		return "Cella occupata"
 	if gates.has(c) or gates.has(c-Vector2i.DOWN):
 		return "Varco del lago"
@@ -483,7 +487,7 @@ func blocked(p: Vector2, half: Vector2) -> bool:
 	var hi := Vector2i((p + half - Vector2.ONE * 0.0001).floor())
 	for x in range(lo.x, hi.x + 1):
 		for y in range(lo.y, hi.y + 1):
-			if cells.has(Vector2i(x,y)):
+			if occupied(Vector2i(x,y)):
 				return true
 	return false
 
@@ -511,11 +515,11 @@ func reach(p: Vector2, dir: Vector2, distance: float, target: Variant = null) ->
 	var y := absf((cell.y+int(step.y>0)-p.y)/dir.y) if step.y else INF
 	var d := 0.0
 	while d < distance:
-		if cells.has(cell):
+		if occupied(cell):
 			# When checking exposure, the target rock itself is allowed.
 			return distance if cell==target else d
 		d = minf(x,y)
-		if x==y and cells.has(cell+Vector2i(step.x,0)) and cells.has(cell+Vector2i(0,step.y)):
+		if x==y and occupied(cell+Vector2i(step.x,0)) and occupied(cell+Vector2i(0,step.y)):
 			# Two touching solid corners leave no opening for a diagonal.
 			return minf(distance,d)
 		if x==d:

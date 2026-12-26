@@ -52,6 +52,15 @@ func _ready() -> void:
 		player.bus = &"Effects"
 		add_child(player)
 		voices.append(player)
+	bank["rumble_breath"] = preload("res://arcade/sfx/rimbombo/breath.wav")
+	bank["rumble_alert"] = preload("res://arcade/sfx/rimbombo/alert.wav")
+	bank["rumble_release"] = preload("res://arcade/sfx/rimbombo/release.wav")
+	bank["rumble_leap"] = preload("res://arcade/sfx/rimbombo/leap.wav")
+	bank["rumble_cry"] = preload("res://arcade/sfx/rimbombo/cry.wav")
+	bank["rumble_stun"] = preload("res://arcade/sfx/rimbombo/stun.wav")
+	bank["rumble_step"] = preload("res://arcade/sfx/rimbombo/step.wav")
+	bank["rumble_burrow"] = preload("res://arcade/sfx/rimbombo/burrow.wav")
+	bank["rumble_death"] = preload("res://arcade/sfx/rimbombo/death.wav")
 	patch("jump",310,780,0.19)
 	patch("dash",840,125,0.19,0.25)
 	patch("place",280,1090,0.16)
@@ -201,6 +210,26 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.pitch_scale = pitch
 	player.volume_db = db
 	player.play()
+
+# Only the first pressure ring hits. Leave its end clear for the stun cue.
+func rumble(kind: String, value: int, distance: float) -> void:
+	if distance>=11. or paused or muted:
+		return
+	var attenuation := 24.*smoothstep(3.,11.,distance)
+	match kind:
+		"rumble_breath": play(kind,1.,-22.-16.*smoothstep(1.,5.,distance))
+		"rumble_alert":
+			play(kind,.54+.21*value,-13.+2.*value-attenuation)
+			if value==3:
+				play("rumble_burrow",1.3,-13.-attenuation)
+		"rumble_armor": play("rumble_alert",.57,-16.-attenuation)
+		"rumble_release": play(kind,.85+.3*value,-17.-attenuation)
+		"rumble_leap": play(kind,1.,-10.-attenuation)
+		"rumble_cry": play(kind,1.,-6.-attenuation)
+		"rumble_stun": play(kind,1.,-4.-attenuation)
+		"rumble_step": play(kind,.86+.22*value,-16.-attenuation)
+		"rumble_burrow": play(kind,1.,-9.-attenuation)
+		"rumble_death": play(kind,1.,-7.-attenuation)
 
 func cue(kind: String, t: float) -> void:
 	if kind in ["collect","ingredient"]:
