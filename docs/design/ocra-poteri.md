@@ -4,7 +4,7 @@
 
 ## Già giocabile
 
-Cenere non ospita animali. Su Ocra nella storia Luccivola si unisce gratis quando la porti a bordo. Nelle spedizioni libere trovi tre amici su Ferrum e Nox, quattro su Viridia. Il Biosonar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
+Cenere non ospita animali. Su Ocra nella storia Luccivola si unisce gratis quando la porti a bordo. Nelle spedizioni libere trovi tre amici su Ferrum e Nox, quattro su Viridia. Il Radar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
 
 Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 diamanti blu e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
 
@@ -41,7 +41,7 @@ Nel menu **Creature** puoi posare o spostare una creatura per specie. Echofin vi
 
 Montaggio e potenziamento avvengono a bordo. Scorte, cariche, livelli e slot si conservano tra pianeti nella stessa partita.
 
-Il Biosonar montato aggiunge le distanze alla guida base. Con il tasto dello slot cicli fra le specie e i pericoli già scoperti. I potenziamenti aggiungono i nomi e la ricerca simultanea delle creature. La luce del fucile ha un raggio base di 5,2 m. Il gadget **Luce sul fucile** montato porta il raggio a 6,7, 8,2 o 9,7 m. I due gadget sono riutilizzabili.
+Il Radar montato aggiunge le distanze alla guida base. Con il tasto dello slot cicli fra le specie e i pericoli già scoperti. I potenziamenti aggiungono i nomi e la ricerca simultanea delle creature. La luce del fucile ha un raggio base di 5,2 m. Il gadget **Luce sul fucile** montato porta il raggio a 6,7, 8,2 o 9,7 m. I due gadget sono riutilizzabili.
 
 ## Proposte per prove future
 

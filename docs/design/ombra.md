@@ -42,7 +42,7 @@ Il cursore **Buio** vale per il singolo livello. A 0% resta la luce normale, al 
 
 Il **Cristallo timido** è la flora autoctona di Ombra. In **Flora autoctona** scegli una cella libera e asciutta sulla parete di fondo. Per rimuoverlo usa **Togli flora**.
 
-L’album registra il primo ritiro visibile all’avvicinamento. Da quel momento il biosonar può cercare la pianta.
+L’album registra il primo ritiro visibile all’avvicinamento. Da quel momento il Radar può cercare la pianta.
 
 ### Comandi nella prova
 

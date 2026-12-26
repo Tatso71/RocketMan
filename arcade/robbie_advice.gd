@@ -3,8 +3,8 @@ extends RefCounted
 ## visible lesson. Re-evaluating the situation drops obsolete advice.
 
 const Rush = preload("res://arcade/rush.gd")
-const READ_TIME := 4.5
-const READ_TIMES := {"cloud_scorpion":8., "cloud_pink":9., "trail":9., "acid":8., "spit":8., "cloud":8.}
+const READ_TIME := 2.8
+const READ_TIMES := {"cloud_scorpion":4., "cloud_pink":3.6, "trail":3.6, "acid":3.6, "spit":3.6, "cloud":3.6}
 const LINES := {
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
 	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
@@ -54,23 +54,28 @@ var topic := ""
 var prepared := 0
 var _remaining := {}
 var _blocked := 0.
+var _full_cooldown := 0.
 
 func reset_trip() -> void:
 	topic = ""
 	_blocked = 0.
+	_full_cooldown = 0.
 	prepared = 0
 	_remaining.erase("bomb_hit")
 	_stain_elapsed = 0.
 	_stain_quip_remaining = 0.
 
 func bomb_hit() -> void:
-	_remaining["bomb_hit"] = 6.
+	_remaining["bomb_hit"] = 3.
 
 func pack_found() -> void:
-	_remaining["pack"] = 5.
+	_remaining["pack"] = READ_TIME
+	_remaining["cargo"] = 0.
 
 func blocked() -> void:
-	_blocked = READ_TIME
+	if _blocked<=0. and _full_cooldown<=0.:
+		_blocked = READ_TIME
+		_full_cooldown = 12.
 
 func _unread(key: String) -> bool:
 	return _remaining.get(key,READ_TIMES.get(key,READ_TIME))>0.
@@ -98,7 +103,7 @@ func _choose(s: Rush) -> String:
 			return stain_topic
 	if _blocked>0. and s.cargo_used()>=s.levels.cargo:
 		return "full"
-	if s.pack_bubble and _remaining.get("pack",0.)>0.:
+	if s.pack_bubbles and _remaining.get("pack",0.)>0.:
 		return "pack"
 	if s.submerged and _unread("swim"):
 		return "swim"
@@ -115,8 +120,10 @@ func _choose(s: Rush) -> String:
 func update(s: Rush, dt: float) -> void:
 	if not s.at_ship() or (prepared and not s.gas_ammo[prepared]):
 		prepared = 0
+	_full_cooldown = maxf(0.,_full_cooldown-dt)
 	if s.cargo_used()<s.levels.cargo:
 		_blocked = 0.
+		_full_cooldown = 0.
 	var next := _choose(s)
 	if s.stain>.10 and not s.washing:
 		_stain_elapsed += dt
@@ -128,7 +135,7 @@ func update(s: Rush, dt: float) -> void:
 	if can_joke:
 		if _stain_quip_remaining<=0. and s.time-_last_joke>=STAIN_QUIP_INTERVAL:
 			_stain_quip_index = (_stain_quip_index+1)%STAIN_QUIPS.size()
-			_stain_quip_remaining = 6.
+			_stain_quip_remaining = 2.6
 			_last_joke = s.time
 		if _stain_quip_remaining>0.:
 			next = "stain_quip"
@@ -141,7 +148,7 @@ func update(s: Rush, dt: float) -> void:
 	if topic=="discovery":
 		var id := s.album.announcements[0]
 		if _discovery_time<=0.:
-			_discovery_time = 3.
+			_discovery_time = 2.
 			_discoveries += 1
 			_quip = ""
 			if _discoveries>=3 and s.time-_last_joke>=90. and QUIPS.has(id):
@@ -193,13 +200,13 @@ func lines(s: Rush, pad: bool) -> Array:
 		return [Rush.MODES[mode]+" pronta!","Selezionala con %s."%("B" if pad else str(mode+1)),
 			"Tieni premuto X e rilascia." if pad else "Tieni il clic e poi rilascia."]
 	if topic=="pack":
-		return ["Tre figurine! Le porto io.", "Torniamo alla nave per aprirle.", "Premi %s al portello."%("Back" if pad else "E")]
+		return ["Un pacchetto! Lo porto io.", "Torniamo alla nave per aprirlo.", "Premi %s al portello."%("Back" if pad else "E")]
 	if topic in ["cargo","full"]:
 		var action := "Premi %s alla nave per scaricare."%("Back" if pad else "E")
 		if topic=="cargo":
 			return ["Carico in bolla","Ogni bolla occupa un posto.",action]
 		var reason := "Ogni bolla occupa un posto."
 		if s.levels.cargo==1:
-			reason = "Ho già le figurine in bolla." if s.pack_bubble else "Hai già un ingrediente in bolla." if s.pending_ingredients else "Hai già un gadget in bolla." if s.gadget_cargo else "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
+			reason = "Ho già le figurine in bolla." if s.pack_bubbles else "Hai già un ingrediente in bolla." if s.pending_ingredients else "Hai già un gadget in bolla." if s.gadget_cargo else "Il gas occupa l’unico posto." if s.gas_cargo else "Hai già un animale in bolla."
 		return ["Bolle occupate  %d/%d"%[s.cargo_used(),s.levels.cargo],reason,action]
 	return LINES[topic]

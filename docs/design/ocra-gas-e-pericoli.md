@@ -89,7 +89,7 @@ Il colpo sposta diamanti e attacchi dei blob. Gli animali selvatici reagiscono c
 
 **Fonti finite.** Aspirare solo nubi naturali. Escludere acido liquido, scie dei blob, cortine del lago ed effetti delle bombe già usate. Così ogni bolla ha una provenienza chiara. Il filtro di Sporello protegge il portatore lasciando disponibile la nube.
 
-**Risorse dopo una sconfitta.** Verificare che il Biosonar ritrovi gli animali perduti e che un nuovo incontro eviti di duplicare il premio. Provare più sconfitte consecutive e misurare quanti diamanti blu restano ottenibili sul pianeta. Se la somma dei depositi e dei cristalli ancora disponibili scende sotto 50, segnalarlo come blocco della spedizione. Verificare anche la spesa di diamanti blu per i cubi, così ogni cristallo ha una sola destinazione.
+**Risorse dopo una sconfitta.** Verificare che il Radar ritrovi gli animali perduti e che un nuovo incontro eviti di duplicare il premio. Provare più sconfitte consecutive e misurare quanti diamanti blu restano ottenibili sul pianeta. Se la somma dei depositi e dei cristalli ancora disponibili scende sotto 50, segnalarlo come blocco della spedizione. Verificare anche la spesa di diamanti blu per i cubi, così ogni cristallo ha una sola destinazione.
 
 **Popup in stile GdR.** Mostrare una sola scheda breve per evento con icona, nome e conseguenza. Esempi di testo in gioco sono «Gas verde · 1/1», «Carico pieno · Torna alla nave», «Bolla viola −1 · diamanti blu −2 · Bomba viola +1» e «Luccivola è tornata alla tana». Lasciare visibili il personaggio, la mira e gli avvisi di ossigeno. Riservare i dettagli alle schede della nave.
 
@@ -105,7 +105,7 @@ La [scheda delle strettoie](manuale-lavoro.html#strettoie) sviluppa questa propo
 
 In pausa, l’album mostra i tipi incontrati, il pianeta della prima scoperta e il totale. Le voci ignote restano coperte. Per registrare un incontro occorre arrivare entro 10 cm dal corpo con visuale libera. Vale anche il contatto quando l’animale entra nella bolla. I blob in formazione e l’uovo ancora chiuso non sbloccano Pepe. Per la lava valgono la bocca e la colata, per i funghi elettrici il cappello. Scavare, scansionare o sparare da lontano non basta. L’album resta sul dispositivo tra vite, pianeti e spedizioni.
 
-Il Biosonar indica solo animali già incontrati. **Predisposizione per il menu futuro.** Dal livello 2, il codice permette di selezionare una singola voce scoperta, compresi avversari e ostacoli. Mostra fino ai tre esemplari più vicini, con distanza in metri in linea retta. I funghi si contano singolarmente e per la lava si misura la distanza dalla sorgente. La selezione manuale sarà aggiunta nel menu.
+Il Radar indica solo animali già incontrati. **Predisposizione per il menu futuro.** Dal livello 2, il codice permette di selezionare una singola voce scoperta, compresi avversari e ostacoli. Mostra fino ai tre esemplari più vicini, con distanza in metri in linea retta. I funghi si contano singolarmente e per la lava si misura la distanza dalla sorgente. La selezione manuale sarà aggiunta nel menu.
 
 ## Segnali in gioco
 
@@ -261,6 +261,14 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 | Cascata di lava | La fenditura pulsa per 1,35 s, poi la lava cade fino al primo blocco. | Aspettare sul ripiano, scavare sopra la sorgente o costruire una copertura. | Richiamare col verde i blob lontano dal passaggio. |
 
 **Elemento ambientale giocabile · Cascata di lava.** La fenditura si apre a x = −35,5 m, a 28 m di profondità. La camera ha il fondo a 31 m. Il getto dura 2,4 s, poi la coda della colata raggiunge il terreno e inizia una pausa di 2,6 s. Attraversa dopo l’ultima scintilla. Il contatto con la lava toglie tutti i cuori anche durante uno scatto. La spinta orizzontale di un colpo viene frenata vicino alla colata. Un cubo intercetta il getto. Se rompi il sostegno, la fenditura ripete il preavviso prima che la lava scenda oltre.
+
+### Viridia · Foresta delle radici
+
+| Pericolo | Segnale e movimento | Contromisura di base | Vantaggio facoltativo del gas |
+| --- | --- | --- | --- |
+| Saltabaccello | Rotola e salta per scaricare elettricità. | Colpiscilo quando si apre. | Da definire |
+| Liana affamata | Una goccia tradisce il bocciolo appeso. | Schiva il morso e spara quando resta a terra. | Da definire |
+| Soffialia | Vola tra i tronchi e libera polline velenoso. | Evita la nube e continua a colpirla. | Da definire |
 
 ### Nox · Foresta di micelio
 

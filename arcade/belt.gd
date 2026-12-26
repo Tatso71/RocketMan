@@ -25,7 +25,7 @@ const RECIPES := {
 		"effect":"Ripristina tutti e tre i cuori. Usala quando sei ferito."},
 	"magnet":{"name":"Magnete","cost":0,"icon":"arcade_magnet","short":"Magnete",
 		"effect":"Passivo. Estende di 0,60 m il raggio di raccolta mentre è equipaggiato."},
-	"sonar":{"name":"Biosonar","cost":0,"icon":"biosonar","short":"Sonar",
+	"sonar":{"name":"Radar","cost":0,"icon":"radar","short":"Radar",
 		"effect":"Mostra le distanze. Usa il tasto dello slot per cambiare bersaglio fra le scoperte dell’album."},
 	"lamp":{"name":"Luce sul fucile","cost":0,"icon":"helmet_cell","short":"Luce",
 		"effect":"Passiva. Aumenta il raggio della luce del fucile senza consumare cariche."},
@@ -184,7 +184,7 @@ func use(s, slot: int) -> void:
 			targets.insert(1,s.PACK_ICON)
 		var target: String = targets[(targets.find(s.sonar_target)+1)%targets.size()]
 		if s.set_sonar_target(target):
-			s.emit("belt",s.pos,"Biosonar · "+("Box figurine" if target==s.PACK_ICON else str(s.album.names.get(target,"Creature conosciute"))))
+			s.emit("belt",s.pos,"Radar · "+("Box figurine" if target==s.PACK_ICON else str(s.album.names.get(target,"Creature conosciute"))))
 		return
 	if slots[slot]=="builder":
 		s.emit("belt",s.pos,"Crea blocchi · Maiusc + clic o LT + X")

@@ -52,10 +52,10 @@ const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
 const INGREDIENTS := {"fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
-const TOOLS := {"sonar":"Biosonar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
+const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
-const TOOL_ICONS := {"sonar":"biosonar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter",
+const TOOL_ICONS := {"sonar":"radar","magnet":"arcade_magnet","ray":"arc_ray","filter":"suit_filter",
 	"workshop":"ship_workshop","ladder":"ladder",
 	"bomb":"arcade_bomb","vacuum":"gas_intake","cargo":"bubble_pack"}
 const JETPACK_REFILL := Belt.JETPACK_REFILL
@@ -225,50 +225,46 @@ var builder_available: bool:
 var jetpack_available: bool:
 	get: return belt.slots.has("jetpack") and not practice_enabled
 var gadget_cargo: Array[Dictionary] = []
-# Optional test encounter. The thief and Robbie transfer the same parcel.
 const PACK_ICON := "sticker_pack"
-var pack_origin := Vector2.INF
-var pack_drop := {}
-var pack_bubble := {}
+const CardOpening = preload("res://arcade/album/opening.gd")
+var pack_drops := {}
+var pack_bubbles: Array[Dictionary] = []
 var delivered_cards: Array[String] = []
+var pack_receipts: Array[Dictionary] = []
+var collected_packs := {}
 
-func pack_visible() -> bool:
-	return pack_available() and not world.cells.has(Vector2i(pack_origin.floor()))
+static func pack_icon(count: int) -> String:
+	return PACK_ICON+"_"+str(count)
 
 func pack_scan_enabled() -> bool:
-	return pack_origin.is_finite() and belt.slots.has("sonar") and belt.levels.sonar>=2
-
-func pack_available() -> bool:
-	return pack_origin.is_finite() and delivered_cards.is_empty() and pack_bubble.is_empty() and not thief.cargo.has("cards")
+	return not world.sticker_packs.is_empty() and belt.slots.has("sonar") and belt.levels.sonar>=2
 
 func parcels() -> Array:
-	return gadget_cargo if pack_bubble.is_empty() else gadget_cargo+[pack_bubble]
+	return gadget_cargo if pack_bubbles.is_empty() else gadget_cargo+pack_bubbles
 
-func pack_position() -> Vector2:
-	return pack_drop.get("p",pack_origin)
+func pack_position(cell: Vector2i) -> Vector2:
+	return pack_drops[cell].p if pack_drops.has(cell) else Vector2(cell)+Vector2(.5,.5)
 
 func _update_pack(dt: float) -> void:
-	if not pack_visible():
-		return
-	if pack_drop.is_empty():
-		pack_drop = {"p":pack_origin,"v":Vector2(0,5.7),"phase":0.,"age":0.}
-	pack_drop.age += dt
-	_fall_or_hover(pack_drop,dt,Vector2(.20,.29),.21)
-	collect_pack()
-
-func collect_pack() -> void:
-	if not pack_visible() or pack_drop.get("age",0.)<.32:
-		return
-	var at := pack_position()
-	if pos.distance_to(at)>.76 or not world.clear_path(pos,at):
-		return
-	if cargo_used()>=levels.cargo:
-		_full_hint()
-		return
-	pack_bubble = {"cards":["Luccivola","Viridia","Saltabaccello"],"p":at}
-	pack_drop.clear()
-	emit("pack_found",at)
-
+	for cell: Vector2i in world.sticker_packs:
+		if collected_packs.has(cell) or world.cells.has(cell):
+			continue
+		if not pack_drops.has(cell):
+			pack_drops[cell] = {"p":pack_position(cell),"v":Vector2(0,5.7),"phase":0.,"age":0.}
+		var drop_item: Dictionary = pack_drops[cell]
+		drop_item.age += dt
+		_fall_or_hover(drop_item,dt,Vector2(.20,.29),.21)
+		var at: Vector2 = drop_item.p
+		if drop_item.age<.32 or pos.distance_to(at)>.76 or not world.clear_path(pos,at):
+			continue
+		if cargo_used()>=levels.cargo:
+			_full_hint()
+			continue
+		var count: int = world.sticker_packs[cell]
+		pack_bubbles.append({"cell":cell,"cards":CardOpening.pack_cards(count,cell),"p":at})
+		collected_packs[cell] = true
+		pack_drops.erase(cell)
+		emit("pack_found",at)
 
 func carrying_gadget(kind: String) -> bool:
 	return thief.cargo.get("gadget","")==kind or gadget_cargo.any(func(b): return b.gadget==kind)
@@ -405,9 +401,20 @@ func dock() -> bool:
 				squad.append(kind)
 	for bubble in gadget_cargo:
 		belt.discover(bubble.gadget)
-	if pack_bubble:
-		delivered_cards.assign(pack_bubble.cards)
-		pack_bubble = {}
+	for box in pack_bubbles:
+		var rewards := {}
+		for i in box.cards.size():
+			var id: int = box.cards[i]
+			var card: String = CardOpening.NAMES[id]
+			if card in delivered_cards:
+				var reward: Dictionary = CardOpening.PAYOUT[CardOpening.RARITY[id]]
+				rewards[i] = reward
+				gem_counts[reward.gem] += reward.amount
+				diamond_balance += Gems.TIERS[reward.gem].value*reward.amount
+			else:
+				delivered_cards.append(card)
+		pack_receipts.append({"selection":box.cards,"rewards":rewards})
+	pack_bubbles.clear()
 	gadget_cargo.clear()
 	for vial in gas_cargo:
 		gas_bank[vial.color] += vial.amount
@@ -423,7 +430,7 @@ func dock() -> bool:
 	return true
 
 func cargo_used() -> int:
-	return joined.size()-aboard.size()+gas_cargo.size()+gadget_cargo.size()+int(not pack_bubble.is_empty())+pending_ingredients.size()
+	return joined.size()-aboard.size()+gas_cargo.size()+gadget_cargo.size()+pack_bubbles.size()+pending_ingredients.size()
 
 func partial_vial(color: int) -> Dictionary:
 	for vial in gas_cargo:
@@ -465,9 +472,13 @@ func convert_gas(color: int) -> bool:
 func _lose_cargo() -> void:
 	var lost_item := not thief.cargo.is_empty() and not thief.cargo.has("kind")
 	var stolen_count := int(thief.cargo.amount) if thief.cargo.has("ingredient") else 0
+	if thief.cargo.has("cards"):
+		collected_packs.erase(thief.cargo.cell)
 	thief.lose(self)
 	lost_bubbles = cargo_used()+int(lost_item)
-	pack_bubble = {}
+	for box in pack_bubbles:
+		collected_packs.erase(box.cell)
+	pack_bubbles.clear()
 	lost_crystals = risk_count()
 	lost_ingredients = ingredient_count(pending_ingredients)+stolen_count
 	pending_ingredients.clear()
@@ -711,9 +722,19 @@ func set_sonar_target(target: String) -> bool:
 func _object_signals() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if sonar_target==PACK_ICON and pack_scan_enabled():
-		if pack_available():
-			found.append({"p":pack_position(),"distance":pos.distance_to(pack_position())})
-		return found
+		for cell: Vector2i in world.sticker_packs:
+			if not collected_packs.has(cell):
+				var at := pack_position(cell)
+				# Track the rock during ejection and the resting point during hover.
+				var drop: Dictionary = pack_drops.get(cell,{})
+				var anchor := Vector2(cell)+Vector2(.5,.5)
+				if drop.has("floor_y"):
+					anchor = Vector2(drop.rest_x,drop.floor_y+.5)
+				elif drop and drop.age>.32:
+					anchor = at
+				found.append({"p":at,"cell":cell,"anchor":anchor,"distance":pos.distance_to(anchor)})
+		found.sort_custom(func(a,b): return a.distance<b.distance)
+		return found.slice(0,SONAR_LIMIT)
 	if sonar_level()<2 or not album.found.has(sonar_target):
 		return found
 	if sonar_target=="electric_fungi":
@@ -1484,6 +1505,14 @@ func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool
 		var center := Vector2(cell)+Vector2(0.5,0.5)
 		var kind: int = blocks[cell]
 		emit("chips",center,kind)
+		var hidden := world.hidden_kind(cell)
+		if hidden!="" and hidden!="pack":
+			var item: String = world.hidden[hidden][cell]
+			world.hidden[hidden].erase(cell)
+			match hidden:
+				"diamond": drop(center,1,item)
+				"enemy": _spawn_blob(item,center,null,false)
+				"reward": world.gadget_positions[item] = center
 		if kind==Burrow.BLUE_CUBE:
 			continue
 		score += 5

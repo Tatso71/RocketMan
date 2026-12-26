@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfhpbbtuwmout"
-path="res://.godot/imported/biosonar.svg-cb64bafb086f922c3ae790eaa224c37c.ctex"
+uid="uid://cij5x8mae1dva"
+path="res://.godot/imported/sticker_pack_4.svg-18b870e5649867978e02fc004284202e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/items/biosonar.svg"
-dest_files=["res://.godot/imported/biosonar.svg-cb64bafb086f922c3ae790eaa224c37c.ctex"]
+source_file="res://assets/ui/items/sticker_pack_4.svg"
+dest_files=["res://.godot/imported/sticker_pack_4.svg-18b870e5649867978e02fc004284202e.ctex"]
 
 [params]
 

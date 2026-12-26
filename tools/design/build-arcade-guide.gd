@@ -96,7 +96,10 @@ func _initialize() -> void:
 		data.maps.append(m)
 		var biome := Rush.Burrow.biome(name)
 		var encounters := _rows(hazards.get_slice("### "+biome,1),"Pericolo")
-		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[biome]
+		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[biome].duplicate()
+		# Soffialia is placed in the authored map, outside the procedural defaults.
+		if biome=="Viridia":
+			playable[Rush.Hazard.MOTH] = true
 		data.ideas[name] = encounters.filter(func(row): return not playable.has(Rush.Hazard.QUARTZ if row[0]==Rush.Hazard.QUARTZ_NAME else row[0]))
 		if encounters.size()-data.ideas[name].size()!=playable.size():
 			push_error("Check playable encounters for "+name)

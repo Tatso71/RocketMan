@@ -8,6 +8,8 @@ const SAFE := Rect2(18,136,1244,444)
 const TEXT_SIZE := 20
 const LINE_HEIGHT := 25.
 var style := Style.ROUNDED
+var _topic := ""
+var _center := Vector2.ZERO
 var face := Comms.typeface(500)
 
 func _init() -> void:
@@ -22,10 +24,11 @@ func draw(h, s, lines: Array) -> void:
 		widest = maxf(widest,face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x)
 	var classic := style==Style.CLASSIC
 	var size := Vector2(maxf(156.,widest+(78. if classic else 42.)),maxf(66.,lines.size()*LINE_HEIGHT+(34. if classic else 24.)))
-	var bounds := _position(anchor,hero,size,h.planet_tasks.hits.values() if not h.tutorial else [])
+	var bounds := _stable_bounds(h.advice.topic,anchor,hero,size,h.planet_tasks.hits.values() if not h.tutorial else [])
 	var contour := _oval(bounds) if classic else _rounded(bounds,9.)
 	var target := anchor.clamp(Vector2(12,104),Vector2(1268,632))
-	contour = _tail(contour,bounds.get_center(),target)
+	if bounds.grow(275.).has_point(target):
+		contour = _tail(contour,bounds.get_center(),target)
 	var shadow := PackedVector2Array()
 	for p in contour:
 		shadow.append(p+Vector2(2,3))
@@ -38,28 +41,24 @@ func draw(h, s, lines: Array) -> void:
 		var width := face.get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x
 		var p := bounds.get_center()+Vector2(-width*.5,(i-(lines.size()-1)*.5)*LINE_HEIGHT)
 		p.y += (face.get_ascent(TEXT_SIZE)-face.get_descent(TEXT_SIZE))*.5
-		h.draw_string(face,p,lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE,INK)
+		h.draw_string(face,p.round(),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE,INK)
 
-func _position(anchor: Vector2, hero: Vector2, size: Vector2, tasks: Array) -> Rect2:
-	var choices := [anchor-Vector2(size.x*.5,size.y+20.),
-		anchor+Vector2(24.,-size.y*.65),anchor-Vector2(size.x+24.,size.y*.65),
-		anchor+Vector2(-size.x*.5,40.)]
-	var hero_area := Rect2(hero-Vector2(45,53),Vector2(90,106))
-	var robot_area := Rect2(anchor-Vector2(30,4),Vector2(60,58))
-	var best := INF
-	var result := Rect2()
-	for i in choices.size():
-		var position: Vector2 = choices[i].clamp(SAFE.position,SAFE.end-size)
-		var box := Rect2(position,size)
-		var overlap := box.intersection(hero_area).get_area()+box.intersection(robot_area).get_area()
-		var task_overlap := 0.
+func dismiss() -> void:
+	_topic = ""
+
+func _stable_bounds(topic: String, anchor: Vector2, hero: Vector2, size: Vector2, tasks: Array) -> Rect2:
+	# Keep the text still for this line, even when Robbie changes sides.
+	if _topic!=topic:
+		_topic = topic
+		var x := lerpf(anchor.x,640.,.32)
+		var y := clampf(minf(anchor.y-88.,hero.y-112.)-size.y,SAFE.position.y+24.,222.)
+		var box := Rect2(Vector2(x-size.x*.5,y),size)
 		for card: Rect2 in tasks:
-			task_overlap += box.intersection(card.grow(6.)).get_area()
-		var score := overlap*1000.+task_overlap*30.+position.distance_to(choices[i])+i*24.
-		if score<best:
-			best = score
-			result = box
-	return result
+			if box.intersects(card.grow(12.)):
+				box.position.x = card.end.x+12.
+		_center = box.get_center().round()
+	var origin := (_center-size*.5).clamp(SAFE.position,SAFE.end-size)
+	return Rect2(origin.round(),size)
 
 func _oval(bounds: Rect2) -> PackedVector2Array:
 	var points := PackedVector2Array()

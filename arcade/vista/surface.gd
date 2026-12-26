@@ -46,6 +46,7 @@ func setup(planet := "Ocra",training := false) -> void:
 			_layers.append(scenery.build(self,layer,planet))
 	else:
 		_canyon()
+	_soil_edge()
 	cabin.build(self,true)
 	follow(Vector2.ZERO,0)
 
@@ -172,3 +173,26 @@ func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
 			g.face(prev[1],row[1],row[2],prev[2],col)
 			g.tri(prev[2],row[2],brim,cap)
 		prev = row
+
+
+func _soil_edge() -> void:
+	var palette: Array = {
+		"Viridia":["18251c","604226","496925"],
+		"Nox":["121129","483255","477b91"],
+		"Cenere":["191728","463e51","958491"],
+		"Ocra":["351820","853927","d98144"],
+		"Ferrum":["1c202e","5b4141","b47c58"]
+	}.get("Cenere" if _training else _planet,["0b172b","234059","559fa2"])
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://arcade/vista/soil_edge.gdshader")
+	for i in 3:
+		mat.set_shader_parameter(["shade","soil","rim"][i],Color(palette[i]))
+	mat.set_shader_parameter("roots",not _training and _planet in ["Viridia","Nox"])
+	var strip := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(98,2.8)
+	strip.mesh = quad
+	strip.position = Vector3(0,-1.1,-3.15)
+	strip.material_override = mat
+	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(strip)

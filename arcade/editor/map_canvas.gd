@@ -296,6 +296,14 @@ func _draw() -> void:
 			_enemy(item.p,item.kind)
 		if world.practice_world:
 			_enemy(Map.PRACTICE_BLOB,"red")
+		for cell: Vector2i in world.sticker_packs:
+			var center := Vector2(cell)+Vector2(.5,.5)
+			var n: int = world.sticker_packs[cell]
+			_icon(center,"sticker_pack_"+str(n),scale_px*.96)
+			if scale_px>=17.:
+				var at := to_screen(center)+Vector2.ONE*scale_px*.23
+				draw_circle(at,8.,Color("10182f"))
+				draw_string(ThemeDB.fallback_font,at+Vector2(-7,4),str(n),HORIZONTAL_ALIGNMENT_CENTER,14,12,Color.WHITE)
 		for kind in world.gadget_positions:
 			_icon(world.gadget_positions[kind],Belt.pickup_icon(kind),scale_px*.83)
 		if detail and scale_px>=18.:

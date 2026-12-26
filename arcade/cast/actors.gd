@@ -115,14 +115,14 @@ func _helmet_frame(frame: Node3D) -> void:
 		arrays[Mesh.ARRAY_INDEX] = Geometry2D.triangulate_polygon(outline)
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		var coating := StandardMaterial3D.new()
-		coating.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		coating.cull_mode = BaseMaterial3D.CULL_DISABLED
-		coating.albedo_texture = sheet
+		var coating := ShaderMaterial.new()
+		coating.shader = preload("res://arcade/cast/helmet_frame.gdshader")
+		coating.set_shader_parameter("shell",sheet)
 		mesh.surface_set_material(0,coating)
 		_solids[key] = mesh
 	var shell := MeshInstance3D.new()
 	shell.mesh = _solids[key]
+	shell.material_override = shell.mesh.surface_get_material(0)
 	frame.add_child(shell)
 
 # Convex armour profiles in the camera plane, with a bevel facing the player.
