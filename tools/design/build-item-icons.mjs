@@ -124,6 +124,11 @@ add('fairy_wing_piece', 'Pezzo d’ala fatato',
   p('M11 53Q22 32 51 8M20 39L22 24M30 28L44 24','none','stroke="#ffe887" stroke-width="2.4"') +
   p('M30 37Q37 29 44 31Q39 39 30 37Z','#fff585','stroke="none"') +
   p('M12 5L14 12 21 14 14 16 12 23 10 16 3 14 10 12Z M51 40L53 48 61 50 53 52 51 60 49 52 41 50 49 48Z','#fff9bd','stroke="none"'));
+add('scream_drop', 'Goccia d’urlo',
+  p('M32 4C29 16 12 27 12 40a20 20 0 0 0 40 0C52 27 35 16 32 4Z','#ff9c12') +
+  circle(32,39,16,'#bd3c09') + circle(32,39,3,'#fffac5') +
+  p('M26 33q-6 6 0 12m12-12q6 6 0 12M23 29q-10 10 0 20m18-20q10 10 0 20','none','stroke="#ffef77" stroke-width="2.5"') +
+  p('M19 30 30 14 25 25Z','#fff6c1'));
 add('pod_shell', 'Gusci di baccello',
   '<defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="#ffce57"/><stop offset=".48" stop-color="#ff8011"/><stop offset="1" stop-color="#bc3506"/></linearGradient></defs>' +
   p('M3 42C4 18 18 7 37 10Q57 12 61 39Q62 44 55 42Q37 33 16 53Q2 59 3 42Z', 'url(#cap)', 'stroke="#ffe396" stroke-width="2"') +

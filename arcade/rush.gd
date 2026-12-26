@@ -51,7 +51,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {"fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {"scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -295,6 +295,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
+			if hazard.rumble:
+				world.living_rocks[hazard.rumble.home] = true
 			if hazard.moth:
 				hazard.moth.settle(world,spawn_seed ^ hash(origin))
 			if hazard.seedling:
@@ -1427,11 +1429,15 @@ func lightning() -> void:
 			dist = projection
 	var flower: Hazard
 	for h in hazards:
-		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH] or h.hidden or h.gone:
+		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE] or h.hidden or h.gone:
 			continue
 		var center := h.target_center()
 		var offset := center-pos
 		var along := offset.dot(aim)
+		if h.rumble and world.living_rocks.has(h.rumble.home):
+			if Vector2i((pos+aim*(dist+.001)).floor())==h.rumble.home and dist<ARC_RANGE:
+				flower = h
+			continue
 		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,center):
 			flower = h
 			dist = along
@@ -1439,7 +1445,11 @@ func lightning() -> void:
 		endpoint = flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.moth:
+		if flower.rumble and flower.rumble.state==flower.rumble.State.HIDDEN:
+			flower.rumble.noise(self,endpoint)
+		elif flower.rumble:
+			flower.rumble.hit(flower,self)
+		elif flower.moth:
 			flower.moth.hit(flower,self)
 		elif flower.seedling:
 			_hit_seed(flower)
@@ -1488,6 +1498,8 @@ func lightning() -> void:
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
 	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
 	for h in hazards:
+		if h.rumble and not h.gone and (not blocks.is_empty() or not world.resisted.is_empty()):
+			h.rumble.noise(self,p)
 		if h.kind!=Hazard.SCORPION or h.gone or h.phase!=Hazard.Phase.IDLE:
 			continue
 		if blocks.has(h.support):
@@ -1607,6 +1619,8 @@ func _hit_seed(h: Hazard) -> void:
 
 func smash(p: Vector2, radius: float) -> void:
 	for h in hazards:
+		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
+			h.rumble.hit(h,self)
 		if h.moth and not h.gone and p.distance_to(h.moth.center)<radius and world.clear_path(p,h.moth.center):
 			h.moth.hit(h,self)
 		if h.seedling and not h.gone:
@@ -1914,7 +1928,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece"] else height
+			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece","scream_drop"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

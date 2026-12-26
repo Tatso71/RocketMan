@@ -7,6 +7,7 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
+	Hazard.RUMBLE:"rimbombo",
 	Hazard.MOTH:"soffialia", Hazard.SEED:"saltabaccello", Hazard.LIANA:"liana", Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
 	Hazard.LAVA:"lava", Hazard.QUARTZ:"quartz", Hazard.SPIKE:"spikes", Hazard.FUNGUS:"puffball"
 }
@@ -15,6 +16,7 @@ const CRYSTAL := "ombra_crystal"
 const BUD := "viridia_bud"
 const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
 const NATIVE_HAZARDS := {
+	"rimbombo":Hazard.RUMBLE,
 	"agave":Hazard.AGAVE,"soffialia":Hazard.MOTH,"saltabaccello":Hazard.SEED,"liana":Hazard.LIANA,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
 	"electric_fungi":"Fungo elettrico","quartz":Hazard.QUARTZ_NAME,
 	"spikes":Hazard.SPIKE,"puffball":Hazard.FUNGUS
@@ -69,6 +71,8 @@ func obstacles(s) -> void:
 		if found.has(id):
 			continue
 		match h.kind:
+			Hazard.RUMBLE:
+				observe(s,id,h.rumble.center,h.rumble.HALF)
 			Hazard.MOTH:
 				observe(s,id,h.moth.center,Vector2(.46,.38))
 			Hazard.SEED:

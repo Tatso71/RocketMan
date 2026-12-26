@@ -1071,7 +1071,10 @@ func consume() -> void:
 		if hud.tutorial:
 			hud.tutorial.record(e)
 		hud.effect(e)
-		audio.cue(e.kind,s.time)
+		if e.kind.begins_with("rumble_"):
+			audio.rumble(e.kind,e.value,s.pos.distance_to(e.p))
+		else:
+			audio.cue(e.kind,s.time)
 		match e.kind:
 			"theft","freed","recovered":
 				hud.toast = {"theft":"Bolla rubata! Colpisci il Ladro tre volte di fila","freed":"Bolla libera! Avvicinati per riprenderla","recovered":"Bolla recuperata"}[e.kind]

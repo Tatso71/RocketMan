@@ -863,7 +863,7 @@ func _draw_heart_bonus() -> void:
 
 var bolt_rng := RandomNumberGenerator.new()
 
-func _seed_ring(center_world: Vector2,radius: float,alpha: float) -> void:
+func _seed_ring(center_world: Vector2,radius: float,alpha: float,sonic := false) -> void:
 	var prev := Vector2.INF
 	for n in 49:
 		var edge := center_world+Vector2.from_angle(TAU*n/48.)*radius
@@ -872,7 +872,9 @@ func _seed_ring(center_world: Vector2,radius: float,alpha: float) -> void:
 			continue
 		var point := screen(edge)
 		if prev.is_finite():
-			segment(prev,point,Color(1.,.88,.18,alpha),1.25)
+			if sonic:
+				segment(prev,point,Color(1.,.31,.025,.27*alpha),6.)
+			segment(prev,point,Color(1.,.88,.18,alpha),1.8 if sonic else 1.25)
 		prev = point
 
 func _seed_burst(h: Rush.Hazard) -> void:
@@ -1050,6 +1052,23 @@ func _draw() -> void:
 	for h in s.hazards:
 		if h.moth:
 			_moth(h.moth)
+		if h.rumble and not h.gone and not h.rumble.pings.is_empty():
+			var mouth := screen(h.origin-Vector2(0,.12))
+			var unit := mouth.distance_to(screen(h.origin+Vector2(1,-.12)))
+			for elapsed in h.rumble.pings:
+				var u: float = elapsed/h.rumble.PING
+				var radius := unit*(.13+.73*u*(2.-u))
+				var fade := 1.-smoothstep(.08,1.,u)
+				draw_arc(mouth,radius,0.,TAU,40,Color(1.,.33,.03,.35*fade),4.,true)
+				draw_arc(mouth,radius,0.,TAU,40,Color(1.,.86,.37,fade),1.5,true)
+		if h.rumble and not h.gone and h.rumble.state in [h.rumble.State.SCREAM,h.rumble.State.STUN]:
+			var elapsed: float = h.rumble.age
+			if h.rumble.state==h.rumble.State.STUN:
+				elapsed += h.rumble.WAVE_TIME
+			for i in 3:
+				var age: float = elapsed-.105*i
+				if age>=0. and age<h.rumble.WAVE_TIME:
+					_seed_ring(h.rumble.cry_origin,h.rumble.radius(age),1.-smoothstep(.5,1.,age/h.rumble.WAVE_TIME),true)
 		if h.seedling and h.seedling.ripple>0. and not h.gone:
 			_seed_burst(h)
 		if h.kind==Rush.Hazard.AGAVE and not h.hidden and not h.gone:
@@ -1061,7 +1080,7 @@ func _draw() -> void:
 		var a := s.time*3+float(g.p.x)
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
-		var tint := Color("ffb32b") if kind=="pod_shell" else (MINT if ingredient else gem_tint(kind))
+		var tint := Color("ffb32b") if kind in ["pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
 			var tail: Vector2 = g.v*FLIP*2.35

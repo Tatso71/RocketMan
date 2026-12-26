@@ -3,6 +3,9 @@ extends RefCounted
 const Moth = preload("res://arcade/soffialia.gd")
 const MOTH := Moth.NAME
 var moth: Moth
+const RUMBLE := "Rimbombo"
+const Rumble = preload("res://arcade/rimbombo.gd")
+var rumble: Rumble
 const SEED := "Saltabaccello"
 const Seed = preload("res://arcade/saltabaccello.gd")
 var seedling: Seed
@@ -112,15 +115,19 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2) -> void:
 	kind = type
+	if kind==RUMBLE:
+		rumble = Rumble.new(p)
 	if kind==MOTH:
 		moth = Moth.new(p)
 	if kind==SEED:
 		seedling = Seed.new(p)
 	hidden = type==SCORPION
 	origin = p
-	support = Vector2i(p.floor()) if type==LIANA else Vector2i(p.floor())+Vector2i.UP
+	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if rumble:
+		return rumble.center
 	if moth:
 		return moth.center
 	return origin+Seed.CENTER if seedling else vine_head()
@@ -144,6 +151,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if rumble:
+		rumble.step(self,s,dt)
+		return
 	if moth:
 		moth.step(s,dt)
 		return
