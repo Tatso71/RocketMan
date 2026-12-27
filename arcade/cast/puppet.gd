@@ -265,9 +265,6 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		jets[i].scale.y = (1.+.14*sin(37.*t+2.*i))*(1.-clog*sputter)
 		jets[i].rotation.z = -.37*clampf(velocity.x*.26*side,-1.,1.) + .087*(i-(jets.size()-1)*.5)
 	if swimming:
-		if visor:
-			for i in 2:
-				_roll_boot(i,0.)
 		_swim(t,velocity)
 		return
 	if _swim_time>=0.:
@@ -417,8 +414,10 @@ func _swim(t: float, velocity: Vector2) -> void:
 		legs[i].position = Vector3(lerpf(.18,.13,forward)*sign_side,-.265-.044*forward,-.158*sign_side)
 		legs[i].rotation.z = .20+lerpf(.13,.38,forward)*sin(fin_phase)+.24*sign_side*(1.-forward)
 		knees[i].rotation.z = -.37+lerpf(.12,.27,forward)*sin(fin_phase-.83)
-		fins[i].rotation.z = lerpf(-1.13,-.28,forward)+.26*sin(fin_phase-1.6)
-		fins[i].rotation.y = .61*sign_side+.12*sin(fin_phase)
+		# Point the whole boot during the kick. The blade extends from the toes.
+		if visor:
+			_roll_boot(i, -.78*forward + .10*sin(fin_phase-1.25))
+		fins[i].rotation = Vector3(0., .12*sign_side, 1.32+.13*sin(fin_phase-1.6))
 		fins[i].scale.y = .66+.40*forward
 	var nozzle := body.transform * (pack.position+Vector3(-.10,.23,0.))
 	for i in bubbles.size():

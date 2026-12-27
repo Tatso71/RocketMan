@@ -144,6 +144,17 @@ static func apply(world, patch: Dictionary) -> void:
 				var p := Vector2(float(row[0]),float(row[1]))
 				if within(world,Vector2i(p.floor())):
 					world.fissure_positions.append(p)
+	if world.planet=="Ferrum" and patch.has("cirripedi"):
+		world.vents.clear()
+		for row in patch.cirripedi:
+			if not row is Array or row.size()!=7 or not row.all(func(n): return n is float or n is int):
+				continue
+			var cell:=Vector2i(int(row[0]),int(row[1]))
+			var face:=int(row[2])
+			if face not in range(4) or int(row[3]) not in range(3) or not within(world,cell):
+				continue
+			if not world.occupied(cell) and world.occupied(cell-Hazard.Vent.NORMALS[face]):
+				world.vents[cell]=[face,int(row[3]),clampf(row[4],.1,60.),clampf(row[5],.1,60.),clampf(row[6],0.,60.)]
 	if patch.has("hazards") and not world.practice_world:
 		world.hazard_positions.clear()
 		for row in patch.hazards:
@@ -239,6 +250,10 @@ static func build_patch(base, edited) -> Dictionary:
 		for p: Vector2 in edited.fissure_positions:
 			fissures.append([p.x,p.y])
 		patch["fissures"] = fissures
+	if edited.vents!=base.vents:
+		patch["cirripedi"]=[]
+		for cell: Vector2i in edited.vents:
+			patch.cirripedi.append([cell.x,cell.y]+edited.vents[cell])
 	if edited.hazard_positions!=base.hazard_positions:
 		var hazards: Array = []
 		for kind in edited.hazard_positions:

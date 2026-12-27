@@ -3,6 +3,17 @@ extends RefCounted
 const Moth = preload("res://arcade/soffialia.gd")
 const MOTH := Moth.NAME
 var moth: Moth
+const Vent = preload("res://arcade/cirripede.gd")
+var vent: Vent
+
+static func cirripede(cell: Vector2i, data: Array):
+	var n: Vector2i=Vent.NORMALS[data[0]]
+	var base:=Vector2(cell)+Vector2(.5,.5)-Vector2(n)*.5
+	var h=new(Vent.NAME,base)
+	h.support=cell-n
+	h.vent=Vent.new(data,base)
+	return h
+
 const RUMBLE := "Rimbombo"
 const Rumble = preload("res://arcade/rimbombo.gd")
 var rumble: Rumble
@@ -126,6 +137,8 @@ func _init(type: String, p: Vector2) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if vent:
+		return origin+vent.normal*.31
 	if rumble:
 		return rumble.center
 	if moth:
@@ -151,6 +164,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if vent:
+		vent.step(self,s,dt)
+		return
 	if rumble:
 		rumble.step(self,s,dt)
 		return

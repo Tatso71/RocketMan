@@ -36,6 +36,8 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
+	if id.begins_with("vent:"):
+		return preload("res://arcade/cast/cirripede.gd").ART[int(id.get_slice(":",1))]
 	if id=="hazard:"+Hazard.MOTH:
 		return Icons.texture("moth_wings")
 	if id=="hazard:"+Hazard.SEED:

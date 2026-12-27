@@ -110,6 +110,10 @@
       "name": "Pezzo d’ala fatato",
       "path": "assets/ui/items/fairy_wing_piece.svg"
     },
+    "iron_ash": {
+      "name": "Cenere di ferro",
+      "path": "assets/ui/items/iron_ash.svg"
+    },
     "scream_drop": {
       "name": "Goccia d’urlo",
       "path": "assets/ui/items/scream_drop.svg"

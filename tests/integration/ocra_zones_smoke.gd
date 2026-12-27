@@ -177,6 +177,8 @@ func run() -> void:
 	step(15,Vector2.RIGHT,Vector2.RIGHT,true)
 	check(s.swimming and game.hero.swimming and not game.hero.arm.visible and not game.arc_light.visible,"no beam while swimming")
 	check(game.hero.fins[0].visible and game.hero.body.rotation.z<-.9 and absf(game.hero.head.global_basis.y.x)<.1,"flutter kick with a level helmet")
+	for fin in game.hero.fins:
+		check((-fin.basis.y).normalized().x > .85,"swim blade points past the toes")
 	await snap("nuoto")
 	press(KEY_B)
 	check(s.mode==s.NORMAL and s.bombs==s.MAGAZINE,"B switches without firing")

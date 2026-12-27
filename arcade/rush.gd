@@ -51,7 +51,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {"scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {"iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -162,6 +162,7 @@ var levels := {"robbie":1,"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"
 	"bomb":1,"vacuum":1,"cargo":1,"team":1}
 # Stock is measured in percent of one vial, separately for each colour.
 var gas_bank := [0,0,0]
+var cirripede_gas := 0 # Gas X is undecided. Only previews enable a substitute.
 var gas_ammo := [0,0,0]
 var gas_cargo: Array[Dictionary] = []
 var gas_bursts: Array[GasBurst] = []
@@ -272,6 +273,13 @@ func carrying_gadget(kind: String) -> bool:
 func gadget_visible(kind: String) -> bool:
 	return not belt.found.has(kind) and not carrying_gadget(kind)
 
+func add_cirripede(cell: Vector2i, data: Array) -> void:
+	var h: Hazard = Hazard.cirripede(cell,data)
+	hazards.append(h)
+	if not world.plant_roots.has(h.support):
+		world.plant_roots[h.support]=[]
+	world.plant_roots[h.support].append(h)
+
 func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), training := false, discover_jetpack := false, expedition := false, map_patch: Variant = null, build_trial := Callable()) -> void:
 	for kind in Gems.TIERS:
 		gem_counts[kind] = 0
@@ -291,6 +299,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	var biome := Burrow.biome(planet)
 	fungi = ElectricFungi.new(world.electric_caps)
 	fungi.step(self,0.)
+	for cell: Vector2i in world.vents:
+		add_cirripede(cell,world.vents[cell])
 	var encounters: Dictionary = world.hazard_positions
 	for kind in encounters:
 		for origin in encounters[kind]:
@@ -902,17 +912,17 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if vine_kick_left>0.:
 		_step_vine_kick(dt)
 	var prev := pos
-	pos = world.slide(pos,Vector2(vel.x*dt,0),HALF)
+	pos = _pilot_slide(Vector2(vel.x*dt,0),0)
 	if absf(pos.x-prev.x) < absf(vel.x*dt)-0.0001:
 		vel.x = 0
-	pos = world.slide(pos,Vector2(0,vel.y*dt),HALF)
+	pos = _pilot_slide(Vector2(0,vel.y*dt),1)
 	update_immersion()
 	if charge>0.:
 		_clip_arc()
 	# A final partial climb step must not carry upward speed into a sideways exit.
 	if climbing and vel.y>0. and at_ladder_top():
 		vel.y = 0.
-	var landed := not swimming and (world.blocked(pos-Vector2(0,0.015),HALF) or at_ladder_top()) and vel.y <= 0
+	var landed := not swimming and (world.blocked(pos-Vector2(0,0.015),HALF) or _clip_shells(pos.y-.015,1)>pos.y-.015 or at_ladder_top()) and vel.y <= 0
 	if landed:
 		if not grounded and vel.y < -4:
 			squash = 0.95
@@ -1235,6 +1245,31 @@ func at_ladder_top() -> bool:
 	var top := Vector2i(floori(pos.x),roundi(feet))
 	return absf(feet-top.y)<.001 and world.rung(top-Vector2i.DOWN) and not world.rung(top)
 
+func _pilot_slide(delta: Vector2, axis: int) -> Vector2:
+	var end := world.slide(pos,delta,HALF)
+	if end[axis]!=pos[axis]:
+		end[axis]=_clip_shells(end[axis],axis)
+	return end
+
+# Sweep against the main tube only. Its lip remains solid until shattered.
+func _clip_shells(target: float, axis: int) -> float:
+	var cross_axis := 1-axis
+	for h in hazards:
+		if not h.vent or h.gone:
+			continue
+		var n := h.vent.normal
+		var center := h.vent.mouth-n*.28
+		var extent := HALF+n.abs()*.28+n.orthogonal().abs()*.17
+		if absf(pos[cross_axis]-center[cross_axis])>=extent[cross_axis]-.0001:
+			continue
+		var low := center[axis]-extent[axis]
+		var high := center[axis]+extent[axis]
+		if pos[axis]<=low+.0001 and target>low:
+			target=low
+		elif pos[axis]>=high-.0001 and target<high:
+			target=high
+	return target
+
 func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	if swimming:
 		# Swim up even on an empty tank. Wait at the waterline until there
@@ -1274,7 +1309,7 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 		emit("jump",pos)
 	elif climbing:
 		var shift := floorf(pos.x)+.5-pos.x
-		pos = world.slide(pos,Vector2(clampf(shift,-dt*5,dt*5),0),HALF)
+		pos = _pilot_slide(Vector2(clampf(shift,-dt*5,dt*5),0),0)
 		vel.x = 0.0
 		vel.y = CLIMB_SPEED if finish else move.y*CLIMB_SPEED
 		# Stop with both boots on the last rung, also in mid-shaft.
@@ -1429,7 +1464,7 @@ func lightning() -> void:
 			dist = projection
 	var flower: Hazard
 	for h in hazards:
-		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE] or h.hidden or h.gone:
+		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME] or h.hidden or h.gone:
 			continue
 		var center := h.target_center()
 		var offset := center-pos
@@ -1445,7 +1480,9 @@ func lightning() -> void:
 		endpoint = flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.rumble and flower.rumble.state==flower.rumble.State.HIDDEN:
+		if flower.vent:
+			flower.vent.hit(flower,self)
+		elif flower.rumble and flower.rumble.state==flower.rumble.State.HIDDEN:
 			flower.rumble.noise(self,endpoint)
 		elif flower.rumble:
 			flower.rumble.hit(flower,self)
@@ -1928,7 +1965,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece","scream_drop"] else height
+			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

@@ -151,6 +151,9 @@ func _ready() -> void:
 		bud.position = Vector3(cell.x+.5,cell.y+1.,-.32)
 		bud.build(cast,true)
 		buds[cell] = bud
+	if map_preview and destination=="Ferrum" and s.hazards.any(func(h): return h.vent!=null):
+		s.cirripede_gas=1
+		s.gas_ammo[1]=maxi(s.gas_ammo[1],12)
 	for h in s.hazards:
 		var model := HazardModel.new()
 		add_child(model)

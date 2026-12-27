@@ -6,6 +6,7 @@ signal stroke_finished
 signal cursor_changed(cell: Vector2i)
 const Belt = preload("res://arcade/belt.gd")
 const Map = preload("res://arcade/burrow.gd")
+const VentArt = preload("res://arcade/cast/cirripede.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const Rocks = preload("res://assets/terrain/rock-atlas-v1.png")
@@ -228,6 +229,18 @@ func _hazards() -> void:
 			_icon(p,Visuals.ELECTRIC_FUNGUS,clampf(scale_px*1.65,14.,210.))
 		else:
 			_marker(p,Color("d4a0ff"),"circle")
+	for cell: Vector2i in world.vents:
+		var data: Array=world.vents[cell]
+		var normal:=Vector2(Hazard.Vent.NORMALS[data[0]])
+		var size_px:=maxf(6.,scale_px*.9)
+		var align:=VentArt.alignment(data[1])
+		align.x.y *= -1.
+		align.origin.y *= -scale_px
+		var anchor:=to_screen(Vector2(cell)+Vector2(.5,.5)-normal*.5)
+		var offset:=Vector2(.28 if data[1]==1 else .33,.1 if data[1]==0 else 0.)
+		draw_set_transform_matrix(Transform2D(-normal.angle(),anchor)*align.translated_local(offset*size_px))
+		draw_texture_rect(Visuals.texture("vent:"+str(data[1])),Rect2(Vector2.ONE*size_px*-.5,Vector2.ONE*size_px),false)
+		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
 			if kind==Hazard.LAVA:

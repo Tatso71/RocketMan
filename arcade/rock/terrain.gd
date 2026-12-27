@@ -95,8 +95,17 @@ func sync_tremors(hazards: Array[Map.Hazard]) -> void:
 		_material.set_shader_parameter("stone_tremors",_tremors)
 
 var _roots := {}
+var _shell_roots := {}
 
 func check_roots(changed: Array[Vector2i]) -> void:
+	for cell in _shell_roots.keys():
+		var owners: Array = _shell_roots[cell]
+		for i in range(owners.size()-1,-1,-1):
+			if owners[i].gone:
+				owners.remove_at(i)
+				changed.append(cell)
+		if owners.is_empty():
+			_shell_roots.erase(cell)
 	for cell in _roots.keys():
 		if _roots[cell].gone:
 			_roots.erase(cell)
@@ -104,10 +113,16 @@ func check_roots(changed: Array[Vector2i]) -> void:
 
 func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}) -> void:
 	_roots.clear()
+	_shell_roots.clear()
 	for cell in roots:
 		for plant in roots[cell]:
 			if not plant.gone:
-				_roots[cell] = plant
+				if plant.vent:
+					if not _shell_roots.has(cell):
+						_shell_roots[cell]=[]
+					_shell_roots[cell].append(plant)
+				else:
+					_roots[cell] = plant
 	_ochre = planet=="Ocra" and not training
 	_ferrum = planet=="Ferrum"
 	_planet = planet
@@ -541,6 +556,13 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var branch := crack.lerp(peak,_rng.randf_range(.26,.66)) + Vector3.BACK*.005
 	_tri(crack,crack.lerp(face[edge],.069)+Vector3.BACK*.006,branch,body*.38)
 	_tri(branch,branch.lerp(peak,.13),peak.lerp(face[edge],.28)+Vector3.BACK*.004,body*.42)
+	if _shell_roots.has(pos):
+		for owner in _shell_roots[pos]:
+			var root_edge := EDGES.find(Vector2i(owner.vent.normal))*2
+			var start := rim[root_edge].lerp(rim[root_edge+1],.5)
+			for offset in [-.19,0.,.19]:
+				var tangent := rim[root_edge].direction_to(rim[root_edge+1])
+				_root_seam(start+tangent*offset*.55,start.lerp(peak,.83)+tangent*offset*1.6,Color("be6233"))
 	if _roots.has(pos):
 		var tint := Color("c49c50") if _roots[pos].kind==Map.Hazard.AGAVE else Color("6265a4")
 		if pos==_roots[pos].support and _roots.get(pos+Vector2i.UP)==_roots[pos]:

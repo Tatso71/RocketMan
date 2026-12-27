@@ -194,6 +194,17 @@ func _fragment_flight(a: Dictionary,dt: float) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"vent_gravel":
+			var axis:Vector2=e.value
+			for i in rng.randi_range(5,9):
+				if specks.size()>=300:
+					break
+				var life:=rng.randf_range(.42,.72)
+				specks.append({"p":e.p+axis.orthogonal()*rng.randf_range(-.08,.08),
+					"v":axis.rotated(rng.randf_range(-.46,.46))*rng.randf_range(3.6,7.2),
+					"life":life,"total":life,"shard":true,"stone":true,
+					"size":rng.randf_range(3.,6.),"spin":rng.randf_range(-18.,18.),
+					"c":Color("633123").lightened(rng.randf_range(0.,.16)),"top":Color("e99154")})
 		"pod_dig","pod_gravel":
 			_pod_gravel(e.p,4)
 		"pod_emerge":
@@ -649,7 +660,7 @@ func _blob_details() -> void:
 		elif cargo.has("gadget"):
 			_rescue_bubble(prize,0.,cargo.gadget)
 		elif cargo.has("ingredient"):
-			_rescue_bubble(prize,0.,cargo.ingredient)
+			_rescue_bubble(prize,0.,cargo.ingredient,cargo.amount)
 		elif cargo.has("color"):
 			_sample(prize,cargo.color,14.,cargo.amount)
 		else:
@@ -830,7 +841,7 @@ func _capsules() -> void:
 	segment(bar-Vector2(36,0),bar+Vector2(36,0),Color("0b1934"),11.)
 	segment(bar-Vector2(34,0),bar+Vector2(-34+68*s.winding,0),tint,6.)
 
-func _rescue_bubble(center: Vector2, phase: float, item := "") -> void:
+func _rescue_bubble(center: Vector2, phase: float, item := "", amount := 0) -> void:
 	var radius := 17.+.7*sin(s.time*4.+phase)
 	draw_set_transform(center,0.,Vector2.ONE*bubble_scale)
 	halo(Vector2.ZERO,27,Color("65e9ff3a"))
@@ -842,6 +853,19 @@ func _rescue_bubble(center: Vector2, phase: float, item := "") -> void:
 	if item:
 		var icon := item if item.begins_with(Rush.PACK_ICON) or Rush.INGREDIENTS.has(item) else Rush.Belt.pickup_icon(item)
 		draw_texture_rect(Icons.texture(icon),Rect2(-11,-11,22,22),false)
+	if amount>0:
+		var font := ThemeDB.fallback_font
+		var text := str(amount)
+		var width := ceilf(font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x)
+		var badge := Vector2(14.,-14.)
+		var span := maxf(0.,width-9.)
+		for border in [1.,0.]:
+			var color := MINT if border else Color("07172b")
+			disc(badge,8.+border,color)
+			if span>0.:
+				draw_rect(Rect2(badge.x,badge.y-8.-border,span,16.+2.*border),color)
+				disc(badge+Vector2(span,0.),8.+border,color)
+		draw_string(font,badge+Vector2(roundf((span-width)*.5),4.),text,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
 	draw_set_transform(Vector2.ZERO,0.)
 
 func _draw_heart_bonus() -> void:
@@ -1112,7 +1136,7 @@ func _draw() -> void:
 		for ingredient in s.pending_ingredients:
 			var at := s.thief.ingredient_position(s,ingredient)
 			if not s.world.solid(at):
-				_rescue_bubble(screen(at),float(slot),ingredient)
+				_rescue_bubble(screen(at),float(slot),ingredient,s.pending_ingredients[ingredient])
 			slot += 1
 		for bubble in s.parcels():
 			if not s.world.solid(bubble.p):

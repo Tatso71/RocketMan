@@ -52,6 +52,7 @@ var wear := {}
 var quartz_supports := {}
 var plant_roots := {}
 var living_rocks := {}
+var vents := {}
 var hazard_positions: Dictionary = {}
 var darkness := 0
 # The crystal roots are on the back wall. Excavating the foreground does not remove them.

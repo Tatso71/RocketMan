@@ -267,5 +267,5 @@ func cue(kind: String, t: float) -> void:
 		play(kind,1.,-4.)
 	elif kind=="rattle_near":
 		play(kind,1.,-12.)
-	elif kind != "chips":
+	elif kind not in ["chips","vent_gravel"]:
 		play(kind,1.0, -13.0 if kind == "zap" else -7.0)

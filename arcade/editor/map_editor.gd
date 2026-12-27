@@ -50,6 +50,9 @@ const CACTUS := 72
 const MOTH := 75
 const SEEDLING := 74
 const LIANA := 73
+const VENT := 76
+var vent_panel := VBoxContainer.new()
+var vent_times: Array[SpinBox] = []
 const REMOVE_PACK := 80
 const ENCOUNTER_TOOLS := {MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
@@ -235,6 +238,23 @@ func _build_ui() -> void:
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
+	side.add_child(vent_panel)
+	for i in 3:
+		var row:=HBoxContainer.new()
+		var label:=Label.new()
+		label.text=["Getto","Pausa","Ritardo iniziale"][i]
+		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var seconds:=SpinBox.new()
+		seconds.min_value=0. if i==2 else .1
+		seconds.max_value=60.
+		seconds.step=.1
+		seconds.value=[1.7,2.9,0.][i]
+		seconds.suffix="s"
+		seconds.update_on_text_changed=true
+		vent_times.append(seconds)
+		row.add_child(seconds)
+		vent_panel.add_child(row)
 	side.add_child(palette)
 	snap_button.text = "SNAP · centro cella"
 	snap_button.toggle_mode = true
@@ -337,6 +357,8 @@ func _select_section(next: int) -> void:
 	_refresh()
 
 func _tool_icon(id: int) -> String:
+	if id in range(VENT,VENT+3):
+		return "vent:"+str(id-VENT)
 	if ENCOUNTER_TOOLS.has(id):
 		return "hazard:"+ENCOUNTER_TOOLS[id]
 	if id==BUD:
@@ -370,6 +392,11 @@ func _gadgets() -> Array:
 	return Rush.Belt.RECIPES.keys()
 
 func _section_entries() -> Array:
+	if section==4 and world!=null and world.planet=="Ferrum":
+		var rows: Array=[]
+		for i in Hazard.Vent.SHAPES.size():
+			rows.append([VENT+i,"Cirripede · "+Hazard.Vent.SHAPES[i]])
+		return rows+SECTIONS[4]
 	if section==4 and world!=null and world.planet=="Viridia":
 		return [[LIANA,Hazard.LIANA],[SEEDLING,Hazard.SEED],[MOTH,Hazard.MOTH]]+SECTIONS[4]
 	if section==4 and world!=null and world.expedition_world:
@@ -508,6 +535,10 @@ func _protect() -> void:
 func _cursor(cell: Vector2i) -> void:
 	if world==null:
 		return
+	if world.vents.has(cell):
+		var data: Array=world.vents[cell]
+		coordinates.text="%s · %.1f / %.1f / %.1f s"%([Hazard.Vent.SHAPES[data[1]]]+data.slice(2))
+		return
 	coordinates.text = "X %+d m  /  Y %+d m%s"%[cell.x,cell.y,"  ·  Protetta" if protected.has(cell) else ""]
 
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
@@ -527,6 +558,22 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	if tool in range(VENT,VENT+3):
+		_place_vent(cell,point)
+		return
+	if world.vents.has(cell):
+		if tool==NO_HAZARD:
+			world.vents.erase(cell)
+			status.text="Cirripede rimosso."
+		else:
+			status.text="Rimuovi prima il cirripede."
+		return
+	if tool==0:
+		for n: Vector2i in Hazard.Vent.NORMALS:
+			var data: Array=world.vents.get(cell+n,[])
+			if not data.is_empty() and Hazard.Vent.NORMALS[data[0]]==n:
+				status.text="Rimuovi prima il cirripede sulla roccia."
+				return
 	if tool==REMOVE_PACK:
 		if world.sticker_packs.erase(cell):
 			status.text = "Pacchetto rimosso."
@@ -679,6 +726,25 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 		_remove_gems(cell)
 		world.liquid.water.erase(cell)
 		world.liquid.kinds.erase(cell)
+
+func _place_vent(cell: Vector2i, point: Vector2) -> void:
+	var center:=Vector2(cell)+Vector2(.5,.5)
+	if world.planet!="Ferrum" or world.occupied(cell) or world.wet(center) or world.rung(cell) or _fixed_object_at(cell) or world.crystals.has(cell) or world.gadget_positions.values().has(center) or not _nearest_gem(center,.5).is_empty():
+		status.text="Scegli una cella vuota adiacente alla roccia."
+		return
+	var face:=-1
+	var nearest:=INF
+	for i in 4:
+		var n: Vector2i=Hazard.Vent.NORMALS[i]
+		var distance:=point.distance_to(center-Vector2(n)*.5)
+		if distance<nearest and world.cells.has(cell-n):
+			nearest=distance
+			face=i
+	if face<0:
+		status.text="Serve una parete adiacente."
+		return
+	world.vents[cell]=[face,tool-VENT,vent_times[0].value,vent_times[1].value,vent_times[2].value]
+	status.text="Cirripede · getto %.1f s · pausa %.1f s · ritardo %.1f s"%world.vents[cell].slice(2)
 
 func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if world.practice_world:
@@ -974,6 +1040,7 @@ func _refresh() -> void:
 	if world==null:
 		return
 	_show_darkness()
+	vent_panel.visible=tool in range(VENT,VENT+3)
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.gem_brush = GEM_KINDS.has(tool)
 	canvas.brush_radius = 0 if tool>=GEM else brush_radius

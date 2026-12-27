@@ -472,9 +472,17 @@
 				"planet": "Viridia",
 				"source": "soffialia"
 			},
+			"iron_ash": {
+				"max": 3,
+				"min": 1,
+				"output_icon": "assets/ui/items/iron_ash.svg",
+				"planet": "Ferrum",
+				"source": "cirripede"
+			},
 			"items": {
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
+				"iron_ash": "Cenere di ferro",
 				"pod_shell": "Gusci di baccello",
 				"scream_drop": "Goccia d’urlo"
 			},

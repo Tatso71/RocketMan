@@ -263,7 +263,7 @@ func _explorer(a: Puppet) -> void:
 		part(sole,"667187",.003,.1,.036,.392,.023,.278,BLOCK)
 		for lug in 4:
 			part(sole,"535468",-.144+.096*lug,.05,.024,.075,.1,.348,BLOCK)
-		var fin := joint(sole,-.019,.044,.0)
+		var fin := joint(sole,.155,.018,.0)
 		a.fins.append(fin)
 		part(fin, SUIT_WHITE, .018,-.015,0, .318,.102,.323, PUFF)
 		part(fin, "ff7510", 0,-.172,0, .144,.411,.36, PUFF)
