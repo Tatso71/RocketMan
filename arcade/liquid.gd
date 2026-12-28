@@ -2,6 +2,7 @@ extends RefCounted
 
 ## A wet cell holds a finite volume between its floor and floor + water[cell].
 ## Coordinates are in metres, with positive Y pointing towards the surface.
+const Catalog = preload("res://arcade/liquid_catalog.gd")
 const BELOW := Vector2i(0,-1)
 const ABOVE := Vector2i(0,1)
 const SIDES := [Vector2i.LEFT,Vector2i.RIGHT]
@@ -29,23 +30,41 @@ func _init(cells: Dictionary, pools: Array[Rect2], pool_kinds: Array[int]) -> vo
 		for x in range(floori(r.position.x),ceili(r.end.x)):
 			for y in range(floori(r.position.y),ceili(r.end.y)):
 				var c := Vector2i(x,y)
-				if not _open(c):
+				if not can_hold(c):
 					continue
 				var width := minf(x+1.,r.end.x) - maxf(x,r.position.x)
 				var height := minf(y+1.,r.end.y) - maxf(y,r.position.y)
 				if width*height > 0.:
 					water[c] = minf(1.,water.get(c,0.)+width*height)
-					kinds[c] = maxi(kinds.get(c,0),pool_kinds[i])
+					kinds[c] = Catalog.mix_kind(kinds.get(c,pool_kinds[i]),pool_kinds[i])
 	_live = _mix(water.keys())
 	if not water.is_empty():
 		revision = 1
 
-func _open(c: Vector2i) -> bool:
+func can_hold(c: Vector2i) -> bool:
 	return c.x >= -47 and c.x <= 46 and c.y >= -47 and c.y < 0 and not _rock.has(c)
 
 func sample(p: Vector2) -> int:
 	var c := Vector2i(p.floor())
 	return kinds[c] if p.y-c.y < water.get(c,0.) else -1
+
+func set_cell(cell: Vector2i, kind: int, amount := 1.) -> void:
+	if kind<0 or amount<=0.:
+		water.erase(cell)
+		kinds.erase(cell)
+	elif can_hold(cell):
+		water[cell]=minf(1.,amount)
+		kinds[cell]=kind
+
+func start_flow() -> void:
+	_reverse=false
+	var seeds:=water.keys()
+	seeds.sort()
+	_live=_mix(seeds)
+	revision+=1
+
+func active() -> bool:
+	return not _live.is_empty()
 
 func wake() -> void:
 	_live = water.keys()
@@ -58,7 +77,7 @@ func step(dt: float) -> void:
 	# an arbitrary number of dry tiles during a single frame.
 	for c: Vector2i in _live:
 		var lower := c+BELOW
-		if _open(lower) and water.get(lower,0.) < 1.:
+		if can_hold(lower) and water.get(lower,0.) < 1.:
 			_move(c,lower,FALL_RATE*dt)
 	# Alternate the first side visited to avoid favouring one direction.
 	_reverse = not _reverse
@@ -66,20 +85,20 @@ func step(dt: float) -> void:
 		if not water.has(c):
 			continue
 		var lower := c+BELOW
-		if _open(lower) and water.get(lower,0.) < 1.:
+		if can_hold(lower) and water.get(lower,0.) < 1.:
 			continue
 		# A residual film follows one outlet even if drains exist on both
 		# sides. Reversing it every frame would strand it between the drains.
 		var flip: bool = _reverse and water[c] > LEVEL_EPS
 		for i in 2:
 			var other: Vector2i = c+SIDES[1-i if flip else i]
-			if not _open(other):
+			if not can_hold(other):
 				continue
 			var difference: float = water.get(c,0.) - water.get(other,0.)
 			if difference <= 0.:
 				continue
 			var drain := other+BELOW
-			if _open(drain) and water.get(drain,0.) < 1.:
+			if can_hold(drain) and water.get(drain,0.) < 1.:
 				_move(c,other,SPILL_RATE*dt)
 			elif difference > LEVEL_EPS:
 				_move(c,other,minf(difference*.5,SPILL_RATE*dt))
@@ -95,9 +114,9 @@ func step(dt: float) -> void:
 		_live.clear()
 
 func _outlet(c: Vector2i, direction: Vector2i) -> bool:
-	while _open(c) and not water.has(c):
+	while can_hold(c) and not water.has(c):
 		var lower := c+BELOW
-		if _open(lower) and water.get(lower,0.) < 1.:
+		if can_hold(lower) and water.get(lower,0.) < 1.:
 			return true
 		c += direction
 	return false
@@ -108,7 +127,7 @@ func _move(source: Vector2i, target: Vector2i, limit: float) -> void:
 	var amount := minf(limit,minf(available,1.-occupied))
 	if amount <= 0.:
 		return
-	var kind := maxi(kinds[source],kinds.get(target,0))
+	var kind := Catalog.mix_kind(kinds[source],kinds.get(target,kinds[source]))
 	water[target] = occupied+amount
 	kinds[target] = kind
 	_moved[target] = true
@@ -150,7 +169,7 @@ func _pressure(dt: float) -> void:
 			if water[c] < 1. and c.y+water[c] < low:
 				low = c.y+water[c]
 				target = c
-			if not _open(above) or water.get(above,0.) >= NEAR_FULL:
+			if not can_hold(above) or water.get(above,0.) >= NEAR_FULL:
 				continue
 			var height: float = c.y + water[c] + water.get(above,0.)
 			if height > high:
@@ -181,7 +200,7 @@ func _mix(seeds: Array) -> Array:
 				if water.has(other) and not seen.has(other):
 					seen[other] = true
 					queue.append(other)
-					kind = maxi(kind,kinds[other])
+					kind = Catalog.mix_kind(kind,kinds[other])
 		for c in queue:
 			kinds[c] = kind
 	return seen.keys()

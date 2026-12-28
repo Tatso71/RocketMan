@@ -34,7 +34,11 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 
 **TODO · Robbie prende in carico i ritrovamenti.** Quando raccogli un gadget, una creatura o un ingrediente, mostra Robbie che aggancia la bolla e conferma con un gesto o una breve battuta che la porterà alla nave. Distingui la raccolta dal deposito al portello.
 
-**TODO · Teletrasporto alla nave.** Creare un effetto di smaterializzazione ispirato a Star Trek. Fasci verticali di luce e particelle luminose scompongono il pilota e le bolle in viaggio. Al portello le particelle si ricompongono fino a rendere di nuovo visibili il pilota e il carico. Se il richiamo si interrompe, la tuta torna subito visibile.
+**TODO · Teletrasporto d’emergenza di livello 1.** Rendere il rientro sempre disponibile, anche in acqua, senza jetpack o a cariche esaurite, per evitare di restare intrappolati. Prima della scelta mostrare il costo. Elio perde tutto il carico in viaggio e tutti i diamanti che porta con sé. Ridistribuire i diamanti nel livello.
+
+Robbie si posiziona sopra la testa di Elio e lo smaterializza con un cono di luce blu. Poi sparisce con un pop e uno sbuffo di fumo. La camera scorre fino alla nave e si ferma. Robbie riappare e rimaterializza Elio con lo stesso cono. Verificare anche la fuga da una pozza chiusa. Il prototipo attuale usa ancora il gadget a cariche con recupero del carico.
+
+**TODO · Teletrasporto alla nave con carico.** Creare un effetto di smaterializzazione ispirato a Star Trek. Fasci verticali di luce e particelle luminose scompongono il pilota e le bolle in viaggio. Al portello le particelle si ricompongono fino a rendere di nuovo visibili il pilota e il carico. Se il richiamo si interrompe, la tuta torna subito visibile.
 
 **TODO · Reazione e statistiche.** Aggiungere un'animazione del pilota scagliato all'indietro, con atterraggio sul sedere e risistemazione. Prevedere la statistica umoristica «Bomba in faccia», contando i colpi subiti dalle proprie granate.
 
@@ -54,6 +58,10 @@ Per bloccare una nascita puoi coprire la crepa con un cubo azzurro o allagarla. 
 **Sconfitta.** Alla perdita dell’ultimo cuore il riepilogo indica la causa. Riparti a bordo sullo stesso pianeta. Perdi le bolle in viaggio e i cristalli temporanei raccolti dall’ultimo deposito. I cristalli persi scompaiono definitivamente. Gli animali in viaggio tornano alle tane. A bordo restano i depositi precedenti, gli studi e i potenziamenti. Durante il gioco la GUI mostra sempre quanti cristalli rischi di perdere.
 
 **Potenziamenti.** Il laboratorio mostra il livello attuale e l’effetto dell’acquisto successivo. La prima bolla è gratuita. A bordo seleziona le bolle in alto per sbloccare la seconda con 5 diamanti blu equivalenti e la terza con 10. Il potenziamento dell’aspiratore aumenta la portata da 2 a 2,35, 2,70 e 3,05 metri e allarga il cono da 40° a 44°, 48° e 52°. Il raggio delle bombe normali ha un potenziamento separato. L’Officina riduce i tempi di ricarica. Mossback aumenta il raggio di scavo anche al massimo livello. La [mappa di produzione](mappa-produzione.md) riporta i prezzi di prova.
+
+## TODO · Potenziamenti armi
+
+- [ ] **Raggio · Scarica a catena.** Al livello 1 ogni impulso deve colpire un solo blob. Riservare a un potenziamento la scarica secondaria già attiva nel prototipo, che può raggiungere un secondo blob entro 3,15 m dal primo. La traiettoria verso il secondo bersaglio deve essere libera sia da Elio sia dal primo blob. Livello di sblocco e costo da definire.
 
 ## Selezione, mira e lancio
 
@@ -169,7 +177,7 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 ## Pericoli giocabili e proposte
 
-La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor li trovi in **Pericoli autoctoni**. Ferrum ospita il Cristallo baionetta, Nox il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor li trovi in **Pericoli autoctoni**. [Ferrum](ferrum.md) ha tre pericoli autoctoni, il Cristallo baionetta, Rimbombo e il Cirripede. Nox ospita il fungo a soffietto e i funghi elettrici esclusivi. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
 **Ocra · [Agave infame](atlante-fauna.html#Ocra-agave) · Godot · est a 4 m e ovest a 23 m.** L’esca al centro della rosetta usa lo stesso disegno, gli stessi riflessi e la stessa oscillazione dei diamanti gialli veri. Un filo sottilissimo la collega al cuore della pianta.
 
@@ -251,7 +259,9 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 
 **Prova.** Avvicinati da entrambi i lati e dall’alto. Verifica che la scarica mantenga le stesse direzioni. Ripeti dietro una parete, poi attraversa la pianta spoglia e fermati vicino fino alla ricrescita completa. Nessun danno da contatto durante la ricrescita e nessuna seconda scarica senza preavviso. Valori di prova da tarare · meno di 4,5 m in vista, 0,9 s di vibrazione, 12 aculei e 5 s di ricrescita.
 
-### Ocra sandbox · Terrazze di ambra oggi su Ferrum
+### Ferrum · Terrazze di ambra
+
+[Guida illustrata ai tre pericoli](ferrum.md) · [Rimbombo](ferrum.md#rimbombo) · [Cirripede](ferrum.md#cirripede)
 
 **Giocabile · Cristallo baionetta.** Nella camera a est a 4 m di profondità, tra x = 17 e 20 m, tre punte vibrano e scattano dal lato da cui arrivi. La prima sale dopo 0,85 s, le altre seguono a intervalli di 0,26 s. Un’ondata costa al massimo un cuore. Aspetta sul ripiano, sorvola le punte o rompi il sostegno di una punta per rimuoverla. Servono 10 colpi anche con il raggio potenziato. Una bomba vale un colpo, lo scatto non consuma il sostegno.
 

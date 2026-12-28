@@ -51,7 +51,8 @@ func run() -> void:
 	await process_frame
 	assert(chart.PLANETS[chart.start]=="Viridia" and d.game_root.get_child(0)==game)
 	chart.level = 2
-	chart.inspected = Chart.PLANETS.find("Nox")
+	assert(not chart.can_travel(Chart.PLANETS.find("Nox")))
+	chart.inspected = Chart.PLANETS.find("Ocra")
 	click.position = chart.go_rect().get_center()
 	game._input(click)
 	var flight = game.arrival
@@ -84,7 +85,7 @@ func run() -> void:
 	flight.finish()
 	await process_frame
 	await process_frame
-	assert(d.game_root.get_child(0).destination=="Nox")
+	assert(d.game_root.get_child(0).destination=="Ocra")
 	d.queue_free()
 	await process_frame
 	print("Orbit transfer OK")

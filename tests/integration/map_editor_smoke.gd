@@ -261,9 +261,10 @@ func run() -> void:
 	var wet_cell := Vector2i(airborne.floor())
 	editor.world.liquid.water[wet_cell] = 1.
 	editor.world.liquid.kinds[wet_cell] = 0
+	var submerged := Design.build_patch(editor.base,editor.world)
 	editor._paint(wet_cell,true,airborne)
 	editor._finish_stroke()
-	check(Design.build_patch(editor.base,editor.world)==before_overlap and "acqua" in editor.status.text,"The water warning is reserved for a genuinely submerged placement")
+	check(Design.build_patch(editor.base,editor.world)==submerged and "acqua" in editor.status.text,"The water warning is reserved for a genuinely submerged placement")
 	editor.world.liquid.water.erase(wet_cell)
 	editor.world.liquid.kinds.erase(wet_cell)
 	editor._paint(Vector2i(airborne.floor()),true,airborne)

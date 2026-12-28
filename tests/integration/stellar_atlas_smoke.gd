@@ -13,6 +13,15 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void:
 	check(Atlas.PLANETS.size()==Atlas.CENTRES.size(),"Every world has a position")
 	check(Atlas.PLANETS.size()==Atlas.TINT.size(),"Every world has a color")
+	var inner := {3:true}
+	for pass_index in Atlas.PLANETS.size():
+		for edge: Array in Atlas.ROUTES:
+			if 4 in [edge[0],edge[1]]:
+				continue
+			if inner.has(edge[0]) or inner.has(edge[1]):
+				inner[edge[0]] = true
+				inner[edge[1]] = true
+	check(inner.size()==4 and inner.has_all([3,0,1,7]),"Fulmen separa i quattro pianeti iniziali dal resto della rete")
 	var visited := {3:true}
 	for pass_index in Atlas.PLANETS.size():
 		for edge: Array in Atlas.ROUTES:

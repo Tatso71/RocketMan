@@ -51,10 +51,11 @@ const MOTH := 75
 const SEEDLING := 74
 const LIANA := 73
 const VENT := 76
+const RUMBLE := 79
 var vent_panel := VBoxContainer.new()
 var vent_times: Array[SpinBox] = []
 const REMOVE_PACK := 80
-const ENCOUNTER_TOOLS := {MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+const ENCOUNTER_TOOLS := {RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -72,6 +73,11 @@ const SECTIONS := [
 	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,Hazard.QUARTZ_NAME],
 	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
+const Fluids = preload("res://arcade/editor/liquid_brush.gd")
+var liquid_kind := 0
+var simulate_button: Button
+var fill_button: Button
+var simulating := false
 const ENVIRONMENT_TOOLS := [[LAVA,"Cascata di lava"],[NO_LAVA,"Togli lava"]]
 const FLORA_TOOLS := [[CRYSTAL,"Cristallo timido"],[ERASE_CRYSTAL,"Togli flora"]]
 var section := 0
@@ -256,6 +262,9 @@ func _build_ui() -> void:
 		row.add_child(seconds)
 		vent_panel.add_child(row)
 	side.add_child(palette)
+	simulate_button=_button("▶ Simula liquidi",_simulate_liquids)
+	simulate_button.tooltip_text="Simula fino a 3 secondi di gioco. Annulla ripristina la disposizione precedente."
+	side.add_child(simulate_button)
 	snap_button.text = "SNAP · centro cella"
 	snap_button.toggle_mode = true
 	snap_button.tooltip_text = "Aggancia i diamanti al centro. Shift lo attiva temporaneamente."
@@ -357,6 +366,8 @@ func _select_section(next: int) -> void:
 	_refresh()
 
 func _tool_icon(id: int) -> String:
+	if id>=Fluids.ERASE:
+		return ""
 	if id in range(VENT,VENT+3):
 		return "vent:"+str(id-VENT)
 	if ENCOUNTER_TOOLS.has(id):
@@ -392,15 +403,17 @@ func _gadgets() -> Array:
 	return Rush.Belt.RECIPES.keys()
 
 func _section_entries() -> Array:
-	if section==4 and world!=null and world.planet=="Ferrum":
+	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia"]):
 		var rows: Array=[]
-		for i in Hazard.Vent.SHAPES.size():
-			rows.append([VENT+i,"Cirripede · "+Hazard.Vent.SHAPES[i]])
-		return rows+SECTIONS[4]
-	if section==4 and world!=null and world.planet=="Viridia":
-		return [[LIANA,Hazard.LIANA],[SEEDLING,Hazard.SEED],[MOTH,Hazard.MOTH]]+SECTIONS[4]
-	if section==4 and world!=null and world.expedition_world:
-		return [[AGAVE,Hazard.AGAVE],[SCORPION,Hazard.SCORPION],[CACTUS,Hazard.CACTUS],[NO_HAZARD,"Togli pericolo"]]
+		for id in ENCOUNTER_TOOLS:
+			var kind: String=ENCOUNTER_TOOLS[id]
+			if kind!=Hazard.LAVA and Design.native_allowed(world,kind):
+				rows.append([id,Hazard.QUARTZ_NAME if id==QUARTZ else kind])
+		if world.planet=="Ferrum":
+			for i in Hazard.Vent.SHAPES.size():
+				rows.append([VENT+i,"Cirripede · "+Hazard.Vent.SHAPES[i]])
+		rows.append([NO_HAZARD,"Togli pericolo"])
+		return rows
 	if section==5:
 		var creatures := []
 		for i in Rush.NAMES.size():
@@ -421,7 +434,7 @@ func _section_entries() -> Array:
 			return [[BUD,"Bocciolo pendulo"]]+FLORA_TOOLS
 		return FLORA_TOOLS
 	if section==7:
-		return ENVIRONMENT_TOOLS
+		return ENVIRONMENT_TOOLS if world!=null and world.practice_world else ENVIRONMENT_TOOLS+Fluids.entries()
 	if section!=1:
 		return SECTIONS[section]
 	var entries := []
@@ -436,6 +449,7 @@ func _rebuild_palette() -> void:
 		child.queue_free()
 	palette.columns = 2 if section==0 else 1
 	snap_button.visible = section==1
+	simulate_button.visible=section==7 and world!=null and not world.practice_world
 	for entry: Array in _section_entries():
 		var id: int = entry[0]
 		var b := Button.new()
@@ -446,11 +460,25 @@ func _rebuild_palette() -> void:
 		b.custom_minimum_size = Vector2(126,29)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.button_pressed = id==tool
-		b.pressed.connect(func(): tool=id; hand_button.button_pressed=false; _refresh())
+		b.pressed.connect(func():
+			tool=id
+			if id>=Fluids.FIRST:
+				liquid_kind=id-Fluids.FIRST
+			hand_button.button_pressed=false
+			_refresh())
+		if id>=Fluids.FIRST:
+			b.add_theme_color_override("font_color",Fluids.Catalog.TYPES[id-Fluids.FIRST].color.lightened(.42))
+		elif id==Fluids.FILL:
+			fill_button=b
+			b.tooltip_text="Scegli prima il liquido. Riempi gli spazi collegati fino alla riga cliccata inclusa."
+		elif id==Fluids.DRAIN:
+			b.tooltip_text="Elimina tutta la pozza collegata alla cella bagnata cliccata."
 		if BLOB_KINDS.has(id) and world!=null:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
 		if (section in [3,5,6] or id in [NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if id==RUMBLE:
+			b.tooltip_text = "Posa su una roccia scavabile o in una cella vuota con pavimento e due celle libere sopra."
 		if id==SCORPION:
 			b.tooltip_text = "Posa sulla roccia dura con spazio libero sopra."
 		if id==CRYSTAL:
@@ -499,7 +527,7 @@ func _load_planet(next: int) -> void:
 	_protect()
 	canvas.world = world
 	canvas.protected = protected
-	if section==4:
+	if section in [4,5,8]:
 		tool = _section_entries()[0][0]
 	_rebuild_palette()
 	canvas.fit.call_deferred()
@@ -535,6 +563,9 @@ func _protect() -> void:
 func _cursor(cell: Vector2i) -> void:
 	if world==null:
 		return
+	if tool>=Fluids.ERASE:
+		_preview_liquid(cell)
+		return
 	if world.vents.has(cell):
 		var data: Array=world.vents[cell]
 		coordinates.text="%s · %.1f / %.1f / %.1f s"%([Hazard.Vent.SHAPES[data[1]]]+data.slice(2))
@@ -544,6 +575,10 @@ func _cursor(cell: Vector2i) -> void:
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
+	if tool>=Fluids.ERASE:
+		if first or tool not in [Fluids.FILL,Fluids.DRAIN]:
+			_paint_liquid(cell)
+		return
 	if tool>=GEM:
 		if first:
 			_paint_cell(cell,point if point.is_finite() else Vector2(cell)+Vector2(.5,.5),snap)
@@ -554,10 +589,94 @@ func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) ->
 			_paint_cell(cell+Vector2i(dx,dy))
 	_refresh()
 
+func _preview_liquid(cell:Vector2i) -> void:
+	canvas.liquid_preview.clear()
+	if not Design.within(world,cell):
+		coordinates.text=""
+		return
+	var draining:=tool in [Fluids.DRAIN,Fluids.ERASE]
+	canvas.liquid_tint=Color("ffb489") if draining else Fluids.Catalog.TYPES[liquid_kind].color
+	var label:="Vuoto"
+	if world.liquid.water.has(cell):
+		label="%s · %.0f%%"%[Fluids.Catalog.TYPES[world.liquid.kinds[cell]].label,world.liquid.water[cell]*100.]
+	if tool in [Fluids.FILL,Fluids.DRAIN]:
+		canvas.liquid_preview=Fluids.region(world,cell,protected,draining)
+		label+=" · %d celle"%canvas.liquid_preview.size()
+	coordinates.text="X %d · Y %d · %s"%[cell.x,cell.y,label]
+	canvas.queue_redraw()
+
+func _paint_liquid(cell:Vector2i) -> void:
+	if world.practice_world:
+		return
+	var targets:Array[Vector2i]=[]
+	if tool in [Fluids.FILL,Fluids.DRAIN]:
+		targets=Fluids.region(world,cell,protected,tool==Fluids.DRAIN)
+	else:
+		for x in range(-brush_radius,brush_radius+1):
+			for y in range(-brush_radius,brush_radius+1):
+				var c:=cell+Vector2i(x,y)
+				if Fluids.paintable(world,c,protected):
+					targets.append(c)
+	if targets.is_empty():
+		status.text="Clicca dentro una pozza." if tool==Fluids.DRAIN else "Scegli una cavità libera sotto la superficie."
+		return
+	var kind:=-1 if tool in [Fluids.ERASE,Fluids.DRAIN] else liquid_kind
+	for c in targets:
+		world.liquid.set_cell(c,kind)
+	status.text="Liquido rimosso." if kind<0 else Fluids.Catalog.TYPES[kind].label+" · Simula liquidi per vedere il flusso."
+	_preview_liquid(cell)
+
+func _simulate_liquids() -> void:
+	if simulating or world.practice_world or world.liquid.water.is_empty():
+		status.text="Aggiungi prima un liquido."
+		return
+	stroke_before=Design.build_patch(base,world)
+	simulating=true
+	canvas.liquid_preview.clear()
+	var cover:=Control.new()
+	root_ui.add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var stop:=_button("Ferma simulazione",func(): simulating=false)
+	cover.add_child(stop)
+	stop.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	stop.offset_top=10
+	stop.offset_bottom=48
+	stop.grab_focus()
+	world.liquid.start_flow()
+	for i in 180:
+		if not simulating or not world.liquid.active():
+			break
+		world.liquid.step(1./60.)
+		if i%3==2:
+			canvas.queue_redraw()
+			await get_tree().process_frame
+	simulating=false
+	cover.queue_free()
+	_finish_stroke()
+	status.text="Flusso ancora attivo · Simula di nuovo per continuare." if world.liquid.active() else "Liquidi stabilizzati."
+	_check_habitat()
+
+func _check_habitat() -> void:
+	if world.creature_positions.has("echofin") and not world.wet(world.creature_positions.echofin):
+		status.text="Attenzione · Echofin è fuori dall’acqua."
+
 func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if not Design.within(world,cell) or protected.has(cell):
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	var homes: Array=world.hazard_positions.get(Hazard.RUMBLE,[])
+	if homes.has(center):
+		if tool==NO_HAZARD:
+			_erase_hazard(center,false)
+		else:
+			status.text="Rimuovi prima Rimbombo."
+		return
+	if tool==0 and homes.has(center+Vector2.DOWN):
+		status.text="Questo blocco sostiene Rimbombo."
+		return
+	if tool in [Map.DIRT,Map.STONE,Map.COMPACT,Map.BRECCIA,Map.CORE,Map.ROOTS,Map.SPORES,Map.BLUE_CUBE,Map.GREEN,RUMBLE] and (homes.has(center+Vector2.UP) or homes.has(center+Vector2.UP*2)):
+		status.text="Lascia due celle libere sopra Rimbombo."
+		return
 	if tool in range(VENT,VENT+3):
 		_place_vent(cell,point)
 		return
@@ -651,6 +770,8 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 			return
 		if tool>=CREATURE_BASE:
 			var species: String = Rush.NAMES.keys()[tool-CREATURE_BASE]
+			if Map.NATIVE_PET.get(world.planet)!=species:
+				return
 			if world.wet(center)!=(species=="echofin"):
 				status.text = "Echofin vive nell’acqua." if species=="echofin" else "Scegli una cella asciutta."
 				return
@@ -737,7 +858,7 @@ func _place_vent(cell: Vector2i, point: Vector2) -> void:
 	for i in 4:
 		var n: Vector2i=Hazard.Vent.NORMALS[i]
 		var distance:=point.distance_to(center-Vector2(n)*.5)
-		if distance<nearest and world.cells.has(cell-n):
+		if distance<nearest and world.cells.has(cell-n) and not world.hazard_positions.get(Hazard.RUMBLE,[]).has(center-Vector2(n)):
 			nearest=distance
 			face=i
 	if face<0:
@@ -749,6 +870,27 @@ func _place_vent(cell: Vector2i, point: Vector2) -> void:
 func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if world.practice_world:
 		status.text = "I pericoli del tutorial di Cenere restano invariati."
+		return
+	if ENCOUNTER_TOOLS.has(tool) and not Design.native_allowed(world,ENCOUNTER_TOOLS[tool]):
+		status.text="Pericolo non disponibile su questo pianeta."
+		return
+	if tool==RUMBLE:
+		var center:=Vector2(cell)+Vector2(.5,.5)
+		if not Design.rumble_site(world,cell):
+			status.text="Rimbombo richiede un appoggio, due celle libere sopra e una roccia scavabile o uno spazio vuoto."
+			return
+		if _fixed_object_at(cell) or not _nearest_gem(center,.5).is_empty():
+			status.text="Libera la cella prima di posare Rimbombo."
+			return
+		for positions in world.hazard_positions.values():
+			for anchor:Vector2 in positions:
+				if Vector2i(anchor.floor()) in [cell,cell+Vector2i.DOWN]:
+					status.text="C’è già un pericolo in questo punto."
+					return
+		if not world.hazard_positions.has(Hazard.RUMBLE):
+			world.hazard_positions[Hazard.RUMBLE]=[]
+		world.hazard_positions[Hazard.RUMBLE].append(center)
+		status.text="Rimbombo in posizione."
 		return
 	if ENCOUNTER_TOOLS.get(tool,"") in Hazard.OCRA:
 		if not world.expedition_world:
@@ -762,7 +904,7 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		for family in Hazard.OCRA:
 			if world.hazard_positions.get(family,[]).has(Vector2(cell.x+.5,cell.y)):
 				return
-	if world.solid(point):
+	if world.solid(point) or world.hazard_positions.get(Hazard.RUMBLE,[]).has(Vector2(cell)+Vector2(.5,-.5)):
 		status.text = "Scegli uno spazio libero."
 		return
 	if tool==ELECTRIC_FUNGUS:
@@ -1011,6 +1153,8 @@ func _remove_gems(c: Vector2i) -> void:
 
 func _finish_stroke() -> void:
 	if not stroke_before.is_empty() and stroke_before!=Design.build_patch(base,world):
+		if tool>=Fluids.ERASE:
+			_check_habitat()
 		undo_stack.append(stroke_before)
 		redo_stack.clear()
 		if undo_stack.size()>120:
@@ -1043,7 +1187,12 @@ func _refresh() -> void:
 	vent_panel.visible=tool in range(VENT,VENT+3)
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.gem_brush = GEM_KINDS.has(tool)
-	canvas.brush_radius = 0 if tool>=GEM else brush_radius
+	canvas.brush_radius = brush_radius if tool<GEM or tool==Fluids.ERASE or tool>=Fluids.FIRST else 0
+	canvas.liquid_preview.clear()
+	if section==7 and not world.practice_world:
+		fill_button.text="Riempi cavità · "+Fluids.Catalog.TYPES[liquid_kind].label
+		if tool>=Fluids.ERASE:
+			_preview_liquid(canvas.hover)
 	canvas.refresh_hazards()
 	undo_button.disabled = undo_stack.is_empty()
 	redo_button.disabled = redo_stack.is_empty()
@@ -1219,6 +1368,12 @@ func _back_to_launcher() -> void:
 		get_tree().change_scene_to_file("res://arcade/editor/launcher.tscn")
 
 func _input(event: InputEvent) -> void:
+	if simulating:
+		if event is InputEventKey:
+			if event.pressed and event.keycode==KEY_ESCAPE:
+				simulating=false
+			get_viewport().set_input_as_handled()
+		return
 	if trial_holder!=null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and (event.ctrl_pressed or event.meta_pressed):

@@ -31,6 +31,8 @@ var grid := true
 var show_objects := true
 var brush_radius := 0
 var brush_icon := ""
+var liquid_preview: Array[Vector2i]=[]
+var liquid_tint:=Color.WHITE
 var gem_brush := false
 var snap_gems := false
 var brush_tint := Color.WHITE
@@ -243,6 +245,9 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Hazard.RUMBLE:
+				_icon(p,"hazard:"+kind,maxf(10.,scale_px*.97))
+				continue
 			if kind==Hazard.LAVA:
 				var mouth := p-Vector2(0,.01)
 				var depth: float = .01+world.reach(mouth,Vector2.UP,mouth.y-world.BOTTOM)
@@ -277,7 +282,7 @@ func _draw() -> void:
 		if world.cells.has(c):
 			continue
 		var rect := _world_rect(Rect2(Vector2(c),Vector2(1.,world.liquid.water[c])))
-		draw_rect(rect,[Color("3577c6"),Color("82bc42"),Color("c13b91")][world.liquid.kinds[c]])
+		draw_rect(rect,Map.Liquid.Catalog.TYPES[world.liquid.kinds[c]].color)
 	# Keep editing possible even with no ambient light in the playable scene.
 	if world.darkness>0:
 		draw_rect(bounds,Color(.015,.022,.065,world.darkness*.006))
@@ -352,6 +357,8 @@ func _draw() -> void:
 		draw_string(font,p+Vector2(4,-3),str(y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("b1c6db"))
 	draw_rect(bounds,Color("658299"),false,1.)
 	if hover.x!=-999 and not pan_mode and not space_held and not panning:
+		for c in liquid_preview:
+			draw_rect(cell_rect(c),Color(liquid_tint,.46))
 		var rect := cell_rect(hover-Vector2i(brush_radius,0)).grow(0.)
 		rect = Rect2(rect.position-Vector2(0,brush_radius*scale_px),Vector2.ONE*scale_px*(2*brush_radius+1))
 		draw_rect(rect,Color("6fe9ff"),false,2.)

@@ -222,7 +222,15 @@ const viridiaPhotos=[
  ['saltabaccello','Saltabaccello','Guscio aperto durante il balzo']
 ];
 const viridiaGallery=`<div class="vir-photos">${viridiaPhotos.map(([file,title,caption])=>`<a href="viridia-${file}.png"><img src="viridia-${file}.png" alt="${title} · ${caption}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>`;
+const ferrumPhotos=[
+ ['rimbombo','Rimbombo','Le tre tacche accese durante l’urlo'],
+ ['cirripede','Cirripede','Tridente, Laterale in carica e Ventaglio'],
+ ['baionetta','Cristallo baionetta','Le punte scattano in sequenza']
+];
+const ferrumGallery=`<div class="vir-photos">${ferrumPhotos.map(([file,title,caption])=>`<a href="ferrum-${file}.png"><img style="width:100%;height:auto" src="ferrum-${file}.png" alt="${title} · ${caption}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>`;
 const dangers=[
+ ['Rimbombo','Ferrum','La bocca pulsa nella roccia. Al terzo rumore riparati dall’onda. Quando le venature si spengono dopo l’urlo, hai 0,4 secondi per colpirlo e ottenere una Goccia d’urlo.'],
+ ['Cirripede','Ferrum','Salta il guscio. Fumo e lapilli anticipano il getto. Il vapore staccato è innocuo. In prova usa il gas verde, poi sgretola il guscio grigio con il raggio per liberare la roccia e ottenere 1–3 unità di Cenere di ferro. Il gas definitivo è da scegliere.'],
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
  ['Cristallo baionetta','Ferrum','Esclusivo di Ferrum. Le punte di quarzo vibrano ed emergono in sequenza dal terreno. Aspetta che rientrino o sorvolale.'],
  ['Fungo a soffietto','Nox','Il cappello si gonfia e spruzza spore che contaminano la tuta.'],
@@ -240,9 +248,10 @@ function dangerCard(title,description,where=''){
 const register=document.getElementById('pericoli');
 register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <p>I pericoli autoctoni attaccano, feriscono o fuggono. Non offrono aiuto a Elio. Nel design ogni pericolo autoctono appartiene a un solo pianeta e può fornire un ingrediente per le bombe a gas. L’Agave infame fa eccezione. Le ricompense di Ocra sono ancora in progettazione.</p><p>I blob e Pepe, che nasce dal Blob Egg, restano tra i pericoli generici. Il numero accanto ai pianeti conta solo gli amici.</p>
-<h3>Già in Godot · Mappe di base</h3>
+<h3>Già in Godot · Mappe e prove dedicate</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,where)).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Ferrum-pericoli">Ferrum · Tre pericoli autoctoni ↗</a></h3>
 <h3><a href="#Viridia-pericoli">Viridia · Tre pericoli autoctoni ↗</a></h3>
 <div class="grid">${viridiaDangers.map(d=>dangerCard(...d)).join('')}</div>
 <p><a href="#Viridia-flora">Flora di Viridia · Come riconoscere i boccioli immobili ↗</a></p>
@@ -295,6 +304,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  <div class="gallery">
  ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
  ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
+ ${name==='Ferrum'?`<h3>Incontri nelle grotte</h3>${ferrumGallery}<p><a href="#Ferrum-pericoli">Segnali, difese e ingredienti ↗</a></p>`:''}
  ${name==='Viridia'?`<h3>Incontri nelle grotte</h3>${viridiaGallery}<p><a href="#Viridia-pericoli">Soffialia, pericoli e flora autoctona ↗</a></p>`:''}
  ${name==='Ombra'?`<h3>Esplorare al buio</h3>
  <p>Il mouse orienta insieme torcia e fucile. Clic sinistro per sparare, F per accendere o spegnere la torcia. Puoi arretrare tenendo la luce puntata sulla volta.</p>
@@ -327,6 +337,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
+ ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
  <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
  ${name==='Ocra'?`<h3 id="Ocra-agave">Agave infame · Ocra</h3>
  <p><strong>Radici.</strong> Le radici tengono insieme i due blocchi in verticale sotto la pianta. Finché è viva, né il fucile né lo scatto né le bombe possono romperli. Alla sua morte ogni blocco recupera la resistenza del proprio materiale. Nel prototipo la pianta non si può ancora uccidere. Per passare, scava di lato o sotto il secondo blocco.</p>
@@ -407,6 +418,10 @@ collection('',['Ombra'],0,'Concept · Superficie');
 collection('',['Ombra'],1,'Concept · Sottosuolo');
 for(const [file,title] of [['falce','Falce'],['autoctoni','Pericoli autoctoni']]){
  overview.insertAdjacentHTML('beforeend',`<a href="#Ombra-pericoli"><img src="ombra-${file}.png" alt="${title}">Ombra<span>${title}</span></a>`);
+}
+overview.insertAdjacentHTML('beforeend','<h3>Ferrum · Pericoli autoctoni</h3>');
+for(const [file,title] of ferrumPhotos){
+ overview.insertAdjacentHTML('beforeend',`<a href="#Ferrum-pericoli"><img src="ferrum-${file}.png" alt="${title}">Ferrum<span>${title}</span></a>`);
 }
 collection('Vegetazione',['Viridia'],null,'Tavola botanica');
 overview.addEventListener('click',event=>{

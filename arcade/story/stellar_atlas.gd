@@ -21,8 +21,8 @@ const TINT := [Color("ffad38"),Color("66ed91"),Color("75bfff"),Color("d6c6a9"),
 	Color("9fe4ff"),Color("f2c653"),Color("82bcff"),Color("a4ddff"),Color("819dd5"),Color("55476e")]
 # Each edge is bidirectional. Distances beyond the original triangle are proposals.
 const ROUTES := [
-	[3,0,3],[0,1,3],[1,2,4],[0,7,4],[1,4,4],[7,4,4],
-	[7,8,5],[2,9,5],[2,10,5],[4,10,5],[4,11,5],[8,11,4],
+	[3,0,3],[0,1,3],[0,7,4],[1,4,4],[7,4,4],
+	[2,9,5],[2,10,5],[4,10,5],[4,11,5],[8,11,4],
 	[8,12,5],[10,5,5],[11,6,5],[12,6,6],[12,13,6]
 ]
 

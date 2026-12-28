@@ -12,6 +12,8 @@
 
 **Tre colpi sul vetro** · [Diario di spedizione](diario.html) · [Diario in PDF](Diario-di-spedizione.pdf)
 
+[Ferrum · Guida agli incontri](ferrum.md) · [Ferrum · Atlante illustrato](atlante-fauna.html#Ferrum-pericoli)
+
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
 [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
@@ -55,6 +57,8 @@ Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di g
 [Elio · Volto in gioco](elio-volto-visiera-concept.png) · Capelli sale e pepe, barba corta e torcia sul fucile. Dietro la visiera Elio batte le palpebre a riposo, si concentra quando spara e reagisce con sorpresa, dolore o gioia.
 
 [Elio · Tuta bianca e jetpack a bombola singola](arcade.html#elio)
+
+[Liquidi nell’editor · Pennelli, simulazione e catalogo](../technical/liquidi-editor.md)
 
 [Capacità del personaggio illustrate e proposta per l’editor delle mappe](capacita-personaggio.html)
 

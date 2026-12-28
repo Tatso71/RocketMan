@@ -88,6 +88,19 @@ La categoria comprende anche i pericoli autoctoni dell’[album degli incontri](
 | M17 | Mostro | Cristallo baionetta | Aspetta anche la terza punta. Poi attraversa la fila di quarzi. | Rara | B19 |
 | M18 | Mostro | Fungo elettrico | Conta tre pulsazioni. Allontanati dal filo tra i cappelli prima della scarica. | Molto rara | B20 |
 
+<a id="ferrum"></a>
+
+### Ferrum · Due figurine proposte oltre il set base
+
+Il [Cristallo baionetta](ferrum.md#cristallo-baionetta) ha già la carta **M17** nel box **B19**. Le due nuove schede porterebbero il catalogo a **57 soggetti**. Rarità e box restano da assegnare. I conteggi dei 20 box qui sotto riguardano il set base. Le immagini mostrano i modelli di gioco come riferimento per le illustrazioni.
+
+| ID proposto | Soggetto | Indizio sul fronte |
+|---|---|---|
+| M19 | [Rimbombo](ferrum-rimbombo.png) | Tre tacche accese? Riparati. Quando l’urlo finisce e le venature si spengono, hai 0,4 secondi per colpire. |
+| M20 | [Cirripede](ferrum-cirripede.png) | Guarda il foro. Appena il vapore si stacca, puoi attraversare la nuvola senza scottarti. |
+
+Le tre forme del Cirripede condividono la stessa carta. [Guida agli incontri di Ferrum](ferrum.md)
+
 ### Armi · 5 carte
 
 | ID | Categoria | Titolo | Testo sulla carta | Rarità | Box |
@@ -111,7 +124,7 @@ La categoria comprende anche i pericoli autoctoni dell’[album degli incontri](
 
 ## Dove si trovano i box
 
-La distanza è la somma minima dei giorni luce **da Cenere** sulla rete attuale, con tutte le tratte accessibili. Per esempio, Cenere → Ocra → Ferrum → Brina costa 3 + 4 + 5 = 12. La capacità necessaria per il salto più lungo è 5. Il numero del box serve a identificarlo, non impone un ordine di visita.
+La distanza è la somma minima dei giorni luce **da Cenere** sulla rete attuale, con tutte le tratte accessibili. Per esempio, Cenere → Ocra → Viridia → Fulmen → Duna → Brina costa 3 + 3 + 4 + 5 + 4 = 19. La capacità necessaria per il salto più lungo è 5. Il numero del box serve a identificarlo, non impone un ordine di visita.
 
 Un box da una carta insegna a osservare un dettaglio. Due carte premiano una deviazione breve. Tre richiedono un’azione in più, come trovare la via di ritorno o schivare una scarica. Quattro premiano le diramazioni più lontane. Nelle zone finali le rarissime sono concentrate nei due box di Ombra. Le ubicazioni sono indicazioni per chi costruisce il livello, da provare sul terreno prima della posa.
 
@@ -124,19 +137,19 @@ Un box da una carta insegna a osservare un dettaglio. Due carte premiano una dev
 | B05 | Viridia | 6 | 2 | M02, F02 | Giardino basso, parete asciutta a lato della cascata, visibile avvicinandosi al lago. |
 | B06 | Ferrum | 7 | 1 | F03 | Primo ripiano sotto la nave. Il bordo della roccia sporge lungo la discesa. |
 | B07 | Ferrum | 7 | 2 | P04, A01 | Sul lato asciutto dell’ingresso al lago, raggiungibile prima di aprire il varco. |
-| B08 | Nox | 10 | 2 | P05, F04 | Prima della cortina di spore. Una breve galleria laterale aggira il fungo. |
-| B09 | Nox | 10 | 3 | M03, M04, S01 | Sotto la galleria del micelio. Attraversa la rete durante la pausa e scava dal riparo. |
+| B08 | Nox | 20 | 2 | P05, F04 | Prima della cortina di spore. Una breve galleria laterale aggira il fungo. |
+| B09 | Nox | 20 | 3 | M03, M04, S01 | Sotto la galleria del micelio. Attraversa la rete durante la pausa e scava dal riparo. |
 | B10 | Fulmen | 10 | 3 | P06, M05, C01 | Dietro una parete laterale della prima stazione. Raggiungi una nicchia protetta fra due scariche. |
-| B11 | Brina | 12 | 3 | P07, M06, A02 | Sotto una terrazza di ghiaccio. Apri un accesso laterale e prepara la scala di risalita. |
-| B12 | Pelagia | 15 | 3 | P08, M07, M08 | Sponda asciutta oltre un sifone corto. Una sacca d’aria consente di ripartire. |
+| B11 | Brina | 19 | 3 | P07, M06, A02 | Sotto una terrazza di ghiaccio. Apri un accesso laterale e prepara la scala di risalita. |
+| B12 | Pelagia | 25 | 3 | P08, M07, M08 | Sponda asciutta oltre un sifone corto. Una sacca d’aria consente di ripartire. |
 | B13 | Vulcania | 15 | 3 | P09, M09, M10 | Alcova dietro la prima colata intermittente. C’è spazio per aspettare il secondo intervallo. |
 | B14 | Duna | 15 | 4 | P10, M11, A03, S02 | Parete della galleria inferiore. Due pozzi sfalsati obbligano a scegliere dove calare la scala. |
-| B15 | Nimbo | 17 | 4 | P11, M12, A04, C02 | Terrazza esterna sotto il punto di arrivo. Raggiungila da un passaggio interno riparato. |
+| B15 | Nimbo | 24 | 4 | P11, M12, A04, C02 | Terrazza esterna sotto il punto di arrivo. Raggiungila da un passaggio interno riparato. |
 | B16 | Prismara | 20 | 4 | P12, M14, S03, C03 | Sotto il basamento del faro. Una parete scavabile sul retro premia il giro completo della struttura. |
 | B17 | Concordia | 20 | 4 | P13, M15, S04, C04 | Pianerottolo laterale della scala della stazione. Cerca il passaggio basso e scava dal lato di Elio. |
 | B18 | Concordia | 20 | 4 | P15, M16, A05, S05 | Archivio sotto il pianerottolo. Una seconda discesa conduce al ricordo della Terra e all’indizio per Ombra. |
-| B19 | Ombra | 23 | 4 | P14, P16, M17, C05 | Galleria buia oltre il primo cristallo timido. Aspetta che si ritragga e illumina la parete alle sue spalle. |
-| B20 | Ombra | 23 | 4 | M13, M18, S06, C06 | Fondo del ramo più lungo, oltre due gomiti e un pozzo. Un riflesso radente guida l’ultimo scavo. |
+| B19 | Ombra | 30 | 4 | P14, P16, M17, C05 | Galleria buia oltre il primo cristallo timido. Aspetta che si ritragga e illumina la parete alle sue spalle. |
+| B20 | Ombra | 30 | 4 | M13, M18, S06, C06 | Fondo del ramo più lungo, oltre due gomiti e un pozzo. Un riflesso radente guida l’ultimo scavo. |
 
 ### Riepilogo verificabile
 

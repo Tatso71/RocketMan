@@ -7,6 +7,7 @@ const Album = preload("res://arcade/encounter_album.gd")
 const CRYSTAL := Album.CRYSTAL
 const Belt = preload("res://arcade/belt.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
+const Liquids = preload("res://arcade/liquid_catalog.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -39,6 +40,32 @@ static func within(world, cell: Vector2i) -> bool:
 	var bottom: int = -9 if world.practice_world else world.BOTTOM
 	return cell.x>=left and cell.x<=right and cell.y>=bottom and cell.y<world.CEILING
 
+static func native_allowed(world, kind: String) -> bool:
+	if world.practice_world:
+		return false
+	if kind==Hazard.LAVA:
+		return true
+	if kind in Hazard.OCRA:
+		return world.expedition_world
+	match world.planet:
+		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
+		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
+		"Nox","Abisso": return kind in [Hazard.FUNGUS,Hazard.SPIKE,Hazard.QUARTZ] # Preserve the other sandbox palettes.
+	return false
+
+static func rumble_site(world, cell: Vector2i) -> bool:
+	if world.planet!="Ferrum" or not world.cells.has(cell+Vector2i.UP):
+		return false
+	if world.cells.has(cell) and not world.can_conceal(cell):
+		return false
+	if world.hidden_kind(cell)!="" or world.rung(cell) or world.wet(Vector2(cell)+Vector2(.5,.5)):
+		return false
+	for n: Vector2i in Hazard.Vent.NORMALS:
+		var vent: Array=world.vents.get(cell+n,[])
+		if not vent.is_empty() and Hazard.Vent.NORMALS[vent[0]]==n:
+			return false
+	return not world.vents.has(cell) and not world.blocked(Vector2(cell)+Vector2(.5,1.98),Hazard.Rumble.HALF)
+
 static func apply(world, patch: Dictionary) -> void:
 	if patch.is_empty():
 		return
@@ -56,6 +83,18 @@ static func apply(world, patch: Dictionary) -> void:
 		if material!=0:
 			world.liquid.water.erase(cell)
 			world.liquid.kinds.erase(cell)
+	# Sparse overrides preserve finite volumes and explicit removals of generated pools.
+	for row in patch.get("liquids",[]):
+		if not row is Array or row.size()!=4 or not row[2] is String or typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT]:
+			continue
+		var cell:=cell_at(row)
+		if not within(world,cell):
+			continue
+		var kind:=Liquids.index_of(row[2])
+		if row[2]=="" and row[3]==0:
+			world.liquid.set_cell(cell,-1)
+		elif kind>=0 and row[3]>0. and row[3]<=1.:
+			world.liquid.set_cell(cell,kind,row[3])
 	world.liquid.wake()
 	if typeof(patch.get("darkness")) in [TYPE_INT,TYPE_FLOAT]:
 		world.darkness = clampi(int(patch.darkness),0,100)
@@ -158,11 +197,9 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.has("hazards") and not world.practice_world:
 		world.hazard_positions.clear()
 		for row in patch.hazards:
-			if row is Array and row.size()==3 and Hazard.DELAY.has(row[0]):
+			if row is Array and row.size()==3 and row[0] is String and native_allowed(world,row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
-				if row[0] in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH] and world.planet!="Viridia":
-					continue
-				if row[0] in Hazard.OCRA and not world.expedition_world:
+				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue
 				if row[0]==Hazard.SCORPION and world.cells.get(Vector2i(p.floor())+Vector2i.UP)!=world.STONE:
 					continue
@@ -192,6 +229,19 @@ static func build_patch(base, edited) -> Dictionary:
 	for p: Vector2 in edited.site.diamonds:
 		gems.append([p.x,p.y])
 	var patch := {"version":VERSION,"world":id_for(base),"terrain":terrain}
+	if edited.liquid.water!=base.liquid.water or edited.liquid.kinds!=base.liquid.kinds:
+		var liquids: Array=[]
+		var wet:Dictionary=base.liquid.water.duplicate()
+		wet.merge(edited.liquid.water)
+		var cells:Array=wet.keys()
+		cells.sort()
+		for c:Vector2i in cells:
+			var kind:int=edited.liquid.kinds.get(c,-1)
+			var amount:float=edited.liquid.water.get(c,0.)
+			if kind!=base.liquid.kinds.get(c,-1) or amount!=base.liquid.water.get(c,0.):
+				liquids.append([c.x,c.y,Liquids.TYPES[kind].id if kind>=0 else "",amount])
+		if not liquids.is_empty():
+			patch.liquids=liquids
 	if edited.darkness!=base.darkness:
 		patch.darkness = edited.darkness
 	if edited.buds!=base.buds:
@@ -275,6 +325,6 @@ static func save(world, patch: Dictionary, target_directory := DIRECTORY) -> Err
 	var file := FileAccess.open(temporary,FileAccess.WRITE)
 	if file==null:
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(patch,"\t")+"\n")
+	file.store_string(JSON.stringify(patch,"\t",true,true)+"\n")
 	file.close()
 	return DirAccess.rename_absolute(temporary,path)

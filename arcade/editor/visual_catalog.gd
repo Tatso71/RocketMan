@@ -38,6 +38,13 @@ static func item_ids() -> Array[String]:
 static func texture(id: String) -> Texture2D:
 	if id.begins_with("vent:"):
 		return preload("res://arcade/cast/cirripede.gd").ART[int(id.get_slice(":",1))]
+	if id=="hazard:"+Hazard.RUMBLE:
+		if not _textures.has(id):
+			var sprite:=AtlasTexture.new()
+			sprite.atlas=preload("res://arcade/cast/rimbombo.gd").SHEET
+			sprite.region=Rect2(188,311,156,141)
+			_textures[id]=sprite
+		return _textures[id]
 	if id=="hazard:"+Hazard.MOTH:
 		return Icons.texture("moth_wings")
 	if id=="hazard:"+Hazard.SEED:

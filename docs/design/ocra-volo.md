@@ -92,9 +92,15 @@ La progressione prevista apre tre destinazioni dopo Viridia. Pianeti, condizioni
 | Tratta | Giorni luce | Livello minimo |
 | --- | ---: | ---: |
 | Ocra ↔ Viridia | 3 | 1 |
-| Viridia ↔ Nox | 4 | 2 |
+| Viridia ↔ Fulmen | 4 | 2 |
+| Ferrum ↔ Fulmen | 4 | 2 |
+| Fulmen ↔ Vulcania o Duna | 5 | 3 |
 
-Prova a tornare più volte da Viridia a Ocra. Al livello 1 Nox resta fuori portata. Al livello 2 la raggiungi passando da Viridia. La rotta diretta da Ocra a Nox non esiste. Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. Nel sandbox arcade, **Cambia pianeta** consente l’avvio diretto su ciascuna mappa. Il simulatore resta disponibile anche dalla spedizione. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
+La tempesta fra Viridia e Nox e la fascia di asteroidi fra Ferrum e Brina impediscono i salti diretti in entrambi i sensi. Da Ocra si passa per Viridia o Ferrum e poi obbligatoriamente per Fulmen. Da lì si raggiungono Nox via Vulcania e Brina via Duna. Fulmen è ancora una tappa simulata. Per provare Nox si può avviare direttamente il livello.
+
+**TODO · Jetpack su Fulmen.** Come il fucile lanciabombe e il fucile aspiratore, il jetpack sarà un add-on speciale permanente. Una volta acquisito resterà disponibile anche cambiando pianeta, senza montarlo in cintura e senza consumare slot gadget. Spostare il ritrovamento da Nox a Fulmen quando il livello sarà pronto. Verificare che il primo percorso fino al jetpack sia percorribile senza volare.
+
+Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia la spedizione. Nel sandbox arcade, **Cambia pianeta** consente l’avvio diretto su ciascuna mappa. Il simulatore resta disponibile anche dalla spedizione. Acquisto e persistenza dei potenziamenti della batteria sono ancora da definire.
 
 Nella carta aperta durante una spedizione la Sfera indica il pianeta attuale con i piedini aperti. In volo resta in orbita. Brina conserva gli anelli senza satelliti. Ombra ha un alone viola e Cenere è privo di atmosfera. Le piccole lune di Viridia, Ferrum, Nimbo e Pelagia passano davanti e dietro ai rispettivi pianeti senza proiettare ombre.
 

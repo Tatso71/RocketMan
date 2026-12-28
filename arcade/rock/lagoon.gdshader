@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float clock;
+uniform vec4 palette[48];
 varying vec2 point;
 varying flat vec4 column;
 varying float u;
@@ -45,15 +46,14 @@ float bubbles(vec2 pos, float t, float acid) {
 void fragment() {
 	float t = clock;
 	float x = point.x;
-	int flags = int(column.x);
+	int flags = int(column.x) & 127;
 	bool stream = (flags & 4) != 0;
 	bool covered = !stream && (flags & 8) != 0;
-	float kind = float(flags & 3);
-	float acid = step(.5,kind);
-	float pink = step(1.5,kind);
-	vec3 waterline = mix(vec3(.02,.84,.83),mix(vec3(.72,1.,.04),vec3(1.,.21,.69),pink),acid);
-	vec3 deep = mix(vec3(.015,.16,.41),mix(vec3(.014,.31,.16),vec3(.44,.015,.29),pink),acid);
-	vec3 bright = mix(vec3(.71,1.,.98),mix(vec3(1.,1.,.63),vec3(1.,.76,.94),pink),acid);
+	int base_color = (int(column.x) >> 7) * 3;
+	float acid = palette[base_color].w;
+	vec3 waterline = palette[base_color+0].rgb;
+	vec3 deep = palette[base_color+1].rgb;
+	vec3 bright = palette[base_color+2].rgb;
 	float crest = sin(x*4.3+t*2.5)*.043 + sin(x*9.1-t*3.1)*.025 + sin(x*17.+t*3.8)*.008;
 	// Only the narrow meniscus depends on the local height. A flooded
 	// ceiling has no air interface and must not draw a second waterline.
@@ -106,8 +106,8 @@ void fragment() {
 		float radius = (.046+.46*sqrt(column.w))*(.48+.52*taper)+.12*spray;
 		// 8/16 join the sheet and 32/64 attach its mouth to a pool lip.
 		float side = smoothstep(-.14,.14,center);
-		float join_side = mix(mod(floor(column.x/8.),2.),mod(floor(column.x/16.),2.),side);
-		float mouth = mix(mod(floor(column.x/32.),2.),floor(column.x/64.),side);
+		float join_side = mix(mod(floor(float(flags)/8.),2.),mod(floor(float(flags)/16.),2.),side);
+		float mouth = mix(mod(floor(float(flags)/32.),2.),floor(float(flags)/64.),side);
 		join_side = max(join_side,mouth*(1.-smoothstep(.42,1.45,along)));
 		float distance_to_center = abs(center)*(1.-join_side);
 		float jet = 1.-smoothstep(radius-.078,radius+.018,distance_to_center+.028*seed);

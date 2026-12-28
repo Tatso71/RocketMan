@@ -30,6 +30,15 @@ func setup(water: Dictionary, kinds: Dictionary, rock: Dictionary) -> void:
 	_columns.use_custom_data = true
 	_columns.mesh = QuadMesh.new()
 	_material.shader = preload("res://arcade/rock/lagoon.gdshader")
+	# Flags occupy the lower seven bits. The palette index is independent.
+	var palette:=PackedVector4Array()
+	assert(Burrow.Liquid.Catalog.TYPES.size()<=16)
+	for kind in Burrow.Liquid.Catalog.TYPES:
+		for key in ["surface","deep","foam"]:
+			var rgb:Vector3=kind[key]
+			palette.append(Vector4(rgb.x,rgb.y,rgb.z,float(kind.contact>0)))
+	palette.resize(48)
+	_material.set_shader_parameter("palette",palette)
 	for z in [-1.32,1.15]:
 		var layer := MultiMeshInstance3D.new()
 		layer.position.z = z
@@ -102,7 +111,7 @@ func _rebuild() -> void:
 			continue
 		# Join streams across wide openings. Also flare the mouth where a
 		# neighbouring pool feeds a narrow drain from the side.
-		var flags: int = _kinds[mouth]+STREAM
+		var flags: int = (_kinds[mouth]<<7)|STREAM
 		for side in [Vector2i.LEFT,Vector2i.RIGHT]:
 			var edge: Vector2i = mouth+side
 			var bed := edge
@@ -144,9 +153,9 @@ func _covered(cell: Vector2i, fill: float) -> bool:
 func _pool_surface(cell: Vector2i, fill: float, kind: int) -> Vector4:
 	var level := cell.y+fill
 	if _covered(cell,fill):
-		return Vector4(kind|COVERED,level,0.,0.)
+		return Vector4((kind<<7)|COVERED,level,0.,0.)
 	var slope := Vector2.ZERO
-	var flags := kind
+	var flags := kind<<7
 	for i in 2:
 		var adjacent := cell+(Vector2i.LEFT if i==0 else Vector2i.RIGHT)
 		var height: float = _water.get(adjacent,0.)

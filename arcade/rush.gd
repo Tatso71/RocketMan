@@ -296,6 +296,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		build_trial.call(world)
 	else:
 		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	if not build_trial.is_valid():
+		world.liquid.start_flow()
 	var biome := Burrow.biome(planet)
 	fungi = ElectricFungi.new(world.electric_caps)
 	fungi.step(self,0.)
@@ -306,6 +308,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin)
 			if hazard.rumble:
+				# Replace the terrain only in the playable copy. Erasing the brush restores it.
+				world.cells.erase(hazard.rumble.home)
 				world.living_rocks[hazard.rumble.home] = true
 			if hazard.moth:
 				hazard.moth.settle(world,spawn_seed ^ hash(origin))
@@ -1200,7 +1204,8 @@ func update_suit(dt: float) -> void:
 			if cloud.color==GasBurst.SCORPION and cloud.covers(world,pos):
 				cloud_id = GasBurst.SCORPION
 				break
-	acid = maxi(0,maxi(world.liquid.sample(pos),world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
+	acid = maxi(Burrow.Liquid.Catalog.contact(world.liquid.sample(pos)),
+			Burrow.Liquid.Catalog.contact(world.liquid.sample(pos-Vector2(0,HALF.y-.035))))
 	washing = acid==0 and world.shower(pos)
 	var contact := blobs.exposure(world,pos,HALF,dt)
 	var struck: bool = contact.get("kind")=="green"
