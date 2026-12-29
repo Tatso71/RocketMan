@@ -59,7 +59,8 @@ const BAT := 85
 const BAT_SMALL := 86
 var bat_wings := SpinBox.new()
 const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
-const ENCOUNTER_TOOLS := {BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+const ENCOUNTER_TOOLS := {87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -523,6 +524,8 @@ func _rebuild_palette() -> void:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
 		if (section in [3,5,6] or id in [NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if ENCOUNTER_TOOLS.get(id,"") in Hazard.Welder.TYPES:
+			b.tooltip_text="Clicca al centro di 5 celle libere in orizzontale. La rotaia si fissa allo sfondo."
 		if BAT_COUNTS.has(id):
 			var span := 2*Hazard.Colony.half_width(BAT_COUNTS[id])+1
 			b.tooltip_text = "Clicca al centro sotto %d celle d’acciaio o su una colonia per cambiarne la dimensione."%span
@@ -629,6 +632,10 @@ func _cursor(cell: Vector2i) -> void:
 		return
 	if tool>=Fluids.ERASE:
 		_preview_liquid(cell)
+		return
+	if ENCOUNTER_TOOLS.get(tool,"") in Hazard.Welder.TYPES:
+		canvas.rail_errors = Design.rail_errors(world,Vector2(cell)+Vector2(.5,1.),protected)
+		coordinates.text = "Rotaia · 5 celle libere" if canvas.rail_errors.is_empty() else canvas.rail_errors.values()[0]
 		return
 	if _refinishable(cell):
 		coordinates.text = "X %+d m  /  Y %+d m  ·  Solo finitura"%[cell.x,cell.y]
@@ -772,6 +779,12 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 		status.text = "Rimuovi prima la scala."
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	if Hazard.Welder.covers(world,cell):
+		if tool==NO_HAZARD:
+			_erase_hazard(center,false)
+		else:
+			status.text="Rimuovi prima la rotaia del Saldatore Pazzo."
+		return
 	for perch: Vector2 in world.hazard_positions.get(Hazard.BAT,[]):
 		if absf(center.x-perch.x)>Hazard.Colony.half_width(world.roost(perch).count):
 			continue
@@ -1044,6 +1057,12 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if kind==Hazard.BAT:
 		_paint_colony(Vector2(cell.x+.5,cell.y+1.),false)
 		return
+	elif kind in Hazard.Welder.TYPES:
+		at = Vector2(cell.x+.5,cell.y+1.)
+		var errors := Design.rail_errors(world,at,protected)
+		if not errors.is_empty():
+			status.text = errors.values()[0]
+			return
 	elif kind==Hazard.MOTH:
 		at = Hazard.Moth.perch(world,point)
 		if not at.is_finite():
@@ -1107,6 +1126,8 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 		for i in positions.size():
 			var p: Vector2 = positions[i]
 			var distance := point.distance_to(p-Vector2(0,.5) if kind==Hazard.LIANA else p)
+			if kind in Hazard.Welder.TYPES:
+				distance = point.distance_to(Vector2(clampf(point.x,p.x-2.,p.x+2.),p.y-.5))
 			if kind==Hazard.BAT:
 				var half_width := Hazard.Colony.half_width(world.roost(p).count)
 				var x := clampf(point.x,p.x-half_width,p.x+half_width)
@@ -1332,7 +1353,10 @@ func _refresh() -> void:
 	bat_wings.max_value = Hazard.Colony.wing_limit(canvas.bat_count)
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
-	radius_row.visible = Map.STEEL_WIDTH.get(tool,1)==1
+	var rail := canvas.brush_icon.trim_prefix("hazard:") in Hazard.Welder.TYPES
+	radius_row.visible = not rail and Map.STEEL_WIDTH.get(tool,1)==1
+	if rail and canvas.hover.x!=-999:
+		_cursor(canvas.hover)
 	canvas.gem_brush = GEM_KINDS.has(tool)
 	canvas.brush_radius = brush_radius if radius_row.visible and (tool<GEM or tool==Fluids.ERASE or tool>=Fluids.FIRST) else 0
 	canvas.liquid_preview.clear()

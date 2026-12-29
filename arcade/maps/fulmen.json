@@ -1,0 +1,66 @@
+{
+	"hazards": [
+		[
+			"Saldatore · Dritto",
+			-11.5,
+			-5.0
+		],
+		[
+			"Saldatore · Doppio",
+			2.5,
+			-13.0
+		],
+		[
+			"Saldatore · Doppio",
+			5.5,
+			-5.0
+		],
+		[
+			"Saldatore · Doppio",
+			12.5,
+			-13.0
+		],
+		[
+			"Saldatore · Doppio",
+			-2.5,
+			-13.0
+		],
+		[
+			"Saldatore · Pesante",
+			-10.5,
+			-37.0
+		],
+		[
+			"Saldatore · Pesante",
+			10.5,
+			-5.0
+		],
+		[
+			"Saldatore · Pesante",
+			7.5,
+			-13.0
+		],
+		[
+			"Saldatore · Pesante",
+			-7.5,
+			-13.0
+		],
+		[
+			"Pippittrico",
+			-28.5,
+			-13.0,
+			10,
+			2
+		],
+		[
+			"Pippittrico",
+			25.5,
+			-29.0,
+			10,
+			2
+		]
+	],
+	"terrain": [],
+	"version": 1,
+	"world": "fulmen"
+}

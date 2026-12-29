@@ -8,6 +8,7 @@ const BUNKER := Rect2i(-9,-48,14,5) # Outer shell, including its floor and roof.
 const HATCH := Vector2i(-1,BUNKER.position.y+1)
 const SECOND_SUIT := HATCH+Vector2i.LEFT
 const JETPACK := Vector2(SECOND_SUIT)+Vector2(-.5,.5)
+const RAILS := [Vector2(-11.5,-5),Vector2(2.5,-13),Vector2(-10.5,-37)]
 const ROOSTS := [Vector2(-28.5,-13),Vector2(25.5,-29)]
 
 # Left edge, depth of landing, width, height. Leave headroom for the return
@@ -81,6 +82,11 @@ static func build(world) -> void:
 	_deck(world,ENTRY.x+1,world.RIGHT,-1)
 	world.cells[FIRST_SUIT+Vector2i.UP] = world.LANDING_PAD
 	world.cells[FIRST_SUIT+Vector2i(-1,-1)] = world.LANDING_PAD
+	for rail: Vector2 in RAILS:
+		var middle := floori(rail.x)
+		_deck(world,middle-2,middle+3,int(rail.y))
+		for x in range(middle-2,middle+3):
+			world.cells.erase(Vector2i(x,int(rail.y)-1))
 	for roost: Vector2 in ROOSTS:
 		var half_width: int = world.Hazard.Colony.HALF_WIDTH
 		var left := floori(roost.x)-half_width

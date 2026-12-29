@@ -297,6 +297,15 @@ func descent_window() -> float:
 			return -1.
 	return Storm.descent_window(time,-Burrow.Mine.ENTRY.y,CLIMB_SPEED)
 
+func repopulate_roosts() -> void:
+	if world.planet!="Fulmen":
+		return
+	bite_wait = 0.
+	for h in hazards:
+		if h.swarm:
+			h.swarm = Hazard.Colony.new(h.origin,world.roost(h.origin))
+			h.gone = false
+
 func add_cirripede(cell: Vector2i, data: Array) -> void:
 	var h: Hazard = Hazard.cirripede(cell,data)
 	hazards.append(h)
@@ -796,7 +805,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.welder else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -974,7 +983,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if world.planet=="Fulmen" and climbing and not at_ladder_top() and has_ladder() \
 			and invulnerable<=0. and Storm.crosses(time,dt,prev.y,pos.y):
 		grip_lock = .25
-		_hurt(.5,Vector2(0.,-1.),"Scarica sulla scala di Fulmen")
+		_hurt(.5,Vector2(0.,-1.),"Scarica sulla scala di Fulmen",false,"ladder_shock")
 	_refill_jetpack(dt,hold_jump)
 	_update_pack(dt)
 	for kind in world.gadget_positions:
@@ -1532,7 +1541,7 @@ func lightning() -> void:
 					flower = h
 					bat = b
 			continue
-		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME] or h.hidden or h.gone:
+		if h.hidden or h.gone or (not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		var center := h.target_center()
 		var offset := center-pos
@@ -1548,7 +1557,10 @@ func lightning() -> void:
 		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.swarm:
+		if flower.welder:
+			flower.welder.hit()
+			emit("carapace",endpoint)
+		elif flower.swarm:
 			flower.swarm.kill(flower,self,bat)
 		elif flower.vent:
 			flower.vent.hit(flower,self)
@@ -2389,10 +2401,10 @@ func update_enemies(dt: float) -> void:
 				_hurt(damage,Vector2(8 if diff.x>=0 else -8,7),"Hai toccato "+source)
 	blobs.update_fissures(self,dt)
 
-func _hurt(damage: float, kick: Vector2, cause: String, lethal := false) -> void:
+func _hurt(damage: float, kick: Vector2, cause: String, lethal := false, sound := "hurt") -> void:
 	if (invulnerable>0. and not lethal) or hearts<=0.:
 		return
-	lose_hearts(damage,cause)
+	lose_hearts(damage,cause,sound)
 	invulnerable = 1.8
 	apply_knockback(kick)
 
@@ -2430,7 +2442,7 @@ func apply_knockback(kick: Vector2) -> void:
 	vel = kick
 
 # Continuous hazards share the damage feedback without applying a knockback.
-func lose_hearts(damage: float, cause: String) -> void:
+func lose_hearts(damage: float, cause: String, sound := "hurt") -> void:
 	belt.cancel_recall(self)
 	var previous := hearts
 	hearts = maxf(0.,hearts-damage)
@@ -2438,3 +2450,4 @@ func lose_hearts(damage: float, cause: String) -> void:
 		death_cause = cause
 		last_hearts = previous
 	emit("hurt",pos,previous)
+	events.back()["sound"] = sound

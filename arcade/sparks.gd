@@ -201,6 +201,20 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,4,Color("69e5ff"),2.8,1.6,false)
 		"bat_bite":
 			spray(e.p,8,Color("fff873"),3.2,1.75,false)
+		"weld_debris":
+			var axis: Vector2 = e.value.normal
+			for i in (6 if e.value.heavy else 3):
+				if specks.size()>=300:
+					break
+				var life := rng.randf_range(.24,.47)
+				var hot: bool = e.value.steel or i%3==0
+				var size := rng.randf_range(1.3,3.) if hot else rng.randf_range(3.,5.8)
+				var spread := .19 if e.value.heavy else .025
+				var p: Vector2 = e.p+axis*.045+axis.orthogonal()*rng.randf_range(-spread,spread)
+				specks.append({"p":p,"v":axis.rotated(rng.randf_range(-1.22,1.22))*rng.randf_range(1.8,5.1),
+					"life":life,"total":life,"shard":true,"stone":true,"size":size,
+					"spin":rng.randf_range(-19.,19.),"c":Color("ff992a") if hot else Color("374164").lightened(rng.randf_range(0.,.2)),
+					"top":Color("fff09e") if hot else Color("8ba3db")})
 		"vent_gravel":
 			var axis:Vector2=e.value
 			for i in rng.randi_range(5,9):

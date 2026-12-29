@@ -52,6 +52,11 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
+	var type := id.trim_prefix("hazard:")
+	if type in Hazard.Welder.TYPES:
+		if not _textures.has(id):
+			_textures[id] = preload("res://arcade/cast/welder.gd").icon(type)
+		return _textures[id]
 	if id=="hazard:"+Hazard.BAT:
 		if not _textures.has(id):
 			var sprite := AtlasTexture.new()

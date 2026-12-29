@@ -5,6 +5,9 @@ const MOTH := Moth.NAME
 var moth: Moth
 const Colony = preload("res://arcade/pippittrico.gd")
 const BAT := "Pippittrico" # Persistent map key, distinct from Colony.NAME.
+const Welder = preload("res://arcade/welder.gd")
+const Rails = preload("res://arcade/fulmen_mine.gd").RAILS
+var welder: Welder
 var swarm: Colony
 const Vent = preload("res://arcade/cirripede.gd")
 var vent: Vent
@@ -64,7 +67,7 @@ const POUR := 2.4
 const COOL := 2.6
 const STAGGER := .26
 const ENCOUNTERS := {
-	"Fulmen":{BAT:preload("res://arcade/fulmen_mine.gd").ROOSTS},
+	"Fulmen":{Welder.STRAIGHT:[Rails[0]],Welder.DOUBLE:[Rails[1]],Welder.HEAVY:[Rails[2]],BAT:preload("res://arcade/fulmen_mine.gd").ROOSTS},
 	"Viridia":{SEED:[Vector2(9.5,0)],LIANA:[Vector2(-12.5,-1)]},
 	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
@@ -131,6 +134,8 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
+	if kind in Welder.TYPES:
+		welder = Welder.new(kind,p)
 	if kind==BAT:
 		swarm = Colony.new(p,roost)
 	if kind==RUMBLE:
@@ -144,6 +149,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if welder:
+		return Vector2(welder.x,origin.y-.5)
 	if vent:
 		return origin+vent.normal*.31
 	if rumble:
@@ -171,6 +178,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if welder:
+		welder.step(s,dt)
+		return
 	if swarm:
 		if not gone:
 			swarm.step(s,dt)

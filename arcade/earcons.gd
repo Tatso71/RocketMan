@@ -11,6 +11,10 @@ const PLANET_THEMES := {
 const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
 const CHART_DB := -12.0
 const CABIN_DB := -16.0
+const Storm = preload("res://arcade/fulmen_storm.gd")
+var weather := {}
+var weather_rng := RandomNumberGenerator.new()
+var thunder_left := 0.
 const RATE := 22050
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
@@ -29,6 +33,7 @@ var muted := false:
 		if chart_music.is_inside_tree():
 			chart_music.stream_paused = muted
 		if muted:
+			_stop_weather()
 			suction.stop()
 			for player in voices:
 				player.stop()
@@ -47,6 +52,18 @@ func _ready() -> void:
 	chart_music.volume_db = CHART_DB
 	chart_music.bus = &"Music"
 	add_child(chart_music)
+	if planet=="Fulmen":
+		patch("welder_charge",125.,880.,.8,.07)
+		patch("welder_fire",1400.,205.,.52,.23)
+		weather_rng.randomize()
+		thunder_left = weather_rng.randf_range(5.,10.)
+		for key in ["thunder","current","shock"]:
+			var voice := AudioStreamPlayer.new()
+			voice.bus = &"Effects"
+			voice.stream = load("res://arcade/sfx/fulmen/%s.wav"%key)
+			voice.max_polyphony = 1 if key=="shock" else 2
+			add_child(voice)
+			weather[key] = voice
 	for i in 12:
 		var player := AudioStreamPlayer.new()
 		player.bus = &"Effects"
@@ -141,7 +158,33 @@ func intake(active: bool, fill: float) -> void:
 	if not suction.playing:
 		suction.play()
 
+func _stop_weather() -> void:
+	for voice in weather.values():
+		voice.stop()
+
+func _weather(key: String, db: float) -> void:
+	if muted or paused or ambient_active or not weather.has(key):
+		return
+	var voice: AudioStreamPlayer = weather[key]
+	voice.volume_db = db
+	voice.play()
+
+func sync_storm(previous: float, now: float, previous_y: float, y: float) -> void:
+	if now<=previous or weather.is_empty():
+		return
+	# Distant storm cells have their own clock, independent of the local flashes.
+	thunder_left -= now-previous
+	if thunder_left<=0.:
+		thunder_left += weather_rng.randf_range(9.,16.)
+		var muffling := 17.*smoothstep(0.,18.,-y)
+		weather.thunder.pitch_scale = weather_rng.randf_range(.78,.93)
+		_weather("thunder",weather_rng.randf_range(-10.,-7.)-muffling*.65)
+	if y<0. and Storm.crosses(now,now-previous,previous_y,y):
+		_weather("current",-1.)
+
 func pause_music(value: bool) -> void:
+	for voice in weather.values():
+		voice.stream_paused = value
 	paused = value
 	music.stream_paused = paused or muted or ambient_active
 
@@ -152,6 +195,7 @@ func update_ambient(chart: bool, cabin: bool, dt: float) -> void:
 		ambient_active = enabled
 		music.stream_paused = paused or muted or enabled
 		if enabled:
+			_stop_weather()
 			chart_music.volume_db = target
 			chart_music.play()
 			chart_music.stream_paused = muted
@@ -162,6 +206,7 @@ func update_ambient(chart: bool, cabin: bool, dt: float) -> void:
 		chart_music.volume_db = move_toward(chart_music.volume_db,target,8.*dt)
 
 func stop_all() -> void:
+	_stop_weather()
 	music.stop()
 	chart_music.stop()
 	suction.stop()
@@ -190,6 +235,13 @@ func patch(key: String, start: float, finish: float, seconds: float, noise := 0.
 		hiss = lerpf(hiss,rng.randf_range(-1,1),0.38)
 		var sample := lerpf(sin(phase) + 0.18*sin(phase*2.0), hiss*2.5, noise)
 		var envelope := .7+.09*sin(TAU*4.*u) if loop else minf(1.0,i/62.0)*pow(1.0-u,2.1)
+		if key=="welder_charge":
+			envelope = smoothstep(0.,.94,u)*(1.-smoothstep(.93,1.,u))
+			sample = .65*sample+.25*sin(phase*1.024)
+		elif key=="welder_fire":
+			var hum := TAU*float(i)/RATE*112.
+			sample = .5*sample*exp(-12.*u)+.32*sin(hum+1.5*sin(2.*hum))+.45*hiss+.19*sin(phase*.56)
+			envelope = smoothstep(0.,.01,u)*(.73+.15*sin(hum*.45))*(1.-smoothstep(.79,1.,u))
 		if key=="bat_wake":
 			envelope = pow(sin(PI*u),.6)*(.13+.87*pow(.5+.5*cos(TAU*(4.+u*2.)*u),3.))
 		if key in ["rattle","rattle_near","rattle_loud"]:
@@ -215,6 +267,21 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.volume_db = db
 	player.play()
 
+func welder(kind: String, model: String, distance: float) -> void:
+	if distance>11. or paused or ambient_active:
+		return
+	const W = preload("res://arcade/welder.gd")
+	var db := -9.-24.*smoothstep(3.,11.,distance)
+	if kind=="welder_charge":
+		play(kind,bank[kind].get_length()/(W.HEAVY_CHARGE if model==W.HEAVY else W.CHARGE),db-6.)
+	elif model==W.DOUBLE:
+		play(kind,1.,db-3.)
+		play(kind,1.12,db-3.)
+	else:
+		play(kind,1.,db)
+		if model==W.HEAVY:
+			play(kind,.71,db-3.)
+
 # Only the first pressure ring hits. Leave its end clear for the stun cue.
 func rumble(kind: String, value: int, distance: float) -> void:
 	if distance>=11. or paused or muted:
@@ -236,7 +303,9 @@ func rumble(kind: String, value: int, distance: float) -> void:
 		"rumble_death": play(kind,1.,-7.-attenuation)
 
 func cue(kind: String, t: float) -> void:
-	if kind in ["collect","ingredient"]:
+	if kind=="ladder_shock":
+		_weather("shock",-4.)
+	elif kind in ["collect","ingredient"]:
 		if t - last_chime < 0.056:
 			return
 		last_chime = t

@@ -8,15 +8,17 @@ const DT := 1./60.
 var s: Rush
 var h: Hazard
 var group: Colony
+var colonies: Array
 
 func fresh() -> void:
 	s = Rush.new("Fulmen",71,71,false,true)
-	assert(s.hazards.size()==2)
-	h = s.hazards[0]
+	colonies = s.hazards.filter(func(a): return a.swarm!=null)
+	assert(colonies.size()==2)
+	h = colonies[0]
 	group = h.swarm
 	s.pos = Vector2(-23.5,-16.+Rush.HALF.y)
 	s.buddy = s.pos+Vector2.RIGHT
-	for colony in s.hazards:
+	for colony in colonies:
 		assert(colony.swarm.alive==10 and colony.swarm.wings_left==2)
 		for b in colony.swarm.bats:
 			assert(not s.world.blocked(b.home,Colony.HALF))
@@ -36,7 +38,7 @@ func ray() -> void:
 	s.aim = Vector2(0,1)
 	s.lightning()
 	assert(group.mode==Colony.Mode.HUNT and group.alive==10)
-	assert(s.hazards[1].swarm.mode==Colony.Mode.SLEEP)
+	assert(colonies[1].swarm.mode==Colony.Mode.SLEEP)
 	fresh()
 	s.aim = s.pos.direction_to(group.bats.back().home)
 	s.lightning()
@@ -101,7 +103,7 @@ func wing_drops() -> void:
 	for i in [1,2,3]:
 		s.smash(group.bats[i].p,.2,true)
 		assert(wing_count()==mini(i,2))
-	assert(group.wings_left==0 and s.hazards[1].swarm.wings_left==2)
+	assert(group.wings_left==0 and colonies[1].swarm.wings_left==2)
 	for i in 200:
 		s.time += DT
 		s.update_loot(DT)
@@ -170,7 +172,46 @@ func editor_test() -> void:
 			s.chain_wait=0.
 			s.update_bombs(DT)
 			assert(group.alive==0 and wing_count()==wings)
+			s.repopulate_roosts()
+			assert(wing_count()==wings)
+			for hazard in s.hazards:
+				if hazard.swarm and hazard.origin==at:
+					assert(not hazard.gone and hazard.swarm.alive==count)
+					assert(hazard.swarm.wings_left==wings and hazard.swarm.mode==Colony.Mode.SLEEP)
+					s.smash(at-Vector2(0,1.),5.,true)
+					assert(wing_count()==2*wings)
 	editor.free()
+
+func revisit() -> void:
+	var holder := Node.new()
+	root.add_child(holder)
+	var game = load("res://arcade/ocra.tscn").instantiate()
+	game.destination = "Fulmen"
+	game.map_preview = true
+	holder.add_child(game)
+	game.hud.chart.battery.level = 4
+	s = game.s
+	var roosts := s.hazards.filter(func(a): return a.swarm!=null)
+	var first: Hazard = roosts[0]
+	var second: Hazard = roosts[1]
+	s.smash(first.origin-Vector2(0,1.),5.,true)
+	s.smash(second.swarm.bats[0].p,.2,true)
+	assert(first.gone and second.swarm.alive==9)
+	var home: int = game.hud.chart.PLANETS.find("Fulmen")
+	var away: int = game.hud.chart.PLANETS.find("Viridia")
+	game._finish_chart_arrival(away,true)
+	game._finish_chart_arrival(home,false)
+	assert(first.gone and second.swarm.wings_left==1)
+	game._finish_chart_arrival(away,false)
+	var other = holder.get_child(0)
+	assert(other.destination=="Viridia" and first.gone)
+	other._finish_chart_arrival(home,false)
+	assert(holder.get_child(0).s==s)
+	for colony in roosts:
+		assert(not colony.gone and colony.swarm.alive==10 and colony.swarm.wings_left==2)
+		for b in colony.swarm.bats:
+			assert(not b.dead and b.p==b.home)
+	holder.free()
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -180,6 +221,7 @@ func run() -> void:
 	escape()
 	blast()
 	wing_drops()
+	revisit()
 	await editor_test()
 	print("Pippilettrico OK")
 	quit()

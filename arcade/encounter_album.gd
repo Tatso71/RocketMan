@@ -7,6 +7,7 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
+	Hazard.Welder.STRAIGHT:"welder", Hazard.Welder.DOUBLE:"welder", Hazard.Welder.HEAVY:"welder",
 	Hazard.BAT:Hazard.Colony.ALBUM_ID,
 	Hazard.Vent.NAME:"cirripede",
 	Hazard.RUMBLE:"rimbombo",
@@ -18,6 +19,7 @@ const CRYSTAL := "ombra_crystal"
 const BUD := "viridia_bud"
 const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
 const NATIVE_HAZARDS := {
+	"welder":"Saldatore Pazzo",
 	Hazard.Colony.ALBUM_ID:Hazard.Colony.NAME,
 	"cirripede":Hazard.Vent.NAME,
 	"rimbombo":Hazard.RUMBLE,
@@ -73,6 +75,9 @@ func obstacles(s) -> void:
 			continue
 		var id: String = HAZARDS[h.kind]
 		if found.has(id):
+			continue
+		if h.welder:
+			observe(s,id,Vector2(h.welder.x,h.origin.y-.5),Vector2(.42,.35))
 			continue
 		match h.kind:
 			Hazard.BAT:

@@ -775,6 +775,9 @@ func restart(planet := destination, orbital_landing := false) -> void:
 		next.ship_belt = ship_belt if hud.tutorial else s.belt
 		next.bubble_capacity = bubble_capacity if hud.tutorial else s.levels.cargo
 		next.s = expeditions.get(planet)
+		# "here" is the last surface visited, even after orbit-only jumps.
+		if next.s and here!=planet:
+			next.s.repopulate_roosts()
 		expeditions.erase(planet)
 		next.landing_left = next.LANDING_SECONDS
 	next.hud.hi_score = hi
@@ -1104,6 +1107,8 @@ func _process(dt: float) -> void:
 		frame_time -= STEP
 		capture_pose()
 		controls()
+		if destination=="Fulmen":
+			audio.sync_storm(previous_time,s.time,previous_pos.y,s.pos.y)
 	if not map_preview and s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
 		push_warning("Impossibile salvare le scoperte dell’album.")
 		album_retry_at = s.time+5.
@@ -1134,10 +1139,14 @@ func consume() -> void:
 		if hud.tutorial:
 			hud.tutorial.record(e)
 		hud.effect(e)
-		if e.kind.begins_with("rumble_"):
+		if e.kind=="weld_debris":
+			continue
+		if e.kind in ["welder_charge","welder_fire"]:
+			audio.welder(e.kind,e.value,s.pos.distance_to(e.p))
+		elif e.kind.begins_with("rumble_"):
 			audio.rumble(e.kind,e.value,s.pos.distance_to(e.p))
 		else:
-			audio.cue(e.kind,s.time)
+			audio.cue(e.get("sound",e.kind),s.time)
 		match e.kind:
 			"theft","freed","recovered":
 				hud.toast = {"theft":"Bolla rubata! Colpisci il Ladro tre volte di fila","freed":"Bolla libera! Avvicinati per riprenderla","recovered":"Bolla recuperata"}[e.kind]

@@ -499,6 +499,8 @@ func occupied(c: Vector2i) -> bool:
 	return cells.has(c) or living_rocks.has(c)
 
 func cube_obstacle(c: Vector2i) -> String:
+	if Hazard.Welder.covers(self,c):
+		return "Rotaia del Saldatore Pazzo"
 	if c.x<=LEFT or c.x>=RIGHT-1 or c.y<=BOTTOM or c.y>=CEILING-1:
 		return "Fuori mappa"
 	if c.y>=0 and c.y<4 and absi(c.x-floori(SHAFT))<=PAD_BLOCKS_PER_SIDE:

@@ -7,6 +7,8 @@ const Hopper = preload("res://arcade/cast/saltabaccello.gd")
 const RumbleModel = preload("res://arcade/cast/rimbombo.gd")
 const VentModel = preload("res://arcade/cast/cirripede.gd")
 const SwarmModel = preload("res://arcade/cast/pippittrico.gd")
+const WelderModel = preload("res://arcade/cast/welder.gd")
+var welder: WelderModel
 var swarm: SwarmModel
 var vent: VentModel
 var rumble: RumbleModel
@@ -35,6 +37,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.welder:
+		welder = WelderModel.new()
+		add_child(welder)
+		welder.setup(h.welder,art)
+		return
 	if h.swarm:
 		swarm = SwarmModel.new()
 		add_child(swarm)
@@ -199,6 +206,9 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if welder:
+		welder.sync(h.welder,t)
 		return
 	if swarm:
 		swarm.sync(h.swarm,t)

@@ -28,13 +28,28 @@ func step(move := Vector2.ZERO) -> void:
 		if e.kind=="bat_bite":
 			bites += 1
 
+# Wait outside a telegraphed beam if we cannot clear it before firing.
+func blocked_by_welder(goal: float) -> bool:
+	var direction := signf(goal-s.pos.x)
+	for hazard in s.hazards:
+		var w := hazard.welder
+		if not w or w.age<0.:
+			continue
+		for i in w.starts.size():
+			var d := (w.ends[i].x-s.pos.x)*direction
+			if d<Rush.HALF.x+w.width*.5 or d>absf(goal-s.pos.x)+.45 or absf(w.ends[i].y-s.pos.y)>.9:
+				continue
+			if w.charge-w.age<(d+1.)/6.8 and w.charge+w.SHOT-w.age>(d-1.)/6.8:
+				return true
+	return false
+
 func walk_to(x: float) -> void:
 	for i in 420:
 		var remaining := x-s.pos.x
 		if absf(remaining)<.23 and absf(s.vel.x)<.001:
 			return
 		var braking := s.vel.x*s.vel.x/104.
-		step(Vector2.ZERO if absf(remaining)<=braking+.08 else Vector2.RIGHT*signf(remaining))
+		step(Vector2.ZERO if absf(remaining)<=braking+.08 or blocked_by_welder(x) else Vector2.RIGHT*signf(remaining))
 	assert(false,"Failed to reach %s from %s" % [x,s.pos])
 
 func traverse(route: Array, ascending: bool) -> void:

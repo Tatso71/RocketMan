@@ -48,11 +48,32 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Fulmen": return kind==Hazard.BAT
+		"Fulmen": return kind==Hazard.BAT or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
 		"Nox","Abisso": return kind in [Hazard.FUNGUS,Hazard.SPIKE,Hazard.QUARTZ] # Preserve the other sandbox palettes.
 	return false
+
+# The rail is attached to the background. Only its horizontal span needs clearance.
+static func rail_errors(world, p: Vector2, protected := {}) -> Dictionary:
+	var errors := {}
+	var middle := Vector2i(p.floor())+Vector2i.UP
+	if world.planet!="Fulmen" or p!=Vector2(middle)+Vector2(.5,1.):
+		return {middle:"Posizione non valida"}
+	for dx in range(-Hazard.Welder.RADIUS,Hazard.Welder.RADIUS+1):
+		var cell := middle+Vector2i(dx,0)
+		if not within(world,cell):
+			errors[cell] = "Fuori mappa"
+			continue
+		var obstacle: String = world.cube_obstacle(cell)
+		if protected.has(cell):
+			errors[cell] = "Cella protetta"
+		elif not obstacle.is_empty():
+			errors[cell] = obstacle
+		for bat: Vector2 in world.hazard_positions.get(Hazard.BAT,[]):
+			if bat.y==p.y and absf(bat.x-p.x-dx)<=Hazard.Colony.half_width(world.roost(bat).count):
+				errors[cell] = "Colonia di Pippilettrici"
+	return errors
 
 static func roost_site(world, origin: Vector2, count := Hazard.Colony.COUNT, replacing := false) -> bool:
 	var roof := Vector2i(origin.floor())
@@ -67,7 +88,7 @@ static func roost_site(world, origin: Vector2, count := Hazard.Colony.COUNT, rep
 	for dx in range(-half_width,half_width+1):
 		var support := roof+Vector2i(dx,0)
 		var below := support+Vector2i.UP
-		if world.cells.get(support)!=world.LANDING_PAD or world.occupied(below) or world.rung(below):
+		if world.cells.get(support)!=world.LANDING_PAD or world.occupied(below) or world.rung(below) or Hazard.Welder.covers(world,below):
 			return false
 		if world.wet(Vector2(below)+Vector2(.5,.5)):
 			return false
@@ -241,6 +262,8 @@ static func apply(world, patch: Dictionary) -> void:
 						continue
 					world.set_roost(p,count,wings)
 				elif row.size()!=3:
+					continue
+				if row[0] in Hazard.Welder.TYPES and not rail_errors(world,p).is_empty():
 					continue
 				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue

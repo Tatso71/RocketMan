@@ -211,7 +211,40 @@ func check_bunker():
 	assert(not guide.topic.begins_with("jetpack") and hud.planet_tasks.order==["diamonds"])
 	hud.free()
 
+class StormAudio extends "res://arcade/earcons.gd":
+	var heard := []
+	func _weather(key: String, _db: float) -> void:
+		heard.append(key)
+
+func check_audio():
+	var audio := StormAudio.new()
+	audio.planet = "Fulmen"
+	root.add_child(audio)
+	assert(audio.music.stream.loop_mode==AudioStreamWAV.LOOP_FORWARD)
+	assert(audio.weather.size()==3 and not audio.weather.has("flash"))
+	for voice in audio.weather.values():
+		assert(voice.stream is AudioStreamWAV and voice.stream.loop_mode==AudioStreamWAV.LOOP_DISABLED)
+	audio.thunder_left = 3.25
+	for i in roundi(Storm.PERIOD/DT):
+		audio.sync_storm(i*DT,(i+1)*DT,0.,0.)
+		if i==180:
+			assert(not audio.heard.has("thunder"))
+		if i==210:
+			assert(audio.heard.count("thunder")==1 and audio.thunder_left>8. and audio.thunder_left<16.)
+	assert(not audio.heard.has("flash") and audio.heard.count("thunder")==2)
+	assert(not audio.heard.has("current"))
+	audio.heard.clear()
+	var t: float = Storm.PERIOD+Storm.HITS[0].x+Storm.DELAY+3./Storm.SPEED
+	audio.sync_storm(t-DT*.5,t+DT*.5,-3.,-3.)
+	audio.sync_storm(t+DT*.5,t+DT*1.5,-3.,-3.)
+	assert(audio.heard==["current"])
+	audio.free()
+
 func _initialize():
+	run_checks.call_deferred()
+
+func run_checks():
+	check_audio()
 	check_camp()
 	check_guide()
 	check_bunker()
@@ -224,12 +257,14 @@ func _initialize():
 	var s = setup_run()
 	step(s)
 	assert(s.hearts==2.5 and not s.climbing)
+	assert(s.events.any(func(e): return e.get("sound")=="ladder_shock"))
 	for i in 10:
 		step(s,Vector2.DOWN)
 	assert(not s.climbing and s.pos.y< -2.5)
 	s = setup_run()
 	step(s,Vector2.ZERO,true)
 	assert(s.hearts==3. and not s.climbing)
+	assert(not s.events.any(func(e): return e.get("sound")=="ladder_shock"))
 	step(s,Vector2.DOWN)
 	assert(s.hearts==3. and s.climbing)
 	s = setup_run(7.5)

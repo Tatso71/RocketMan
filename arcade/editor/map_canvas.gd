@@ -32,6 +32,7 @@ var show_objects := true
 var brush_radius := 0
 var steel_brush := 0
 var brush_icon := ""
+var rail_errors := {}
 var bat_count := Hazard.Colony.COUNT
 var liquid_preview: Array[Vector2i]=[]
 var preview_volume:=1.0
@@ -239,6 +240,24 @@ func _colony(at: Vector2, count: int, tint := Color.WHITE) -> void:
 		var p := to_screen(at+Hazard.Colony.slot(i,count))
 		draw_texture_rect(art,Rect2(p-extent*.5,extent),false,tint)
 
+func _rail(p: Vector2, kind: String, preview := false) -> void:
+	var half := Hazard.Welder.RADIUS+.5
+	var tint := Color("e59958")
+	if preview:
+		tint = Color("74f5d2") if rail_errors.is_empty() else Color("ffad66")
+		var area := _world_rect(Rect2(p-Vector2(half,1.),Vector2(half*2.,1.)))
+		draw_rect(area,Color(tint,.16))
+		draw_rect(area,tint,false,2.)
+		for cell: Vector2i in rail_errors:
+			draw_rect(cell_rect(cell),Color("ff425574"))
+			draw_rect(cell_rect(cell),Color("ff8592"),false,1.5)
+	var start := to_screen(p+Vector2(-half,-.17))
+	var end := to_screen(p+Vector2(half,-.17))
+	draw_line(start,end,tint,maxf(2.,scale_px*.09))
+	for at: Vector2 in [start,end]:
+		draw_circle(at,maxf(2.,scale_px*.075),tint)
+	_icon(p-Vector2(0,.5),"hazard:"+kind,maxf(9.,scale_px*.9),Color(1.,1.,1.,.72 if preview else 1.))
+
 func _hazards() -> void:
 	for edge in hazard_links:
 		if edge.x>=world.electric_caps.size() or edge.y>=world.electric_caps.size():
@@ -265,6 +284,9 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind in Hazard.Welder.TYPES:
+				_rail(p,kind)
+				continue
 			if kind==Hazard.BAT:
 				_colony(p,world.roost(p).count)
 				continue
@@ -385,6 +407,10 @@ func _draw() -> void:
 		draw_string(font,p+Vector2(4,-3),str(y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("b1c6db"))
 	draw_rect(bounds,Color("658299"),false,1.)
 	if hover.x!=-999 and not pan_mode and not space_held and not panning:
+		var welder := brush_icon.trim_prefix("hazard:")
+		if welder in Hazard.Welder.TYPES:
+			_rail(Vector2(hover)+Vector2(.5,1.),welder,true)
+			return
 		for c in liquid_preview:
 			var amount:=1. if preview_fill and c.y<hover.y else preview_volume
 			draw_rect(_world_rect(Rect2(Vector2(c),Vector2(1.,amount))),Color(liquid_tint,.46))
