@@ -9,6 +9,8 @@ const VentModel = preload("res://arcade/cast/cirripede.gd")
 const SwarmModel = preload("res://arcade/cast/pippittrico.gd")
 const WelderModel = preload("res://arcade/cast/welder.gd")
 const ArmadilloModel = preload("res://arcade/cast/corazzap.gd")
+const Flower = preload("res://arcade/cast/miopia.gd")
+var flower: Flower
 var armadillo: ArmadilloModel
 var welder: WelderModel
 var swarm: SwarmModel
@@ -39,6 +41,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.spore:
+		flower = Flower.new()
+		add_child(flower)
+		flower.setup(h.spore)
+		return
 	if h.armadillo:
 		armadillo = ArmadilloModel.new()
 		add_child(armadillo)
@@ -214,6 +221,9 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if flower:
+		flower.sync(t)
 		return
 	if armadillo:
 		armadillo.sync(h.armadillo,t)

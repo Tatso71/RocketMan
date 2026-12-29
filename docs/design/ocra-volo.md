@@ -128,6 +128,10 @@ Cambiare il livello simulato riparte dal pianeta corrente. La prova non cambia l
 
 Nella carta aperta durante una spedizione la Sfera indica il pianeta attuale con i piedini aperti. In volo resta in orbita. Brina conserva gli anelli senza satelliti. Ombra ha un alone viola e Cenere è privo di atmosfera. Le piccole lune di Viridia, Ferrum, Nimbo e Pelagia passano davanti e dietro ai rispettivi pianeti senza proiettare ombre.
 
+## TODO · Rifinitura grafica di tutti i mondi
+
+- [ ] Dopo aver completato la mappa definitiva di ciascun mondo, aggiungere dettagli di contorno coerenti con il bioma. Curare in particolare pareti, bordi delle rocce e attacchi della vegetazione. Verificare in movimento che le decorazioni si distinguano dagli elementi interattivi e lascino leggibili percorsi e pericoli.
+
 ## TODO · Musica dei pianeti
 
 - [ ] Comporre e integrare un tema musicale diverso per ogni pianeta.

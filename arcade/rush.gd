@@ -85,6 +85,7 @@ const HOVER := .105
 const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
+var fog_layers: Array[float] = []
 var fungi: ElectricFungi
 var gripping_agave: Hazard
 var hazards: Array[Hazard] = []
@@ -644,6 +645,7 @@ func respawn() -> void:
 	buddy_turn_candidate = 0.
 	buddy_turn_time = 0.
 	buddy_blocked_time = 0.
+	fog_layers.clear()
 	hearts = MAX_HEARTS
 	death_cause = ""
 	last_hearts = 0.
@@ -860,6 +862,22 @@ func _spawn_blob(kind: String,p: Vector2,source: Blobs.Fissure,register_fissure:
 		e.flash = 0.
 	return e
 
+func add_miopia() -> void:
+	if fog_layers.size()<3:
+		fog_layers.append(Hazard.Spore.FOG)
+
+func step_miopia(dt: float) -> void:
+	for i in range(fog_layers.size()-1,-1,-1):
+		fog_layers[i] -= dt
+		if fog_layers[i]<=0.:
+			fog_layers.remove_at(i)
+
+func miopia_strength() -> float:
+	var amount := 0.
+	for left in fog_layers:
+		amount += smoothstep(0.,.24,Hazard.Spore.FOG-left)*smoothstep(0.,1.,left)
+	return amount
+
 func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
 	events.append({"kind":kind,"p":p,"value":value})
 
@@ -867,6 +885,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if ended or belt.arriving:
 		return
 	time += dt
+	if not fog_layers.is_empty():
+		step_miopia(dt)
 	grip_lock = maxf(0.,grip_lock-dt)
 	rock_hint_time = maxf(0.,rock_hint_time-dt)
 	world.liquid.step(dt)

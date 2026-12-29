@@ -279,6 +279,19 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.volume_db = db
 	player.play()
 
+func miopia(kind: String, distance: float) -> void:
+	if distance>10. or paused or ambient_active:
+		return
+	var falloff := 23.*smoothstep(2.,10.,distance)
+	match kind:
+		"miopia_touch","miopia_bloom":
+			var gain := -3. if kind=="miopia_bloom" else 0.
+			play("agave_snap",1.24,-10.+gain-falloff)
+			play("pop",1.36,-12.+gain-falloff)
+		"miopia_spit":
+			play("spine_burst",.79,-6.-falloff)
+			play("vine_attack",.72,-9.-falloff)
+
 func corazzap(kind: String, distance: float) -> void:
 	if distance>11. or paused or ambient_active:
 		return

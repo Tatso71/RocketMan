@@ -50,6 +50,7 @@ var explorer_skulls := {} # Ladder foot -> visor and its own pulse material.
 var field_pack: Node3D
 var shock := preload("res://arcade/cast/shock.gd").new()
 var buddy: Node3D
+var visor: ColorRect
 var hud := Instruments.new()
 var audio := Earcons.new()
 var lamp := OmniLight3D.new()
@@ -162,6 +163,8 @@ func _ready() -> void:
 		var model := HazardModel.new()
 		add_child(model)
 		model.setup(h,cast)
+		if model.flower:
+			model.flower.refresh_pearls(s.world)
 		encounters.append(model)
 	if s.fungi:
 		fungi = FungiModel.new()
@@ -172,6 +175,14 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	hud.s = s
+	if destination=="Fulmen":
+		visor = ColorRect.new()
+		visor.visible = false
+		visor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visor.material = ShaderMaterial.new()
+		visor.material.shader = preload("res://arcade/miopia_visor.gdshader")
+		layer.add_child(visor)
+		visor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(hud)
 	if s.world.darkness>0 or not s.world.crystals.is_empty():
 		if not hud.torch:
@@ -1130,6 +1141,12 @@ func consume() -> void:
 	terrain.check_roots(s.changed)
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
+		for model in encounters:
+			if model.flower:
+				for cell: Vector2i in s.changed:
+					if (Vector2(cell)+Vector2(.5,.5)).distance_squared_to(model.hazard.origin)<25.:
+						model.flower.refresh_pearls(s.world)
+						break
 		if hud.torch:
 			hud.torch.dirty = true
 		grass.refresh(s.world)
@@ -1145,6 +1162,8 @@ func consume() -> void:
 			continue
 		if e.kind in ["welder_charge","welder_fire"]:
 			audio.welder(e.kind,e.value,s.pos.distance_to(e.p))
+		elif e.kind.begins_with("miopia_"):
+			audio.miopia(e.kind,s.pos.distance_to(e.p))
 		elif e.kind in ["corazzap_dash","corazzap_pop"]:
 			audio.corazzap(e.kind,s.pos.distance_to(e.p))
 		elif e.kind.begins_with("rumble_"):
@@ -1296,6 +1315,11 @@ func render_run(dt: float, fraction := 1.) -> void:
 	camera.position = Vector3(focus.x,focus.y,28)
 	_sync_boxes(focus)
 	vista.follow(focus,s.time)
+	if visor:
+		visor.visible = not s.fog_layers.is_empty() and not (s.ended or hud.in_transit or aboard)
+		if visor.visible:
+			visor.material.set_shader_parameter("amount",s.miopia_strength())
+			visor.material.set_shader_parameter("focus",camera.unproject_position(Vector3(pos.x,pos.y,0))/get_viewport().get_visible_rect().size)
 	if destination=="Fulmen":
 		_sync_fulmen(s.time)
 	grass.sync(s)
@@ -1309,9 +1333,9 @@ func render_run(dt: float, fraction := 1.) -> void:
 		var bud: HazardModel.Vine = buds[cell]
 		bud.visible = absf(cell.x-focus.x)<16. and absf(cell.y-focus.y)<10. and s.world.bud_visible(cell)
 	for model in encounters:
-		if model.swarm and model.hazard.swarm.mode==Map.Hazard.Colony.Mode.SLEEP:
+		if model.flower or (model.swarm and model.hazard.swarm.mode==Map.Hazard.Colony.Mode.SLEEP):
 			var gap := (model.hazard.origin-focus).abs()
-			if gap.x>16. or gap.y>8.:
+			if gap.x>16. or gap.y>(11. if model.flower else 8.):
 				model.visible = false
 				continue
 		model.sync(s.time)
