@@ -4,6 +4,8 @@ extends Node3D
 ## when a new tunnel opens right on the boundary of two chunks.
 
 const ElectricFungi = preload("res://arcade/electric_fungi.gd")
+const Seams = preload("res://arcade/rock/fulmen_seams.gd")
+var _seams: Seams
 const CHUNK := 4
 const Map = preload("res://arcade/burrow.gd")
 const Facets = preload("res://arcade/vista/facets.gd")
@@ -111,7 +113,7 @@ func check_roots(changed: Array[Vector2i]) -> void:
 			_roots.erase(cell)
 			changed.append(cell)
 
-func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}) -> void:
+func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, steel := {}) -> void:
 	_roots.clear()
 	_shell_roots.clear()
 	for cell in roots:
@@ -125,6 +127,12 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}) -
 					_roots[cell] = plant
 	_ochre = planet=="Ocra" and not training
 	_ferrum = planet=="Ferrum"
+	if _seams:
+		_seams.queue_free()
+		_seams = null
+	if planet=="Fulmen":
+		_seams = Seams.new()
+		add_child(_seams)
 	_planet = planet
 	_training = training
 	if planet not in ["Ocra","Ferrum"]:
@@ -162,7 +170,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}) -
 		_texture = ImageTexture.create_from_image(_mask)
 		_material.set_shader_parameter("deposits", _texture)
 		_backdrop()
-		_landing_pad()
+		_landing_pad(steel)
 	else:
 		_texture.update(_mask)
 
@@ -201,6 +209,8 @@ func _rebuild(origin: Vector2i) -> void:
 	for x in range(origin.x, origin.x + CHUNK):
 		for y in range(origin.y, origin.y + CHUNK):
 			var pos := Vector2i(x, y)
+			if _seams and _cells.get(pos) in [null,Map.LANDING_PAD,Map.BLUE_CUBE]:
+				_seams.update_cell(pos)
 			if _cells.has(pos) and _cells[pos]!=Map.LANDING_PAD:
 				_block(pos, _cells[pos])
 	if not _chunks.has(origin):
@@ -304,18 +314,19 @@ func _square_corner(p: Vector2i) -> bool:
 	if p.y in [-1,0] and absf(p.x-Map.SHAFT)<=Map.PAD_BLOCKS_PER_SIDE+.5:
 		return true
 	for offset: Vector2i in CORNERS:
-		if _cells.get(p-offset)==Map.BLUE_CUBE:
+		if _cells.get(p-offset) in [Map.BLUE_CUBE,Map.LANDING_PAD]:
 			return true
 	return false
 
 
-func _landing_pad() -> void:
+func _landing_pad(steel: Dictionary) -> void:
 	# One static mesh for both sides, independent of the ship's suspension
 	# and the chunks that rebuild when the player excavates beneath it.
 	var g := Facets.new()
 	g.shade = .45
+	var covered := preload("res://arcade/rock/fulmen_deck.gd").build(self,steel)
 	for cell: Vector2i in _cells:
-		if _cells[cell]!=Map.LANDING_PAD:
+		if _cells[cell]!=Map.LANDING_PAD or covered.has(cell):
 			continue
 		g.origin = Vector3(cell.x+.5,cell.y+.5,0.)
 		g.box(0,0,.26,1.,1.,.38,Color("584952"),.018)
@@ -441,6 +452,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var center := Vector3.ZERO
 	for i in 4:
 		center += _junction(pos + CORNERS[i],i,wall,pts)*.25
+	if _seams and not wall:
+		_seams.update_cell(pos,pts)
 	_rng.seed = hash(pos) + 6201
 	var depth := _depth(Vector2(center.x,center.y))
 	var body := _bedrock(_rng.randf(),_rng.randf(),depth)
@@ -745,3 +758,30 @@ func _vein(peak: Vector3, face: PackedVector3Array, green: bool, body: Color) ->
 	_tri(c,d,cut,Color(.08,.38,.07,.1) if green else Color(.01,.20,.71,.1))
 	_tri(d,a,cut,Color(.45,.95,.15,.1) if green else Color(.076,.65,1.,.1))
 	_tri(a,a.lerp(cut,.53)+Vector3.BACK*.006,b,Color(.90,1.,.64,.1) if green else Color(.85,1.,1.,.1))
+
+var _current: MeshInstance3D
+
+func connect_ladders(ladders: Dictionary) -> void:
+	_seams.set_ladders(ladders)
+	if is_instance_valid(_current):
+		_current.queue_free()
+		_current = null
+	if ladders.is_empty():
+		return
+	var g := Facets.new()
+	for cell: Vector2i in ladders:
+		for corner: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+			g.points.append(Vector3(cell.x+corner.x,cell.y+corner.y,.74))
+			g.colors.append(Color(corner.x,0.,0.))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://arcade/rock/ladder_current.gdshader")
+	_current = g.finish(self,"Corrente scale",mat)
+
+func sync_storm(t: float) -> Vector3:
+	const Storm = preload("res://arcade/fulmen_storm.gd")
+	var fronts := Storm.fronts(t)
+	if _seams:
+		_seams.sync(t,fronts)
+	if is_instance_valid(_current):
+		_current.material_override.set_shader_parameter("storm_fronts",fronts)
+	return fronts

@@ -112,13 +112,16 @@ func _initialize() -> void:
 	check(s.hearts==2.,"Docking fills only the partial heart")
 	var regular := Rush.new("Ocra",1,2)
 	check(not regular.practice_enabled and regular.jetpack_available,"Free expedition retains the jetpack")
-	var second := Rush.new("Nox",1,2,false,true)
-	check(not second.jetpack_available and second.world.gadget_positions.has("jetpack"),"The second story level has a jetpack to find")
+	var second := Rush.new("Fulmen",1,2,false,true)
+	check(not second.jetpack_available and second.world.gadget_positions.has("jetpack"),"Jetpack da trovare su Fulmen")
 	second.pos = second.world.gadget_positions.jetpack
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
-	check(not second.jetpack_available and second.carrying_gadget("jetpack"),"Jetpack in bolla")
+	check(second.jetpack_available and second.cargo_used()==0 and second.belt.count()==0,"Installazione immediata")
+	var next := Rush.new("Nox",1,2,false,true)
+	next.belt = second.belt
+	check(next.jetpack_available and not next.world.gadget_positions.has("jetpack"),"Jetpack conservato senza doppione su Nox")
 	second.pos = second.START
-	check(second.dock() and not second.jetpack_available and second.belt.equip(second,"jetpack",0),"Jetpack disponibile dopo il deposito")
+	second.grounded = true
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,true,true,false,false,false)
 	second.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,true,false,false,false)
 	check(second.thrust,"The recovered jetpack can be used")

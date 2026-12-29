@@ -6,6 +6,8 @@ const Vine = preload("res://arcade/cast/liana.gd")
 const Hopper = preload("res://arcade/cast/saltabaccello.gd")
 const RumbleModel = preload("res://arcade/cast/rimbombo.gd")
 const VentModel = preload("res://arcade/cast/cirripede.gd")
+const SwarmModel = preload("res://arcade/cast/pippittrico.gd")
+var swarm: SwarmModel
 var vent: VentModel
 var rumble: RumbleModel
 var hopper: Hopper
@@ -33,6 +35,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.swarm:
+		swarm = SwarmModel.new()
+		add_child(swarm)
+		swarm.sync(h.swarm,0.)
+		return
 	position = Vector3(h.origin.x,h.origin.y,-.32)
 	if h.vent:
 		position.z=.05
@@ -192,6 +199,9 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if swarm:
+		swarm.sync(h.swarm,t)
 		return
 	if vent:
 		vent.sync(h.vent)

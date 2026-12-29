@@ -169,7 +169,7 @@ func _plate(parent: Node3D, key: String, color: String, at: Vector3,
 	parent.add_child(plate)
 	return plate
 
-func _explorer(a: Puppet) -> void:
+func _suit(a: Puppet, empty := false) -> void:
 	a.art_scale = 1.14
 	a.boot_offset = .085
 	var b := a.body
@@ -207,19 +207,20 @@ func _explorer(a: Puppet) -> void:
 	a.face_window = window
 	a.window_rest = window.position
 	window.rotation.y = -.52
-	part(window,"083241",.084,-.014,0,.886,.817,.12,OVAL)
-	part(window,"ad6745",-.125,-.286,.065,.185,.20,.02,OVAL)
-	a.nape = joint(window,-.126,-.251,.08)
-	var portrait := MeshInstance3D.new()
-	var card := QuadMesh.new()
-	card.size = Vector2(.7942,.7942)*1.08
-	portrait.mesh = card
-	a.nape.add_child(portrait)
-	portrait.position = Vector3(.0898,.252,0.)
-	a.visor = ShaderMaterial.new()
-	a.visor.shader = preload("res://arcade/cast/elio_face.gdshader")
-	a.visor.set_shader_parameter("expressions",preload("res://arcade/cast/elio_faces.png"))
-	portrait.material_override = a.visor
+	part(window,"021525" if empty else "083241",.084,-.014,0,.886,.817,.12,OVAL)
+	if not empty:
+		part(window,"ad6745",-.125,-.286,.065,.185,.20,.02,OVAL)
+		a.nape = joint(window,-.126,-.251,.08)
+		var portrait := MeshInstance3D.new()
+		var card := QuadMesh.new()
+		card.size = Vector2(.7942,.7942)*1.08
+		portrait.mesh = card
+		a.nape.add_child(portrait)
+		portrait.position = Vector3(.0898,.252,0.)
+		a.visor = ShaderMaterial.new()
+		a.visor.shader = preload("res://arcade/cast/elio_face.gdshader")
+		a.visor.set_shader_parameter("expressions",preload("res://arcade/cast/elio_faces.png"))
+		portrait.material_override = a.visor
 	var glass := part(window,SUIT_WHITE,.084,-.014,.06,.895,.83,.225,OVAL,GLASS)
 	var pane := ShaderMaterial.new()
 	pane.shader = preload("res://arcade/cast/elio_visor.gdshader")
@@ -283,13 +284,20 @@ func _explorer(a: Puppet) -> void:
 		part(elbow, SLATE, .126,-.095,.132, .141,.163,.116)
 		for finger in 3:
 			part(elbow, "454054", -.083+.068*finger,-.196,.133,.076,.128,.077,PUFF)
+
+func _explorer(a: Puppet) -> void:
+	_suit(a)
 	for i in 4:
 		var bubble := joint(a.mirror)
 		part(bubble,"88f5fa",0,0,0,.39,1.,1.,RING,LED).rotation.y = PI*.5
 		part(bubble,"f6ffff",-.228,.288,.087,.267,.147,.179,OVAL,LED).rotation.z = .54
 		a.bubbles.append(bubble)
-	var pack := joint(b,-.439,-.055,-.126)
-	a.pack = pack
+	a.pack = jetpack(a.body,a)
+	a.pack.position = Vector3(-.439,-.055,-.126)
+	_climbing_gear(a)
+
+func jetpack(parent: Node3D, wearer: Puppet = null) -> Node3D:
+	var pack := joint(parent)
 	part(pack,MISSION_BLUE,.115,.025,0,.24,.49,.32,BLOCK)
 	for y in [-.14,.20]:
 		part(pack,ALLOY,.066,y,0,.36,.061,.34,BLOCK)
@@ -316,8 +324,10 @@ func _explorer(a: Puppet) -> void:
 	part(tank,ALLOY,0,-.387,0,.358,.026,.358,BAND)
 	part(tank,SIGNAL,0,-.404,0,.303,.034,.303,BAND,LED)
 	glow(tank,"07edff",0,-.42,.156,.444,.19,.38)
+	if not wearer:
+		return pack
 	var jet := joint(tank,0,-.414,0)
-	a.jets.append(jet)
+	wearer.jets.append(jet)
 	glow(jet,"00bfff",0,-.604,.156,1.04,2.127,.84)
 	glow(jet,"08eeff",0,-.174,.196,.72,.986,.94)
 	part(jet,"058bf8",0,-.582,0,.392,1.234,.29,FLAME,LED)
@@ -325,7 +335,88 @@ func _explorer(a: Puppet) -> void:
 	part(jet,"ceffff",0,-.28,.154,.222,.621,.188,FLAME,LED)
 	part(jet,"ffffff",0,-.133,.182,.16,.342,.143,OVAL,LED)
 	part(jet,"9dffff",-.062,-1.147,.052,.042,.204,.044,CUT,LED)
-	_climbing_gear(a)
+	return pack
+
+func lost_explorer(prone := false) -> Puppet:
+	var a := Puppet.new()
+	a.mirror = joint(a)
+	a.body = joint(a.mirror)
+	_suit(a,true)
+	# Sit on the deck with bent knees, one glove on the ground, visor tipped down.
+	a.body.position.y = .565
+	a.body.rotation.z = .29
+	part(a.torso,RUBBER,-.04,-.455,0,.49,.25,.44,PUFF)
+	a.head.position.y -= .065
+	a.head.rotation.z = -.61
+	a.head.scale = Vector3.ONE*.85
+	a.hand.position = Vector3(-.25,-.11,.16)
+	a.hand.rotation.z = -.72
+	a.free_hand.rotation.z = .43
+	for i in 2:
+		a.fins[i].hide()
+		a.legs[i].position = Vector3(.06+i*.14,-.38,.13-i*.28)
+		a.legs[i].rotation.z = 1.48-i*.21
+		a.knees[i].rotation.z = -1.11+i*.50
+		a.soles[i].rotation.z = .42
+	if prone:
+		_fallen_pose(a)
+	group_parts(a,"fallen_explorer" if prone else "lost_explorer")
+	return a
+
+# The prone suit is static. Anchor the joints in deck space so that the
+# resting hand, boot soles and fingers on the rung all keep their contacts.
+func _suit_segment(root: Node3D, start: Vector3, end: Vector3, width: float, color := SUIT_WHITE) -> Node3D:
+	var mid := start.lerp(end,.5)
+	var limb := joint(root,mid.x,mid.y,mid.z)
+	limb.quaternion = Quaternion(Vector3.UP,start.direction_to(end))
+	part(limb,color,0,0,0,width,start.distance_to(end)+.075,width,PUFF)
+	return limb
+
+func _fallen_pose(a: Puppet) -> void:
+	var root := a.mirror
+	a.body.position = Vector3(.14,.32,0)
+	a.body.rotation.z = -1.32
+	a.head.position = Vector3(-.051,.57,.035)
+	a.head.rotation.z = .56
+	a.head.scale = Vector3.ONE*.79
+	a.hand.hide()
+	a.free_hand.hide()
+	# The far arm passes behind the visor. The fingers curl over the rung.
+	var elbow := Vector3(.93,.366,-.29)
+	var wrist := Vector3(1.197,.56,-.39)
+	_suit_segment(root,Vector3(.1,.37,-.15),elbow,.217)
+	part(root,RUBBER,elbow.x,elbow.y,elbow.z,.23,.22,.215,PUFF)
+	var sleeve := _suit_segment(root,elbow,wrist,.198)
+	part(sleeve,SLATE,0,.145,0,.207,.064,.209,BAND)
+	part(root,RUBBER,1.269,.619,-.386,.24,.167,.18,PUFF)
+	for i in 3:
+		var x := 1.292+i*.059
+		part(root,SLATE,x,.646-i*.009,-.32,.081,.097,.142,PUFF).rotation.z = -.3
+		part(root,"403c50",x+.025,.59-i*.009,-.308,.073,.105,.093,PUFF).rotation.z = .31
+	# Near shoulder and forearm rest on the floor, just under the visor.
+	_suit_segment(root,Vector3(.126,.427,.246),Vector3(-.049,.135,.32),.225)
+	var cap := joint(root,.113,.431,.287)
+	cap.rotation.z = .5
+	part(cap,SUIT_WHITE,0,0,0,.248,.251,.175,.42)
+	part(cap,MISSION_ORANGE,.026,.004,.087,.083,.176,.025,BLOCK)
+	part(root,RUBBER,-.044,.113,.33,.198,.21,.206,PUFF)
+	_suit_segment(root,Vector3(-.03,.099,.35),Vector3(.213,.092,.43),.18)
+	part(root,SLATE,.205,.092,.44,.069,.175,.18,BAND)
+	part(root,RUBBER,.298,.075,.469,.214,.15,.19,PUFF)
+	for i in 3:
+		part(root,"504b61",.299+i*.06,.065-i*.007,.551,.085,.131,.086,PUFF).rotation.z = .57
+	# Reuse the two boots, with the near sole turned towards the camera.
+	for i in 2:
+		a.legs[i].hide()
+		var boot := a.soles[i]
+		boot.reparent(root,false)
+		boot.position = Vector3(-1.145,.148,-.11) if i==0 else Vector3(-.698,0,.254)
+		boot.rotation = Vector3(0,0,-PI*.5) if i==0 else Vector3(0,-.8,0)
+	_suit_segment(root,Vector3(-.292,.176,-.116),Vector3(-1.01,.144,-.116),.238)
+	_suit_segment(root,Vector3(-.313,.194,.121),Vector3(-.584,.327,.205),.285)
+	_suit_segment(root,Vector3(-.584,.327,.205),Vector3(-.676,.139,.252),.261)
+	part(root,RUBBER,-.59,.334,.298,.23,.222,.102,OVAL)
+	part(root,MISSION_ORANGE,-.59,.342,.335,.196,.183,.09,OVAL)
 
 func _climbing_gear(a: Puppet) -> void:
 	# Rear view, with independent hands and soles so contact points can

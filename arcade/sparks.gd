@@ -194,6 +194,13 @@ func _fragment_flight(a: Dictionary,dt: float) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"bat_dust":
+			spray(e.p,3,Color("98aaf2"),1.5,1.65,false)
+		"bat_pop":
+			spray(e.p,7,Color("8c70ea"),3.65,3.,true)
+			spray(e.p,4,Color("69e5ff"),2.8,1.6,false)
+		"bat_bite":
+			spray(e.p,8,Color("fff873"),3.2,1.75,false)
 		"vent_gravel":
 			var axis:Vector2=e.value
 			for i in rng.randi_range(5,9):
@@ -296,6 +303,8 @@ func effect(e: Dictionary) -> void:
 		"acid_hit":
 			spray(e.p,10,Rush.Blobs.COLORS.green,3.8,7,false)
 		"impact","burst","hurt","friend","dash","win":
+			if e.kind=="hurt" and s.bite_wait==Rush.Hazard.Colony.BITE_GAP:
+				return # The contact already has a localized electric burst.
 			var c := [HONEY,Color("ff638d"),Color("ff6252"),MINT,MINT,HONEY][["impact","burst","hurt","friend","dash","win"].find(e.kind)] as Color
 			var rad: float = e.value if e.kind == "burst" else 1.32
 			if e.kind=="burst":
@@ -901,6 +910,43 @@ func _seed_ring(center_world: Vector2,radius: float,alpha: float,sonic := false)
 			segment(prev,point,Color(1.,.88,.18,alpha),1.8 if sonic else 1.25)
 		prev = point
 
+func _bat_effects(b: Rush.Hazard.Colony.Bat) -> void:
+	# Follow the curve actually flown, including tight turns near the roof.
+	if b.trail.size()>2:
+		var tip := screen(b.p)
+		for i in range(b.trail.size()-1,-1,-1):
+			var weight := float(i+1)/8.
+			var tail := screen(b.trail[i])
+			draw_line(tip,tail,Color(.26,.65,1.,.28*weight),3.*weight,true)
+			tip = tail
+	if b.phase==Rush.Hazard.Colony.Phase.AIM:
+		var charge := smoothstep(0.,Rush.Hazard.Colony.WINDUP,b.age)
+		halo(screen(b.p),.48*SCALE,Color(.25,.68,1.,charge*.42))
+	if b.flash<=0.:
+		return
+	var power := smoothstep(0.,.21,b.flash)
+	var center_px := screen(b.p)
+	halo(center_px,1.06*SCALE,Color(1.,.76,.04,.48*power))
+	bolt_rng.seed = hash(Vector2i(floori(s.time*41.),floori(b.seed*71.)))
+	for i in 7:
+		var angle := TAU*(i+bolt_rng.randf_range(-.42,.42))/7.
+		var dir := Vector2.from_angle(angle)
+		var length := bolt_rng.randf_range(.43,.92)
+		if i==0:
+			dir = b.p.direction_to(s.pos)
+			length = minf(1.,b.p.distance_to(s.pos))
+		length = s.world.reach(b.p,dir,length)
+		if length<.23:
+			continue
+		var path := PackedVector2Array()
+		for j in 6:
+			var u := float(j)/5.
+			var bend := sin(u*PI)*bolt_rng.randf_range(-.14,.14)
+			path.append(screen(b.p+dir*lerpf(.16,length,u)+dir.orthogonal()*bend))
+		_seed_bolt(path,bolt_rng.randf_range(.6,1.3),power)
+		if i%2==0:
+			_seed_bolt(PackedVector2Array([path[2],path[3]+dir*4.,path[4]+dir.orthogonal()*8.]),.43,power)
+
 func _seed_burst(h: Rush.Hazard) -> void:
 	var p := h.seedling
 	var strength := smoothstep(0.,.065,p.flash)
@@ -1074,6 +1120,12 @@ func _draw() -> void:
 		stroke([tip-Vector2(8,5),tip,tip+Vector2(8,-5)],Color("ffe678"),4)
 	_blob_details()
 	for h in s.hazards:
+		if h.swarm:
+			if not h.gone and h.swarm.mode!=h.swarm.Mode.SLEEP:
+				for b in h.swarm.bats:
+					if not b.dead:
+						_bat_effects(b)
+			continue
 		if h.moth:
 			_moth(h.moth)
 		if h.rumble and not h.gone and not h.rumble.pings.is_empty():
@@ -1145,7 +1197,7 @@ func _draw() -> void:
 		if not s.collected_packs.has(cell) and Rect2(-90,-90,1460,900).has_point(screen(s.pack_position(cell))):
 			_draw_pack(cell)
 	for gadget in s.world.gadget_positions:
-		if not s.gadget_visible(gadget):
+		if not s.gadget_visible(gadget) or (gadget=="jetpack" and s.world.planet=="Fulmen"):
 			continue
 		var point := screen(s.world.gadget_positions[gadget])+Vector2(0,4.*sin(s.time*3.))
 		if Rect2(-48,-48,1376,816).has_point(point):

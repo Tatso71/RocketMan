@@ -6,6 +6,7 @@ const VAULT_OFFSETS := [
 	Vector2(13.26,.68),Vector2(11.43,4.08),Vector2(9.96,2.26),Vector2(10.87,1.04),
 	Vector2(15.06,1.63),Vector2(12.61,2.93)]
 const VAULTS := {
+	"Fulmen":[],
 	"Viridia":[],
 	"Ocra":[],
 	"Nox":[Rect2i(-37,-45,16,5),Rect2i(17,-38,9,4),Rect2i(38,-23,6,3)],

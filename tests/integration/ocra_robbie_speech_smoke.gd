@@ -54,10 +54,25 @@ func run() -> void:
 	game.render_run(STEP)
 	check(game.hud.robbie_speaking() and game.buddy.speaking and not game.buddy.projecting and game.buddy.mouth.visible,"Advice uses the white comic balloon and an animated mouth")
 	var balloon = game.hud.speech
-	var size := Vector2(310,99)
-	var first: Rect2 = balloon._stable_bounds("bomb_hit",Vector2(490,350),Vector2(640,380),size,[])
-	var running: Rect2 = balloon._stable_bounds("bomb_hit",Vector2(765,331),Vector2(630,368),size,[])
-	check(first==running and first.end.y<280.,"Balloon stays still above the action when Robbie changes sides")
+	var size: Vector2 = balloon._size(["Hey!","Robbie","Elio"])
+	check(size.is_equal_approx(Vector2(156,99)*.6) and Speech.TEXT_SIZE==12,"The frame, padding, leading and text use 60% scale")
+	var hero := Vector2(640,380)
+	balloon.follow("running",Vector2(490,350),STEP)
+	var first: Rect2 = balloon._bounds(hero,size,[])
+	balloon.follow("running",Vector2(498,350),STEP)
+	var moving: Rect2 = balloon._bounds(hero,size,[])
+	check(moving.position.x>first.position.x and moving.position.x<first.position.x+8,"The balloon follows the speaker smoothly")
+	for i in 25:
+		balloon.follow("running",Vector2(765,331),STEP)
+	var running: Rect2 = balloon._bounds(hero,size,[])
+	check(absf(running.get_center().x-765.)<1. and running.end.y<331. and running.position.round()==running.position,"Same line moves to Robbie's new side on whole pixels")
+	var task := Rect2(18,136,264,83)
+	balloon.follow("edge",Vector2(25,240),STEP)
+	var edge: Rect2 = balloon._bounds(hero,size,[task])
+	check(Speech.SAFE.encloses(edge) and not edge.intersects(task),"Speech stays inside the HUD and clear of open tasks")
+	balloon.style = Speech.Style.CLASSIC
+	check(balloon._size(["Hey!"]).is_equal_approx(Vector2(156,66)*.6),"Classic balloon also uses 60% scale")
+	balloon.style = Speech.Style.ROUNDED
 	balloon = null
 	var before: Vector3 = game.buddy.mouth.scale
 	s.time += .21
@@ -119,9 +134,14 @@ func run() -> void:
 	s.stain = 0.
 	game.hud.advice.update(s,STEP)
 	check(game.hud.advice.topic!="stain_quip","No stale contamination joke after cleaning")
+	# Flush the first frame's playback commands before releasing the players.
+	await process_frame
+	game.audio.stop_all()
+	await process_frame
 	game.queue_free()
 	await process_frame
 	s = null
-	await create_timer(.2).timeout
+	# The headless mixer releases the last speech and music streams asynchronously.
+	await create_timer(.8,true,false,true).timeout
 	print("ROBBIE SPEECH: %d failures"%failures)
 	quit(int(failures>0))

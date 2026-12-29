@@ -282,6 +282,10 @@ func _boarding_heal() -> void:
 				var arm: Vector2 = axis*size*.31
 				segment(p-arm,p+arm,Color("71ff88",alpha),4.)
 
+func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
+	super.update_frame(dt,camera,allow_acid_drops)
+	speech.follow(advice.topic,screen(s.buddy+Vector2(0,.54)),dt)
+
 func _draw() -> void:
 	_panels.begin_draw()
 	if not s:
@@ -301,6 +305,8 @@ func _draw() -> void:
 	if tutorial:
 		var clear := not in_transit and not paused and not s.ended and advice.topic.is_empty() and tutorial.health_hint_until<=s.time and not showing_task_completion()
 		tutorial_projection.draw(self,s,tutorial,clear)
+	elif s.tutorial_guiding and not in_transit and not paused and not s.ended and advice.topic in ["","fulmen"]:
+		tutorial_projection.draw_descent(self,s)
 	if in_transit:
 		if healing_progress>=0.:
 			_boarding_heal()
@@ -331,8 +337,6 @@ func _draw() -> void:
 			var top := task_top()
 			planet_tasks.draw(self,_planet_task_list(),s.time,top,comms)
 		var message := robbie_message()
-		if advice.topic.is_empty():
-			speech.dismiss()
 		if message.is_empty():
 			comms.dismiss()
 		elif robbie_speaking():
@@ -375,6 +379,8 @@ func _draw() -> void:
 				hint("Rilascia per lanciare   ·   Nube all’atterraggio",YELLOW)
 			else:
 				hint("Rilascia X per lanciare" if pad else "Rilascia per lanciare",YELLOW)
+		elif s.swimming and not s.jetpack_available and s.placed.is_empty():
+			hint("Y  Cala scala   ·   ↑ ↓  Scala" if pad else "L  Cala scala   ·   ↑ ↓  Scala",MINT)
 		elif s.swimming and not s.submerged and s.placed.is_empty():
 			var prefix := "Acido!   ·   " if s.acid>0 else ""
 			var action := "Tieni %s per decollare"%("A" if pad else "Spazio")
@@ -385,6 +391,8 @@ func _draw() -> void:
 			hint("Tieni premuto %s e rilascia   ·   Nube all’atterraggio"%("X" if pad else "il clic sinistro"),Rush.GAS_TINT[s.mode-Rush.GAS+1].lightened(.45))
 		elif s.near_gate>=0:
 			hint(s.gate_hint(),YELLOW)
+		elif s.at_ship() and s.world.planet=="Fulmen" and not s.jetpack_available:
+			hint("View  Laboratorio" if pad else "E  Laboratorio",YELLOW)
 		elif s.at_ship() and not started:
 			hint("Scava ai lati della nave     ·     View  Laboratorio" if pad else "Scava ai lati della nave     ·     E  Laboratorio",YELLOW)
 		elif s.at_ship():
@@ -406,7 +414,7 @@ func _draw() -> void:
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
 		elif tutorial and (not started or hint_time<5):
 			hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
-		elif s.has_ladder():
+		elif s.has_ladder() and not s.ladder_lesson_active() and screen(s.pos).y<600.:
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
 	else:
@@ -446,11 +454,21 @@ func _planet_task_list() -> Array:
 		return [{"id":"battery","phase":phase,"short":short,"lines":_expedition_task(),"gem":"blue" if phase==0 else ""}]
 	var delivered := s.local_deliveries()
 	var total := s.world.creature_positions.size()
-	return [
+	var tasks := [
 		{"id":"diamonds","phase":int(s.banked_progress()>=Rush.GOAL),"short":"Valore  %d / %d"%[s.banked_progress(),Rush.GOAL],
-			"lines":["Deposita diamanti.","%d / %d blu a bordo"%[s.banked_progress(),Rush.GOAL]]},
-		{"id":"animals","phase":int(delivered>=total),"short":"Creature  %d / %d"%[delivered,total],
-			"lines":["Consegna la creatura locale.","%d / %d a bordo"%[delivered,total]]}]
+			"lines":["Deposita diamanti.","%d / %d blu a bordo"%[s.banked_progress(),Rush.GOAL]]}]
+	if total>0:
+		tasks.append({"id":"animals","phase":int(delivered>=total),"short":"Creature  %d / %d"%[delivered,total],
+			"lines":["Consegna la creatura locale.","%d / %d a bordo"%[delivered,total]]})
+	if s.ladder_lesson_active():
+		var line := "Attento alla corrente!"
+		if s.descent_window()>=0.:
+			line = "Leva in basso sulla scala." if pad else "Scendi con ↓ o S."
+		tasks.append({"id":"descent","phase":0,"pinned":true,"lines":["Scendi la scala",line]})
+	elif s.fulmen_descended and planet_tasks.entries.has("descent"):
+		if planet_tasks.entries.descent.phase==0 or planet_tasks.completion("descent",s.time)>=0.:
+			tasks.append({"id":"descent","phase":1,"pinned":true,"lines":["Scala superata!"]})
+	return tasks
 
 func task_at(point: Vector2) -> String:
 	return "" if tutorial or paused or in_transit or s.ended else planet_tasks.at(point)
@@ -681,13 +699,12 @@ func _tool_bar() -> void:
 			count = "%d%%"%s.intake.fill
 		if not count.is_empty():
 			title(count,p+Vector2(0,15),13,Color("a7b9cc") if empty else CREAM,0,false)
-	if not s.swimming:
-		var r := ladder_rect()
-		box(r,10,Color("355674e8"))
-		box(r.grow(-1.5),8,Color("102541e8"))
-		draw_texture_rect(ladder_icon,Rect2(r.get_center()-Vector2(17,17),Vector2(34,34)),false)
-		box(Rect2(r.position+Vector2(1,1),Vector2(15,16)),4,CREAM)
-		title("Y" if pad else "L",r.position+Vector2(8,9),12,INK,0,false)
+	var r := ladder_rect()
+	box(r,10,Color("355674e8"))
+	box(r.grow(-1.5),8,Color("102541e8"))
+	draw_texture_rect(ladder_icon,Rect2(r.get_center()-Vector2(17,17),Vector2(34,34)),false)
+	box(Rect2(r.position+Vector2(1,1),Vector2(15,16)),4,CREAM)
+	title("Y" if pad else "L",r.position+Vector2(8,9),12,INK,0,false)
 
 func hint(text: String, color := CREAM) -> void:
 	var w := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+46
@@ -699,12 +716,15 @@ func guidance() -> void:
 	var placed: Array[Vector2] = []
 	if s.submerged and s.oxygen<=Rush.AIR_WARNING:
 		return
+	var objective := Vector2.INF
 	if tutorial and not tutorial.battery_charged:
-		var target := tutorial.target(s)
-		if target.is_finite():
-			var tag := screen(target)
-			if not Rect2(Vector2.ZERO,get_viewport_rect().size).has_point(tag):
-				_marker(tag,s.pos.distance_to(target),"Obiettivo",YELLOW,placed)
+		objective = tutorial.target(s)
+	elif s.ladder_lesson_active():
+		objective = tutorial_projection.Pilot.ENTRANCE
+	if objective.is_finite():
+		var tag := screen(objective)
+		if not Rect2(Vector2.ZERO,get_viewport_rect().size).has_point(tag):
+			_marker(tag,s.pos.distance_to(objective),"Obiettivo",YELLOW,placed)
 	if not s.thief.cargo.is_empty():
 		var prize := screen(s.thief.at)
 		if not Rect2(48,100,1184,490).has_point(prize):

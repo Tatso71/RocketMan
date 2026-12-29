@@ -149,7 +149,9 @@ static func activate(g, i: int) -> void:
 			h.notice = "Livello massimo"
 	else:
 		var kind: String = items[i-1]
-		if not belt.slots.has(kind) and not belt.stock[kind]:
+		if Belt.permanent(kind):
+			h.notice = Belt.RECIPES[kind].effect
+		elif not belt.slots.has(kind) and not belt.stock[kind]:
 			if belt.replenish(s,kind):
 				h.notice = "Ricaricato. Seleziona Monta per portarlo in missione."
 				g.audio.play("upgrade")
@@ -235,7 +237,9 @@ static func _row(h, j: int, kind: String) -> void:
 	var level: int = b.levels[kind]
 	var src := b.slots.find(kind)
 	var action := "Monta" if b.stock[kind] else "Ricarica · %d blu"%recipe.cost
-	if src==h.belt_slot:
+	if Belt.permanent(kind):
+		action = "Permanente · attivo"
+	elif src==h.belt_slot:
 		action = "Smonta"
 	elif src>=0:
 		action = "Sposta da "+(Belt.PAD[src] if h.pad else Belt.KEYS[src])

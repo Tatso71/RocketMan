@@ -46,6 +46,8 @@ var fungi: FungiModel
 var buds := {}
 var encounters: Array[HazardModel] = []
 var hero: Node3D
+var explorer_skulls := {} # Ladder foot -> visor and its own pulse material.
+var field_pack: Node3D
 var shock := preload("res://arcade/cast/shock.gd").new()
 var buddy: Node3D
 var hud := Instruments.new()
@@ -110,7 +112,7 @@ func _ready() -> void:
 		hud.tutorial.battery = hud.chart.battery
 		hud.tutorial.battery_charged = ocra_departed
 		s.tutorial_guiding = not ocra_departed
-		hud.tutorial_projection.pilot = tutorial_pilot
+	hud.tutorial_projection.pilot = tutorial_pilot
 	old_aa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)
@@ -140,7 +142,9 @@ func _ready() -> void:
 	add_child(vista)
 	vista.setup(destination,training)
 	add_child(terrain)
-	terrain.setup(s.world.cells,destination,training,s.world.plant_roots)
+	terrain.setup(s.world.cells,destination,training,s.world.plant_roots,s.world.steel)
+	if destination=="Fulmen":
+		_fulmen_camp()
 	add_child(grass)
 	grass.setup(s)
 	add_child(springs)
@@ -223,6 +227,47 @@ func _ready() -> void:
 		draw_ladders()
 	_start_passage(false)
 
+func _fulmen_camp() -> void:
+	for foot: Vector2i in [Map.Mine.ENTRY,Map.Mine.HATCH]:
+		var prone := foot==Map.Mine.ENTRY
+		var cell := Map.Mine.FIRST_SUIT if prone else Map.Mine.SECOND_SUIT
+		if s.world.cells.has(cell) or not s.world.cells.has(cell+Vector2i.UP):
+			continue
+		var suit := cast.lost_explorer(prone)
+		add_child(suit)
+		suit.position = Vector3(cell.x+(.10 if prone else .42),cell.y,-.5)
+		suit.scale = Vector3.ONE*Rush.HERO_SCALE*1.14
+		var skull := shock.make_skull(cast,suit.face_window)
+		skull.position = Vector3(.117,-.038,.081)
+		skull.scale = Vector3.ONE*.79
+		cast.group_parts(skull,"explorer_skull")
+		var signal_material := ShaderMaterial.new()
+		signal_material.shader = preload("res://arcade/cast/visor_skull.gdshader")
+		signal_material.render_priority = -1
+		for piece: MeshInstance3D in skull.get_children():
+			piece.material_override = signal_material
+		cast.glow(skull,"51eaff",0,0,.12,1.33,1.18,.25)
+		skull.hide()
+		explorer_skulls[foot] = {"skull":skull,"material":signal_material}
+	if s.world.gadget_positions.has("jetpack") and s.gadget_visible("jetpack"):
+		field_pack = cast.jetpack(self)
+		field_pack.rotation.z = -.16
+		cast.glow(field_pack,"69eeff",-.09,0,-.26,1.65,1.65,.69)
+		cast.group_parts(field_pack,"field_pack")
+
+func _sync_fulmen(t: float) -> void:
+	var fronts := terrain.sync_storm(t)
+	for foot: Vector2i in explorer_skulls:
+		var visor: Dictionary = explorer_skulls[foot]
+		var pulse := Rush.Storm.ladder_pulse(fronts,s.world.ladders,foot)
+		visor.skull.visible = pulse>0.
+		if pulse>0.:
+			visor.material.set_shader_parameter("opacity",pulse)
+	if field_pack:
+		field_pack.visible = s.gadget_visible("jetpack")
+		var p := s.jetpack_display_position()
+		field_pack.position = Vector3(p.x,p.y,.04)
+
 func _ladder_segment(g,origin: Vector3) -> void:
 	g.origin = origin
 	for side in [-.34,.34]:
@@ -242,6 +287,8 @@ func _ladder_material() -> StandardMaterial3D:
 	return material
 
 func draw_ladders() -> void:
+	if destination=="Fulmen":
+		terrain.connect_ladders(s.world.ladders)
 	if is_instance_valid(ladders):
 		ladders.queue_free()
 	if s.world.ladders.is_empty() and not s.world.practice_world:
@@ -382,7 +429,11 @@ func advance_passage(dt: float) -> void:
 	if last<.93 and u>=.93:
 		audio.play("latch")
 	var t := s.time+passage_time
-	vista.follow(center,t)
+	# On exit, lead into the frozen mission clock without replaying a strike.
+	var sky_time := t-PASSAGE_SECONDS if destination=="Fulmen" and not entering else t
+	vista.follow(center,sky_time)
+	if destination=="Fulmen":
+		_sync_fulmen(sky_time)
 	hud.update_frame(dt,center,false)
 	_cross_sill(t,u)
 	_passengers(t,u)
@@ -845,7 +896,7 @@ func _input(event: InputEvent) -> void:
 				_use_slot(hud.belt_at(event.position))
 			hud.pointing = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif not hud.building and not s.swimming and hud.ladder_rect().has_point(event.position):
+		elif not hud.building and hud.ladder_rect().has_point(event.position):
 			if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 				queued.ladder = true
 				wait_fire_release = true
@@ -1123,6 +1174,10 @@ func consume() -> void:
 			"pack_found":
 				audio.play("upgrade")
 				hud.advice.pack_found()
+			"permanent_found":
+				audio.play("upgrade")
+				hud.toast = Rush.Belt.pickup_name(e.value)+" installato · "+Rush.Belt.RECIPES[e.value].effect
+				hud.toast_time = 4.
 			"gadget_found":
 				hud.toast = "%s in bolla! Portalo alla nave."%Rush.Belt.pickup_name(e.value)
 				hud.toast_time = 3.5
@@ -1134,7 +1189,7 @@ func consume() -> void:
 					draw_ladders()
 					hud.toast = "Scala +%d   ·   %s per allungarla   ·   ↑ ↓"%[e.value,"Y" if hud.pad else "L"]
 				else:
-					hud.toast = "Scala completa" if s.has_ladder() else "Serve un passaggio asciutto"
+					hud.toast = "Scala completa" if s.has_ladder() else "Serve spazio libero"
 				hud.toast_time = 1.65
 			"clean":
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
@@ -1228,6 +1283,8 @@ func render_run(dt: float, fraction := 1.) -> void:
 	camera.position = Vector3(focus.x,focus.y,28)
 	_sync_boxes(focus)
 	vista.follow(focus,s.time)
+	if destination=="Fulmen":
+		_sync_fulmen(s.time)
 	grass.sync(s)
 	springs.sync(s.time,focus,s.world.liquid.revision)
 	if fungi:
@@ -1239,6 +1296,11 @@ func render_run(dt: float, fraction := 1.) -> void:
 		var bud: HazardModel.Vine = buds[cell]
 		bud.visible = absf(cell.x-focus.x)<16. and absf(cell.y-focus.y)<10. and s.world.bud_visible(cell)
 	for model in encounters:
+		if model.swarm and model.hazard.swarm.mode==Map.Hazard.Colony.Mode.SLEEP:
+			var gap := (model.hazard.origin-focus).abs()
+			if gap.x>16. or gap.y>8.:
+				model.visible = false
+				continue
 		model.sync(s.time)
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
 	set_position_xy(hero,pos+struggle)
@@ -1249,7 +1311,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 	# Keep the entire rear-facing rig ahead of rock relief, including the
 	# rifle on the far side of the torso. Orthographic depth only.
 	hero.position.z = 1.89*Rush.HERO_SCALE*hero.art_scale if hero.climbing and hero.lens else (-.45 if hero.climbing else 0.)
-	hero.swimming = s.swimming
+	hero.swimming = s.swimming and not hero.climbing
 	hero.clog = s.stain
 	hero.set_cloak(s.belt.cloak>0.)
 	cast.sync_belt(hero,s.belt.slots,s.belt.cloak>0.)
@@ -1278,9 +1340,6 @@ func render_run(dt: float, fraction := 1.) -> void:
 	lamp.position = hero.position+Vector3(0,0.44,1.3)
 	if hero.lens and hero.arm.visible:
 		lamp.position = hero.lens.global_position
-	set_position_xy(buddy,s.buddy)
-	buddy.visible = not s.world.solid(s.buddy)
-	buddy.position.z = -1.02 if s.buddy_single_file or s.buddy.distance_to(s.pos)<1.02 else .2
 	for i in pets.size():
 		var f := s.friends[i]
 		var pet := pets[i]
@@ -1317,10 +1376,17 @@ func render_run(dt: float, fraction := 1.) -> void:
 			tutorial_pilot.step(s,lesson,flight_target,preferred,dt)
 		else:
 			tutorial_pilot.reset()
+	elif destination=="Fulmen" and not hud.in_transit and not hud.paused and not s.ended:
+		tutorial_pilot.guide_descent(s,dt)
+	set_position_xy(buddy,s.buddy)
+	buddy.visible = not s.world.solid(s.buddy)
+	buddy.position.z = -1.02 if s.buddy_single_file or s.buddy.distance_to(s.pos)<1.02 else .2
 	buddy.celebration = hud.celebration_progress() if hud.showing_task_completion() else -1.
+	if destination=="Fulmen":
+		buddy.celebration = hud.planet_tasks.completion("descent",s.time)
 	buddy.speaking = hud.robbie_speaking()
 	buddy.projecting = not buddy.speaking and not hud.robbie_message().is_empty()
-	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial else s.buddy_travel_dir,false,false,s.aim,0,0,0)
+	buddy.pose(s.time,s.vel,tutorial_pilot.facing if hud.tutorial or s.tutorial_guiding else s.buddy_travel_dir,false,false,s.aim,0,0,0)
 	if hud.started:
 		hud.hint_time += dt
 	hud.update_frame(dt,focus)

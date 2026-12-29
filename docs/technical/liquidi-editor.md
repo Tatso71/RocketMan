@@ -2,9 +2,9 @@
 
 Apri **Elementi ambientali** su una mappa di spedizione. Cenere mantiene il tutorial guidato.
 
-- **Acqua, Acido verde, Acido fucsia** dipingono celle piene. Usa i pennelli 1×1, 3×3 o 5×5 anche per sostituire il contenuto di una pozza esistente.
+- **Acqua, Acido verde, Acido fucsia** dipingono ogni cella al **25%, 50%, 75% o 100%** (predefinito). Usa i pennelli 1×1, 3×3 o 5×5 anche per sostituire il contenuto di una pozza esistente.
 - **Gomma liquidi** asciuga le celle dipinte senza cambiare la roccia.
-- **Riempi cavità** usa il liquido selezionato. L’anteprima evidenzia gli spazi comunicanti sotto il cursore, inclusa la sua riga. Una galleria laterale può collegare più vasche. Il riempimento sostituisce anche il liquido già presente.
+- **Riempi cavità** usa il liquido selezionato. L’anteprima evidenzia gli spazi comunicanti sotto il cursore, inclusa la sua riga. La percentuale vale solo per questa riga, quelle inferiori sono piene. Una galleria laterale può collegare più vasche. Il riempimento sostituisce anche il liquido già presente.
 - **Svuota cavità** segue le celle bagnate collegate per un lato, anche sopra il cursore. Una parete o uno spazio asciutto fermano la selezione.
 - **Simula liquidi** applica fino a 180 passi da 1/60 s all’intera bozza. Si ferma prima se il flusso si stabilizza. Premi di nuovo per continuare. Puoi fermare la simulazione e annullare il risultato con un solo comando Annulla.
 

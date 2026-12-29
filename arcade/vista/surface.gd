@@ -24,7 +24,12 @@ func setup(planet := "Ocra",training := false) -> void:
 	var window := QuadMesh.new()
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
-	if training:
+	if planet=="Fulmen":
+		window.size = Vector2(34.5,9.2)
+		_atmosphere.shader = preload("res://arcade/vista/fulmen.gdshader")
+		_atmosphere.set_shader_parameter("valley",preload("res://arcade/vista/fulmen.png"))
+		_atmosphere.set_shader_parameter("lightning",preload("res://arcade/vista/fulmen_flash.png"))
+	elif training:
 		_atmosphere.shader = preload("res://arcade/vista/training_sky.gdshader")
 	elif planet=="Viridia":
 		_atmosphere.shader = preload("res://arcade/vista/viridia_sky.gdshader")
@@ -44,7 +49,7 @@ func setup(planet := "Ocra",training := false) -> void:
 		var scenery := preload("res://arcade/vista/viridia.gd").new()
 		for layer in 3:
 			_layers.append(scenery.build(self,layer,planet))
-	else:
+	elif planet!="Fulmen":
 		_canyon()
 	_soil_edge()
 	cabin.build(self,true)
@@ -54,6 +59,11 @@ func setup(planet := "Ocra",training := false) -> void:
 func follow(camera_center: Vector2, t: float) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
+	if _planet=="Fulmen":
+		_atmosphere.set_shader_parameter("ages",preload("res://arcade/fulmen_storm.gd").ages(t))
+		_sky.position = Vector3(x*.956-.27,4.36,-34.)
+		cabin.animate(t)
+		return
 	_atmosphere.set_shader_parameter("clock",t)
 	_layers[0].position.x = x*(.977 if _planet in ["Ocra","Ferrum","Nox"] and not _training else .87)
 	_layers[1].position.x = x*0.73

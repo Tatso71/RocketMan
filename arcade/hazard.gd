@@ -3,6 +3,9 @@ extends RefCounted
 const Moth = preload("res://arcade/soffialia.gd")
 const MOTH := Moth.NAME
 var moth: Moth
+const Colony = preload("res://arcade/pippittrico.gd")
+const BAT := "Pippittrico" # Persistent map key, distinct from Colony.NAME.
+var swarm: Colony
 const Vent = preload("res://arcade/cirripede.gd")
 var vent: Vent
 
@@ -54,12 +57,14 @@ const FUNGUS := "Fungo a soffietto"
 const SPIKE := "Spuntoni di fondale"
 const QUARTZ := "Spuntoni di quarzo" # Shared map and sprite key.
 const QUARTZ_NAME := "Cristallo baionetta"
+const DISPLAY_NAMES := {QUARTZ:QUARTZ_NAME,BAT:Colony.NAME}
 const LAVA := "Cascata di lava"
 const HALF_STREAM := .42
 const POUR := 2.4
 const COOL := 2.6
 const STAGGER := .26
 const ENCOUNTERS := {
+	"Fulmen":{BAT:preload("res://arcade/fulmen_mine.gd").ROOSTS},
 	"Viridia":{SEED:[Vector2(9.5,0)],LIANA:[Vector2(-12.5,-1)]},
 	"Ocra":{QUARTZ:[Vector2(17.5,-4),Vector2(18.5,-4),Vector2(19.5,-4)],LAVA:[Vector2(-35.5,-28)]},
 	"Nox":{FUNGUS:[Vector2(17.5,-15)]},
@@ -124,8 +129,10 @@ var floor_depth := 0.
 var stream_top := 0.
 var stream_bottom := 0.
 
-func _init(type: String, p: Vector2) -> void:
+func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
+	if kind==BAT:
+		swarm = Colony.new(p,roost)
 	if kind==RUMBLE:
 		rumble = Rumble.new(p)
 	if kind==MOTH:
@@ -164,6 +171,10 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if swarm:
+		if not gone:
+			swarm.step(s,dt)
+		return
 	if vent:
 		vent.step(self,s,dt)
 		return

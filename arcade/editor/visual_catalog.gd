@@ -7,6 +7,7 @@ const Hazard = preload("res://arcade/hazard.gd")
 const BUD := "flora:bud"
 const TILE := 192
 const ROCK_TILE := 96
+const STEEL_ATLAS := "res://arcade/editor/steel_sprites.res"
 const BRECCIA_ATLAS := "res://arcade/editor/breccia_sprites.res"
 const BRECCIA_BIOMES := ["Ocra","Cenere","Nox","Abisso"]
 const MODEL_ATLAS := "res://arcade/editor/model_sprites.res"
@@ -15,6 +16,21 @@ static var _atlas: Texture2D
 static var _textures: Dictionary = {}
 static var _breccia_atlas: Texture2D
 static var _breccia_tiles: Dictionary = {}
+static var _steel_tiles := {}
+
+static func steel_texture(finish: int) -> Texture2D:
+	if not _steel_tiles.has(finish):
+		var sheet: Texture2D = load(STEEL_ATLAS)
+		var x := 0
+		for kind in sheet.get_meta("widths"):
+			var width: int = sheet.get_meta("widths")[kind]*TILE
+			var tile := AtlasTexture.new()
+			tile.atlas = sheet
+			tile.region = Rect2(x,0,width,TILE)
+			tile.filter_clip = true
+			_steel_tiles[kind] = tile
+			x += width
+	return _steel_tiles[finish]
 
 static func model_ids() -> Array[String]:
 	var ids: Array[String] = []
@@ -36,6 +52,14 @@ static func item_ids() -> Array[String]:
 	return ids
 
 static func texture(id: String) -> Texture2D:
+	if id=="hazard:"+Hazard.BAT:
+		if not _textures.has(id):
+			var sprite := AtlasTexture.new()
+			sprite.atlas = preload("res://arcade/cast/pippittrico.gd").ATLAS
+			sprite.region = preload("res://arcade/cast/pippittrico.gd").FOLDED
+			sprite.filter_clip = true
+			_textures[id] = sprite
+		return _textures[id]
 	if id.begins_with("vent:"):
 		return preload("res://arcade/cast/cirripede.gd").ART[int(id.get_slice(":",1))]
 	if id=="hazard:"+Hazard.RUMBLE:

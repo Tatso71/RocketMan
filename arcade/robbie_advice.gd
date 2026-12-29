@@ -4,8 +4,12 @@ extends RefCounted
 
 const Rush = preload("res://arcade/rush.gd")
 const READ_TIME := 2.8
-const READ_TIMES := {"cloud_scorpion":4., "cloud_pink":3.6, "trail":3.6, "acid":3.6, "spit":3.6, "cloud":3.6}
+const JETPACK_INTERVAL := 30.
+const READ_TIMES := {"fulmen":4.5, "cloud_scorpion":4., "cloud_pink":3.6, "trail":3.6, "acid":3.6, "spit":3.6, "cloud":3.6}
 const LINES := {
+	"fulmen":["Laggiù c’è un diamante viola!","Scendi la scala e stai","attento alla corrente!"],
+	"jetpack_found":["Un jetpack!","Sembra ancora in ottimo stato!"],
+	"jetpack_reminder":["Ehi, il jetpack è ancora là.","Lo portiamo con noi?"],
 	"spores":["Spore sulla tuta!","Arretra quando si gonfia.","Il gas viola lo addormenta."],
 	"lava":["Lava letale!","Hai portato i marshmallow?","Aspetta che smetta di colare."],
 	"quartz":["Il cristallo baionetta trema!","Proprio lì dovevi sederti?","Vola o aspetta che rientri."],
@@ -85,6 +89,13 @@ func _choose(s: Rush) -> String:
 		return "air"
 	if _remaining.get("bomb_hit",0.)>0.:
 		return "bomb_hit"
+	if not s.fulmen_briefed and s.ladder_lesson_active():
+		return "fulmen"
+	if topic=="jetpack_found" and _unread(topic):
+		return topic
+	if is_inf(s.jetpack_reminder_at) and s.sees_jetpack():
+		s.jetpack_reminder_at = s.time+JETPACK_INTERVAL
+		return "jetpack_found"
 	for h in s.hazards:
 		if h.kind==Rush.Hazard.LAVA and not h.hidden and h.phase!=Rush.Hazard.Phase.IDLE and _unread("lava") and absf(s.pos.x-h.origin.x)<6. and s.world.clear_path(s.pos,h.origin-Vector2(0,.15)):
 			return "lava"
@@ -115,6 +126,12 @@ func _choose(s: Rush) -> String:
 		return "prepared"
 	if s.near_gate>=0 and not s.lake_open() and _unread("gate"):
 		return "gate"
+	if is_finite(s.jetpack_reminder_at) and s.gadget_visible("jetpack") and s.world.gadget_positions.has("jetpack"):
+		if s.time>=s.jetpack_reminder_at:
+			s.jetpack_reminder_at = s.time+JETPACK_INTERVAL
+			_remaining["jetpack_reminder"] = READ_TIME
+		if _remaining.get("jetpack_reminder",0.)>0.:
+			return "jetpack_reminder"
 	return ""
 
 func update(s: Rush, dt: float) -> void:
@@ -163,6 +180,8 @@ func update(s: Rush, dt: float) -> void:
 		_blocked = maxf(0.,_blocked-dt)
 	elif topic not in ["","air","stain_quip"]:
 		_remaining[topic] = maxf(0.,_remaining.get(topic,READ_TIMES.get(topic,READ_TIME))-dt)
+		if topic=="fulmen" and _remaining[topic]==0.:
+			s.fulmen_briefed = true
 
 func _cleaning_hint(s: Rush) -> String:
 	var target := s.cleaning_target()

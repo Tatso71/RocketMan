@@ -10,6 +10,7 @@ const GasBurst = preload("res://arcade/gas_burst.gd")
 const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
+const Storm = preload("res://arcade/fulmen_storm.gd")
 const CLIMB_SPEED := 2.55
 const LADDER_EXIT_MARGIN := 1.0
 const HALF := Vector2(0.375,0.87)*HERO_SCALE
@@ -51,7 +52,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {"iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -62,7 +63,7 @@ const JETPACK_REFILL := Belt.JETPACK_REFILL
 const FUEL_BARS := 5
 const RESTART_FUEL := 1. / FUEL_BARS
 const ECHOFIN_RATE := 1.2
-const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire dry shaft.
+const LADDER_LIMITS := [1,4,10,0] # Zero fills the entire shaft.
 var ladder_drop := {}
 var ladder_drop_id := 0
 # The future radar menu selects one layer. Animal discovery keeps its own rules.
@@ -116,6 +117,10 @@ var facing := 1.0
 var aim := Vector2.RIGHT
 var grounded := true
 var climbing := false
+var grip_lock := 0.
+var fulmen_briefed := false
+var fulmen_descended := false
+var jetpack_reminder_at := INF
 var swimming := false
 var oxygen := 1.
 var submerged := false
@@ -132,6 +137,7 @@ var fuel := 1.0
 var jet_restarting := false
 var squash := 0.0
 var invulnerable := 0.0
+var bite_wait := 0.0 # Colony bites must not confer immunity to live ladders.
 var time := 0.0
 var hearts := float(MAX_HEARTS)
 var stain_source := ""
@@ -224,7 +230,7 @@ var builder_available: bool:
 	get: return belt.slots.has("builder") and belt.available(self,"builder")
 
 var jetpack_available: bool:
-	get: return belt.slots.has("jetpack") and not practice_enabled
+	get: return belt.found.has("jetpack") and not practice_enabled
 var gadget_cargo: Array[Dictionary] = []
 const PACK_ICON := "sticker_pack"
 const CardOpening = preload("res://arcade/album/opening.gd")
@@ -273,6 +279,24 @@ func carrying_gadget(kind: String) -> bool:
 func gadget_visible(kind: String) -> bool:
 	return not belt.found.has(kind) and not carrying_gadget(kind)
 
+func ladder_lesson_active() -> bool:
+	return world.planet=="Fulmen" and not fulmen_descended and time>=Storm.HITS[0].x+Storm.FLASH_END
+
+func sees_jetpack() -> bool:
+	if world.planet!="Fulmen" or not world.gadget_positions.has("jetpack") or not gadget_visible("jetpack"):
+		return false
+	var at := jetpack_display_position()
+	return pos.distance_squared_to(at)<6.5*6.5 and world.clear_path(pos,at)
+
+func jetpack_display_position() -> Vector2:
+	return world.gadget_positions.jetpack+Vector2(0.,.21+.09*sin(time*3.))
+
+func descent_window() -> float:
+	for y in range(Burrow.Mine.ENTRY.y,0):
+		if not world.rung(Vector2i(Burrow.Mine.ENTRY.x,y)):
+			return -1.
+	return Storm.descent_window(time,-Burrow.Mine.ENTRY.y,CLIMB_SPEED)
+
 func add_cirripede(cell: Vector2i, data: Array) -> void:
 	var h: Hazard = Hazard.cirripede(cell,data)
 	hazards.append(h)
@@ -285,9 +309,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
 	expedition_enabled = expedition and planet=="Ocra"
-	if not practice_enabled and not expedition_enabled and not discover_jetpack:
+	if not practice_enabled and not expedition_enabled and not discover_jetpack and planet!="Fulmen":
 		belt.discover("jetpack")
-		belt.equip(self,"jetpack",0)
 	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
@@ -306,7 +329,7 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	var encounters: Dictionary = world.hazard_positions
 	for kind in encounters:
 		for origin in encounters[kind]:
-			var hazard := Hazard.new(kind,origin)
+			var hazard := Hazard.new(kind,origin,world.roost(origin))
 			if hazard.rumble:
 				# Replace the terrain only in the playable copy. Erasing the brush restores it.
 				world.cells.erase(hazard.rumble.home)
@@ -768,6 +791,11 @@ func _object_signals() -> Array[Dictionary]:
 	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
+				if h.swarm:
+					for b in h.swarm.bats:
+						if not b.dead:
+							found.append({"p":b.p})
+					continue
 				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth else h.origin})
 	else:
 		for e in enemies:
@@ -829,6 +857,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if ended or belt.arriving:
 		return
 	time += dt
+	grip_lock = maxf(0.,grip_lock-dt)
 	rock_hint_time = maxf(0.,rock_hint_time-dt)
 	world.liquid.step(dt)
 	world.step_gas(dt)
@@ -844,7 +873,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		cycle_mode()
 		fire = false
 	_step_ladder_drop(dt)
-	if build and not swimming:
+	if build:
 		build_ladder()
 	if swimming:
 		fire = fire and mode!=RAY and mode!=SUCTION and not cube_target.is_finite()
@@ -857,6 +886,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		launch_bomb(mode,winding)
 		winding = 0.
 	invulnerable = maxf(0,invulnerable-dt)
+	bite_wait = maxf(0.,bite_wait-dt)
 	squash = move_toward(squash, 0,dt*5.6)
 	bomb_wait = maxf(0,bomb_wait-dt)
 	boost_wait = maxf(0,boost_wait-dt)
@@ -938,11 +968,22 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	if swimming and not fire and absf(vel.x)>.4:
 		facing = signf(vel.x)
 	grounded = landed
+	if world.planet=="Fulmen" and pos.y-HALF.y<=Burrow.Mine.ENTRY.y+.03:
+		fulmen_descended = true
+	# Resolve after motion so a jump on the crossing tick breaks contact.
+	if world.planet=="Fulmen" and climbing and not at_ladder_top() and has_ladder() \
+			and invulnerable<=0. and Storm.crosses(time,dt,prev.y,pos.y):
+		grip_lock = .25
+		_hurt(.5,Vector2(0.,-1.),"Scarica sulla scala di Fulmen")
 	_refill_jetpack(dt,hold_jump)
 	_update_pack(dt)
 	for kind in world.gadget_positions:
 		var pickup: Vector2 = world.gadget_positions[kind]
 		if pos.distance_to(pickup)<.7 and gadget_visible(kind) and world.clear_path(pos,pickup):
+			if Belt.permanent(kind):
+				if belt.discover(kind):
+					emit("permanent_found",pickup,kind)
+				continue
 			if cargo_used()>=levels.cargo:
 				_full_hint()
 				continue
@@ -982,6 +1023,13 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 func build_ladder() -> void:
 	var limit: int = LADDER_LIMITS[levels.ladder-1]
 	var entry = world.ladder_drop_entry(pos,pos.y-HALF.y,facing) if grounded or at_ladder_top() else null
+	if swimming:
+		# Use the surface as the fixed end of the stack, even as Elio swims.
+		entry = Vector2i(pos.floor())
+		while world.liquid.water.has(entry+Vector2i.DOWN):
+			entry += Vector2i.DOWN
+		if world.ladder_cell(entry+Vector2i.DOWN):
+			entry += Vector2i.DOWN
 	if not ladder_drop.is_empty():
 		if entry==ladder_drop.entry:
 			ladder_drop.queued += 1
@@ -1000,7 +1048,8 @@ func _start_ladder_drop(entry: Vector2i,limit: int,queued := 0,start := INF) -> 
 	if plan.is_empty():
 		return false
 	var top := float(plan.back().y)
-	var height := maxf(top,float(entry.y)+.24 if not is_finite(start) else start)
+	var release := minf(entry.y+.24,pos.y) if swimming else entry.y+.24
+	var height := maxf(top,release if not is_finite(start) else start)
 	ladder_drop_id += 1
 	ladder_drop = {"id":ladder_drop_id,"entry":entry,"top":top,"count":plan.size(),
 		"start":height,"elapsed":0.,"duration":clampf(sqrt(2.*(height-top)/30.),.14,.65),
@@ -1145,7 +1194,6 @@ func update_immersion() -> void:
 		fork_time = 0.0
 		boost = 0.0
 		thrust = false
-		climbing = false
 		grounded = false
 		buffer = 0.0
 		coyote = 0.0
@@ -1276,7 +1324,10 @@ func _clip_shells(target: float, axis: int) -> float:
 	return target
 
 func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
+	var on_ladder := grip_lock<=0. and has_ladder()
 	if swimming:
+		climbing = on_ladder and not (jump or hold_jump) and absf(move.x)<=.25 and (climbing or absf(move.y)>.2)
+	if swimming and not climbing:
 		# Swim up even on an empty tank. Wait at the waterline until there
 		# is enough thrust to clear the edge instead of repeatedly splashing.
 		var direction := Vector2(move.x,1 if hold_jump else move.y)
@@ -1287,7 +1338,6 @@ func motion(dt: float, move: Vector2, jump: bool, hold_jump: bool) -> void:
 	vel.x = move_toward(vel.x, move.x*6.8, (52.0 if grounded else 34.0)*dt)
 	buffer = 0.12 if jump else maxf(0,buffer-dt)
 	coyote = maxf(0,coyote-dt)
-	var on_ladder := has_ladder()
 	# A mostly horizontal stick turn is not a request to descend.
 	var down := move.y<-.2 and -move.y>absf(move.x)
 	var sideways := absf(move.x)>.25 and not down
@@ -1468,7 +1518,20 @@ func lightning() -> void:
 			sting = null
 			dist = projection
 	var flower: Hazard
+	var bat: Hazard.Colony.Bat
 	for h in hazards:
+		if h.swarm and not h.gone:
+			for b in h.swarm.bats:
+				if b.dead:
+					continue
+				var diff := b.p-pos
+				var projection := diff.dot(aim)
+				var extent_bat := Vector2(.23,.36) if b.phase==Hazard.Colony.Phase.HANG else Vector2(.44,.24)
+				if projection>=0. and projection<dist and absf(diff.cross(aim))<=extent_bat.dot(aim.orthogonal().abs()) and world.clear_path(pos,b.p):
+					dist = projection
+					flower = h
+					bat = b
+			continue
 		if h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME] or h.hidden or h.gone:
 			continue
 		var center := h.target_center()
@@ -1482,10 +1545,12 @@ func lightning() -> void:
 			flower = h
 			dist = along
 	if flower:
-		endpoint = flower.target_center()
+		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.vent:
+		if flower.swarm:
+			flower.swarm.kill(flower,self,bat)
+		elif flower.vent:
 			flower.vent.hit(flower,self)
 		elif flower.rumble and flower.rumble.state==flower.rumble.State.HIDDEN:
 			flower.rumble.noise(self,endpoint)
@@ -1540,6 +1605,8 @@ func lightning() -> void:
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
 	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
 	for h in hazards:
+		if h.swarm and not h.gone and tool==Burrow.Tool.RAY:
+			h.swarm.hit_ceiling(self,Vector2i((p+dir*.01).floor()))
 		if h.rumble and not h.gone and (not blocks.is_empty() or not world.resisted.is_empty()):
 			h.rumble.noise(self,p)
 		if h.kind!=Hazard.SCORPION or h.gone or h.phase!=Hazard.Phase.IDLE:
@@ -1595,7 +1662,7 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 		elif kind in [Burrow.ROOTS,Burrow.SPORES]:
 			rock_hint = "Cortina di spore" if kind==Burrow.SPORES else "Radici vive"
 		elif kind==Burrow.LANDING_PAD:
-			rock_hint = "Base di atterraggio  ·  Indistruttibile"
+			rock_hint = "Acciaio  ·  Indistruttibile" if world.steel.has(world.steel_origin(c)) else "Base di atterraggio  ·  Indistruttibile"
 		elif kind==Burrow.CORE:
 			rock_hint = "Roccia troppo dura"
 			if world.site.lake.grow(1).has_point(c) and not lake_open():
@@ -1659,8 +1726,10 @@ func _hit_seed(h: Hazard) -> void:
 		shell.v = Vector2(2.6 if i==0 else -2.6,4.2)
 		shell.pickup_delay = .45
 
-func smash(p: Vector2, radius: float) -> void:
+func smash(p: Vector2, radius: float, bomb := false) -> void:
 	for h in hazards:
+		if h.swarm and not h.gone:
+			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
 			h.rumble.hit(h,self)
 		if h.moth and not h.gone and p.distance_to(h.moth.center)<radius and world.clear_path(p,h.moth.center):
@@ -1750,6 +1819,9 @@ func _land_capsule(ball: Dictionary) -> void:
 			drop(point,ElectricFungi.YIELD_PER_CAP,FUNGUS_PIECE)
 		return
 	if is_gas_bomb(ball.mode):
+		for h in hazards:
+			if h.swarm and not h.gone:
+				h.swarm.blast(h,self,p,bomb_radius(),false)
 		gas_bursts.append(GasBurst.new(p,ball.mode-GAS+1,bomb_radius()))
 		emit("gas_release",p,ball.mode-GAS+1)
 
@@ -1856,7 +1928,7 @@ func update_bombs(dt: float) -> void:
 		p = flights.pop_at(index).p
 	var radius := bomb_radius()
 	# The outer metre pushes survivors without extending the lethal radius.
-	smash(p,radius+.5)
+	smash(p,radius+.5,true)
 	_pressure(p,radius+PRESSURE_MARGIN,Wave.BURST)
 	_blast_player(p,radius+.5)
 	shatter(p,radius,Vector2.ZERO,Burrow.Tool.BOMB)
@@ -1970,7 +2042,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in ["pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
+			var lift := .5-half.y if piece.get("kind") in [Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

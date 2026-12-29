@@ -62,6 +62,8 @@ func _ready() -> void:
 	bank["rumble_burrow"] = preload("res://arcade/sfx/rimbombo/burrow.wav")
 	bank["rumble_death"] = preload("res://arcade/sfx/rimbombo/death.wav")
 	patch("jump",310,780,0.19)
+	patch("bat_wake",530,125,.52,.91)
+	patch("bat_dive",3100,980,.14,.23)
 	patch("dash",840,125,0.19,0.25)
 	patch("place",280,1090,0.16)
 	patch("bounce",310,135,.092,.13)
@@ -188,6 +190,8 @@ func patch(key: String, start: float, finish: float, seconds: float, noise := 0.
 		hiss = lerpf(hiss,rng.randf_range(-1,1),0.38)
 		var sample := lerpf(sin(phase) + 0.18*sin(phase*2.0), hiss*2.5, noise)
 		var envelope := .7+.09*sin(TAU*4.*u) if loop else minf(1.0,i/62.0)*pow(1.0-u,2.1)
+		if key=="bat_wake":
+			envelope = pow(sin(PI*u),.6)*(.13+.87*pow(.5+.5*cos(TAU*(4.+u*2.)*u),3.))
 		if key in ["rattle","rattle_near","rattle_loud"]:
 			envelope = pow(1.-fmod(u*(12. if key=="rattle_loud" else 4.),1.),3.)*(1.-u*u)
 		if key=="agave_snap":
@@ -237,6 +241,13 @@ func cue(kind: String, t: float) -> void:
 			return
 		last_chime = t
 		play("collect",1.3 if kind=="ingredient" else 1.,-16)
+	elif kind=="bat_wake":
+		play(kind,1.,-12.)
+		play("bat_dive",.82,-19.)
+	elif kind=="bat_dive":
+		play(kind,1.+.12*sin(t*12.),-20.)
+	elif kind=="bat_bite":
+		play("discharge",1.56,-11.)
 	elif kind=="pod_roll":
 		play("rattle_loud",1.48,-18.)
 	elif kind=="pod_leap":

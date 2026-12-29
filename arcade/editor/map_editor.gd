@@ -55,13 +55,19 @@ const RUMBLE := 79
 var vent_panel := VBoxContainer.new()
 var vent_times: Array[SpinBox] = []
 const REMOVE_PACK := 80
-const ENCOUNTER_TOOLS := {RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
+const BAT := 85
+const BAT_SMALL := 86
+var bat_wings := SpinBox.new()
+const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
+const ENCOUNTER_TOOLS := {BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const GEM_KINDS := {GEM:"blue",GEM_GREEN:"green",GEM_RED:"red",GEM_VIOLET:"violet",GEM_GOLD:"gold"}
 const BLOB_KINDS := {BLOB_RED:"red",BLOB_GREEN:"green",BLOB_VIOLET:"violet",BLOB_CORAL:"coral",BLOB_EGG:"egg",BLOB_ELECTRIC:"electric",BLOB_THIEF:"thief"}
+const STEEL_TOOLS := [[Map.Steel.PLATE,"Piastra"],[Map.Steel.GRILLE,"Griglia"],
+	[Map.Steel.PIPE_2,"Condotto 2×1"],[Map.Steel.PIPE_3,"Condotto 3×1"]]
 const SECTIONS := [
 	[[0,"Scava"],[1,"Roccia tenera"],[2,"Roccia dura"],[5,"Indistruttibile"],
 	[6,"Compatta"],[7,"Breccia"],[8,"Radici"],[9,"Spore"],[3,"Vena blu"],
@@ -75,6 +81,9 @@ const SECTIONS := [
 ]
 const Fluids = preload("res://arcade/editor/liquid_brush.gd")
 var liquid_kind := 0
+var volume_row := HBoxContainer.new()
+var volumes := ButtonGroup.new()
+var liquid_volume := 1.0
 var simulate_button: Button
 var fill_button: Button
 var simulating := false
@@ -83,6 +92,9 @@ const FLORA_TOOLS := [[CRYSTAL,"Cristallo timido"],[ERASE_CRYSTAL,"Togli flora"]
 var section := 0
 var section_picker := OptionButton.new()
 var palette := GridContainer.new()
+var steel_bar := VBoxContainer.new()
+var steel_palette := GridContainer.new()
+var radius_row := HBoxContainer.new()
 var snap_button := Button.new()
 var zoom_slider := HSlider.new()
 var zoom_label := Label.new()
@@ -244,6 +256,13 @@ func _build_ui() -> void:
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
+	side.add_child(bat_wings)
+	bat_wings.prefix = "Ali di pipistrello"
+	bat_wings.min_value = 0
+	bat_wings.max_value = 2
+	bat_wings.value = 2
+	bat_wings.update_on_text_changed = true
+	bat_wings.tooltip_text = "Ali totali della colonia. Una per vittima della bomba, fino a esaurimento."
 	side.add_child(vent_panel)
 	for i in 3:
 		var row:=HBoxContainer.new()
@@ -262,6 +281,26 @@ func _build_ui() -> void:
 		row.add_child(seconds)
 		vent_panel.add_child(row)
 	side.add_child(palette)
+	side.add_child(steel_bar)
+	var steel_label := Label.new()
+	steel_label.text = "Acciaio indistruttibile"
+	steel_label.add_theme_font_size_override("font_size",14)
+	steel_bar.add_child(steel_label)
+	steel_palette.columns = 2
+	steel_palette.add_theme_constant_override("h_separation",5)
+	steel_palette.add_theme_constant_override("v_separation",5)
+	steel_bar.add_child(steel_palette)
+	side.add_child(volume_row)
+	for percent in [25,50,75,100]:
+		var button := _button("%d%%"%percent,func():
+			liquid_volume=percent/100.
+			_refresh())
+		button.toggle_mode=true
+		button.button_group=volumes
+		button.button_pressed=percent==100
+		button.tooltip_text="Volume per cella. Riempi cavità lo applica solo alla fila superiore."
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		volume_row.add_child(button)
 	simulate_button=_button("▶ Simula liquidi",_simulate_liquids)
 	simulate_button.tooltip_text="Simula fino a 3 secondi di gioco. Annulla ripristina la disposizione precedente."
 	side.add_child(simulate_button)
@@ -272,7 +311,6 @@ func _build_ui() -> void:
 	_style_button(snap_button)
 	side.add_child(snap_button)
 	_rebuild_palette()
-	var radius_row := HBoxContainer.new()
 	side.add_child(radius_row)
 	var radius_label := Label.new()
 	radius_label.text = "Pennello"
@@ -403,12 +441,17 @@ func _gadgets() -> Array:
 	return Rush.Belt.RECIPES.keys()
 
 func _section_entries() -> Array:
-	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia"]):
+	if section==0:
+		return SECTIONS[0]+STEEL_TOOLS
+	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
 			var kind: String=ENCOUNTER_TOOLS[id]
 			if kind!=Hazard.LAVA and Design.native_allowed(world,kind):
-				rows.append([id,Hazard.QUARTZ_NAME if id==QUARTZ else kind])
+				var label: String = Hazard.DISPLAY_NAMES.get(kind,kind)
+				if BAT_COUNTS.has(id):
+					label += " ×%d"%BAT_COUNTS[id]
+				rows.append([id,label])
 		if world.planet=="Ferrum":
 			for i in Hazard.Vent.SHAPES.size():
 				rows.append([VENT+i,"Cirripede · "+Hazard.Vent.SHAPES[i]])
@@ -424,7 +467,8 @@ func _section_entries() -> Array:
 	if section==6:
 		var rewards := []
 		for i in _gadgets().size():
-			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(_gadgets()[i])])
+			var kind: String = _gadgets()[i]
+			rewards.append([GADGET_BASE+i,Rush.Belt.pickup_name(kind)+(" · permanente" if Rush.Belt.permanent(kind) else "")])
 		rewards.append([NO_GADGET,"Togli gadget"])
 		return rewards
 	if section==9:
@@ -444,9 +488,11 @@ func _section_entries() -> Array:
 	return entries
 
 func _rebuild_palette() -> void:
-	for child in palette.get_children():
-		palette.remove_child(child)
-		child.queue_free()
+	for group in [palette,steel_palette]:
+		for child in group.get_children():
+			group.remove_child(child)
+			child.queue_free()
+	steel_bar.visible = section==0
 	palette.columns = 2 if section==0 else 1
 	snap_button.visible = section==1
 	simulate_button.visible=section==7 and world!=null and not world.practice_world
@@ -477,6 +523,9 @@ func _rebuild_palette() -> void:
 			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
 		if (section in [3,5,6] or id in [NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
+		if BAT_COUNTS.has(id):
+			var span := 2*Hazard.Colony.half_width(BAT_COUNTS[id])+1
+			b.tooltip_text = "Clicca al centro sotto %d celle d’acciaio o su una colonia per cambiarne la dimensione."%span
 		if id==RUMBLE:
 			b.tooltip_text = "Posa su una roccia scavabile o in una cella vuota con pavimento e due celle libere sopra."
 		if id==SCORPION:
@@ -496,6 +545,15 @@ func _rebuild_palette() -> void:
 			b.add_theme_color_override("font_color",Blobs.COLORS.get(GEM_KINDS[id],Color("f7c748") if id==GEM_GOLD else Color("83eaff")).lightened(.2))
 		elif Canvas.COLORS.has(id) and id!=0:
 			b.add_theme_color_override("font_color",Canvas.COLORS[id].lightened(.35))
+		if Map.STEEL_WIDTH.has(id):
+			b.icon = Visuals.steel_texture(id)
+			b.add_theme_constant_override("icon_max_width",21 if Map.STEEL_WIDTH[id]==1 else 34)
+			b.add_theme_font_size_override("font_size",13)
+			b.tooltip_text = "Indistruttibile in gioco. Usa Scava per rimuovere i blocchi aggiunti."
+			if Map.STEEL_WIDTH[id]>1:
+				b.tooltip_text += " Clicca sulla prima cella a sinistra."
+			steel_palette.add_child(b)
+			continue
 		palette.add_child(b)
 
 func _new_world():
@@ -545,6 +603,12 @@ func _protect() -> void:
 		var perimeter := (c.x==Map.PRACTICE_LEFT or c.x==Map.PRACTICE_RIGHT or c.y==-9) if base.practice_world else (c.x==Map.LEFT or c.x==Map.RIGHT-1 or c.y==Map.BOTTOM)
 		if perimeter or base.cells[c]==Map.LANDING_PAD:
 			protected[c] = true
+	if base.planet=="Fulmen":
+		for foot: Vector2i in [Map.Mine.ENTRY,Map.Mine.HATCH]:
+			for y in range(foot.y,foot.y+Map.Mine.height(foot)):
+				protected[Vector2i(foot.x,y)] = true
+		for suit: Vector2i in [Map.Mine.FIRST_SUIT,Map.Mine.FIRST_SUIT+Vector2i.LEFT,Map.Mine.SECOND_SUIT]:
+			protected[suit] = true
 	for x in range(floori(Map.SHAFT)-1,floori(Map.SHAFT)+2):
 		for y in range(0,3):
 			protected[Vector2i(x,y)] = true
@@ -566,6 +630,14 @@ func _cursor(cell: Vector2i) -> void:
 	if tool>=Fluids.ERASE:
 		_preview_liquid(cell)
 		return
+	if _refinishable(cell):
+		coordinates.text = "X %+d m  /  Y %+d m  ·  Solo finitura"%[cell.x,cell.y]
+		return
+	for perch: Vector2 in world.hazard_positions.get(Hazard.BAT,[]):
+		var settings: Dictionary = world.roost(perch)
+		if cell.y==int(perch.y)-1 and absf(cell.x+.5-perch.x)<=Hazard.Colony.half_width(settings.count):
+			coordinates.text="Pippilettrici ×%d · Ali %d"%[settings.count,settings.wings]
+			return
 	if world.vents.has(cell):
 		var data: Array=world.vents[cell]
 		coordinates.text="%s · %.1f / %.1f / %.1f s"%([Hazard.Vent.SHAPES[data[1]]]+data.slice(2))
@@ -579,7 +651,7 @@ func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) ->
 		if first or tool not in [Fluids.FILL,Fluids.DRAIN]:
 			_paint_liquid(cell)
 		return
-	if tool>=GEM:
+	if tool>=GEM or Map.STEEL_WIDTH.get(tool,1)>1:
 		if first:
 			_paint_cell(cell,point if point.is_finite() else Vector2(cell)+Vector2(.5,.5),snap)
 		_refresh()
@@ -595,6 +667,8 @@ func _preview_liquid(cell:Vector2i) -> void:
 		coordinates.text=""
 		return
 	var draining:=tool in [Fluids.DRAIN,Fluids.ERASE]
+	canvas.preview_volume=1. if draining else liquid_volume
+	canvas.preview_fill=tool==Fluids.FILL
 	canvas.liquid_tint=Color("ffb489") if draining else Fluids.Catalog.TYPES[liquid_kind].color
 	var label:="Vuoto"
 	if world.liquid.water.has(cell):
@@ -602,6 +676,12 @@ func _preview_liquid(cell:Vector2i) -> void:
 	if tool in [Fluids.FILL,Fluids.DRAIN]:
 		canvas.liquid_preview=Fluids.region(world,cell,protected,draining)
 		label+=" · %d celle"%canvas.liquid_preview.size()
+	elif not draining:
+		for x in range(-brush_radius,brush_radius+1):
+			for y in range(-brush_radius,brush_radius+1):
+				var c:=cell+Vector2i(x,y)
+				if Fluids.paintable(world,c,protected):
+					canvas.liquid_preview.append(c)
 	coordinates.text="X %d · Y %d · %s"%[cell.x,cell.y,label]
 	canvas.queue_redraw()
 
@@ -622,7 +702,7 @@ func _paint_liquid(cell:Vector2i) -> void:
 		return
 	var kind:=-1 if tool in [Fluids.ERASE,Fluids.DRAIN] else liquid_kind
 	for c in targets:
-		world.liquid.set_cell(c,kind)
+		world.liquid.set_cell(c,kind,1. if tool==Fluids.FILL and c.y<cell.y else liquid_volume)
 	status.text="Liquido rimosso." if kind<0 else Fluids.Catalog.TYPES[kind].label+" · Simula liquidi per vedere il flusso."
 	_preview_liquid(cell)
 
@@ -660,10 +740,52 @@ func _check_habitat() -> void:
 	if world.creature_positions.has("echofin") and not world.wet(world.creature_positions.echofin):
 		status.text="Attenzione · Echofin è fuori dall’acqua."
 
+func _refinishable(cell: Vector2i) -> bool:
+	return world.planet=="Fulmen" and cell.y==-1 and base.cells.get(cell)==Map.LANDING_PAD
+
 func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
-	if not Design.within(world,cell) or protected.has(cell):
+	# Validate the full span before placing any terrain.
+	var width: int = Map.STEEL_WIDTH.get(tool,1)
+	var tiles: Array[Vector2i] = []
+	for dx in width:
+		_apply_brush(cell+Vector2i(dx,0),point,snap,tiles)
+	if tiles.size()!=width:
+		return
+	for c in tiles:
+		world.clear_steel(c)
+		world.cells[c] = Map.LANDING_PAD if Map.STEEL_WIDTH.has(tool) else tool
+		world.ladders.erase(c)
+		_remove_gems(c)
+		world.liquid.water.erase(c)
+		world.liquid.kinds.erase(c)
+	if Map.STEEL_WIDTH.has(tool):
+		world.steel[cell] = tool
+		status.text = "Acciaio · %d × 1 · Indistruttibile in gioco."%width
+
+func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vector2i]) -> void:
+	var steel := Map.STEEL_WIDTH.has(tool)
+	if not Design.within(world,cell) or (protected.has(cell) and not (steel and _refinishable(cell))):
+		if steel:
+			status.text = "Il blocco supera la mappa o copre una cella protetta."
+		return
+	if steel and world.rung(cell):
+		status.text = "Rimuovi prima la scala."
 		return
 	var center := Vector2(cell)+Vector2(.5,.5)
+	for perch: Vector2 in world.hazard_positions.get(Hazard.BAT,[]):
+		if absf(center.x-perch.x)>Hazard.Colony.half_width(world.roost(perch).count):
+			continue
+		if center.y==perch.y-.5:
+			if tool==NO_HAZARD:
+				_erase_hazard(center,false)
+			elif BAT_COUNTS.has(tool):
+				_paint_colony(perch,true)
+			else:
+				status.text="Rimuovi prima la colonia di Pippilettrici."
+			return
+		if center.y==perch.y+.5 and not steel:
+			status.text="Il soffitto sostiene la colonia di Pippilettrici."
+			return
 	var homes: Array=world.hazard_positions.get(Hazard.RUMBLE,[])
 	if homes.has(center):
 		if tool==NO_HAZARD:
@@ -674,7 +796,7 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	if tool==0 and homes.has(center+Vector2.DOWN):
 		status.text="Questo blocco sostiene Rimbombo."
 		return
-	if tool in [Map.DIRT,Map.STONE,Map.COMPACT,Map.BRECCIA,Map.CORE,Map.ROOTS,Map.SPORES,Map.BLUE_CUBE,Map.GREEN,RUMBLE] and (homes.has(center+Vector2.UP) or homes.has(center+Vector2.UP*2)):
+	if (steel or tool in [Map.DIRT,Map.STONE,Map.COMPACT,Map.BRECCIA,Map.CORE,Map.ROOTS,Map.SPORES,Map.BLUE_CUBE,Map.GREEN,RUMBLE]) and (homes.has(center+Vector2.UP) or homes.has(center+Vector2.UP*2)):
 		status.text="Lascia due celle libere sopra Rimbombo."
 		return
 	if tool in range(VENT,VENT+3):
@@ -697,7 +819,7 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 		if world.sticker_packs.erase(cell):
 			status.text = "Pacchetto rimosso."
 		return
-	if tool>REMOVE_PACK:
+	if tool>REMOVE_PACK and tool<=REMOVE_PACK+4:
 		if _fixed_object_at(cell) or not world.conceal(cell,"pack",tool-REMOVE_PACK):
 			status.text = "Scegli una roccia scavabile senza vena o altri premi."
 			return
@@ -836,17 +958,14 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 				status.text = "Usa Togli pericolo prima di modificare questa cella."
 				return
 	if tool==0:
+		world.clear_steel(cell)
 		world.cells.erase(cell)
 	else:
 		# Do not bury fixed actors or unique pickups when drawing new rock.
 		if not world.cells.has(cell) and _fixed_object_at(cell):
 			status.text = "Oggetto fisso in questa cella."
 			return
-		world.cells[cell] = tool
-		world.ladders.erase(cell)
-		_remove_gems(cell)
-		world.liquid.water.erase(cell)
-		world.liquid.kinds.erase(cell)
+		tiles.append(cell)
 
 func _place_vent(cell: Vector2i, point: Vector2) -> void:
 	var center:=Vector2(cell)+Vector2(.5,.5)
@@ -922,7 +1041,10 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.MOTH:
+	if kind==Hazard.BAT:
+		_paint_colony(Vector2(cell.x+.5,cell.y+1.),false)
+		return
+	elif kind==Hazard.MOTH:
 		at = Hazard.Moth.perch(world,point)
 		if not at.is_finite():
 			status.text = "Serve un tronco libero nelle vicinanze."
@@ -955,6 +1077,19 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if kind==Hazard.SPIKE and not world.wet(at+Vector2(0,.1)):
 		status.text = "Spuntone posizionato · si attiva solamente quando è sommerso."
 
+func _paint_colony(at: Vector2, replacing: bool) -> void:
+	var count: int = BAT_COUNTS[tool]
+	if not Design.roost_site(world,at,count,replacing):
+		status.text="Servono %d celle libere sotto l’acciaio. Clicca al centro della fila."%(2*Hazard.Colony.half_width(count)+1)
+		return
+	if not replacing:
+		if not world.hazard_positions.has(Hazard.BAT):
+			world.hazard_positions[Hazard.BAT] = []
+		world.hazard_positions[Hazard.BAT].append(at)
+	var wings := mini(int(bat_wings.value),Hazard.Colony.wing_limit(count))
+	world.set_roost(at,count,wings)
+	status.text="Colonia di %d Pippilettrici · Ali %d"%[count,wings]
+
 func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 	var nearest := 1.
 	var found_kind := ""
@@ -972,6 +1107,10 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 		for i in positions.size():
 			var p: Vector2 = positions[i]
 			var distance := point.distance_to(p-Vector2(0,.5) if kind==Hazard.LIANA else p)
+			if kind==Hazard.BAT:
+				var half_width := Hazard.Colony.half_width(world.roost(p).count)
+				var x := clampf(point.x,p.x-half_width,p.x+half_width)
+				distance = point.distance_to(Vector2(x,p.y-.5))
 			if kind==Hazard.LAVA:
 				var mouth := p-Vector2(0,.01)
 				var depth: float = .01+world.reach(mouth,Vector2.UP,mouth.y-world.BOTTOM)
@@ -985,6 +1124,8 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 	if found_kind==Visuals.ELECTRIC_FUNGUS:
 		world.electric_caps.remove_at(found)
 	else:
+		if found_kind==Hazard.BAT:
+			world.roosts.erase(world.hazard_positions[found_kind][found])
 		world.hazard_positions[found_kind].remove_at(found)
 		if world.hazard_positions[found_kind].is_empty():
 			world.hazard_positions.erase(found_kind)
@@ -1184,10 +1325,16 @@ func _refresh() -> void:
 	if world==null:
 		return
 	_show_darkness()
+	volume_row.visible=section==7 and not world.practice_world
 	vent_panel.visible=tool in range(VENT,VENT+3)
+	canvas.bat_count = BAT_COUNTS.get(tool,Hazard.Colony.COUNT)
+	bat_wings.visible = BAT_COUNTS.has(tool)
+	bat_wings.max_value = Hazard.Colony.wing_limit(canvas.bat_count)
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
+	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
+	radius_row.visible = Map.STEEL_WIDTH.get(tool,1)==1
 	canvas.gem_brush = GEM_KINDS.has(tool)
-	canvas.brush_radius = brush_radius if tool<GEM or tool==Fluids.ERASE or tool>=Fluids.FIRST else 0
+	canvas.brush_radius = brush_radius if radius_row.visible and (tool<GEM or tool==Fluids.ERASE or tool>=Fluids.FIRST) else 0
 	canvas.liquid_preview.clear()
 	if section==7 and not world.practice_world:
 		fill_button.text="Riempi cavità · "+Fluids.Catalog.TYPES[liquid_kind].label
@@ -1321,6 +1468,7 @@ func _visual_library() -> void:
 	scroll.add_child(grid)
 	var ids := Visuals.model_ids()+Visuals.item_ids()
 	var cards: Array[Control] = []
+	var search_terms: Array[String] = []
 	for id in ids:
 		var card := VBoxContainer.new()
 		card.custom_minimum_size = Vector2(134,88)
@@ -1333,14 +1481,16 @@ func _visual_library() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card.add_child(icon)
 		var label := Label.new()
-		label.text = id.replace(Hazard.QUARTZ,Hazard.QUARTZ_NAME).replace("enemy:","Blob ").replace("hazard:","").replace("_"," ")
+		var title: String = id.replace("enemy:","Blob ").replace("hazard:","").replace("_"," ")
+		label.text = Hazard.DISPLAY_NAMES.get(title,title)
+		search_terms.append((label.text+" "+id.replace("_"," ")).to_lower())
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size",12)
 		card.add_child(label)
 	search.text_changed.connect(func(value: String):
 		for i in cards.size():
-			cards[i].visible = value.is_empty() or ids[i].to_lower().replace("_"," ").contains(value.to_lower())
+			cards[i].visible = value.is_empty() or search_terms[i].contains(value.to_lower())
 	)
 	root_ui.add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)

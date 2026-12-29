@@ -5,6 +5,8 @@ const Map = preload("res://arcade/burrow.gd")
 const Half := Vector2(.24,.23)
 const REGION := Rect2i(-12,-10,21,19)
 const SPEED := 4.8
+const DESCEND := 0
+const ENTRANCE := Vector2(Map.Mine.ENTRY.x+.5,.04)
 var order := -1
 var target_cell := Vector2i.ZERO
 var route := PackedVector2Array()
@@ -23,6 +25,21 @@ func reset() -> void:
 	age = 0.
 	retry_in = 0.
 	invalid_time = 0.
+
+func guide_descent(s, dt: float) -> void:
+	# Release Robbie back to his normal follow behaviour outside the camp.
+	var nearby: bool = REGION.has_point(Vector2i(s.buddy.floor())) and s.pos.distance_to(ENTRANCE)<8.
+	s.tutorial_guiding = nearby and s.ladder_lesson_active()
+	if not s.tutorial_guiding:
+		if order!=-1:
+			reset()
+		return
+	if order==-1:
+		s.buddy_velocity = Vector2.ZERO
+		s.buddy_route.clear()
+		s.buddy_replan = 0.
+		s.buddy_single_file = false
+	step(s,DESCEND,ENTRANCE,ENTRANCE+Vector2(1.,1.5),dt)
 
 func step(s, lesson: int, target: Vector2, preferred: Vector2, dt: float) -> void:
 	if not target.is_finite() or not preferred.is_finite():

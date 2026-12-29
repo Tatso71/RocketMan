@@ -32,10 +32,8 @@ func _initialize() -> void:
 	check(visited.size()==Atlas.PLANETS.size(),"Every world is connected to Cenere")
 	for planet in Atlas.PLANETS:
 		var expected := "!!"
-		if planet in ["Cenere","Ocra","Ferrum","Viridia"]:
+		if planet in ["Cenere","Ocra","Ferrum","Viridia","Fulmen"]:
 			expected = ""
-		elif planet=="Fulmen":
-			expected = "!"
 		elif planet=="Nox":
 			expected = "music"
 		check(Chart.missing_content(planet)==expected,"Incorrect status for "+planet)

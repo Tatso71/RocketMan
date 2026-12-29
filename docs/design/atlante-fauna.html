@@ -127,6 +127,8 @@ section>.godot{font-size:16px;margin-bottom:12px}
 <article class="danger"><strong>Cascate di lava</strong><p>Su Ferrum la fenditura pulsa prima della colata. Aspetta la pausa oppure costruisci una copertura. Il contatto è letale anche durante lo scatto.</p></article>
 </div>
 <p>La lava può comparire su più pianeti e non fornisce un ingrediente esclusivo. Il gas è una risorsa trasversale e può entrare nelle ricette insieme agli ingredienti locali.</p>
+<h3><a href="#Fulmen-scala">Fulmen · Scale elettrificate ↗</a></h3>
+<p>Guarda la scarica scendere nelle rocce. Se sei sulla scala, salta prima che la corrente ti raggiunga.</p>
 <h3>Robbie · Da progettare</h3><p>Robbie annota ogni prima scoperta. Una volta potenziato, confronta gli appunti e ti propone una ricetta appena riconosce una combinazione utile. Livello richiesto e ricette da definire.</p>
 </section><section id="pericoli" hidden></section><section id="overview" hidden><h2>Tutta la grafica</h2></section></div></main>
 <footer>Ritratti dal catalogo delle 36 specie. Le sezioni illustrano gli habitat e i percorsi indicativi. Le destinazioni in progetto descrivono il design futuro. <a href="viridia-proposta.md">Appunti su Viridia</a></footer>
@@ -140,7 +142,7 @@ const worlds = [
  ['Ferrum','d59061','Spedizione libera','Cerca Mossback nella tana terrestre. Il lago si apre dalle radici o dalla roccia compatta.', '346,62 346,121 553,121 553,188 244,188 244,265 124,265 M244,265 486,265 486,335 650,335',[[1,145,265,'Tana sulla terrazza']]],
  ['Nox','8bb4ff','Spedizione libera','Cerca Sporello nella tana occidentale. Il suo filtro permette di varcare le cortine del lago.', '350,62 350,128 131,128 131,224 599,224 599,130 495,130 M350,128 350,290 125,290 125,348 254,348',[[12,151,128,'Tana nel micelio']]],
  ['Brina','a7ddfe','Proposta','Cerca le impronte sul ghiaccio. Le ali di Cobalina riflettono la luce delle fenditure.', '350,64 350,128 160,128 160,215 560,215 560,335 325,335',[[6,180,128,'Nevaio'],[7,445,215,'Fenditura di cobalto'],[8,365,335,'Grotta del disgelo']]],
- ['Fulmen','6edecb','Proposta','Le guglie di basalto si scaricano a turno. Osserva la rotta di Voltala prima di attraversare la cresta.', '350,63 350,163 92,163 92,294 282,294 M350,163 600,163 600,276 480,276 480,351 370,351',[[17,136,163,'Cresta esposta'],[15,208,294,'Terra umida'],[16,582,276,'Vena di grafite'],[3,414,351,'Vena magnetica']]],
+ ['Fulmen','6edecb','Campo giocabile','Nella Valle schermata resta un campo abbandonato. La prima fila di acciaio si apre in un solo punto, alla scala a destra della nave. Dopo il primo lampo segui le indicazioni di Robbie.', '',[]],
  ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
  ['Vulcania','ff8261','Proposta','Le sacche nel basalto si raffreddano a diverse altezze. Avvicinati alle tane dalle terrazze superiori.', '350,62 350,130 93,130 93,240 368,240 368,334 663,334 M350,130 550,130 550,238',[[20,110,130,'Sfiato sulfureo'],[4,166,240,'Strato di carbone'],[18,524,334,'Caldera'],[19,550,219,'Terrazza di titanio']]],
  ['Duna','edb677','Proposta','Una tempesta ha aperto il pozzo centrale. Scendi sotto la crosta di sabbia e cerca il letto del fiume secco.', '350,62 350,145 179,145 179,219 582,219 582,344 103,344 M350,145 610,145',[[21,207,145,'Cresta di sabbia'],[22,586,145,'Arco dorato'],[5,315,219,'Letto di argilla'],[23,178,344,'Cava di fosfati']]],
@@ -150,9 +152,10 @@ const worlds = [
  ['Ombra','ac95dd','Proposta','Appena lasci la nave, il buio inghiotte il sentiero. Punta la torcia del fucile ai tuoi piedi. Oltre il primo cristallo, qualcosa si muove sulla volta.', '350,62 350,122 99,122 99,230 590,230 590,122 350,122 M240,230 240,345 602,345 M488,230 488,345',[[0,125,122,'Volta di cristallo'],[14,572,122,'Nicchia di micelio'],[31,123,230,'Tana in ombra'],[30,561,230,'Cristallo solitario'],[32,258,345,'Perla di memoria'],[35,566,345,'Fondo stellato']]]
 ];
 
-const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Fulmen','Prismara','Brina','Ombra']);
-const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox'];
+const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Prismara','Brina','Ombra']);
+const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen'];
 const caves={
+ Fulmen:['A 4 m di profondità trovi un diamante viola accanto all’esploratore disteso con una mano sulla scala. Le gallerie asciutte sono collegate da 28 scale.', 'A 47 m una sola scala entra nel bunker di acciaio. Il jetpack fluttua dietro la schiena del secondo esploratore seduto. Avvicinati per installarlo.'],
  Nox:['A 16 metri, la cascata incontra il pavimento della grotta. I filamenti azzurri sulla parete sono micelio e restano fermi.','A 45 metri, i funghi elettrici lampeggiano tre volte prima della scarica. Attendi che gli archi si spengano per attraversare la sala.'],
  Ferrum:['A 9 metri, il getto scende fino al primo blocco solido. Cerca i ventagli dorati e gli arbusti dalle bacche rosse sulle terrazze asciutte.','A 36 metri, le pareti diventano più scure. I riflessi ramati segnano i bordi della roccia. Le venature blu e verdi indicano dove scavare.'],
  Cenere:['Scendi dalla scala e scava i due blocchi indicati per raggiungere il pozzo.'],
@@ -166,9 +169,10 @@ function pictures(name){
  ];
  const slug=name.toLowerCase();
  const art=[];
- if(surfaces.includes(name)) art.push([slug+'-godot.png','Superficie · In gioco']);
+ if(surfaces.includes(name)) art.push([slug+'-godot.png',name==='Fulmen'?'Superficie · Quando la corrente attraversa la scala, il teschio lampeggia nella visiera dell’esploratore.':'Superficie · In gioco']);
  if(caves[name]) for(const [i,part] of ['sottosuolo','profonda'].slice(0,caves[name].length).entries())
    art.push([slug+'-'+part+'.png',(i?'Grotta profonda':'Sottosuolo')+' · '+caves[name][i]]);
+ if(name==='Fulmen') art.push(['fulmen-pippittrico.png','Pippilettrico · Cerca le colonie a ovest a 16 m di profondità e a est a 32 m.']);
  if(concepts.has(name)) art.push([slug+'-concept.png','Illustrazione di riferimento · Interfaccia indicativa']);
  return art;
 }
@@ -229,6 +233,7 @@ const ferrumPhotos=[
 ];
 const ferrumGallery=`<div class="vir-photos">${ferrumPhotos.map(([file,title,caption])=>`<a href="ferrum-${file}.png"><img style="width:100%;height:auto" src="ferrum-${file}.png" alt="${title} · ${caption}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>`;
 const dangers=[
+ ['Pippilettrico','Fulmen','Colonie di 5 o 10 riposano sotto l’acciaio. Le bombe possono liberare Ali di pipistrello. La vicinanza, il raggio su un pipistrello o sul soffitto e le bombe la svegliano. Chi morde diventa giallo e toglie un quarto di cuore. Anche nei pozzi stretti ripiegano le ali e ti seguono in fila. Usa una bomba contro lo sciame o svolta dietro la roccia per seminarlo. I superstiti tornano al soffitto dopo 2,6 secondi senza vederti.'],
  ['Rimbombo','Ferrum','La bocca pulsa nella roccia. Al terzo rumore riparati dall’onda. Quando le venature si spengono dopo l’urlo, hai 0,4 secondi per colpirlo e ottenere una Goccia d’urlo.'],
  ['Cirripede','Ferrum','Salta il guscio. Fumo e lapilli anticipano il getto. Il vapore staccato è innocuo. In prova usa il gas verde, poi sgretola il guscio grigio con il raggio per liberare la roccia e ottenere 1–3 unità di Cenere di ferro. Il gas definitivo è da scegliere.'],
  ['Funghi elettrici','Nox','I cappelli lampeggiano prima che gli archi elettrici colleghino i funghi. Solo su Nox. Nel prototipo Sovraccarico libera tre frammenti per fungo durante la scarica. Per la raccolta è prevista una bomba speciale da definire.'],
@@ -302,7 +307,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  section.innerHTML=`<h2>${name}</h2>${badge(name,true)}<p>${description}</p>
  <div class="views" role="group" aria-label="Viste di ${name}"></div>
  <div class="gallery">
- ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="Grafica progettata">
+ ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="${name==='Fulmen'?'Campo abbandonato':'Grafica progettata'}">
  ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
  ${name==='Ferrum'?`<h3>Incontri nelle grotte</h3>${ferrumGallery}<p><a href="#Ferrum-pericoli">Segnali, difese e ingredienti ↗</a></p>`:''}
  ${name==='Viridia'?`<h3>Incontri nelle grotte</h3>${viridiaGallery}<p><a href="#Viridia-pericoli">Soffialia, pericoli e flora autoctona ↗</a></p>`:''}
@@ -313,6 +318,12 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Al bivio, memorizza la forma dei cristalli. Al ritorno, Luccivola può aiutarti a riconoscere il passaggio con una breve scia. Il resto della grotta rimane al buio.</p>`:''}
  </figure>`:''}
  ${name==='Viridia'?shot('viridia-set.png','Tavola botanica','art'):''}
+ ${name==='Fulmen'?`<figure data-label="Scala elettrificata" id="Fulmen-scala">
+ <h3>Quando scendere</h3>
+ <p>La corrente scende lungo le fratture delle rocce e le scale, comprese quelle costruite da Elio. Se il fronte ti raggiunge mentre sei agganciato, perdi mezzo cuore e lasci la presa. Puoi evitarlo saltando prima che ti raggiunga.</p>
+ <a href="fulmen-scala.png"><img src="fulmen-scala.png" alt="Robbie proietta tre frecce azzurre sulla prima scala di Fulmen"></a>
+ <figcaption>Robbie proietta le frecce solo quando hai tempo di scendere. La scheda «Scendi la scala» si chiude al primo ripiano. Puoi lasciare il diamante viola dove si trova.</figcaption>
+ </figure>`:`
  <figure data-label="Mappa degli habitat"><svg viewBox="0 0 720 394" role="img" aria-label="Mappa degli habitat di ${name}">
  <defs><pattern id="grid${name}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="${ink}" opacity=".13" fill="none"/></pattern></defs>
  <rect width="720" height="394" fill="${ink}" opacity=".18"/>
@@ -338,6 +349,8 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
+ ${name==='Fulmen'?`<a href="fulmen-pippittrico.png"><img src="fulmen-pippittrico.png" alt="Un Pippilettrico si illumina di giallo mentre morde Elio"></a>
+ <p>Nell’editor scegli <strong>Pericoli autoctoni → Pippilettrico ×5 o ×10</strong>. Imposta le Ali di pipistrello da 0 a 1 per la colonia piccola o da 0 a 2 per la grande. Ogni vittima di una bomba lascia un’ala fino a esaurimento. Clicca al centro sotto 3 o 7 celle d’acciaio consecutive, oppure su una colonia per modificarla. Usa <strong>Togli pericolo</strong> su un membro per rimuovere la colonia.</p>`:''}
  <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,'In gioco')).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
  ${name==='Ocra'?`<h3 id="Ocra-agave">Agave infame · Ocra</h3>
  <p><strong>Radici.</strong> Le radici tengono insieme i due blocchi in verticale sotto la pianta. Finché è viva, né il fucile né lo scatto né le bombe possono romperli. Alla sua morte ogni blocco recupera la resistenza del proprio materiale. Nel prototipo la pianta non si può ancora uccidere. Per passare, scava di lato o sotto il secondo blocco.</p>
@@ -374,10 +387,10 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p><img src="../../assets/ui/items/sputaspine_spines.svg" width="56" height="56" alt="" style="vertical-align:middle;margin-right:10px"><strong>Spine di Sputaspine · in progetto</strong><br>Raccogli le spine come ingrediente solo dopo aver ucciso la pianta. Gli aculei sparati durante la scarica non si raccolgono.</p>`:''}
  ${name==='Ferrum'?'<p>La cascata di lava si trova fra gli <a href="#ambiente">elementi ambientali</a>.</p>':''}
  <p class="inventory"><a href="#pericoli">Elenco completo e proposte da assegnare ↗</a></p>
- </figure>
+ </figure>`}
  </div>
  ${playable?'':'<p class="pending">Livello in progetto</p>'}
- <div class="inventory">Gadget e ritrovamenti　·　Da definire</div>`;
+ <div class="inventory">${name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
  const views=section.querySelector('.views');
  const figures=section.querySelectorAll('.gallery > figure');
  for(const figure of figures){

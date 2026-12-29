@@ -9,26 +9,6 @@
 			"recall_seconds": 2.5,
 			"recipes": [
 				{
-					"effect": "Tieni premuto il salto in aria per volare. Rilascia per ricaricare.",
-					"icon": "assets/ui/items/jetpack.svg",
-					"levels": [
-						"Ricarica in 3.2 s",
-						"Ricarica in 2.6 s",
-						"Ricarica in 2.1 s",
-						"Ricarica in 1.7 s"
-					],
-					"name": "Jetpack",
-					"output": "jetpack",
-					"prices": [
-						5,
-						10,
-						15
-					],
-					"quantity": 1,
-					"refill_cost": 0,
-					"source": "level"
-				},
-				{
 					"effect": "I blob ti perdono di vista per 8 s. Restano pericolosi al contatto.",
 					"icon": "assets/ui/items/belt_cloak.svg",
 					"levels": [
@@ -177,6 +157,7 @@
 			],
 			"split_depth": {
 				"Abisso": 2,
+				"Fulmen": 1,
 				"Nox": 2,
 				"Ocra": 1,
 				"Viridia": 1
@@ -212,6 +193,20 @@
 						"green": 20,
 						"red": 10,
 						"violet": 20
+					}
+				},
+				"Fulmen": {
+					"rest": [
+						12,
+						16
+					],
+					"weights": {
+						"coral": 0,
+						"egg": 0,
+						"electric": 0,
+						"green": 0,
+						"red": 0,
+						"violet": 0
 					}
 				},
 				"Nox": {
@@ -466,6 +461,18 @@
 		"ingredients": {
 			"action_only": true,
 			"bank_at_hatch": true,
+			"bat_wing": {
+				"action": "bomb",
+				"max_per_colony": {
+					"10": 2,
+					"5": 1
+				},
+				"min": 0,
+				"output_icon": "assets/ui/items/bat_wing.svg",
+				"per_kill": 1,
+				"planet": "Fulmen",
+				"source": "pippilettrico"
+			},
 			"fairy_wing_piece": {
 				"count": 1,
 				"output_icon": "assets/ui/items/fairy_wing_piece.svg",
@@ -480,6 +487,7 @@
 				"source": "cirripede"
 			},
 			"items": {
+				"bat_wing": "Ali di pipistrello",
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
@@ -553,6 +561,19 @@
 		},
 		"local_orbit_cost": 0,
 		"ocra_story_goal": 100,
+		"permanent_addons": {
+			"jetpack": {
+				"belt_slot": false,
+				"bubble": false,
+				"on_contact": true,
+				"planet": "Fulmen",
+				"prices": [
+					5,
+					10,
+					15
+				]
+			}
+		},
 		"pressure_margin_m": 1.5,
 		"robbie": {
 			"delay_seconds": [

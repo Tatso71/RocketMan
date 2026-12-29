@@ -30,8 +30,12 @@ var previous := Vector2i.ZERO
 var grid := true
 var show_objects := true
 var brush_radius := 0
+var steel_brush := 0
 var brush_icon := ""
+var bat_count := Hazard.Colony.COUNT
 var liquid_preview: Array[Vector2i]=[]
+var preview_volume:=1.0
+var preview_fill:=false
 var liquid_tint:=Color.WHITE
 var gem_brush := false
 var snap_gems := false
@@ -211,6 +215,15 @@ func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 		_gem(Vector2(cell)+Vector2(.5,.5),Map.ORES[material])
 		draw_rect(rect,Color(COLORS[material],.7),false,maxf(1.,scale_px*.035))
 
+func _steel(rect: Rect2, finish: int, alpha := 1.) -> void:
+	if detail and scale_px>=12.:
+		draw_texture_rect(Visuals.steel_texture(finish),rect,false,Color(1.,1.,1.,alpha))
+	else:
+		var color := Color("928f93") if Map.STEEL_WIDTH[finish]>1 else Color("cbc1b7")
+		draw_rect(rect,Color(color,alpha))
+		if scale_px>=5. and finish!=Map.Steel.PLATE:
+			draw_rect(rect.grow(-scale_px*.29),Color(Color("444050") if finish==Map.Steel.GRILLE else Color("a05026"),alpha))
+
 func refresh_hazards() -> void:
 	hazard_links.clear()
 	if world==null:
@@ -218,6 +231,13 @@ func refresh_hazards() -> void:
 	var field := Fungi.new(world.electric_caps)
 	hazard_links.assign(field.preview_links(world))
 	queue_redraw()
+
+func _colony(at: Vector2, count: int, tint := Color.WHITE) -> void:
+	var art := sprite("hazard:"+Hazard.BAT)
+	var extent := Vector2(.42,.8)*scale_px
+	for i in count:
+		var p := to_screen(at+Hazard.Colony.slot(i,count))
+		draw_texture_rect(art,Rect2(p-extent*.5,extent),false,tint)
 
 func _hazards() -> void:
 	for edge in hazard_links:
@@ -245,6 +265,9 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Hazard.BAT:
+				_colony(p,world.roost(p).count)
+				continue
 			if kind==Hazard.RUMBLE:
 				_icon(p,"hazard:"+kind,maxf(10.,scale_px*.97))
 				continue
@@ -278,6 +301,11 @@ func _draw() -> void:
 		if not visible.intersects(rect):
 			continue
 		_rock(rect,c,world.cells[c])
+	for c: Vector2i in world.steel:
+		var rect := cell_rect(c)
+		rect.size.x *= Map.STEEL_WIDTH[world.steel[c]]
+		if visible.intersects(rect):
+			_steel(rect,world.steel[c])
 	for c: Vector2i in world.liquid.water:
 		if world.cells.has(c):
 			continue
@@ -358,16 +386,24 @@ func _draw() -> void:
 	draw_rect(bounds,Color("658299"),false,1.)
 	if hover.x!=-999 and not pan_mode and not space_held and not panning:
 		for c in liquid_preview:
-			draw_rect(cell_rect(c),Color(liquid_tint,.46))
+			var amount:=1. if preview_fill and c.y<hover.y else preview_volume
+			draw_rect(_world_rect(Rect2(Vector2(c),Vector2(1.,amount))),Color(liquid_tint,.46))
 		var rect := cell_rect(hover-Vector2i(brush_radius,0)).grow(0.)
 		rect = Rect2(rect.position-Vector2(0,brush_radius*scale_px),Vector2.ONE*scale_px*(2*brush_radius+1))
+		if steel_brush:
+			rect.size.x *= Map.STEEL_WIDTH[steel_brush]
+			if brush_radius==0:
+				_steel(rect,steel_brush,.68)
 		draw_rect(rect,Color("6fe9ff"),false,2.)
 		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
 			var blob_brush := brush_icon.begins_with("enemy:")
 			var centered := brush_icon =="ombra_crystal" or blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
 			var point := Vector2(hover)+Vector2(.5,.5) if centered else hover_point
 			var diameter := clampf(scale_px*1.40,14.,230.) if blob_brush else minf(scale_px*.8,70.)
-			_icon(point,brush_icon,diameter,Color(brush_tint,.6))
+			if brush_icon=="hazard:"+Hazard.BAT:
+				_colony(Vector2(hover)+Vector2(.5,1.),bat_count,Color.WHITE*.75)
+			else:
+				_icon(point,brush_icon,diameter,Color(brush_tint,.6))
 
 func _fissure(p: Vector2) -> void:
 	if detail and scale_px>=18.:

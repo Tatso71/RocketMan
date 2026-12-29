@@ -43,10 +43,13 @@ func draw(h, s, lines: Array, completion := -1., entrance := -1.,
 	bounds.position.y = h.task_top()
 	var shift := 0.
 	if completion>=0.:
-		shift = -(bounds.end.x+28.)*pow(smoothstep(.64,1.,completion),1.2)
+		shift = completion_shift(completion)
 	elif entrance>=0.:
 		shift = -(bounds.end.x+28.)*(1.-smoothstep(0.,1.,entrance))
 	draw_task(h,lines,completion,speaker,shift)
+
+func completion_shift(progress: float) -> float:
+	return -(bounds.end.x+28.)*pow(smoothstep(.64,1.,progress),1.2)
 
 func draw_task(h, lines: Array, completion: float, speaker: StringName, shift := 0., gem := "") -> void:
 	# Use one uniform scale for the portrait, typography and holographic frame.

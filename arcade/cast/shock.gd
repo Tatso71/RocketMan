@@ -81,20 +81,24 @@ func bone(a: Vector2,b: Vector2,w:=.055,z:=0.,color:=WHITE):
 	oval(c.x,c.y,z,a.distance_to(b),w,color,art.PUFF).rotation.z = (b-a).angle()
 	for p in [a,b]:
 		oval(p.x,p.y,z,w*1.35,w*1.35,color)
-func _build() -> void:
-	skull = art.joint(self)
-	root_bones = skull
-	oval(0,.035,0,.736,.562,WHITE,.82)
-	oval(.02,-.115,.025,.55,.213)
-	oval(.02,-.228,.015,.44,.17,WHITE,art.BLOCK)
+# The lost explorer and Elio's shock pose share the same skull.
+static func make_skull(model, parent: Node3D) -> Node3D:
+	var head: Node3D = model.joint(parent)
+	model.part(head,WHITE,0,.035,0,.736,.562,.025,.82,model.LED)
+	model.part(head,WHITE,.02,-.115,.025,.55,.213,.025,model.OVAL,model.LED)
+	model.part(head,WHITE,.02,-.228,.015,.44,.17,.025,model.BLOCK,model.LED)
 	for side in [-1,1]:
-		oval(.04+side*.156,.036,.055,.204,.224,DARK).rotation.z = -.17*side
-		oval(.06+side*.156,.065,.09,.047,.05,"a9faff")
-		oval(.04+side*.026,-.095,.06,.049,.075,DARK).rotation.z=.34*side
-	oval(.02,-.237,.046,.452,.026,DARK)
+		model.part(head,DARK,.04+side*.156,.036,.055,.204,.224,.025,model.OVAL,model.LED).rotation.z = -.17*side
+		model.part(head,"a9faff",.06+side*.156,.065,.09,.047,.05,.025,model.OVAL,model.LED)
+		model.part(head,DARK,.04+side*.026,-.095,.06,.049,.075,.025,model.OVAL,model.LED).rotation.z=.34*side
+	model.part(head,DARK,.02,-.237,.046,.452,.026,.025,model.OVAL,model.LED)
 	for i in 3:
-		oval(.02+(i-1)*.106,-.233,.065,.022,.16,DARK,art.BLOCK)
-	skull.rotation.z = .08
+		model.part(head,DARK,.02+(i-1)*.106,-.233,.065,.022,.16,.025,model.BLOCK,model.LED)
+	head.rotation.z = .08
+	return head
+
+func _build() -> void:
+	skull = make_skull(art,self)
 	root_bones = self
 	bone(Vector2(.01,.14),Vector2(-.04,-.354),.06)
 	for side in [-1,1]:

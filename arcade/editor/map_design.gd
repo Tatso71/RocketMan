@@ -12,7 +12,7 @@ const Fungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 # Abisso is the archived underwater layout, available only for editor trials.
-const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia"]
+const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen"]
 static var WORLDS := PLAYABLE + ["Abisso"]
 
 static func id_for(world) -> String:
@@ -48,10 +48,30 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
+		"Fulmen": return kind==Hazard.BAT
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
 		"Nox","Abisso": return kind in [Hazard.FUNGUS,Hazard.SPIKE,Hazard.QUARTZ] # Preserve the other sandbox palettes.
 	return false
+
+static func roost_site(world, origin: Vector2, count := Hazard.Colony.COUNT, replacing := false) -> bool:
+	var roof := Vector2i(origin.floor())
+	if world.planet!="Fulmen" or origin!=Vector2(roof)+Vector2(.5,0.):
+		return false
+	var half_width := Hazard.Colony.half_width(count)
+	for at: Vector2 in world.hazard_positions.get(Hazard.BAT,[]):
+		if replacing and at==origin:
+			continue
+		if at.y==origin.y and absf(at.x-origin.x)<=half_width+Hazard.Colony.half_width(world.roost(at).count):
+			return false
+	for dx in range(-half_width,half_width+1):
+		var support := roof+Vector2i(dx,0)
+		var below := support+Vector2i.UP
+		if world.cells.get(support)!=world.LANDING_PAD or world.occupied(below) or world.rung(below):
+			return false
+		if world.wet(Vector2(below)+Vector2(.5,.5)):
+			return false
+	return true
 
 static func rumble_site(world, cell: Vector2i) -> bool:
 	if world.planet!="Ferrum" or not world.cells.has(cell+Vector2i.UP):
@@ -70,12 +90,15 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.is_empty():
 		return
 	for row in patch.get("terrain",[]):
-		if not row is Array or row.size()!=3:
+		if not row is Array or row.size() not in [3,4]:
 			continue
 		var cell := cell_at(row)
 		var material := int(row[2])
 		if not within(world,cell) or material<0 or material>11:
 			continue
+		world.steel.erase(cell)
+		if material==world.LANDING_PAD and row.size()==4 and typeof(row[3]) in [TYPE_INT,TYPE_FLOAT] and int(row[3]) in world.STEEL_WIDTH:
+			world.steel[cell] = int(row[3])
 		if material==0:
 			world.cells.erase(cell)
 		else:
@@ -83,6 +106,13 @@ static func apply(world, patch: Dictionary) -> void:
 		if material!=0:
 			world.liquid.water.erase(cell)
 			world.liquid.kinds.erase(cell)
+	# Validate spans only after all cells have been restored, regardless of patch order.
+	for anchor: Vector2i in world.steel.keys():
+		for dx in range(1,world.STEEL_WIDTH[world.steel[anchor]]):
+			var c := anchor+Vector2i(dx,0)
+			if world.cells.get(c)!=world.LANDING_PAD or world.steel.has(c):
+				world.steel.erase(anchor)
+				break
 	# Sparse overrides preserve finite volumes and explicit removals of generated pools.
 	for row in patch.get("liquids",[]):
 		if not row is Array or row.size()!=4 or not row[2] is String or typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT]:
@@ -196,9 +226,22 @@ static func apply(world, patch: Dictionary) -> void:
 				world.vents[cell]=[face,int(row[3]),clampf(row[4],.1,60.),clampf(row[5],.1,60.),clampf(row[6],0.,60.)]
 	if patch.has("hazards") and not world.practice_world:
 		world.hazard_positions.clear()
+		world.roosts.clear()
 		for row in patch.hazards:
-			if row is Array and row.size()==3 and row[0] is String and native_allowed(world,row[0]):
+			if row is Array and row.size()>=3 and row[0] is String and native_allowed(world,row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
+				if row[0]==Hazard.BAT:
+					if row.size()!=5 or typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT] or typeof(row[4]) not in [TYPE_INT,TYPE_FLOAT]:
+						continue
+					var count := int(row[3])
+					if count!=row[3] or count not in [Hazard.Colony.SMALL,Hazard.Colony.COUNT] or not roost_site(world,p,count):
+						continue
+					var wings := int(row[4])
+					if wings!=row[4] or wings<0 or wings>Hazard.Colony.wing_limit(count):
+						continue
+					world.set_roost(p,count,wings)
+				elif row.size()!=3:
+					continue
 				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue
 				if row[0]==Hazard.SCORPION and world.cells.get(Vector2i(p.floor())+Vector2i.UP)!=world.STONE:
@@ -218,8 +261,11 @@ static func build_patch(base, edited) -> Dictionary:
 	ordered.sort()
 	for c: Vector2i in ordered:
 		var material: int = edited.cells.get(c,0)
-		if material!=base.cells.get(c,0):
-			terrain.append([c.x,c.y,material])
+		if material!=base.cells.get(c,0) or (material==edited.LANDING_PAD and edited.steel.get(c)!=base.steel.get(c)):
+			var row := [c.x,c.y,material]
+			if edited.steel.has(c):
+				row.append(edited.steel[c])
+			terrain.append(row)
 	var ladders: Array = []
 	var ladder_keys: Array = edited.ladders.keys()
 	ladder_keys.sort()
@@ -304,11 +350,15 @@ static func build_patch(base, edited) -> Dictionary:
 		patch["cirripedi"]=[]
 		for cell: Vector2i in edited.vents:
 			patch.cirripedi.append([cell.x,cell.y]+edited.vents[cell])
-	if edited.hazard_positions!=base.hazard_positions:
+	if edited.hazard_positions!=base.hazard_positions or edited.roosts!=base.roosts:
 		var hazards: Array = []
 		for kind in edited.hazard_positions:
 			for p: Vector2 in edited.hazard_positions[kind]:
-				hazards.append([kind,p.x,p.y])
+				var row := [kind,p.x,p.y]
+				if kind==Hazard.BAT:
+					var roost: Dictionary = edited.roost(p)
+					row.append_array([roost.count,roost.wings])
+				hazards.append(row)
 		patch["hazards"] = hazards
 	return patch
 

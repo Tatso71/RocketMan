@@ -5,59 +5,66 @@ enum Style { CLASSIC, ROUNDED }
 const PAPER := Color("fffefa")
 const INK := Color("172437")
 const SAFE := Rect2(18,136,1244,444)
-const TEXT_SIZE := 20
-const LINE_HEIGHT := 25.
+const SCALE := .6
+const TEXT_SIZE := int(20*SCALE)
+const LINE_HEIGHT := 25.*SCALE
 var style := Style.ROUNDED
 var _topic := ""
-var _center := Vector2.ZERO
+var _anchor := Vector2.ZERO
+var _tracked := Vector2.ZERO
 var face := Comms.typeface(500)
 
 func _init() -> void:
 	if "--robbie-balloon=classic" in OS.get_cmdline_user_args():
 		style = Style.CLASSIC
 
-func draw(h, s, lines: Array) -> void:
-	var anchor: Vector2 = h.screen(s.buddy+Vector2(0,.43))
-	var hero: Vector2 = h.screen(s.pos)
+func follow(topic: String, anchor: Vector2, dt: float) -> void:
+	# The tip follows the antenna directly. Filter only the body, once per frame.
+	_anchor = anchor
+	if topic!=_topic or topic.is_empty():
+		_tracked = anchor
+	else:
+		_tracked = anchor+((_tracked-anchor)*exp(-24.*dt)).limit_length(18.)
+	_topic = topic
+
+func _size(lines: Array) -> Vector2:
 	var widest := 0.
 	for line: String in lines:
 		widest = maxf(widest,face.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x)
 	var classic := style==Style.CLASSIC
-	var size := Vector2(maxf(156.,widest+(78. if classic else 42.)),maxf(66.,lines.size()*LINE_HEIGHT+(34. if classic else 24.)))
-	var bounds := _stable_bounds(h.advice.topic,anchor,hero,size,h.planet_tasks.hits.values() if not h.tutorial else [])
-	var contour := _oval(bounds) if classic else _rounded(bounds,9.)
-	var target := anchor.clamp(Vector2(12,104),Vector2(1268,632))
-	if bounds.grow(275.).has_point(target):
+	return Vector2(maxf(156.*SCALE,widest+(78. if classic else 42.)*SCALE),
+		maxf(66.*SCALE,lines.size()*LINE_HEIGHT+(34. if classic else 24.)*SCALE))
+
+func draw(h, s, lines: Array) -> void:
+	var classic := style==Style.CLASSIC
+	var bounds := _bounds(h.screen(s.pos),_size(lines),h.planet_tasks.hits.values() if not h.tutorial else [])
+	var contour := _oval(bounds) if classic else _rounded(bounds,9.*SCALE)
+	var target := _anchor.clamp(Vector2(12,104),Vector2(1268,632))
+	if bounds.grow(275.*SCALE).has_point(target):
 		contour = _tail(contour,bounds.get_center(),target)
 	var shadow := PackedVector2Array()
 	for p in contour:
-		shadow.append(p+Vector2(2,3))
+		shadow.append(p+Vector2(2,3)*SCALE)
 	h.draw_colored_polygon(shadow,Color(INK,.24))
 	h.draw_colored_polygon(contour,PAPER)
 	var outline := contour.duplicate()
 	outline.append(contour[0])
-	h.draw_polyline(outline,INK,2.4 if classic else 3.2,true)
+	h.draw_polyline(outline,INK,(2.4 if classic else 3.2)*SCALE,true)
 	for i in lines.size():
 		var width := face.get_string_size(lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x
 		var p := bounds.get_center()+Vector2(-width*.5,(i-(lines.size()-1)*.5)*LINE_HEIGHT)
 		p.y += (face.get_ascent(TEXT_SIZE)-face.get_descent(TEXT_SIZE))*.5
 		h.draw_string(face,p.round(),lines[i],HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE,INK)
 
-func dismiss() -> void:
-	_topic = ""
-
-func _stable_bounds(topic: String, anchor: Vector2, hero: Vector2, size: Vector2, tasks: Array) -> Rect2:
-	# Keep the text still for this line, even when Robbie changes sides.
-	if _topic!=topic:
-		_topic = topic
-		var x := lerpf(anchor.x,640.,.32)
-		var y := clampf(minf(anchor.y-88.,hero.y-112.)-size.y,SAFE.position.y+24.,222.)
-		var box := Rect2(Vector2(x-size.x*.5,y),size)
-		for card: Rect2 in tasks:
-			if box.intersects(card.grow(12.)):
-				box.position.x = card.end.x+12.
-		_center = box.get_center().round()
-	var origin := (_center-size*.5).clamp(SAFE.position,SAFE.end-size)
+func _bounds(hero: Vector2, size: Vector2, tasks: Array) -> Rect2:
+	var edge := absf(_tracked.x-hero.x)-size.x*.5
+	var bottom := _tracked.y-32.
+	# Leave room for Elio's helmet as Robbie crosses over him.
+	bottom = lerpf(minf(bottom,hero.y-76.),bottom,smoothstep(42.,96.,edge))
+	var origin := Vector2(_tracked.x-size.x*.5,bottom-size.y).clamp(SAFE.position,SAFE.end-size)
+	for card: Rect2 in tasks:
+		if Rect2(origin,size).intersects(card.grow(12.)):
+			origin.x = card.end.x+12.
 	return Rect2(origin.round(),size)
 
 func _oval(bounds: Rect2) -> PackedVector2Array:
@@ -84,9 +91,9 @@ func _tail(points: PackedVector2Array, center: Vector2, anchor: Vector2) -> Pack
 		if not joint is Vector2:
 			continue
 		var direction := a.direction_to(b)
-		var width := minf(12.,a.distance_to(b)*.45)
+		var width := minf(12.*SCALE,a.distance_to(b)*.45)
 		var middle := a+direction*clampf((joint-a).dot(direction),width,a.distance_to(b)-width)
-		var tip: Vector2 = joint+(anchor-joint).limit_length(64.)
+		var tip: Vector2 = joint+(anchor-joint).limit_length(64.*SCALE)
 		var contour := PackedVector2Array()
 		for j in points.size():
 			contour.append(points[j])

@@ -18,7 +18,13 @@
 
 [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
+## TODO · Mappa stellare e storia
+
+- [ ] **Base orbitante abbandonata.** A metà gioco, aggiungere alla mappa stellare una base da esplorare come un pianeta. Il livello sarà costruito con muri indistruttibili e scale. Al suo interno Elio troverà nuovi indizi sulla storia.
+
 ## TODO · Interfaccia
+
+- [ ] **Carica del jetpack.** Decidere se mostrare la carica residua nell’interfaccia fissa di gioco (HUD) o con una barra di energia sopra Elio.
 
 - [ ] **Album di bordo.** Aggiungere il pulsante «Album» nel menu dell’astronave per consultare le figurine raccolte.
 

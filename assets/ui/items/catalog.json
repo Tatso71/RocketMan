@@ -106,6 +106,10 @@
       "name": "Ali di Soffialia",
       "path": "assets/ui/items/moth_wings.svg"
     },
+    "bat_wing": {
+      "name": "Ali di pipistrello",
+      "path": "assets/ui/items/bat_wing.svg"
+    },
     "fairy_wing_piece": {
       "name": "Pezzo d’ala fatato",
       "path": "assets/ui/items/fairy_wing_piece.svg"

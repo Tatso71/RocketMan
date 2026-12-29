@@ -3,10 +3,22 @@ extends RefCounted
 const Guide = preload("res://arcade/ocra_tutorial.gd")
 const Rush = preload("res://arcade/rush.gd")
 const Map = preload("res://arcade/burrow.gd")
+const Pilot = preload("res://arcade/tutorial_pilot.gd")
 const INK := Color("58ccff")
 var pilot
 var throw_origin := Vector2.INF
 var throw_path := PackedVector2Array()
+
+func draw_descent(h, s: Rush) -> void:
+	if not pilot or not pilot.ready or not s.tutorial_guiding or not s.ladder_lesson_active():
+		return
+	var elapsed := s.descent_window()
+	if elapsed<0.:
+		return
+	_projector(h,s,Pilot.ENTRANCE,pilot.age)
+	for y in range(Map.Mine.ENTRY.y,0):
+		_ladder(h,Vector2(Pilot.ENTRANCE.x,y),.6*smoothstep(0.,.15,elapsed))
+	_arrows(h,s,Vector2(Pilot.ENTRANCE.x,-.35),Vector2.UP,elapsed)
 
 func draw(h, s: Rush, guide: Guide, available: bool) -> void:
 	var lesson := guide.lesson(s)

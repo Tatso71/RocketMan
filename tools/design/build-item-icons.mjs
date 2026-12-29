@@ -118,6 +118,11 @@ const leafWing =
 add('moth_wings', 'Ali di Soffialia',
   '<defs><linearGradient id="blade" x1=".7" x2=".28" y2="1"><stop stop-color="#fffdbc"/><stop offset=".24" stop-color="#bbf335"/><stop offset=".62" stop-color="#2abf48"/><stop offset="1" stop-color="#025c64"/></linearGradient><linearGradient id="hind" x2=".35" y2="1"><stop stop-color="#053158"/><stop offset=".68" stop-color="#00b99e"/><stop offset="1" stop-color="#a8ffd6"/></linearGradient></defs>' +
   [1,-1].map(side=>`<g transform="translate(32 0) scale(${side} 1)" stroke="none">${leafWing}</g>`).join(''));
+add('bat_wing', 'Ali di pipistrello',
+  '<defs><linearGradient id="membrane" x2=".28" y2="1"><stop stop-color="#93faff"/><stop offset=".23" stop-color="#3464e5"/><stop offset=".72" stop-color="#54289a"/><stop offset="1" stop-color="#17134a"/></linearGradient></defs>' +
+  p('M6 48Q13 19 29 11Q46 6 60 17Q48 18 49 32Q37 27 33 44Q21 39 15 55Z','url(#membrane)','stroke="#83edff" stroke-width="2.6"') +
+  p('M8 47Q21 24 30 13Q44 18 49 31M30 13Q35 28 33 43','none','stroke="#a6cdff"') +
+  p('M47 36L40 48H46L42 59L56 43H50L55 36Z','#fff575','stroke="#fffbc6"'));
 add('fairy_wing_piece', 'Pezzo d’ala fatato',
   '<defs><linearGradient id="shard" x2=".35" y2="1"><stop stop-color="#f7ffa5"/><stop offset=".38" stop-color="#a8f640"/><stop offset="1" stop-color="#009887"/></linearGradient></defs>' +
   p('M8 52Q10 19 52 6Q55 22 44 31L49 30Q44 41 34 44L28 40 25 51 18 48 13 57Z','url(#shard)','stroke="#eaffbc" stroke-width="2.5"') +

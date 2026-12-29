@@ -17,6 +17,9 @@ var den: Vector2
 var lake: Rect2i
 
 func _init(planet: String) -> void:
+	if planet=="Fulmen":
+		preload("res://arcade/fulmen_mine.gd").layout(self)
+		return
 	room(-8,4,11,3)
 	room(-7,1,1,1)
 	for x in [-42,-30,-16,11,25,39]:
@@ -30,8 +33,9 @@ func _init(planet: String) -> void:
 	# Both the cave outline and the pickups use the same trails.
 	var trails := diamonds
 	diamonds = []
+	var start := -5.58
 	for i in Gems.STARTER:
-		diamonds.append(Vector2(-5.58+i*.75,-2.8+.36*sin(i*1.1)))
+		diamonds.append(Vector2(start+i*.75,-2.8+.36*sin(i*1.1)))
 	for c in trails:
 		for i in Gems.TRAIL:
 			# Retain the outer points of the arc, clear of the den warning.

@@ -15,7 +15,7 @@ const JETPACK_REFILL := [3.2,2.6,2.1,1.7]
 const JETPACK_COSTS := [5,10,15]
 const RECALL_SECONDS := 2.5
 const RECIPES := {
-	"jetpack":{"name":"Jetpack","cost":0,"icon":"jetpack","short":"Jetpack",
+	"jetpack":{"permanent":true,"name":"Jetpack","cost":0,"icon":"jetpack","short":"Jetpack",
 		"effect":"Tieni premuto il salto in aria per volare. Rilascia per ricaricare."},
 	"cloak":{"name":"Mimetismo","cost":4,"icon":"belt_cloak","short":"Mimetismo",
 		"effect":"I blob ti perdono di vista per 8 s. Restano pericolosi al contatto."},
@@ -100,10 +100,15 @@ static func pickup_icon(kind: String) -> String:
 static func pickup_name(kind: String) -> String:
 	return RECIPES[kind].name
 
+static func permanent(kind: String) -> bool:
+	return RECIPES.get(kind,{}).get("permanent",false)
+
 func discover(kind: String) -> bool:
 	if not RECIPES.has(kind) or found.has(kind):
 		return false
 	found[kind] = true
+	if permanent(kind):
+		return true
 	stock[kind] = 1
 	if kind=="recall":
 		charges = MAX_CHARGES
@@ -122,6 +127,8 @@ func replenish(s, kind: String) -> bool:
 	return true
 
 func equip(s, kind: String, slot: int) -> bool:
+	if permanent(kind):
+		return false
 	if not found.has(kind) or not available(s,kind) or s.ended or not s.at_ship():
 		return false
 	if slot<0 or slot>=SIZE or not unlocked[slot] or slots[slot]==kind:
@@ -188,9 +195,6 @@ func use(s, slot: int) -> void:
 		return
 	if slots[slot]=="builder":
 		s.emit("belt",s.pos,"Crea blocchi · Maiusc + clic o LT + X")
-		return
-	if slots[slot]=="jetpack":
-		s.emit("belt",s.pos,"Jetpack · Tieni premuto il salto in aria")
 		return
 	if slots[slot]=="lamp":
 		s.emit("belt",s.pos,"Torcia potenziata · "+description("lamp",levels.lamp))

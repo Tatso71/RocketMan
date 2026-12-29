@@ -7,6 +7,7 @@ const FILE := "user://arcade-encounters.cfg"
 const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
+	Hazard.BAT:Hazard.Colony.ALBUM_ID,
 	Hazard.Vent.NAME:"cirripede",
 	Hazard.RUMBLE:"rimbombo",
 	Hazard.MOTH:"soffialia", Hazard.SEED:"saltabaccello", Hazard.LIANA:"liana", Hazard.AGAVE:"agave", Hazard.SCORPION:"scorpiondino", Hazard.CACTUS:"sputaspine",
@@ -17,6 +18,7 @@ const CRYSTAL := "ombra_crystal"
 const BUD := "viridia_bud"
 const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
 const NATIVE_HAZARDS := {
+	Hazard.Colony.ALBUM_ID:Hazard.Colony.NAME,
 	"cirripede":Hazard.Vent.NAME,
 	"rimbombo":Hazard.RUMBLE,
 	"agave":Hazard.AGAVE,"soffialia":Hazard.MOTH,"saltabaccello":Hazard.SEED,"liana":Hazard.LIANA,"scorpiondino":Hazard.SCORPION,"sputaspine":Hazard.CACTUS,
@@ -73,6 +75,10 @@ func obstacles(s) -> void:
 		if found.has(id):
 			continue
 		match h.kind:
+			Hazard.BAT:
+				for b in h.swarm.bats:
+					if not b.dead:
+						observe(s,id,b.p,Hazard.Colony.HALF)
 			Hazard.Vent.NAME:
 				observe(s,id,h.target_center(),Vector2(.35,.35))
 			Hazard.RUMBLE:

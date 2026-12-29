@@ -12,6 +12,9 @@ const ROOTS := 8
 const SPORES := 9
 const LANDING_PAD := 10
 const BLUE_CUBE := 11
+# All four finishes have LANDING_PAD physics. A conduit owns one horizontal span.
+enum Steel { PLATE = 12, GRILLE, PIPE_2, PIPE_3 }
+const STEEL_WIDTH := {Steel.PLATE:1,Steel.GRILLE:1,Steel.PIPE_2:2,Steel.PIPE_3:3}
 const Hazard = preload("res://arcade/hazard.gd")
 const ElectricFungi = preload("res://arcade/electric_fungi.gd")
 const Site = preload("res://arcade/sites.gd")
@@ -24,6 +27,7 @@ const RIGHT := 48
 const BOTTOM := -48
 const CEILING := 8
 const SHAFT := -6.5
+const Mine = preload("res://arcade/fulmen_mine.gd")
 const SIDE_LADDER_X := -11
 const PRACTICE_LEFT := -14
 const PRACTICE_RIGHT := 7
@@ -35,9 +39,9 @@ const PRACTICE_BLOB := Vector2(1.95,-3.47)
 const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
 const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
-const SITES := {"Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
+const SITES := {"Fulmen":"Valle schermata","Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
 const FREE_SITES := ["Ferrum","Nox","Viridia"]
-const SEEDS := {"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
+const SEEDS := {"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
 
 static func biome(destination: String) -> String:
 	return "Ocra" if destination=="Ferrum" else destination
@@ -48,12 +52,15 @@ const RUNG := 1.0/3
 const Liquid = preload("res://arcade/liquid.gd")
 var liquid: Liquid
 var cells := {}
+var steel := {} # Leftmost cell -> Steel
 var wear := {}
 var quartz_supports := {}
 var plant_roots := {}
 var living_rocks := {}
 var vents := {}
 var hazard_positions: Dictionary = {}
+var roosts := {} # Perch position -> authored colony size and wing budget.
+
 var darkness := 0
 # The crystal roots are on the back wall. Excavating the foreground does not remove them.
 var buds := {} # First open cell below the ceiling.
@@ -118,6 +125,16 @@ const GasPocket = preload("res://arcade/gas_pocket.gd")
 var pockets: Array[GasPocket] = []
 var gates: Array[Vector2i] = []
 
+func roost(at: Vector2) -> Dictionary:
+	return roosts.get(at,Hazard.Colony.DEFAULT_ROOST)
+
+func set_roost(at: Vector2, count: int, wings: int) -> void:
+	var settings := {"count":count,"wings":wings}
+	if settings==Hazard.Colony.DEFAULT_ROOST:
+		roosts.erase(at)
+	else:
+		roosts[at] = settings
+
 func _init(seed_value := 71, destination := "Ocra", training := false, expedition := false) -> void:
 	planet = destination
 	if planet=="Viridia":
@@ -169,13 +186,16 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	if cells.has(Vector2i(3,-4)):
 		cells[Vector2i(3,-4)] = GREEN
 	_strata(seed_value,seams)
-	_enclose_lake()
+	if site.lake.has_area():
+		_enclose_lake()
 	for vault: Rect2i in ElectricFungi.VAULTS[biome(planet)]:
 		_electric_vault(vault)
-	# The ship lands on a continuous, indestructible platform. Access to the
-	# underground is built by the player beyond its edges.
-	for x in range(floori(SHAFT)-PAD_BLOCKS_PER_SIDE,floori(SHAFT)+PAD_BLOCKS_PER_SIDE+1):
-		cells[Vector2i(x,-1)] = LANDING_PAD
+	# Fulmen's steel deck spans the whole valley, with one access ladder.
+	if planet=="Fulmen":
+		Mine.build(self)
+	else:
+		for x in range(floori(SHAFT)-PAD_BLOCKS_PER_SIDE,floori(SHAFT)+PAD_BLOCKS_PER_SIDE+1):
+			cells[Vector2i(x,-1)] = LANDING_PAD
 	# Reserve a green vein on the approach to the forest roost within the quota.
 	if planet=="Nox" and cells.get(Vector2i(23,-12)) in [DIRT,STONE]:
 		cells[Vector2i(23,-12)] = GREEN
@@ -193,8 +213,25 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 		"luccivola": creature_positions.luccivola = site.roost
 		"echofin": creature_positions.echofin = pools[1].get_center()
 		"mossback","sporello": creature_positions[NATIVE_PET[planet]] = site.den+Vector2(0,.328)
-	if planet=="Nox":
-		gadget_positions.jetpack = Vector2(-1.5,.5)
+
+func steel_origin(cell: Vector2i) -> Vector2i:
+	for offset in 3:
+		var origin := cell-Vector2i(offset,0)
+		if steel.has(origin) and STEEL_WIDTH[steel[origin]]>offset:
+			return origin
+	return cell
+
+func clear_steel(cell: Vector2i) -> void:
+	# Cutting a conduit leaves solid plates on the unedited cells.
+	var origin := steel_origin(cell)
+	if not steel.has(origin):
+		return
+	var width: int = STEEL_WIDTH[steel[origin]]
+	steel.erase(origin)
+	for dx in width:
+		var c := origin+Vector2i(dx,0)
+		if c!=cell:
+			steel[c] = Steel.PLATE
 
 func _setup_practice() -> void:
 	falls = []
@@ -389,7 +426,7 @@ func rung(c: Vector2i) -> bool:
 	return fixed_ladder(c) or ladders.has(c)
 
 func ladder_cell(c: Vector2i) -> bool:
-	return c.x>LEFT and c.x<RIGHT-1 and c.y<0 and c.y>BOTTOM and not cells.has(c) and not wet(Vector2(c)+Vector2(.5,.5))
+	return c.x>LEFT and c.x<RIGHT-1 and c.y<0 and c.y>BOTTOM and not cells.has(c)
 
 func ladder_drop_entry(p: Vector2,feet: float,facing: float) -> Variant:
 	var lip := Vector2i(floori(p.x),floori(feet-.035))
@@ -542,12 +579,12 @@ func rooted(cell: Vector2i) -> bool:
 	return false
 
 func required_hits(cell: Vector2i, tool: Tool, level: int) -> int:
-	if rooted(cell):
+	if rooted(cell) or cells[cell]==LANDING_PAD:
 		return 0
 	if quartz_supports.has(cell):
 		return 0 if tool==Tool.DASH else 10
 	var kind: int = cells[cell]
-	if kind in [CORE,ROOTS,SPORES,LANDING_PAD]:
+	if kind in [CORE,ROOTS,SPORES]:
 		return 0
 	if kind==BRECCIA:
 		return 1 if tool==Tool.BOMB else 0

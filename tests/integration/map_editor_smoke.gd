@@ -77,16 +77,10 @@ func run() -> void:
 	jet.pos = Vector2(8.5,1.5)
 	jet.gas_cargo.append({"color":1,"amount":50})
 	jet.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
-	check(jet.gadget_visible("jetpack") and jet.gadget_cargo.is_empty(),"Capacità condivisa con il gas")
-	jet.gas_cargo.clear()
-	jet.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
-	check(jet.carrying_gadget("jetpack") and not jet.jetpack_available,"Jetpack trasportato")
+	check(jet.jetpack_available and jet.gadget_cargo.is_empty() and jet.gas_cargo.size()==1,"Installazione con bolla piena")
+	check(not jet.gadget_visible("jetpack") and jet.belt.count()==0,"Nessuno slot occupato")
 	jet.pos = Rush.START
-	check(jet.dock() and not jet.jetpack_available and jet.belt.count()==0,"Jetpack a bordo, ancora da montare")
-	check(jet.belt.equip(jet,"jetpack",0) and jet.jetpack_available,"Jetpack nello slot")
-	jet.fuel = .4
-	check(jet.belt.store(jet,0) and not jet.jetpack_available and not jet.gadget_visible("jetpack"),"Jetpack riposto")
-	check(jet.belt.equip(jet,"jetpack",0) and jet.fuel==.4,"Carica conservata")
+	check(not jet.belt.equip(jet,"jetpack",0) and jet.jetpack_available,"Il jetpack non si monta nella cintura")
 	editor.tool = editor.NO_GADGET
 	editor._paint_cell(reward)
 	editor._select_section(5)
