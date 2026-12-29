@@ -118,7 +118,24 @@ func run() -> void:
 	check(not editor._section_entries().any(func(row): return row[0]==editor.ELECTRIC_FUNGUS),"No electric brush on Nox")
 	editor._load_planet(Design.WORLDS.find("Fulmen"))
 	editor._select_section(4)
-	check(editor._section_entries().has([editor.ELECTRIC_FUNGUS,"Fungo elettrico"]),"Fulmen exposes electric brush")
+	var native_tools := [editor.MIOPIA,editor.BAT_SMALL,editor.BAT,editor.ELECTRIC_FUNGUS]
+	for kind in [Hazard.Armadillo.NAME]+Hazard.Welder.TYPES:
+		native_tools.append(editor.ENCOUNTER_TOOLS.find_key(kind))
+	var palette: Array = editor._section_entries()
+	for id in native_tools:
+		check(palette.any(func(row): return row[0]==id) and editor.canvas.sprite(editor._tool_icon(id))!=null,"Fulmen brush "+str(id))
+	editor._restore({})
+	var floor_cell := Vector2i(4,-20)
+	editor.tool = editor.ENCOUNTER_TOOLS.find_key(Hazard.Armadillo.NAME)
+	editor._paint(floor_cell,true)
+	editor._finish_stroke()
+	var trial_patch = JSON.parse_string(JSON.stringify(Design.build_patch(editor.base,editor.world)))
+	var trial := Rush.new("Fulmen",1,2,false,false,false,trial_patch)
+	check(trial.hazards.any(func(h): return h.armadillo!=null and h.origin==Vector2(4.5,-20.)),"Corazzap reaches the playable level")
+	editor.tool = editor.NO_HAZARD
+	editor._paint(floor_cell,true)
+	editor._finish_stroke()
+	check(not editor.world.hazard_positions.get(Hazard.Armadillo.NAME,[]).has(Vector2(4.5,-20.)),"Corazzap can be removed")
 	editor._restore({"electric_caps":[]})
 	var a := Vector2(6.5,-2.5)
 	var b := a+Vector2.RIGHT

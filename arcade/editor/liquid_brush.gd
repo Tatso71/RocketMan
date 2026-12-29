@@ -2,10 +2,10 @@ extends RefCounted
 
 const Liquid = preload("res://arcade/liquid.gd")
 const Catalog = Liquid.Catalog
-const ERASE := 90
-const FILL := 91
-const DRAIN := 92
 const FIRST := 100
+const ERASE := FIRST - 3
+const FILL := FIRST - 2
+const DRAIN := FIRST - 1
 
 static func entries() -> Array:
 	var rows: Array=[]

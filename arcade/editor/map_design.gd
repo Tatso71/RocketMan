@@ -48,7 +48,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME] or kind in Hazard.Welder.TYPES
+		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
 		"Nox","Abisso": return kind in [Hazard.FUNGUS,Hazard.SPIKE,Hazard.QUARTZ] # Preserve the other sandbox palettes.

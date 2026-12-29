@@ -45,6 +45,8 @@ var hover_point := Vector2.INF
 var detail := true
 var fit_px := 10.
 var protected := {}
+var flowers := {}
+var preview_flower: Hazard.Spore
 var hazard_links: Array[Vector2i] = []
 
 func _ready() -> void:
@@ -226,6 +228,7 @@ func _steel(rect: Rect2, finish: int, alpha := 1.) -> void:
 			draw_rect(rect.grow(-scale_px*.29),Color(Color("444050") if finish==Map.Steel.GRILLE else Color("a05026"),alpha))
 
 func refresh_hazards() -> void:
+	flowers.clear()
 	hazard_links.clear()
 	if world==null:
 		return
@@ -258,6 +261,31 @@ func _rail(p: Vector2, kind: String, preview := false) -> void:
 		draw_circle(at,maxf(2.,scale_px*.075),tint)
 	_icon(p-Vector2(0,.5),"hazard:"+kind,maxf(9.,scale_px*.9),Color(1.,1.,1.,.72 if preview else 1.))
 
+func _flower(at: Vector2, preview := false) -> void:
+	var plant: Hazard.Spore
+	if preview:
+		if not preview_flower or preview_flower.center!=at:
+			preview_flower = Hazard.Spore.new(at)
+		plant = preview_flower
+	else:
+		if not flowers.has(at):
+			flowers[at] = Hazard.Spore.new(at)
+		plant = flowers[at]
+	var tint := Color("bd74e4",.65 if preview else 1.)
+	if scale_px>6.:
+		for i in plant.roots.size():
+			var line := PackedVector2Array()
+			for v in plant.roots[i]:
+				line.append(to_screen(v))
+			draw_polyline(line,tint,maxf(1.,scale_px*.065),true)
+			for j in plant.beads[i]:
+				if plant.exposed(world,plant.roots[i][j]):
+					if scale_px>=32.:
+						for k in 5:
+							draw_circle(line[j]+Vector2.from_angle(k*TAU/5.)*scale_px*.093,scale_px*.06,Color("cd93ff"))
+					draw_circle(line[j],maxf(1.,scale_px*.065),Color.WHITE)
+	_icon(at,"hazard:"+Hazard.Spore.NAME,maxf(9.,scale_px*Hazard.Spore.SIZE),Color(1.,1.,1.,tint.a))
+
 func _hazards() -> void:
 	for edge in hazard_links:
 		if edge.x>=world.electric_caps.size() or edge.y>=world.electric_caps.size():
@@ -284,6 +312,8 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Hazard.Spore.NAME:
+				continue
 			if kind in Hazard.Welder.TYPES:
 				_rail(p,kind)
 				continue
@@ -317,6 +347,11 @@ func _draw() -> void:
 	var bounds := _world_rect(Rect2(left,bottom,right-left,world.CEILING-bottom))
 	draw_rect(bounds,Color("20304a"))
 	draw_rect(_world_rect(Rect2(left,bottom,right-left,-bottom)),COLORS[0])
+	if show_objects:
+		for at: Vector2 in world.hazard_positions.get(Hazard.Spore.NAME,[]):
+			_flower(at)
+	if brush_icon=="hazard:"+Hazard.Spore.NAME and hover.x!=-999 and not pan_mode and not panning and not space_held and not world.occupied(hover):
+		_flower(Vector2(hover)+Vector2(.5,.5),true)
 	var visible := Rect2(Vector2.ZERO,size)
 	for c: Vector2i in world.cells:
 		var rect := cell_rect(c)
@@ -421,7 +456,7 @@ func _draw() -> void:
 			if brush_radius==0:
 				_steel(rect,steel_brush,.68)
 		draw_rect(rect,Color("6fe9ff"),false,2.)
-		if not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
+		if welder!=Hazard.Spore.NAME and not brush_icon.is_empty() and hover_point.is_finite() and scale_px>=15.:
 			var blob_brush := brush_icon.begins_with("enemy:")
 			var centered := brush_icon =="ombra_crystal" or blob_brush or (gem_brush and (snap_gems or Input.is_key_pressed(KEY_SHIFT)))
 			var point := Vector2(hover)+Vector2(.5,.5) if centered else hover_point

@@ -59,7 +59,8 @@ const BAT := 85
 const BAT_SMALL := 86
 var bat_wings := SpinBox.new()
 const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
-const ENCOUNTER_TOOLS := {90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const MIOPIA := 91
+const ENCOUNTER_TOOLS := {MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -531,6 +532,8 @@ func _rebuild_palette() -> void:
 		if BAT_COUNTS.has(id):
 			var span := 2*Hazard.Colony.half_width(BAT_COUNTS[id])+1
 			b.tooltip_text = "Clicca al centro sotto %d celle d’acciaio o su una colonia per cambiarne la dimensione."%span
+		if id==MIOPIA:
+			b.tooltip_text = "Clicca una cella libera. Solo i fiorellini con il centro acceso attivano la Miopia Blu."
 		if id==RUMBLE:
 			b.tooltip_text = "Posa su una roccia scavabile o in una cella vuota con pavimento e due celle libere sopra."
 		if id==SCORPION:
@@ -1056,7 +1059,9 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.BAT:
+	if kind==Hazard.Spore.NAME:
+		at = Vector2(cell)+Vector2(.5,.5)
+	elif kind==Hazard.BAT:
 		_paint_colony(Vector2(cell.x+.5,cell.y+1.),false)
 		return
 	elif kind in Hazard.Welder.TYPES:

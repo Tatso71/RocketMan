@@ -53,6 +53,8 @@ static func item_ids() -> Array[String]:
 
 static func texture(id: String) -> Texture2D:
 	var type := id.trim_prefix("hazard:")
+	if type==Hazard.Spore.NAME:
+		return preload("res://arcade/cast/miopia.png")
 	if type==Hazard.Armadillo.NAME:
 		return preload("res://arcade/cast/corazzap.png")
 	if type in Hazard.Welder.TYPES:
