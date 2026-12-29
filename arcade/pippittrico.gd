@@ -100,6 +100,9 @@ func wake(s, source: Vector2) -> void:
 		if b.dead:
 			continue
 		if b.phase==Phase.HANG:
+			# Outer perches can fit a folded bat but not its full wingspan.
+			if s.world.blocked(b.p,WING_CLEARANCE):
+				b.tuck = 1.
 			b.change(Phase.DROP)
 			b.age = -minf(.32,.048*source.distance_to(b.p))-.04*absf(sin(b.seed))
 		else:

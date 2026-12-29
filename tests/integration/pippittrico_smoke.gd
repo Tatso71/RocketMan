@@ -216,7 +216,21 @@ func revisit() -> void:
 func _initialize() -> void:
 	call_deferred("run")
 
+func corner_launch() -> void:
+	fresh()
+	group = Colony.new(Vector2(-7.5,-17.),{"count":5,"wings":1})
+	s.pos = Vector2(-1.6,-19.35)
+	group.wake(s,s.pos)
+	for i in 180:
+		s.time += DT
+		group.step(s,DT)
+		for b in group.bats:
+			assert(not s.world.blocked(b.p,Colony.HALF))
+	for b in group.bats:
+		assert(b.p.distance_to(s.pos)<3.,"Stuck near roost at %s"%b.p)
+
 func run() -> void:
+	corner_launch()
 	ray()
 	escape()
 	blast()

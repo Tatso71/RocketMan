@@ -59,7 +59,7 @@ const BAT := 85
 const BAT_SMALL := 86
 var bat_wings := SpinBox.new()
 const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
-const ENCOUNTER_TOOLS := {87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")

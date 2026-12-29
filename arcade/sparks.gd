@@ -162,6 +162,27 @@ func _scatter_stones(center: Vector2) -> void:
 			"size":rng.randf_range(5.5,8.) if large else rng.randf_range(1.3,3.),
 			"spin":side*rng.randf_range(6.,15.),"c":Color("b45624").lightened(rng.randf_range(0.,.16))})
 
+# Vertical colour stops keep the wake as tall as the shell, even over gaps.
+const WAKE_HEIGHTS := [-.46,-.34,-.24,.22,.33,.44]
+const WAKE_COLORS := [Color("237cff00"),Color("53deff99"),Color("229affaa"),
+	Color("175af78c"),Color("3dc8ff88"),Color("236dff00")]
+
+func _corazzap_wake(b: Rush.Hazard.Armadillo) -> void:
+	for i in range(1,b.wake.size()):
+		var a := b.wake[i-1]
+		var z := b.wake[i]
+		var start := screen(Vector2(a.x,a.y))
+		var end := screen(Vector2(z.x,z.y))
+		var fade := smoothstep(0.,b.TRAIL_TIME,a.z-s.time)
+		var strength := smoothstep(0.,b.TRAIL_TIME,z.z-s.time)
+		for j in WAKE_HEIGHTS.size()-1:
+			var top := Vector2(0,WAKE_HEIGHTS[j]*SCALE)
+			var bottom := Vector2(0,WAKE_HEIGHTS[j+1]*SCALE)
+			var c0: Color = WAKE_COLORS[j]
+			var c1: Color = WAKE_COLORS[j+1]
+			draw_primitive([start+top,end+top,end+bottom,start+bottom],
+				[Color(c0,c0.a*fade),Color(c0,c0.a*strength),Color(c1,c1.a*strength),Color(c1,c1.a*fade)],[])
+
 func _pod_gravel(at: Vector2,count: int) -> void:
 	for i in count:
 		if specks.size()>=300:
@@ -262,6 +283,32 @@ func effect(e: Dictionary) -> void:
 			spray(e.p,26,Color(Rush.GasBurst.PETROL),3.9,5.,false)
 			_scatter_armor(e.p)
 			flashes.append({"p":e.p,"r":.8,"u":0.,"color":Color(Rush.GasBurst.AQUA),"speed":5.})
+		"corazzap_gravel":
+			for i in rng.randi_range(3,5):
+				if specks.size()>=300:
+					break
+				var life := rng.randf_range(.24,.49)
+				var side := -float(e.value)
+				specks.append({"p":e.p+Vector2(rng.randf_range(-.07,.07),0),
+					"v":Vector2(side*rng.randf_range(.9,3.8),rng.randf_range(1.3,3.5)),
+					"life":life,"total":life,"shard":true,"stone":true,
+					"size":rng.randf_range(1.7,5.3),"spin":side*rng.randf_range(5.,18.),
+					"c":Color("475a99").lerp(Color("93ceeb"),rng.randf())})
+		"corazzap_shock","corazzap_pop":
+			var burst: bool = e.kind=="corazzap_pop"
+			spray(e.p,22 if burst else 11,Color("79f6ff"),4.,5.,false)
+			if burst:
+				for i in 15:
+					if specks.size()>=300:
+						break
+					var life := rng.randf_range(.55,.88)
+					var dx := rng.randf_range(-1.,1.)
+					specks.append({"p":e.p+Vector2(dx*.3,rng.randf_range(-.12,.18)),
+						"v":Vector2(dx*4.2,rng.randf_range(1.6,5.6)),"life":life,"total":life,
+						"shard":true,"stone":true,"size":rng.randf_range(6.,12.),
+						"spin":rng.randf_range(8.,18.)*(-1 if i%2 else 1),
+						"c":Color("4926a4").lerp(Color("914de4"),rng.randf()),"top":Color("bf9aff")})
+			flashes.append({"p":e.p,"r":.86 if burst else .48,"u":0.,"color":Color("7efaff"),"speed":6.})
 		"carapace":
 			spray(e.p,9,Color("ffe497"),3.6,4.,true)
 			flashes.append({"p":e.p,"r":.36,"u":0.,"color":Color("fff1ba"),"speed":9.})
@@ -1139,6 +1186,9 @@ func _draw() -> void:
 				for b in h.swarm.bats:
 					if not b.dead:
 						_bat_effects(b)
+			continue
+		if h.armadillo and not h.gone:
+			_corazzap_wake(h.armadillo)
 			continue
 		if h.moth:
 			_moth(h.moth)

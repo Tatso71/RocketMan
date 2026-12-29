@@ -473,6 +473,12 @@
 				"planet": "Fulmen",
 				"source": "pippilettrico"
 			},
+			"electric_scale": {
+				"count": 1,
+				"output_icon": "assets/ui/items/electric_scale.svg",
+				"planet": "Fulmen",
+				"source": "corazzap"
+			},
 			"fairy_wing_piece": {
 				"count": 1,
 				"output_icon": "assets/ui/items/fairy_wing_piece.svg",
@@ -489,6 +495,7 @@
 			"items": {
 				"bat_wing": "Ali di pipistrello",
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
+				"electric_scale": "Scaglia dura elettrica",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
 				"pod_shell": "Gusci di baccello",

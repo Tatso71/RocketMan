@@ -133,6 +133,11 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('electric_scale', 'Scaglia dura elettrica',
+  p('M6 48Q9 16 55 5L49 36Q42 55 19 58Z','#40207e','stroke="#beacff" stroke-width="2"') +
+  p('M7 47Q19 19 54 6L34 35 18 53Z','#9558ec') +
+  p('M54 6 46 32 19 54 35 32Z','#6033bc') +
+  p('M13 48 32 24 31 32 52 10 29 44 29 36Z','#82ffff','stroke="#37dbff" stroke-width="1"'));
 add('scream_drop', 'Goccia d’urlo',
   p('M32 4C29 16 12 27 12 40a20 20 0 0 0 40 0C52 27 35 16 32 4Z','#ff9c12') +
   circle(32,39,16,'#bd3c09') + circle(32,39,3,'#fffac5') +

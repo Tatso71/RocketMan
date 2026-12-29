@@ -8,6 +8,8 @@ const RumbleModel = preload("res://arcade/cast/rimbombo.gd")
 const VentModel = preload("res://arcade/cast/cirripede.gd")
 const SwarmModel = preload("res://arcade/cast/pippittrico.gd")
 const WelderModel = preload("res://arcade/cast/welder.gd")
+const ArmadilloModel = preload("res://arcade/cast/corazzap.gd")
+var armadillo: ArmadilloModel
 var welder: WelderModel
 var swarm: SwarmModel
 var vent: VentModel
@@ -37,6 +39,12 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.armadillo:
+		armadillo = ArmadilloModel.new()
+		add_child(armadillo)
+		armadillo.build(art)
+		armadillo.sync(h.armadillo,0.)
+		return
 	if h.welder:
 		welder = WelderModel.new()
 		add_child(welder)
@@ -206,6 +214,9 @@ func sync(t: float) -> void:
 	var h := hazard
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if armadillo:
+		armadillo.sync(h.armadillo,t)
 		return
 	if welder:
 		welder.sync(h.welder,t)

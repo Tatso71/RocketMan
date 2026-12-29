@@ -112,7 +112,7 @@ Ogni raggio conta una sola volta per sparo. Se i due raggi colpiscono nello stes
 
 **TODO** Sincronizzare le reazioni delle creature autoctone con le scariche di `arcade/fulmen_storm.gd`. Definire anche come reagisce la flora e come registrarla nell’album.
 
-**TODO · Sfondo di Fulmen.** Aggiungere un leggero parallasse ai piani dello sfondo.
+**Sfondo di Fulmen.** Rocce e cristalli decorativi scorrono su un piano vicino. Campo, montagne e fulmini condividono un unico fondale.
 
 **TODO · Cutscene di Fulmen.** Colpo di scena nella stazione abbandonata. Su Robbie si sblocca un ologramma di Nina, la figlia di Elio. Da definire cosa lo attiva, il contenuto e quanto Elio scopre del [legame tra Nina e Robbie](menu-iniziale.md).
 

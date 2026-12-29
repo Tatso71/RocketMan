@@ -52,7 +52,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -168,6 +168,7 @@ var levels := {"robbie":1,"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"
 	"bomb":1,"vacuum":1,"cargo":1,"team":1}
 # Stock is measured in percent of one vial, separately for each colour.
 var gas_bank := [0,0,0]
+var corazzap_gas := 0 # Gas X is undecided. Only the dedicated trial enables green.
 var cirripede_gas := 0 # Gas X is undecided. Only previews enable a substitute.
 var gas_ammo := [0,0,0]
 var gas_cargo: Array[Dictionary] = []
@@ -805,7 +806,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.welder else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1541,7 +1542,7 @@ func lightning() -> void:
 					flower = h
 					bat = b
 			continue
-		if h.hidden or h.gone or (not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+		if h.hidden or h.gone or (not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		var center := h.target_center()
 		var offset := center-pos
@@ -1557,7 +1558,9 @@ func lightning() -> void:
 		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.welder:
+		if flower.armadillo:
+			emit("carapace",endpoint)
+		elif flower.welder:
 			flower.welder.hit()
 			emit("carapace",endpoint)
 		elif flower.swarm:
@@ -2054,7 +2057,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in [Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
+			var lift := .5-half.y if piece.get("kind") in [Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "electric_scale": {
+      "name": "Scaglia dura elettrica",
+      "path": "assets/ui/items/electric_scale.svg"
+    },
     "scream_drop": {
       "name": "Goccia d’urlo",
       "path": "assets/ui/items/scream_drop.svg"

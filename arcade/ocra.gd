@@ -1082,6 +1082,8 @@ func _process(dt: float) -> void:
 	var audible := active and not input_disabled
 	var cabin := aboard and (hud.page in hud.board.HOME or hud.page in ["belt","order"])
 	audio.update_ambient(audible and hud.page=="chart",audible and cabin,dt)
+	if destination=="Fulmen":
+		audio.sync_wings(s.hazards,s.pos,audible and not (hud.paused or hud.in_transit or s.ended or aboard),dt)
 	if flight and not input_disabled:
 		_advance_flight(flight.clock+minf(dt,.06))
 		return
@@ -1143,6 +1145,8 @@ func consume() -> void:
 			continue
 		if e.kind in ["welder_charge","welder_fire"]:
 			audio.welder(e.kind,e.value,s.pos.distance_to(e.p))
+		elif e.kind in ["corazzap_dash","corazzap_pop"]:
+			audio.corazzap(e.kind,s.pos.distance_to(e.p))
 		elif e.kind.begins_with("rumble_"):
 			audio.rumble(e.kind,e.value,s.pos.distance_to(e.p))
 		else:

@@ -4,6 +4,7 @@ uniform sampler2D valley : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D lightning : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 ages;
 
+
 // A leader crosses the cloud bank before the return stroke and its weaker echo.
 float strike(float age, float height) {
 	float t = age - height * .093;
@@ -13,8 +14,9 @@ float strike(float age, float height) {
 }
 
 void fragment() {
-	vec2 uv = UV;
-	uv.x = 1. - abs(mod((uv.x-.5)*1.5+.5,2.)-1.);
+	// Both exposures use the same mountain coordinates, even mid-strike.
+	float u = (UV.x-.5)*1.5+.5;
+	vec2 uv = vec2(1.-abs(mod(u,2.)-1.), UV.y);
 	vec3 base = texture(valley,uv).rgb;
 	vec3 flash = texture(lightning,uv).rgb;
 	float left = strike(ages.x,uv.y);

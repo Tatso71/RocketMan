@@ -5,6 +5,7 @@ const Cabin = preload("res://arcade/vista/cabin.gd")
 const SKY := preload("res://arcade/vista/ocra_sky.gdshader")
 const CANYON := preload("res://arcade/vista/canyon.gdshader")
 
+var _fulmen_ridge: MeshInstance3D
 var _sky := MeshInstance3D.new()
 var _atmosphere := ShaderMaterial.new()
 var _layers: Array[Node3D] = []
@@ -25,6 +26,8 @@ func setup(planet := "Ocra",training := false) -> void:
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
 	if planet=="Fulmen":
+		_fulmen_ridge = preload("res://arcade/vista/fulmen_ridge.gd").new()
+		add_child(_fulmen_ridge)
 		window.size = Vector2(34.5,9.2)
 		_atmosphere.shader = preload("res://arcade/vista/fulmen.gdshader")
 		_atmosphere.set_shader_parameter("valley",preload("res://arcade/vista/fulmen.png"))
@@ -61,7 +64,8 @@ func follow(camera_center: Vector2, t: float) -> void:
 	_sky.position = Vector3(x*0.945,7.99,-34)
 	if _planet=="Fulmen":
 		_atmosphere.set_shader_parameter("ages",preload("res://arcade/fulmen_storm.gd").ages(t))
-		_sky.position = Vector3(x*.956-.27,4.36,-34.)
+		_sky.position = Vector3(x*.91-.27,4.36,-34.)
+		_fulmen_ridge.position.x = x*.58
 		cabin.animate(t)
 		return
 	_atmosphere.set_shader_parameter("clock",t)

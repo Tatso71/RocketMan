@@ -23,6 +23,9 @@ var planet := "Ocra"
 var music := AudioStreamPlayer.new()
 var chart_music := AudioStreamPlayer.new()
 var ambient_active := false
+var wings: AudioStreamPlayer
+var wing_gain := 0.
+var wing_duck := 0.
 var suction := AudioStreamPlayer.new()
 var paused := false
 var muted := false:
@@ -53,6 +56,12 @@ func _ready() -> void:
 	chart_music.bus = &"Music"
 	add_child(chart_music)
 	if planet=="Fulmen":
+		wings = AudioStreamPlayer.new()
+		wings.stream = preload("res://arcade/sfx/fulmen/bat_flutter.wav")
+		wings.bus = &"Effects"
+		add_child(wings)
+		bank["corazzap_dash"] = preload("res://arcade/sfx/fulmen/corazzap_dash.wav")
+		bank["corazzap_pop"] = preload("res://arcade/sfx/fulmen/corazzap_pop.wav")
 		patch("welder_charge",125.,880.,.8,.07)
 		patch("welder_fire",1400.,205.,.52,.23)
 		weather_rng.randomize()
@@ -159,6 +168,9 @@ func intake(active: bool, fill: float) -> void:
 		suction.play()
 
 func _stop_weather() -> void:
+	if wings:
+		wings.stop()
+		wing_gain = 0.
 	for voice in weather.values():
 		voice.stop()
 
@@ -267,6 +279,36 @@ func play(key: String, pitch := 1.0, db := -8.0) -> void:
 	player.volume_db = db
 	player.play()
 
+func corazzap(kind: String, distance: float) -> void:
+	if distance>11. or paused or ambient_active:
+		return
+	play(kind,1.,(-10. if kind=="corazzap_dash" else -4.)-24.*smoothstep(2.,11.,distance))
+
+# One mixed flutter for all nearby flyers, even when two colonies overlap.
+func sync_wings(hazards: Array, listener: Vector2, enabled: bool, dt: float) -> void:
+	const Colony = preload("res://arcade/pippittrico.gd")
+	if not wings:
+		return
+	var weight := 0.
+	if enabled and not (paused or muted or ambient_active):
+		for h in hazards:
+			if not h.swarm or h.gone or h.swarm.mode==Colony.Mode.SLEEP:
+				continue
+			for bat in h.swarm.bats:
+				if not bat.dead and bat.phase!=Colony.Phase.HANG:
+					weight += 1.-smoothstep(1.,9.,listener.distance_to(bat.p))
+	wing_duck = maxf(0.,wing_duck-dt)
+	var target := .28*sqrt(minf(weight,10.)*.1)*(1.-.65*smoothstep(0.,.16,wing_duck))
+	wing_gain = lerpf(wing_gain,target,1.-exp(-dt*(18. if target>wing_gain else 10.)))
+	if wing_gain<.002 or muted or paused or ambient_active:
+		if wings.playing:
+			wings.stop()
+		return
+	wings.volume_linear = wing_gain
+	wings.pitch_scale = .93+.12*smoothstep(0.,10.,weight)
+	if not wings.playing:
+		wings.play()
+
 func welder(kind: String, model: String, distance: float) -> void:
 	if distance>11. or paused or ambient_active:
 		return
@@ -316,6 +358,7 @@ func cue(kind: String, t: float) -> void:
 	elif kind=="bat_dive":
 		play(kind,1.+.12*sin(t*12.),-20.)
 	elif kind=="bat_bite":
+		wing_duck = .25
 		play("discharge",1.56,-11.)
 	elif kind=="pod_roll":
 		play("rattle_loud",1.48,-18.)

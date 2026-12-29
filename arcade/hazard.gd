@@ -7,6 +7,8 @@ const Colony = preload("res://arcade/pippittrico.gd")
 const BAT := "Pippittrico" # Persistent map key, distinct from Colony.NAME.
 const Welder = preload("res://arcade/welder.gd")
 const Rails = preload("res://arcade/fulmen_mine.gd").RAILS
+const Armadillo = preload("res://arcade/corazzap.gd")
+var armadillo: Armadillo
 var welder: Welder
 var swarm: Colony
 const Vent = preload("res://arcade/cirripede.gd")
@@ -134,6 +136,8 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
+	if kind==Armadillo.NAME:
+		armadillo = Armadillo.new(p)
 	if kind in Welder.TYPES:
 		welder = Welder.new(kind,p)
 	if kind==BAT:
@@ -149,6 +153,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if armadillo:
+		return armadillo.center
 	if welder:
 		return Vector2(welder.x,origin.y-.5)
 	if vent:
@@ -178,6 +184,10 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if armadillo:
+		if not gone:
+			armadillo.step(self,s,dt)
+		return
 	if welder:
 		welder.step(s,dt)
 		return

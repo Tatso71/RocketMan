@@ -48,7 +48,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Fulmen": return kind==Hazard.BAT or kind in Hazard.Welder.TYPES
+		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
 		"Nox","Abisso": return kind in [Hazard.FUNGUS,Hazard.SPIKE,Hazard.QUARTZ] # Preserve the other sandbox palettes.
@@ -264,6 +264,8 @@ static func apply(world, patch: Dictionary) -> void:
 				elif row.size()!=3:
 					continue
 				if row[0] in Hazard.Welder.TYPES and not rail_errors(world,p).is_empty():
+					continue
+				if row[0]==Hazard.Armadillo.NAME and (world.solid(p+Vector2(0,.35)) or not world.solid(p-Vector2(0,.05))):
 					continue
 				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue
