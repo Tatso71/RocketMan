@@ -499,7 +499,7 @@
 				"icon": "assets/ui/items/overload_bomb.svg",
 				"output": "cursed_fungus",
 				"output_icon": "assets/ui/items/cursed_fungus.svg",
-				"planet": "Nox",
+				"planet": "Fulmen",
 				"shared_magazine": true,
 				"source": "discharging_fungus"
 			},

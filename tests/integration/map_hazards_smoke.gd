@@ -110,10 +110,15 @@ func run() -> void:
 	game.pos = spike.origin+Vector2(0,.6)
 	spike.step(game,0.)
 	check(spike.phase==Hazard.Phase.WARNING,"One authored quartz can activate without a fixed row")
-	for planet in ["Ocra","Ferrum","Abisso","Viridia"]:
+	for planet in ["Ocra","Ferrum","Abisso","Viridia","Nox"]:
 		var other := Rush.new(planet,1,2,false,false,false,{"electric_caps":[[1.,2.],[2.,2.]]})
 		check(other.fungi.caps.is_empty(),planet+" rejects imported caps")
 	editor._load_planet(Design.WORLDS.find("Nox"))
+	editor._select_section(4)
+	check(not editor._section_entries().any(func(row): return row[0]==editor.ELECTRIC_FUNGUS),"No electric brush on Nox")
+	editor._load_planet(Design.WORLDS.find("Fulmen"))
+	editor._select_section(4)
+	check(editor._section_entries().has([editor.ELECTRIC_FUNGUS,"Fungo elettrico"]),"Fulmen exposes electric brush")
 	editor._restore({"electric_caps":[]})
 	var a := Vector2(6.5,-2.5)
 	var b := a+Vector2.RIGHT
@@ -121,8 +126,8 @@ func run() -> void:
 	for at: Vector2 in [a,b]:
 		editor._paint(Vector2i(at.floor()),true,at)
 		editor._finish_stroke()
-	check(editor.world.electric_caps.size()==2 and editor.canvas.hazard_links.size()==1,"Nox previews connection")
-	var network := Rush.new("Nox",1,2,false,false,false,Design.build_patch(editor.base,editor.world))
+	check(editor.world.electric_caps.size()==2 and editor.canvas.hazard_links.size()==1,"Fulmen previews connection")
+	var network := Rush.new("Fulmen",1,2,false,false,false,Design.build_patch(editor.base,editor.world))
 	check(network.fungi.caps.size()==2 and network.fungi.links.size()==1,"Runtime uses authored network")
 	editor.tool = editor.NO_HAZARD
 	editor._paint(Vector2i(a.floor()),true,a)

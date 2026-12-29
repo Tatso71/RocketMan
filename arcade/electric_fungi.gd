@@ -1,15 +1,15 @@
 extends RefCounted
 ## Positions are the conducting centres of caps anchored to the rear wall.
-const CAVE_CAPS := [Vector2(25.2,-19.28),Vector2(26.42,-17.83),Vector2(28.9,-18.96)]
+const CAVE_CAPS := [Vector2(-41.8,-19.28),Vector2(-40.58,-17.83),Vector2(-38.1,-18.96)]
 const VAULT_OFFSETS := [
 	Vector2(1.13,1.63),Vector2(3.08,.81),Vector2(4.16,4.14),Vector2(5.93,2.52),
 	Vector2(13.26,.68),Vector2(11.43,4.08),Vector2(9.96,2.26),Vector2(10.87,1.04),
 	Vector2(15.06,1.63),Vector2(12.61,2.93)]
 const VAULTS := {
-	"Fulmen":[],
+	"Nox":[],
 	"Viridia":[],
 	"Ocra":[],
-	"Nox":[Rect2i(-37,-45,16,5),Rect2i(17,-38,9,4),Rect2i(38,-23,6,3)],
+	"Fulmen":[Rect2i(-37,-46,16,5),Rect2i(-34,-36,9,4),Rect2i(38,-28,6,3)],
 	"Abisso":[],
 }
 # Usable height in each column, including the two entrance tunnels.
@@ -20,7 +20,7 @@ const VAULT_PROFILE := {
 }
 const SMALL_LAYOUT := [Vector2(1.05,.86),Vector2(2.56,2.24),Vector2(4.84,1.31)]
 # Native hazard. Its ingredient can only be harvested on this planet.
-const HOME := "Nox"
+const HOME := "Fulmen"
 const MEDIUM_LAYOUT := [Vector2(1.2,.86),Vector2(2.37,3.05),Vector2(4.35,1.45),
 	Vector2(6.39,3.17),Vector2(7.46,.79)]
 const YIELD_PER_CAP := 3

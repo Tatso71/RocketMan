@@ -1,5 +1,7 @@
 # RocketMan Specifica di contenuti e sistemi
 
+**Generazione audio.** Per i nuovi effetti sonori usare [Stable Audio 3.0 · Small SFX](https://huggingface.co/spaces/stabilityai/stable-audio-3). Per la musica usare [ACE-Step 1.5](https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5).
+
 [Guida tecnica alle tane dei Blob sui nuovi pianeti](../technical/tane-blob.md) · Grafica, ancoraggio e collaudo.
 
 [Album di bordo · Catalogo delle figurine e distribuzione dei pacchetti](album-figurine.md) · Proposta per la collezione senza doppioni, con gli indizi e il piano di posa per pianeta.

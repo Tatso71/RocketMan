@@ -77,7 +77,7 @@ const SECTIONS := [
 	[[BLOB_RED,"Blob Rosso"],[BLOB_GREEN,"Blob Verde"],[BLOB_VIOLET,"Blob Viola"],
 	[BLOB_CORAL,"Blob Corallo"],[BLOB_EGG,"Blob Egg"],[BLOB_ELECTRIC,"Blob Elettrico"],[BLOB_THIEF,"Blob Ladro"],[NO_ENEMY,"Togli Blob"],[FISSURE,"Fenditura"],[NO_FISSURE,"Togli fenditura"]],
 	[[HEART,"Sposta il cuore"]],
-	[[ELECTRIC_FUNGUS,"Fungo elettrico"],[QUARTZ,Hazard.QUARTZ_NAME],
+	[[QUARTZ,Hazard.QUARTZ_NAME],
 	[SPIKE,"Spuntoni di fondale"],[SPORE_FUNGUS,"Fungo a soffietto"],[NO_HAZARD,"Togli pericolo"]]
 ]
 const Fluids = preload("res://arcade/editor/liquid_brush.gd")
@@ -453,6 +453,8 @@ func _section_entries() -> Array:
 				if BAT_COUNTS.has(id):
 					label += " ×%d"%BAT_COUNTS[id]
 				rows.append([id,label])
+		if world.planet==Fungi.HOME:
+			rows.append([ELECTRIC_FUNGUS,"Fungo elettrico"])
 		if world.planet=="Ferrum":
 			for i in Hazard.Vent.SHAPES.size():
 				rows.append([VENT+i,"Cirripede · "+Hazard.Vent.SHAPES[i]])

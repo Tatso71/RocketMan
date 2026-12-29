@@ -8,7 +8,7 @@ func advance(s: Rush, frames: int) -> void:
 		s.fungi.step(s,STEP)
 
 func test_three_pulses_then_live_and_safe_windows() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	advance(s,1)
 	assert_int(s.fungi.links.size()).is_equal(2)
@@ -24,7 +24,7 @@ func test_three_pulses_then_live_and_safe_windows() -> void:
 	advance(s,1)
 	assert_float(s.hearts).is_equal(s.MAX_HEARTS-.5)
 	assert_int(s.events.filter(func(e): return e.kind=="shock").size()).is_equal(1)
-	s.pos = Vector2(23.7,-19.35)
+	s.pos = Vector2(-43.3,-19.35)
 	advance(s,161)
 	assert_int(s.fungi.circuit_at[0].phase).is_equal(Network.Phase.COOLING)
 	s.pos = Network.CAVE_CAPS[0]
@@ -34,7 +34,7 @@ func test_three_pulses_then_live_and_safe_windows() -> void:
 	assert_int(s.fungi.circuit_at[0].phase).is_equal(Network.Phase.WARNING)
 
 func test_crossing_a_line_preserves_movement_and_respects_immunity() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	advance(s,1)
 	s.pos = Network.CAVE_CAPS[1].lerp(Network.CAVE_CAPS[2],.5)
@@ -50,7 +50,7 @@ func test_crossing_a_line_preserves_movement_and_respects_immunity() -> void:
 	assert_str(s.death_cause).contains("funghi elettrici")
 
 func test_normal_green_and_violet_bombs_leave_fungi_intact() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	advance(s,1)
 	var p: Vector2 = Network.CAVE_CAPS[0]
@@ -69,11 +69,11 @@ func test_normal_green_and_violet_bombs_leave_fungi_intact() -> void:
 	assert_bool(s.fungi.alive.has(false)).is_false()
 
 func test_excavation_keeps_caps_and_a_block_interrupts_the_beam() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	advance(s,1)
-	s.world.cells.erase(Vector2i(25,-21))
-	var block := Vector2i(27,-19)
+	s.world.cells.erase(Vector2i(-42,-21))
+	var block := Vector2i(-40,-19)
 	s.world.cells[block] = s.world.BLUE_CUBE
 	advance(s,1)
 	assert_bool(s.fungi.links.has(Vector2i(1,2))).is_false()
@@ -83,22 +83,22 @@ func test_excavation_keeps_caps_and_a_block_interrupts_the_beam() -> void:
 	assert_int(s.fungi.links.size()).is_equal(2)
 
 func test_vault_shell_and_both_charged_crossings() -> void:
-	var s := Rush.new("Nox")
-	var room: Rect2i = Network.VAULTS["Nox"][0]
+	var s := Rush.new("Fulmen")
+	var room: Rect2i = Network.VAULTS["Fulmen"][0]
 	for x in range(room.position.x,room.end.x):
 		for y in [room.position.y-1,room.end.y]:
 			var cell := Vector2i(x,y)
 			assert_int(s.world.cells[cell]).is_equal(s.world.CORE)
 			for tool in s.world.Tool.values():
 				assert_int(s.world.required_hits(cell,tool,3)).is_equal(0)
-	s.pos = Vector2(-29.,-42.6)
+	s.pos = Vector2(-29.,-43.6)
 	advance(s,90)
 	assert_bool(s.fungi.links.has(Vector2i(6,9))).is_true()
 	assert_int(s.fungi.circuit_at[6].edges.size()).is_equal(10)
 	assert_int(s.fungi.circuit_at[9].phase).is_equal(Network.Phase.ACTIVE)
 	assert_int(s.fungi.circuit_at[0].phase).is_equal(Network.Phase.IDLE)
 	assert_float(s.hearts).is_equal(s.MAX_HEARTS-.25)
-	var block := Vector2i(-30,-43)
+	var block := Vector2i(-30,-44)
 	s.world.cells[block] = s.world.STONE
 	advance(s,1)
 	assert_bool(s.fungi.links.has(Vector2i(6,9))).is_false()
@@ -109,7 +109,7 @@ func test_vault_shell_and_both_charged_crossings() -> void:
 	assert_int(s.fungi.circuit_at[6].phase).is_equal(Network.Phase.WARNING)
 
 func test_range_includes_exactly_four_and_a_half_metres() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new([Vector2(-32.,-44.),Vector2(-27.5,-44.),Vector2(-27.49,-44.)])
 	advance(s,1)
 	assert_bool(s.fungi.links.has(Vector2i(0,1))).is_true()
@@ -118,8 +118,8 @@ func test_range_includes_exactly_four_and_a_half_metres() -> void:
 
 func test_vault_has_safe_centre_and_can_be_walked_both_ways_without_gas() -> void:
 	for direction in [1.,-1.]:
-		var s := Rush.new("Nox")
-		s.pos = Vector2(-29.,-45.+s.HALF.y)
+		var s := Rush.new("Fulmen")
+		s.pos = Vector2(-29.,-46.+s.HALF.y)
 		s.grounded = true
 		advance(s,280)
 		assert_float(s.hearts).is_equal(float(s.MAX_HEARTS))
@@ -131,7 +131,7 @@ func test_vault_has_safe_centre_and_can_be_walked_both_ways_without_gas() -> voi
 		assert_float(s.hearts).is_equal(float(s.MAX_HEARTS))
 
 func test_missing_relay_restores_direct_bolt_with_warning() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new([Vector2(-32.,-44.),Vector2(-30.,-44.),Vector2(-28.,-44.)])
 	s.pos = Vector2(-30.,-44.)
 	advance(s,90)
@@ -149,8 +149,8 @@ func test_missing_relay_restores_direct_bolt_with_warning() -> void:
 	assert_bool(bolt!=s.fungi.offsets[Vector2i(0,2)]).is_true()
 
 func test_caps_flash_independently_while_the_circuit_stays_live() -> void:
-	var s := Rush.new("Nox")
-	s.pos = Vector2(-29.,-45.+s.HALF.y)
+	var s := Rush.new("Fulmen")
+	s.pos = Vector2(-29.,-46.+s.HALF.y)
 	advance(s,87)
 	assert_float(s.fungi.cap_brightness(6)).is_equal(0.)
 	var patterns := {}
@@ -172,24 +172,24 @@ func test_caps_flash_independently_while_the_circuit_stays_live() -> void:
 	advance(s,2)
 	assert_float(s.fungi.cap_brightness(6)).is_equal(0.)
 
-func test_only_nox_starts_with_connected_exposed_caps() -> void:
-	var networks := {"Ocra":0,"Ferrum":0,"Viridia":0,"Nox":4,"Abisso":0}
+func test_only_fulmen_starts_with_connected_exposed_caps() -> void:
+	var networks := {"Ocra":0,"Ferrum":0,"Viridia":0,"Nox":0,"Fulmen":4,"Abisso":0}
 	for planet in networks:
 		var s := Rush.new(planet)
 		assert_int(s.fungi.circuits.size()).is_equal(networks[planet])
-		assert_bool(s.fungi.caps.is_empty()).is_equal(planet!="Nox")
+		assert_bool(s.fungi.caps.is_empty()).is_equal(planet!="Fulmen")
 		for i in s.fungi.caps.size():
 			assert_bool(s.fungi.exposed[i]).is_true()
 			assert_bool(s.fungi.circuit_at[i]!=null).is_true()
 
 func test_no_ingredients_are_placed_by_the_map() -> void:
-	for planet in ["Ocra","Nox","Abisso"]:
+	for planet in ["Ocra","Fulmen","Nox","Abisso"]:
 		var s := Rush.new(planet)
 		assert_bool(s.loot.all(func(piece): return Rush.Gems.TIERS.has(piece.kind))).is_true()
 		assert_bool(s.pending_ingredients.is_empty() and s.stored_ingredients.is_empty()).is_true()
 
 func test_overload_checks_release_time_then_explodes_locally_only_once() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.loot.clear()
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	s.pos = Network.CAVE_CAPS[0]
@@ -220,22 +220,22 @@ func test_overload_checks_release_time_then_explodes_locally_only_once() -> void
 	assert_bool(s.loot.all(func(piece): return piece.kind==Rush.FUNGUS_PIECE)).is_true()
 
 func test_overload_respects_rock_at_impact() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.fungi = Network.new(Network.CAVE_CAPS)
 	s.pos = Network.CAVE_CAPS[0]
 	advance(s,90)
 	s.launch_bomb(Rush.OVERLOAD,.05)
-	s.world.cells[Vector2i(25,-19)] = s.world.BLUE_CUBE
+	s.world.cells[Vector2i(-42,-19)] = s.world.BLUE_CUBE
 	var ball: Dictionary = s.flights.pop_back()
 	ball.p = Network.CAVE_CAPS[0]
 	s._land_capsule(ball)
 	assert_array(s.fungi.alive).contains_exactly([false,true,true])
 
 func test_overload_flight_hover_pickup_and_deposit_are_independent_of_diamonds() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	s.loot.clear()
 	s.enemies.clear()
-	s.pos = Vector2(-29.,-45.+Rush.HALF.y)
+	s.pos = Vector2(-29.,-46.+Rush.HALF.y)
 	s.select_mode(Rush.OVERLOAD)
 	for i in 230:
 		s.tick(STEP,Vector2.ZERO,Vector2(1.,-.51),false,false,i>=85 and i<102,false,false)

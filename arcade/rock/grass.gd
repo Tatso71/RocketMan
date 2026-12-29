@@ -90,17 +90,6 @@ func _setup_plants(texture: Texture2D) -> void:
 
 func _reserved(s: Rush, cell: Vector2i) -> bool:
 	var p := Vector2(cell)+Vector2(.5,1.)
-	if s.world.planet=="Nox":
-		# Keep the entire discharge path clear of decorative mushrooms.
-		for room: Rect2i in Rush.ElectricFungi.VAULTS["Nox"]:
-			if room.has_point(cell+ABOVE):
-				return true
-		var caps := Rush.ElectricFungi.CAVE_CAPS
-		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,caps.front(),caps.back()))<2.:
-			return true
-		for cap in s.world.electric_caps:
-			if p.distance_to(cap)<1.65:
-				return true
 	for h in s.hazards:
 		if h.kind!=h.SCORPION and absf(p.x-h.origin.x)<1. and (absf(p.y-h.origin.y)<1. or (h.kind==h.LAVA and p.y<h.origin.y)):
 			return true

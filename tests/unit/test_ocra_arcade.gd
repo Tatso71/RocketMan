@@ -1382,7 +1382,7 @@ func test_upgraded_radar_filters_the_three_nearest_live_caps_in_straight_line() 
 	assert_str(run.sonar_target).is_equal(Rush.ANIMALS)
 	run.levels.sonar = 2
 	assert_bool(run.set_sonar_target("electric_fungi")).is_false()
-	run.album.found["electric_fungi"] = "Nox"
+	run.album.found["electric_fungi"] = "Fulmen"
 	run.pos = Vector2.ZERO
 	run.fungi = Rush.ElectricFungi.new([Vector2(12,0),Vector2(3,4),Vector2(7,0),Vector2(2,0)])
 	run.fungi.exposed.fill(true)

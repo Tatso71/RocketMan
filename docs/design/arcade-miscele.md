@@ -18,7 +18,7 @@ Questi sono esempi tratti dalle [mappe delle spedizioni](../../arcade/sites.gd).
 
 ### Funghi elettrici
 
-I [funghi elettrici](../../arcade/electric_fungi.gd) sono esclusivi di **Nox**. Nel prototipo né il gas verde né il viola li distruggono. Nel design la raccolta richiederà una bomba speciale ancora da definire. La prima deve essere ottenibile senza i frammenti che permette di raccogliere.
+I [funghi elettrici](../../arcade/electric_fungi.gd) sono esclusivi di **Fulmen**. Le reti pulsano indipendentemente dai temporali e dalle scale elettrificate. Nel prototipo né il gas verde né il viola li distruggono. Nel design la raccolta richiederà una bomba speciale ancora da definire. La prima deve essere ottenibile senza i frammenti che permette di raccogliere.
 
 Due funghi possono collegarsi entro 4,5 metri se il tratto è libero da rocce o blocchi. Il collegamento diretto sparisce quando un terzo fungo vede entrambi e ciascuno dei due tratti è più corto del diretto. La rete ricalcola i collegamenti quando cambia la visibilità tra i cappelli. Le scariche cambiano forma e il danno segue il loro tracciato. I funghi collegati pulsano insieme. Dopo tre pulsazioni la rete resta attiva per 3 secondi. Il contatto costa ¼ di cuore ogni 0,35 secondi. Segue una pausa di 3 secondi.
 
@@ -34,14 +34,14 @@ Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedi
 
 ### Pezzetti di funghi elettrici maledetti
 
-**Giocabile solo su Nox.** Seleziona la modalità provvisoria **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali.
+**Giocabile solo su Fulmen.** Seleziona la modalità provvisoria **Sovraccarico** con **6**, con un clic sul sesto strumento o con **B** entro 10 m dai funghi. Usa una carica del caricatore delle bombe normali.
 
 1. Aspetta le tre pulsazioni. Puoi cominciare a caricare il tiro in anticipo. Rilascia mentre i fulmini sono visibili.
 2. All’atterraggio esplodono solo i funghi in scarica al momento del lancio, ancora presenti, nel raggio della bomba e senza roccia di mezzo. Il tiro resta valido se la scarica finisce durante il volo. Un lancio anticipato consuma la carica senza produrre pezzetti. La corrente non propaga l’esplosione lungo la rete.
 3. Ogni fungo esploso libera **3 pezzetti**. Rimbalzano, poi fluttuano sopra il terreno. Si raccolgono per vicinanza o con l’aspiratore, come i diamanti.
 4. Il contatore distingue i pezzi in viaggio da quelli a bordo. Entrare nella nave li deposita per la spedizione corrente. Alla morte si perdono solo quelli in viaggio. Occupano una bolla per tipo, non valgono diamanti e non fanno avanzare l’obiettivo economico.
 
-**Prova su Nox.** Nella sala profonda lancia su due funghi vicini e lascia il terzo fuori dal raggio. Raccogli sei pezzi e depositali. Ripeti il tiro durante il preavviso in un’altra rete e verifica che non cada nulla. Il deposito deve restare a sei anche dopo la morte.
+**Prova su Fulmen.** Nella sala profonda lancia su due funghi vicini e lascia il terzo fuori dal raggio. Raccogli sei pezzi e depositali. Ripeti il tiro durante il preavviso in un’altra rete e verifica che non cada nulla. Il deposito deve restare a sei anche dopo la morte.
 
 ## Ingredienti e costi in diamanti
 
@@ -125,7 +125,7 @@ Ogni miscela produce solo l’effetto descritto. Per esempio, una bomba contenen
 
 ## Ordine di prova
 
-1. **Nox, con i due colori attuali.** Prova prima il corridoio senza gas. Dopo il terzo lampo, aspetta che sparisca la rete e torna indietro senza danni. Prova poi il verde e il viola sui funghi elettrici. Verifica che entrambi lascino intatti i cappelli e che la rete si riattivi. Sul fungo a soffietto il viola deve ancora produrre l’effetto calmante.
+1. **Fulmen, con i due colori attuali.** Prova prima il corridoio senza gas. Dopo il terzo lampo, aspetta che sparisca la rete e torna indietro senza danni. Prova poi il verde e il viola sui funghi elettrici. Verifica che entrambi lascino intatti i cappelli e che la rete si riattivi. Su Nox, sul fungo a soffietto il viola deve ancora produrre l’effetto calmante.
 2. **Ocra, una sola nuova fonte di Eco.** Confronta l’indizio acustico di Eco puro con la scorciatoia di Pietra tenera. Verifica che il raggio di livello 1 lasci intatti la roccia compatta e i sostegni dei quarzi al primo impulso.
 3. **Nox, un bivio sommerso.** Metti Perla e Vento in due nicchie asciutte. Lancia dalla riva. Compara l’aria extra di Perla con la risalita veloce della miscela. Ripeti a scorte esaurite per controllare che resti possibile riemergere.
 

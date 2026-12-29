@@ -112,6 +112,8 @@ Ogni raggio conta una sola volta per sparo. Se i due raggi colpiscono nello stes
 
 **TODO** Sincronizzare le reazioni delle creature autoctone con le scariche di `arcade/fulmen_storm.gd`. Definire anche come reagisce la flora e come registrarla nell’album.
 
+**TODO · Sfondo di Fulmen.** Aggiungere un leggero parallasse ai piani dello sfondo.
+
 **TODO · Cutscene di Fulmen.** Colpo di scena nella stazione abbandonata. Su Robbie si sblocca un ologramma di Nina, la figlia di Elio. Da definire cosa lo attiva, il contenuto e quanto Elio scopre del [legame tra Nina e Robbie](menu-iniziale.md).
 
 **Campo abbandonato di Fulmen.** Nella [Valle schermata](atlante-fauna.html#Fulmen) la piattaforma di acciaio indistruttibile ha una sola apertura, a destra della nave. Dopo il primo lampo Robbie segnala il diamante viola accanto al primo esploratore, disteso a 4 m di profondità con una mano ancora sul piolo. La scheda «Scendi la scala» rimane aperta fino al primo ripiano, anche se Elio ci arriva lasciandosi cadere. Non serve raccogliere il diamante. Robbie proietta le frecce sulla scala quando resta tempo per scendere prima della prossima scarica.

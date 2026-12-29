@@ -59,6 +59,9 @@ func test_jump_reaches_squad_and_bubbles_in_order() -> void:
 	s.levels.team = 3
 	s.levels.cargo = 3
 	s.enemies.clear()
+	# Nox supplies only Sporello. Set up a full travelling squad for the six followers.
+	s.friend("luccivola",s.pos)
+	s.friend("mossback",s.pos)
 	for f in s.friends:
 		f.p = s.pos+s.squad_offset(s.squad.size())
 		s.joined[f.kind] = s.squad.size()
@@ -161,7 +164,7 @@ func test_first_cloud_contact_interrupts_the_bubble_tip_then_resumes_it() -> voi
 	s.update_suit(.1)
 	guide.update(s,.2)
 	assert_str(guide.topic).is_equal("cloud")
-	for i in 90:
+	for i in ceili(Advice.READ_TIMES.cloud * 10.) + 1:
 		guide.update(s,.1)
 	assert_str(guide.topic).is_equal("cargo")
 	for i in 60:
@@ -233,7 +236,7 @@ func test_species_record_requires_a_close_unobstructed_encounter_and_persists() 
 	assert_int(DirAccess.remove_absolute(path)).is_equal(OK)
 
 func test_album_distinguishes_pepe_from_the_egg_and_records_an_idle_cap() -> void:
-	var s := Rush.new("Nox")
+	var s := Rush.new("Fulmen")
 	var e := {"kind":"egg"}
 	assert_str(Rush.Album.enemy_id(e)).is_equal("egg")
 	e.stage = "egg"
@@ -242,10 +245,10 @@ func test_album_distinguishes_pepe_from_the_egg_and_records_an_idle_cap() -> voi
 	assert_str(Rush.Album.enemy_id(e)).is_equal("pepe")
 	s.pos = s.fungi.caps[0]
 	s.album.obstacles(s)
-	assert_bool(s.album.found.has("electric_fungi")).is_true()
+	assert_str(s.album.found.get("electric_fungi","")).is_equal("Fulmen")
 	s.ended = true
 	s.respawn()
-	assert_bool(s.album.found.has("electric_fungi")).is_true()
+	assert_str(s.album.found.get("electric_fungi","")).is_equal("Fulmen")
 
 func test_robbie_interrupts_discovery_with_one_air_joke_per_dive() -> void:
 	var s := Rush.new()
