@@ -12,7 +12,7 @@ const WINDUP := .7
 const LOCK := .3
 const RECOVERY := 1.5
 const FLASH_TIME := .14
-const SPLITS := {"Fulmen":1,"Viridia":1,"Ocra":1,"Nox":2,"Abisso":2}
+const SPLITS := {"Duna":1,"Fulmen":1,"Viridia":1,"Ocra":1,"Nox":2,"Abisso":2}
 const SIZES := [1.,.70,.49]
 const SPEEDS := [1.,1.3,1.69]
 const SPLIT_GRACE := .4
@@ -20,6 +20,7 @@ const MIST_RADIUS := .58
 const BEAD_RADIUS := .15
 # Relative weights per new family, with a rest range in seconds.
 const PROFILES := {
+	"Duna":{"rest":[12,16],"weights":{"egg":0,"red":0,"green":0,"violet":0,"coral":0,"electric":0}},
 	"Fulmen":{"rest":[12,16],"weights":{"egg":0,"red":0,"green":0,"violet":0,"coral":0,"electric":0}},
 	"Viridia":{"rest":[12,16],"weights":{"egg":10,"red":45,"green":10,"violet":15,"coral":20,"electric":0}},
 	"Ocra":{"rest":[12,16],"weights":{"egg":5,"red":45,"green":25,"violet":15,"coral":10,"electric":0}},

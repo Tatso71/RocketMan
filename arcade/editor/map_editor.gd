@@ -60,6 +60,16 @@ const BAT_SMALL := 86
 var bat_wings := SpinBox.new()
 const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
 const MIOPIA := 91
+const SAND := 92
+const NO_SAND := 93
+const EDIT_SAND := 94
+const SAND_TOOLS := [SAND,EDIT_SAND,NO_SAND]
+var sand_label := Label.new()
+var loading_sand := false
+var sand_panel := VBoxContainer.new()
+var sand_direction := OptionButton.new()
+var sand_width := SpinBox.new()
+var sand_reach := SpinBox.new()
 const ENCOUNTER_TOOLS := {MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
@@ -265,6 +275,21 @@ func _build_ui() -> void:
 	bat_wings.value = 2
 	bat_wings.update_on_text_changed = true
 	bat_wings.tooltip_text = "Ali totali della colonia. Una per vittima della bomba, fino a esaurimento."
+	side.add_child(sand_label)
+	sand_label.add_theme_font_size_override("font_size",14)
+	sand_label.modulate = Color("ffcd69")
+	for label in Design.Jet.LABELS:
+		sand_direction.add_item(label)
+	sand_panel.add_child(sand_direction)
+	sand_direction.item_selected.connect(_sand_changed)
+	for field in [sand_width,sand_reach]:
+		field.prefix = "Larghezza" if field==sand_width else "Portata"
+		field.suffix = "m"
+		field.min_value = 1
+		field.max_value = Design.Jet.MAX_WIDTH if field==sand_width else Design.Jet.MAX_LENGTH
+		field.value = 2 if field==sand_width else 10
+		field.value_changed.connect(_sand_changed)
+		sand_panel.add_child(field)
 	side.add_child(vent_panel)
 	for i in 3:
 		var row:=HBoxContainer.new()
@@ -283,6 +308,7 @@ func _build_ui() -> void:
 		row.add_child(seconds)
 		vent_panel.add_child(row)
 	side.add_child(palette)
+	side.add_child(sand_panel)
 	side.add_child(steel_bar)
 	var steel_label := Label.new()
 	steel_label.text = "Acciaio indistruttibile"
@@ -405,7 +431,53 @@ func _select_section(next: int) -> void:
 	_rebuild_palette()
 	_refresh()
 
+func _sand_settings() -> Vector3i:
+	return Vector3i(sand_direction.selected,int(sand_reach.value),int(sand_width.value))
+
+func _select_sand(cell: Vector2i) -> void:
+	canvas.sand_selected = cell if world.sand_jets.has(cell) else Canvas.NO_SELECTION
+	if canvas.sand_selected==Canvas.NO_SELECTION:
+		return
+	var settings: Vector3i = world.sand_jets[cell]
+	loading_sand = true
+	sand_direction.select(settings.x)
+	sand_reach.value = settings.y
+	sand_width.value = settings.z
+	loading_sand = false
+
+func _sand_changed(_value: float) -> void:
+	if loading_sand:
+		return
+	canvas.sand_preview = _sand_settings()
+	canvas.queue_redraw()
+	var cell: Vector2i = canvas.sand_selected
+	if tool!=EDIT_SAND or not world.sand_jets.has(cell) or world.sand_jets[cell]==canvas.sand_preview:
+		return
+	if not Design.Jet.new(cell,canvas.sand_preview).valid(world):
+		status.text = "Il getto uscirebbe dalla mappa. Riduci la portata o la larghezza."
+		_select_sand(cell)
+		return
+	stroke_before = Design.build_patch(base,world)
+	world.sand_jets[cell] = canvas.sand_preview
+	_finish_stroke()
+	status.text = "Fessura aggiornata · %s · portata %d m · larghezza %d m"%[sand_direction.text,sand_reach.value,sand_width.value]
+
+func _sand_at(cell: Vector2i, point: Vector2) -> Vector2i:
+	if world.sand_jets.has(cell):
+		return cell
+	var at := point if point.is_finite() else Vector2(cell)+Vector2(.5,.5)
+	for anchor in world.sand_jets:
+		var jet := Design.Jet.new(anchor,world.sand_jets[anchor])
+		if jet.area.has_point(at):
+			jet.trace(world.cells)
+			for i in ceili(jet.width+jet.offset):
+				if jet.strip(i).has_point(at):
+					return anchor
+	return Canvas.NO_SELECTION
+
 func _tool_icon(id: int) -> String:
+	if id in SAND_TOOLS:
+		return ""
 	if id>=Fluids.ERASE:
 		return ""
 	if id in range(VENT,VENT+3):
@@ -445,6 +517,8 @@ func _gadgets() -> Array:
 func _section_entries() -> Array:
 	if section==0:
 		return SECTIONS[0]+STEEL_TOOLS
+	if section==4 and world!=null and world.planet=="Duna":
+		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
@@ -504,6 +578,12 @@ func _rebuild_palette() -> void:
 		var id: int = entry[0]
 		var b := Button.new()
 		b.text = entry[1]
+		if id==SAND:
+			b.tooltip_text = "Clicca in una cella vuota per aggiungere una fessura."
+		elif id==EDIT_SAND:
+			b.tooltip_text = "Clicca sulla freccia o sul getto per modificare la fessura."
+		elif id==NO_SAND:
+			b.tooltip_text = "Clicca sulla freccia della fessura da rimuovere."
 		if id==Map.CORE and world!=null and Canvas.Slabs.FINISHES.has("Cenere" if world.practice_world else world.planet):
 			b.tooltip_text = "Roccia indistruttibile. Dipingi celle adiacenti per unirle. Usa Scava per separarle."
 		b.toggle_mode = true
@@ -514,6 +594,8 @@ func _rebuild_palette() -> void:
 		b.button_pressed = id==tool
 		b.pressed.connect(func():
 			tool=id
+			if id in SAND_TOOLS:
+				status.text = b.tooltip_text
 			if id>=Fluids.FIRST:
 				liquid_kind=id-Fluids.FIRST
 			hand_button.button_pressed=false
@@ -581,6 +663,7 @@ func _switch_planet(next: int) -> void:
 	_load_planet(next)
 
 func _load_planet(next: int) -> void:
+	canvas.sand_selected = Canvas.NO_SELECTION
 	index = next
 	planet_picker.selected = next
 	base = _new_world()
@@ -641,6 +724,10 @@ func _protect() -> void:
 func _cursor(cell: Vector2i) -> void:
 	if world==null:
 		return
+	if tool in SAND_TOOLS and world.sand_jets.has(cell):
+		var data: Vector3i = world.sand_jets[cell]
+		coordinates.text = "Fessura %s · %d × %d m"%[Design.Jet.LABELS[data.x],data.y,data.z]
+		return
 	if tool>=Fluids.ERASE:
 		_preview_liquid(cell)
 		return
@@ -665,6 +752,25 @@ func _cursor(cell: Vector2i) -> void:
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
+	if tool in SAND_TOOLS:
+		if not first or world.planet!="Duna":
+			return
+		if tool==EDIT_SAND:
+			_select_sand(_sand_at(cell,point))
+			status.text = "Modifica i valori nel pannello a sinistra." if canvas.sand_selected!=Canvas.NO_SELECTION else "Clicca sulla freccia o sul getto da modificare."
+		elif tool==NO_SAND:
+			status.text = "Fessura cancellata." if world.sand_jets.erase(cell) else "Clicca sulla freccia della fessura da cancellare."
+		elif world.sand_jets.has(cell):
+			status.text = "Qui c’è già una fessura. Usa Modifica per cambiarla."
+			return
+		elif not Design.Jet.new(cell,canvas.sand_preview).valid(world) or world.cells.has(cell):
+			status.text = "Scegli una cella libera nel sottosuolo e mantieni il getto entro la mappa."
+			return
+		else:
+			world.sand_jets[cell] = canvas.sand_preview
+			status.text = "Fessura · %s · portata %d m · larghezza %d m"%[sand_direction.text,sand_reach.value,sand_width.value]
+		_refresh()
+		return
 	if tool>=Fluids.ERASE:
 		if first or tool not in [Fluids.FILL,Fluids.DRAIN]:
 			_paint_liquid(cell)
@@ -1341,6 +1447,8 @@ func _restore(patch: Dictionary) -> void:
 	world = _new_world()
 	Design.apply(world,patch)
 	canvas.world = world
+	if tool==EDIT_SAND:
+		_select_sand(canvas.sand_selected)
 	_refresh()
 
 func _undo() -> void:
@@ -1360,6 +1468,16 @@ func _refresh() -> void:
 		return
 	_show_darkness()
 	volume_row.visible=section==7 and not world.practice_world
+	if tool!=EDIT_SAND:
+		canvas.sand_selected = Canvas.NO_SELECTION
+	sand_label.visible = tool in SAND_TOOLS
+	sand_label.text = "Fessura di sabbia"
+	if canvas.sand_selected!=Canvas.NO_SELECTION:
+		sand_label.text += " · %d, %d"%[canvas.sand_selected.x,canvas.sand_selected.y]
+	sand_panel.visible = tool==SAND or canvas.sand_selected!=Canvas.NO_SELECTION
+	canvas.sand_brush = tool==SAND
+	canvas.sand_tools_active = tool in SAND_TOOLS
+	canvas.sand_preview = _sand_settings()
 	vent_panel.visible=tool in range(VENT,VENT+3)
 	canvas.bat_count = BAT_COUNTS.get(tool,Hazard.Colony.COUNT)
 	bat_wings.visible = BAT_COUNTS.has(tool)
@@ -1367,7 +1485,7 @@ func _refresh() -> void:
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
 	var rail := canvas.brush_icon.trim_prefix("hazard:") in Hazard.Welder.TYPES
-	radius_row.visible = not rail and Map.STEEL_WIDTH.get(tool,1)==1
+	radius_row.visible = tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
 	if rail and canvas.hover.x!=-999:
 		_cursor(canvas.hover)
 	canvas.gem_brush = GEM_KINDS.has(tool)

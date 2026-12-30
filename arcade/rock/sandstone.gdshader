@@ -24,8 +24,7 @@ varying vec3 p;
 uniform bool duna = false;
 uniform bool continuous_core = false;
 uniform bool slab_edge_light = false;
-uniform vec2 jet_mouth;
-uniform vec2 column_mouth;
+uniform sampler2D sand_sources : filter_nearest, repeat_disable;
 const int CORE = 5;
 const int COMPACT = 6;
 const int BRECCIA = 7;
@@ -56,31 +55,34 @@ float grain(vec2 v) {
 	           mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
 }
 
-// Two pairs of stone centres straddle the vents. Their shared edges run
-// through the outlets, including when a newly excavated cell exposes more wall.
-vec2 slab_seed(vec2 cell, float lower_x) {
+// The geology stays fixed when moving or removing a sand outlet.
+vec2 slab_seed(vec2 cell) {
+	// Preserve the two broad joints of the original riverbed.
 	if (cell.y==0. && (cell.x==-1. || cell.x==0.)) {
 		return vec2(0.,.5)+sign(cell.x+.5)*vec2(.45,-.08);
 	}
 	if (cell.x==-1. && (cell.y==-2. || cell.y==-1.)) {
-		return vec2(lower_x,-1.)+sign(cell.y+1.5)*vec2(.08,.47);
+		return vec2(-1.08/5.1,-1.)+sign(cell.y+1.5)*vec2(.08,.47);
 	}
 	return cell+.19+.62*vec2(hash(cell+4.),hash(cell-13.));
 }
 
 // Distance to the joint, facing, mineral variation and opening width.
 vec4 slab_field(vec2 point) {
-	vec2 scale = vec2(5.1,(jet_mouth.y-column_mouth.y)/1.5);
-	vec2 jet = point-jet_mouth;
-	vec2 column_delta = point-column_mouth;
-	float opening = 1.-smoothstep(.15,1.35,min(length(jet),length(column_delta)));
+	vec2 scale = vec2(5.1,3.88);
+	vec4 source = texture(sand_sources,(point+map_origin)/vec2(textureSize(sand_sources,0)));
+	vec2 delta = point-source.xy;
+	vec2 local = source.z>.5 ? delta : delta.yx;
+	// Scale the opening along the joint only. Keep the rock grain in world units.
+	float along = local.y*2./max(1.,source.w);
+	float opening = step(.5,source.w)*(1.-smoothstep(.15,1.35,length(vec2(local.x,along))));
 	vec2 wear = vec2(grain(point*1.6),grain(point*1.8+8.))-.5;
-	vec2 q = (jet+wear*.22*(1.-.52*opening))/scale+vec2(0.,.5);
+	vec2 q = (point-vec2(12.58,-7.)+wear*.22*(1.-.52*opening))/scale+vec2(0.,.5);
 	vec2 first = vec2(0.), second = vec2(0.);
 	vec2 best = vec2(10.);
 	for (int j=-1; j<=1; j++) {
 		for (int i=-1; i<=1; i++) {
-			vec2 site = slab_seed(floor(q)+vec2(float(i),float(j)),(column_mouth.x-jet_mouth.x)/scale.x);
+			vec2 site = slab_seed(floor(q)+vec2(float(i),float(j)));
 			float d = dot(q-site,q-site);
 			if (d<best.x) {
 				second = first;
@@ -94,6 +96,14 @@ vec4 slab_field(vec2 point) {
 	}
 	vec2 axis = (second-first)/scale;
 	float edge = .5*(best.y-best.x)/length(axis);
+	if (opening>0.) {
+		float crack = local.x+.12*sin(local.y*4.)+.18*wear.x;
+		float seam = abs(crack)+.55*(1.-smoothstep(.0,.45,opening));
+		if (seam<edge) {
+			edge = seam;
+			axis = sign(crack)*(source.z>.5 ? vec2(1.,-.25) : vec2(.25,1.));
+		}
+	}
 	float depth = .014+.016*grain(point*4.)+.078*opening;
 	edge += .038*(grain(point*9.)-.5)+.055*(grain(point*3.6)-.5);
 	return vec4(edge-depth,dot(normalize(axis),vec2(-.52,.85)),hash(first),opening);

@@ -36,6 +36,8 @@ static func layout(site) -> void:
 static func build(world, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	world.sand_jets[Vector2i(12,-8)] = Vector3i(0,10,2)
+	world.sand_jets[Vector2i(11,-13)] = Vector3i(2,4,2)
 	var cells: Dictionary = world.cells
 	for x in range(world.LEFT,world.RIGHT):
 		for y in range(-17,0):

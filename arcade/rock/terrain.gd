@@ -153,10 +153,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		for key in finish:
 			_material.set_shader_parameter(key,finish[key])
 	if planet=="Duna":
-		const Storm = preload("res://arcade/duna_storm.gd")
 		_material.set_shader_parameter("duna",true)
-		_material.set_shader_parameter("jet_mouth",Storm.JET_MOUTH)
-		_material.set_shader_parameter("column_mouth",Storm.COLUMN_MOUTH)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/vista/duna_river.png"))
 	elif _ferrum:
@@ -194,6 +191,36 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 	else:
 		_texture.update(_mask)
 
+
+# Compare in the same coordinates as slab_field. A long slit can be closer
+# than a neighbouring outlet even if its centre is farther away.
+func _outlet_distance(delta: Vector2, horizontal: bool, width: float) -> float:
+	if horizontal:
+		delta.y *= 2./width
+	else:
+		delta.x *= 2./width
+	return delta.length_squared()
+
+# RG = mouth centre, B = horizontal flow, A = width in metres (zero if absent).
+func set_sand_jets(jets: Array) -> void:
+	var field := Image.create_empty(_mask.get_width(),_mask.get_height(),false,Image.FORMAT_RGBAF)
+	field.fill(Color(0,0,0,0))
+	for jet in jets:
+		var base := Vector2i(jet.mouth.floor())
+		var radius := ceili(.675*jet.width)
+		var bounds := Vector2i(2,radius) if jet.axis.x else Vector2i(radius,2)
+		for x in range(-bounds.x,bounds.x+1):
+			for y in range(-bounds.y,bounds.y+1):
+				var cell := base+Vector2i(x,y)
+				var pixel := cell+MASK_ORIGIN
+				if pixel.x>=field.get_width() or pixel.x<0 or pixel.y<0 or pixel.y>=field.get_height():
+					continue
+				var previous := field.get_pixelv(pixel)
+				var center := Vector2(cell)+Vector2(.5,.5)
+				var distance := _outlet_distance(center-jet.mouth,jet.axis.x!=0,jet.width)
+				if previous.a==0. or distance<_outlet_distance(center-Vector2(previous.r,previous.g),previous.b>.5,previous.a):
+					field.set_pixelv(pixel,Color(jet.mouth.x,jet.mouth.y,absf(jet.axis.x),jet.width))
+	_material.set_shader_parameter("sand_sources",ImageTexture.create_from_image(field))
 
 func refresh(changed: Array[Vector2i]) -> void:
 	var dirty := {}

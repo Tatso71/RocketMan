@@ -144,6 +144,9 @@ func _ready() -> void:
 	vista.setup(destination,training)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination,training,s.world.plant_roots,s.world.steel)
+	if s.sandstorm:
+		vista._wind.configure(s.sandstorm,s.world.cells)
+		terrain.set_sand_jets(s.sandstorm.jets)
 	if destination=="Fulmen":
 		_fulmen_camp()
 	add_child(grass)
@@ -397,8 +400,6 @@ func _start_passage(inward: bool) -> void:
 	s.aim = Vector2(s.facing,0)
 	hero.show()
 	render_run(0.)
-	if landing_left<=0.:
-		audio.play("hatch")
 	advance_passage(0.)
 
 # A separate clock keeps the mission, including hazards and timed effects,
@@ -418,7 +419,6 @@ func advance_passage(dt: float) -> void:
 		buddy.visible = hero.visible
 		if landing_left>0.:
 			return
-		audio.play("hatch")
 		dt = 0.
 	var last := passage_time/PASSAGE_SECONDS
 	passage_time = minf(passage_time+dt,PASSAGE_SECONDS)
@@ -435,10 +435,12 @@ func advance_passage(dt: float) -> void:
 	if entering and s.stain>0. and last<.48 and u>=.48:
 		hud.spray(Vector2(Map.SHAFT,1.18),18,Color("cafff9"),2.6,7.,false)
 		audio.play("clean")
+	if last<.035 and u>=.035:
+		audio.play("ship_open",1.,-9.)
 	if last<.72 and u>=.72:
-		audio.play("hatch",.76,-12.)
+		audio.play("ship_close",1.,-10.)
 	if last<.93 and u>=.93:
-		audio.play("latch")
+		audio.play("ship_lock",1.,-13.)
 	var t := s.time+passage_time
 	# On exit, lead into the frozen mission clock without replaying a strike.
 	var sky_time := t-PASSAGE_SECONDS if destination=="Fulmen" and not entering else t

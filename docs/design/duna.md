@@ -2,14 +2,19 @@
 
 [Guida di design](README.md) · [Mondi e creature](atlante-fauna.html#Duna) · [Catalogo del pianeta](planets.md#duna) · [Fulmen](fulmen.md)
 
-**Prova giocabile** — [Sandbox di Duna](../../arcade/duna_sandbox.tscn) separato dalla campagna. Avvio con `sh tools/godot.sh arcade/duna_sandbox.tscn`. Restano da costruire la spedizione e i pennelli specifici.
+**Mappa breve giocabile** — Duna è nel launcher, nell’editor e nella campagna. Si raggiunge da Fulmen con 5 tacche. La [scena di prova](../../arcade/duna_sandbox.tscn) usa la stessa mappa. Avvio diretto con `sh tools/godot.sh arcade/duna_sandbox.tscn`.
+
+### Piazzare una fessura
+
+In **Pericoli autoctoni → Fessura di sabbia → Crea** scegli il verso, la larghezza (1–4 m) e la portata (1–24 m). Clicca in una cella libera del sottosuolo. Per i getti orizzontali scegli la cella più bassa della bocca, per quelli verticali la cella centrale. Con **Modifica** clicca sulla freccia o sulla fascia colorata e cambia i valori nel pannello. Con **Cancella** clicca sulla freccia da rimuovere.
+
+Il contorno indica la portata massima, il riempimento mostra la parte raggiunta dalla sabbia. Le rocce bloccano solo la porzione che intercettano. Lo scavo riapre il passaggio. Per ripararsi sulla scala bisogna portare il casco sotto il getto. I granelli anticipano il verso durante la calma. Tutte le fessure seguono la stessa tempesta.
 
 - [x] Dune ferme, parallasse delle piante decorative, crosta ocra e rame, sottosuolo prugna. La luce entra dalle aperture in superficie.
 - [x] Camere a 4, 8 e 13 m e sei scale percorribili senza jetpack. A ovest della prima scala, la galleria di prova mostra il monolite sfaccettato in forme diverse, tra cui una colonna, un arco e una cornice cava. Il corridoio di 10 m ha pareti di arenaria levigata indistruttibile e una scala di fuga a metà.
 - [x] Parallasse della camera su dune lontane, dune dorate e vegetazione. Il cielo resta fisso. La sabbia si anima separatamente.
 - [x] [Tempesta di prova](../../arcade/duna_storm.gd) con 9 s di calma, 2 s di preavviso e 3 s di raffica. In superficie è visiva. A 8 m il getto da destra respinge verso l’ingresso. La scala di mezzo protegge quando il casco scende sotto il pavimento. A 13 m si alza una colonna rettangolare larga 2 m, quanto è alto il getto orizzontale. Il danno complessivo provvisorio è di mezzo cuore per ciclo. Audio di prova ricavato dagli effetti di Rimbombo.
 - [x] [Lastroni continui](../technical/duna-lastroni.md) di arenaria con estremità erose anche ai lati della scala. Sabbia color miele e granelli in caduta distinguono le fessure attive tra le lastre del fondale. Getti dai giunti più larghi con fronte di sabbia che determina l’impatto. Elio fa da uno a tre capitomboli e disperde una sola volta per raffica da 1 a 3 blu recuperabili, entro la quantità trasportata e non spesa. Restano al sicuro i depositi e gli altri colori.
-- [ ] Confrontare con un quarto di cuore, provare una nicchia laterale e definire le reazioni della flora prima della mappa completa.
 
 ## Cosa riutilizzare
 
@@ -26,7 +31,7 @@
 
 ## 2 · Una spedizione breve, giocabile e modificabile
 
-- [ ] **Accesso.** Aggiungere un tracciato dedicato in [Sites](../../arcade/sites.gd) prima di abilitare Duna in [PLAYABLE](../../arcade/editor/map_design.gd). Verificare launcher, editor, avvio di prova, «Vai e orbita» e «Vai e atterra».
+- [x] **Accesso.** Tracciato in [Sites](../../arcade/sites.gd), [destinazione giocabile](../../arcade/editor/map_design.gd), launcher, editor, orbita e atterraggio.
 - [ ] **Batteria.** Verificare in partita che prima della partenza da Fulmen si possa ottenere il livello III, pari a 5 tacche. Provare anche il rifiuto con 4. Controllare che menu nave e carta indichino la stessa carica.
 - [ ] **Percorso.** Aprire un pozzo centrale fra conca e fiume secco. Provare discesa, scavo e risalita con le scale, sia con il jetpack sia senza. Su Fulmen si può ripartire senza raccoglierlo.
 - [ ] **Scopo della visita.** Scegliere con Paolo l’obiettivo, l’indizio di storia e gli interventi di Robbie. Oro, riserva idrica e riparo dalla sabbia sono spunti del catalogo. I 600 blu e gli 8 Nuclei appartengono al progetto precedente.
@@ -34,7 +39,7 @@
 
 ## 3 · Tempesta, fauna e flora
 
-- [ ] **Tempesta di sabbia.** Prototipare un preavviso visivo e sonoro, il passaggio della raffica e un riparo leggibile. Decidere cosa succede fuori dal riparo e fin dove arriva la sabbia nei pozzi. Abrasione e aridità restano da valutare separatamente.
+- [x] **Fessure di sabbia.** Quattro direzioni, larghezza e portata configurabili, anteprima, ostacoli dinamici, salvataggio e prova. [Test di integrazione](../../tests/integration/duna_editor_smoke.gd).
 - [ ] **Compagno.** Confrontare [catalogo](creatures.md) e atlante. Sabbuffo, Dorimio e Fosfolino sono candidati di Duna. Argillotto compare nell’atlante di Duna ma il catalogo lo assegna a Ferrum. Risolvere la discrepanza prima del piazzamento. Il designer propone di provare prima Sabbuffo, che anticipa le tempeste.
 - [ ] **Recupero.** Verificare trasporto in bolla, deposito in nave, disponibilità in squadra e persistenza fra pianeti senza duplicati.
 - [ ] **Flora autoctona.** Definire almeno una pianta locale, la sua reazione alla sabbia o al passaggio di Elio e come scoprirla nell’album. Tenere separati il pennello della flora e quello delle eventuali imitazioni pericolose.

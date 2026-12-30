@@ -10,9 +10,9 @@
 
 [Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta. Le ricompense effettive sono elencate nella [mappa della produzione](mappa-produzione.md#ingredienti-raccoglibili). La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
 
-**Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia, Fulmen e Nox hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.
+**Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia, Fulmen, Nox e Duna hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.
 
-## Da Cenere a Fulmen
+## Da Cenere a Duna
 
 | Tappa | Livello pubblicato | Da ricordare |
 | --- | --- | --- |
@@ -21,6 +21,7 @@
 | [Viridia](viridia-proposta.md) | Echofin, Liana affamata, Saltabaccello e Soffialia | Il Bocciolo pendulo è flora innocua. Cerca la goccia per distinguere la Liana. |
 | [Ferrum](ferrum.md) | Mossback e Cristallo baionetta | Rimbombo e Cirripede sono disponibili nelle prove e nell’editor. |
 | [Fulmen](fulmen.md) | 9 Saldatori, 2 colonie e 4 reti di funghi elettrici | Jetpack permanente nel bunker. Corazzap e Miopia Blu sono disponibili nelle prove e nell’editor. |
+| [Duna](duna.md) | Mappa breve con due getti di sabbia | Da Fulmen servono 5 tacche. Le fessure si modificano in Pericoli autoctoni. |
 
 Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Consulta i costi](ocra-volo.md#carta-stellare-e-batteria-galattica) · [Esplora le gallerie](arcade.html#atlante) · [Apri le immagini di Fulmen](atlante-fauna.html#Fulmen)
 

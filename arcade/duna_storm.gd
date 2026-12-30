@@ -3,13 +3,14 @@ extends RefCounted
 const PERIOD := 14.
 const WARNING := 9.
 const GUST := 11.
-const TUNNEL := Rect2(3.,-8.,10.,2.)
-const COLUMN := Rect2(10.5,-13.,TUNNEL.size.y,4.)
-const JET_INSET := .42
-const COLUMN_INSET := .18
-const JET_MOUTH := Vector2(TUNNEL.end.x-JET_INSET,TUNNEL.position.y+TUNNEL.size.y*.5)
-const COLUMN_MOUTH := COLUMN.position+Vector2(COLUMN.size.x*.5,COLUMN_INSET)
 const DAMAGE := .5
+const Jet = preload("res://arcade/sand_jet.gd")
+var jets: Array[Jet] = []
+
+func configure(world) -> void:
+	jets.clear()
+	for anchor in world.sand_jets:
+		jets.append(Jet.new(anchor,world.sand_jets[anchor]))
 
 var last_hit := -1
 var roll_start := -10.
@@ -23,14 +24,18 @@ static func front(t: float) -> float:
 func roll_progress(t: float) -> float:
 	return clampf((t-roll_start)/roll_duration,0.,1.)
 
-func _tumble(s, distance: float) -> void:
+func _tumble(s, distance: float, rightward: bool) -> void:
 	roll_start = s.time
 	turns = clampi(roundi(distance/3.3),1,3)
+	if rightward:
+		turns = -turns
 	roll_duration = maxf(.48,distance*.10+.19)
 	var blues := maxi(0,int(s.pending_gems.get("blue",0))-s.pending_spent)
 	var count := mini(blues,s.rng.randi_range(1,3))
 	for i in count:
 		var speed := Vector2(-1.6-1.4*i,s.rng.randf_range(3.2,5.6))
+		if rightward:
+			speed.x *= -1.
 		s.drop_carried_gem("blue",speed,roll_duration+.65)
 
 
@@ -46,31 +51,32 @@ func step(s, dt: float) -> void:
 	var wind := force(s.time)
 	if wind<.06:
 		return
-	var feet: float = s.pos.y-s.HALF.y
-	var head: float = s.pos.y+s.HALF.y
-	var in_tunnel: bool = head>TUNNEL.position.y and feet<TUNNEL.end.y and s.pos.x>=TUNNEL.position.x and s.pos.x<TUNNEL.end.x
-	var in_column: bool = COLUMN.intersects(Rect2(s.pos-s.HALF,s.HALF*2.))
-	var reach := front(s.time)
-	if in_tunnel and TUNNEL.end.x-s.pos.x>reach*TUNNEL.size.x:
-		return
-	if in_column and feet-COLUMN.position.y>reach*COLUMN.size.y:
-		return
-	if not in_tunnel and not in_column:
-		return
+	var body := Rect2(s.pos-s.HALF,s.HALF*2.)
+	for jet in jets:
+		if not body.intersects(jet.area):
+			continue
+		jet.trace(s.world.cells)
+		for i in ceili(jet.width+jet.offset):
+			var zone := jet.strip(i,front(s.time))
+			if zone.has_area() and body.intersects(zone):
+				_push(s,jet,wind,dt)
+				return
+
+func _push(s, jet: Jet, wind: float, dt: float) -> void:
+	var distance := absf(s.pos.x-(jet.area.end.x if jet.axis.x>0 else jet.area.position.x))
 	var cycle := floori(s.time/PERIOD)
 	if cycle!=last_hit:
 		last_hit = cycle
-		_tumble(s,s.pos.x-TUNNEL.position.x if in_tunnel else 1.8)
+		_tumble(s,distance if jet.axis.x else 1.8,jet.axis.x>0)
 		s._hurt(DAMAGE,Vector2.ZERO,"Tempesta di sabbia")
 	s.climbing = false
 	s.boost = 0.
 	s.thrust = false
-	if in_tunnel:
-		# Lift exposed boots out of the shaft before sliding across the opening.
-		var lift: float = TUNNEL.position.y-feet
-		if lift>.001:
+	if jet.axis.x:
+		var lift: float = jet.area.position.y-(s.pos.y-s.HALF.y)
+		if lift>.001 and not s.world.blocked(s.pos+Vector2(0.,lift),s.HALF):
 			s.vel = Vector2(0.,minf(8.,lift/dt))
 		else:
-			s.vel = Vector2(-minf(10.*wind,(s.pos.x-TUNNEL.position.x+.01)/dt),0.)
+			s.vel = Vector2(jet.axis.x*10.*wind,0.)
 	else:
-		s.vel = Vector2(-7.*wind,4.*wind)
+		s.vel = Vector2(-7.*wind,jet.axis.y*4.*wind)

@@ -11,8 +11,9 @@ const Liquids = preload("res://arcade/liquid_catalog.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
+const Jet = preload("res://arcade/sand_jet.gd")
+const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen","Duna"]
 # Abisso is the archived underwater layout, available only for editor trials.
-const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen"]
 static var WORLDS := PLAYABLE + ["Abisso"]
 
 static func id_for(world) -> String:
@@ -275,6 +276,17 @@ static func apply(world, patch: Dictionary) -> void:
 					if not world.hazard_positions.has(row[0]):
 						world.hazard_positions[row[0]] = []
 					world.hazard_positions[row[0]].append(p)
+	if world.planet=="Duna" and patch.get("sand_jets") is Array:
+		world.sand_jets.clear()
+		for row in patch.sand_jets:
+			if not row is Array or row.size()!=5 or not row.all(func(n): return typeof(n) in [TYPE_INT,TYPE_FLOAT] and n==int(n)):
+				continue
+			var anchor := cell_at(row)
+			var settings := Vector3i(row[2],row[3],row[4])
+			if settings.x<0 or settings.x>=Jet.DIRECTIONS.size() or settings.y<1 or settings.y>Jet.MAX_LENGTH or settings.z<1 or settings.z>Jet.MAX_WIDTH:
+				continue
+			if Jet.new(anchor,settings).valid(world):
+				world.sand_jets[anchor] = settings
 	# Editing explicit cells may alter waterfall lengths.
 	world._update_falls()
 
@@ -371,6 +383,11 @@ static func build_patch(base, edited) -> Dictionary:
 		for p: Vector2 in edited.fissure_positions:
 			fissures.append([p.x,p.y])
 		patch["fissures"] = fissures
+	if edited.sand_jets!=base.sand_jets:
+		patch["sand_jets"] = []
+		for anchor in edited.sand_jets:
+			var settings: Vector3i = edited.sand_jets[anchor]
+			patch.sand_jets.append([anchor.x,anchor.y,settings.x,settings.y,settings.z])
 	if edited.vents!=base.vents:
 		patch["cirripedi"]=[]
 		for cell: Vector2i in edited.vents:

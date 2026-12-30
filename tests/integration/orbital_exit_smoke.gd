@@ -24,7 +24,8 @@ func run() -> void:
 		else:
 			var extension := "ogg" if planet=="Ocra" else "wav"
 			check(theme!=null and theme.resource_path=="res://arcade/music/%s.%s"%[planet.to_lower(),extension],"Planet has its own soundtrack: "+planet)
-			check(theme!=null and absf(theme.get_length()-30.)<.01,"30-second soundtrack: "+planet)
+			var duration: float = {"Duna":60.,"Fulmen":75.5}.get(planet,30.)
+			check(theme!=null and absf(theme.get_length()-duration)<.01,"Soundtrack duration: "+planet)
 			if theme is AudioStreamWAV:
 				check(theme.loop_mode==AudioStreamWAV.LOOP_FORWARD and theme.loop_begin==0 and theme.loop_end==roundi(theme.get_length()*theme.mix_rate)-1,"Full-length WAV loop: "+planet)
 			elif theme is AudioStreamOggVorbis:

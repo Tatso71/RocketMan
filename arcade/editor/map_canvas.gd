@@ -24,6 +24,12 @@ const COLORS := {
 var world
 var scale_px := 10.
 var offset := Vector2.ZERO
+const Jet = preload("res://arcade/sand_jet.gd")
+const NO_SELECTION := Vector2i(-999,-999)
+var sand_selected := NO_SELECTION
+var sand_tools_active := false
+var sand_brush := false
+var sand_preview := Vector3i(0,10,2)
 var hover := Vector2i(-999,-999)
 var painting := false
 var panning := false
@@ -72,6 +78,10 @@ func fit() -> void:
 	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
 	var right: int = world.PRACTICE_RIGHT+1 if world.practice_world else world.RIGHT
 	var bottom: int = -9 if world.practice_world else world.BOTTOM
+	if world.planet=="Duna":
+		bottom = -17
+		for cell: Vector2i in world.cells:
+			bottom = mini(bottom,cell.y)
 	var extent := Vector2(right-left,world.CEILING-bottom)
 	scale_px = maxf(2.,minf((size.x-64.)/extent.x,(size.y-52.)/extent.y))
 	offset = size*.5-Vector2((left+right)*.5,-(bottom+world.CEILING)*.5)*scale_px
@@ -387,6 +397,31 @@ func _draw_slabs() -> void:
 			uvs.append(Slabs.projection(region,at))
 		slabs.draw_polygon(points,colors,uvs)
 
+func _sand_path(anchor: Vector2i, settings: Vector3i, preview: bool) -> void:
+	var jet := Jet.new(anchor,settings)
+	var tint := Color("ffcd69") if not preview else Color("75ffff")
+	if not jet.valid(world) or world.cells.has(anchor):
+		tint = Color("ff7558")
+	jet.trace(world.cells)
+	draw_rect(_world_rect(jet.area),Color(tint,.6),false,1.)
+	for i in ceili(jet.width+jet.offset):
+		var zone := jet.strip(i)
+		if zone.has_area():
+			draw_rect(_world_rect(zone),Color(tint,.23))
+			var a := to_screen(Vector2(jet.mouth.x,zone.position.y) if jet.axis.x else Vector2(zone.position.x,jet.mouth.y))
+			var b := to_screen(Vector2(jet.mouth.x,zone.end.y) if jet.axis.x else Vector2(zone.end.x,jet.mouth.y))
+			draw_line(a,b,Color("221526"),5.,true)
+			draw_line(a,b,tint,2.5,true)
+	var at := cell_rect(anchor).get_center()
+	if anchor==sand_selected:
+		draw_arc(at,clampf(scale_px*.43,4.,16.)+3.,0.,TAU,32,Color.WHITE,2.,true)
+	var forward := Vector2(jet.axis.x,-jet.axis.y)
+	var side := forward.orthogonal()
+	var r := clampf(scale_px*.43,4.,16.)
+	draw_circle(at,r,Color("221526"))
+	draw_arc(at,r,0.,TAU,24,tint,1.5,true)
+	draw_colored_polygon(PackedVector2Array([at+.75*r*forward,at-r*.5*forward+r*.58*side,at-r*.5*forward-r*.58*side]),tint)
+
 func _draw() -> void:
 	backdrop.queue_redraw()
 	if world==null:
@@ -500,6 +535,16 @@ func _draw() -> void:
 		var p := to_screen(Vector2(left,y))
 		draw_string(font,p+Vector2(4,-3),str(y),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("b1c6db"))
 	draw_rect(bounds,Color("658299"),false,1.)
+	if world.planet=="Duna":
+		var preview: bool = sand_brush and not world.sand_jets.has(hover) and hover.x!=-999 and not pan_mode and not space_held and not panning
+		if show_objects or sand_tools_active:
+			for anchor in world.sand_jets:
+				if anchor!=sand_selected:
+					_sand_path(anchor,world.sand_jets[anchor],false)
+			if world.sand_jets.has(sand_selected):
+				_sand_path(sand_selected,world.sand_jets[sand_selected],true)
+		if preview:
+			_sand_path(hover,sand_preview,true)
 	if hover.x!=-999 and not pan_mode and not space_held and not panning:
 		var welder := brush_icon.trim_prefix("hazard:")
 		if welder in Hazard.Welder.TYPES:

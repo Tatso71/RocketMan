@@ -334,6 +334,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		build_trial.call(world)
 	else:
 		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	if sandstorm:
+		sandstorm.configure(world)
 	if not build_trial.is_valid():
 		world.liquid.start_flow()
 	var biome := Burrow.biome(planet)
