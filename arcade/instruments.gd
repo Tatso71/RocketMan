@@ -123,8 +123,8 @@ func _prepare_hearts() -> void:
 	for i in 41:
 		var a := TAU*i/40
 		shape.append(Vector2(pow(sin(a),3)*16,-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))))
-	# Precompute the three partial silhouettes once, from left to right.
-	for edge in [-8.,0.,8.]:
+	# Precompute the seven partial silhouettes once, from left to right.
+	for edge in [-12.,-8.,-4.,0.,4.,8.,12.]:
 		_heart_shapes.append(_clip_heart(shape,edge))
 	_heart_shapes.append(shape)
 
@@ -137,30 +137,30 @@ func flash_damage(previous: float) -> void:
 	_hit_time = s.time
 
 func heart(p: Vector2, index: int, size := 1.) -> void:
-	var quarters := clampi(roundi(4.*(s.hearts-index)),0,4)
-	var before := clampi(roundi(4.*(_before_hit-index)),0,4)
-	var flash := 1.-smoothstep(.06,.42,s.time-_hit_time) if before>quarters else 0.
-	var beat := pow(maxf(0.,sin(s.time*6.)),4.) if index==0 and s.hearts<=1. and quarters>0 else 0.
-	var filling := in_transit and quarters>0 and quarters<4
+	var eighths := clampi(roundi(8.*(s.hearts-index)),0,8)
+	var before := clampi(roundi(8.*(_before_hit-index)),0,8)
+	var flash := 1.-smoothstep(.06,.42,s.time-_hit_time) if before>eighths else 0.
+	var beat := pow(maxf(0.,sin(s.time*6.)),4.) if index==0 and s.hearts<=1. and eighths>0 else 0.
+	var filling := in_transit and eighths>0 and eighths<8
 	var pulse := sin(PI*heart_fill) if filling else 0.
 	if filling:
 		flash = 0.
 		beat = 0.
 		halo(p,42.*size,Color("ff8978",.54*pulse))
 	draw_set_transform(p,0.,Vector2.ONE*size*(1.+.09*flash+.06*beat+.16*pulse))
-	var outline := _heart_shapes[4]
-	if quarters<4:
+	var outline := _heart_shapes[8]
+	if eighths<8:
 		fill_shape(outline,Color("273d52"))
 	if flash>0.:
 		fill_shape(_heart_shapes[before],Color("273d52").lerp(Color("ffdab0"),flash))
-	if quarters>0:
-		var filled := _heart_shapes[quarters]
+	if eighths>0:
+		var filled := _heart_shapes[eighths]
 		if filling:
-			var edge := lerpf(quarters*8.-16.,16.,heart_fill)
+			var edge := lerpf(eighths*4.-16.,16.,heart_fill)
 			filled = _clip_heart(outline,edge)
 		fill_shape(filled,Color("ff5251").lerp(Color("ff987a"),.65*pulse))
-		stroke_arc(Vector2(-7.3,-4.5),5.2,3.55,4.32 if quarters==1 else 5.25,10,Color("ffedce"),2.8)
-	stroke(outline,Color("ffad84") if quarters else Color("496177"),1.7)
+		stroke_arc(Vector2(-7.3,-4.5),5.2,3.55,4.32 if eighths<=2 else 5.25,10,Color("ffedce"),2.8)
+	stroke(outline,Color("ffad84") if eighths else Color("496177"),1.7)
 	draw_set_transform(Vector2.ZERO)
 
 func helmet(p: Vector2, scale := 1.) -> void:
@@ -935,13 +935,14 @@ func _order_menu() -> void:
 	title("↑ ↓  Seleziona     ← →  Sposta     Esc  Indietro",Vector2(640,649),15,MINT,0,false)
 
 func _defeat() -> void:
-	var quarters := roundi(s.last_hearts*4.)
-	var before := ["","Ti restava un quarto di cuore.","Ti restava mezzo cuore.",
-		"Ti restavano tre quarti di cuore.","Ti restava un cuore."]
-	var loss := ["","l’ultimo quarto di cuore","l’ultimo mezzo cuore","gli ultimi tre quarti di cuore","l’ultimo cuore"]
-	title(before[quarters],Vector2(640,236),22,Color("ffb29f"),0,false)
+	var eighths := clampi(roundi(s.last_hearts*8.),1,8)
+	var before := ["","Ti restava un ottavo di cuore.","Ti restava un quarto di cuore.","Ti restavano tre ottavi di cuore.",
+		"Ti restava mezzo cuore.","Ti restavano cinque ottavi di cuore.","Ti restavano tre quarti di cuore.","Ti restavano sette ottavi di cuore.","Ti restava un cuore."]
+	var loss := ["","l’ultimo ottavo di cuore","l’ultimo quarto di cuore","gli ultimi tre ottavi di cuore","l’ultimo mezzo cuore",
+		"gli ultimi cinque ottavi di cuore","gli ultimi tre quarti di cuore","gli ultimi sette ottavi di cuore","l’ultimo cuore"]
+	title(before[eighths],Vector2(640,236),22,Color("ffb29f"),0,false)
 	title(s.death_cause,Vector2(640,266),20,CREAM,0,false)
-	title("e hai perso "+loss[quarters]+".",Vector2(640,290),20,CREAM,0,false)
+	title("e hai perso "+loss[eighths]+".",Vector2(640,290),20,CREAM,0,false)
 	var crystals := "1 diamante" if s.lost_crystals==1 else "%d diamanti"%s.lost_crystals
 	var bubbles := "1 bolla" if s.lost_bubbles==1 else "%d bolle"%s.lost_bubbles
 	var items := "Persi in viaggio   ·   "+crystals+"   ·   "+bubbles

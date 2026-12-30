@@ -71,9 +71,12 @@ var sand_panel := VBoxContainer.new()
 var sand_direction := OptionButton.new()
 var sand_width := SpinBox.new()
 var sand_reach := SpinBox.new()
+const BLOOM_SMALL := 67
+const BLOOM_MEDIUM := 68
+const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -529,7 +532,8 @@ func _section_entries() -> Array:
 	if section==0:
 		return SECTIONS[0]+STEEL_TOOLS
 	if section==4 and world!=null and world.planet=="Duna":
-		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],[NO_HAZARD,"Togli pericolo"]]
+		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],
+			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[NO_HAZARD,"Togli pericolo"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
@@ -1240,6 +1244,9 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		if not world.cells.has(cell+Vector2i(0,-1)):
 			status.text = "Questo pericolo richiede un pavimento."
 			return
+	if kind in Hazard.Bloom.SIZES and not Hazard.Bloom.fits(world,at,Hazard.Bloom.SIZES[kind]):
+		status.text = "Serve spazio libero per la corolla su un pavimento senza altri fiori."
+		return
 	for p: Vector2 in world.hazard_positions.get(kind,[]):
 		if p.distance_to(at)<.65:
 			return
@@ -1280,6 +1287,8 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 		for i in positions.size():
 			var p: Vector2 = positions[i]
 			var distance := point.distance_to(p-Vector2(0,.5) if kind in [Hazard.LIANA,Hazard.Worm.NAME] else p)
+			if kind in Hazard.Bloom.SIZES:
+				distance = point.distance_to(Vector2(p.x,clampf(point.y,p.y,p.y+Hazard.Bloom.height(Hazard.Bloom.SIZES[kind])*.85)))
 			if kind in Hazard.Welder.TYPES:
 				distance = point.distance_to(Vector2(clampf(point.x,p.x-2.,p.x+2.),p.y-.5))
 			if kind==Hazard.BAT:

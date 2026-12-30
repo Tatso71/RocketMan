@@ -16,7 +16,7 @@ const Instruments = preload("res://arcade/instruments.gd")
 const Earcons = preload("res://arcade/earcons.gd")
 const STEP := 1.0/60
 const PASSAGE_SECONDS := 1.36
-const HEART_GAIN := ["","+¼ di cuore","+½ cuore","+¾ di cuore","+1 cuore"]
+const HEART_GAIN := ["","+⅛ di cuore","+¼ di cuore","+⅜ di cuore","+½ cuore","+⅝ di cuore","+¾ di cuore","+⅞ di cuore","+1 cuore"]
 var destination := "Ocra"
 var training_requested := false
 var story_route := false
@@ -161,6 +161,9 @@ func _ready() -> void:
 		bud.position = Vector3(cell.x+.5,cell.y+1.,-.32)
 		bud.build(cast,true)
 		buds[cell] = bud
+	if map_preview and destination=="Duna" and s.hazards.any(func(h): return h.bloom!=null):
+		s.death_spore_gas = 1 # Provisional green only in editor playtests.
+		s.gas_ammo[1] = maxi(s.gas_ammo[1],12)
 	if map_preview and destination=="Ferrum" and s.hazards.any(func(h): return h.vent!=null):
 		s.cirripede_gas=1
 		s.gas_ammo[1]=maxi(s.gas_ammo[1],12)
@@ -541,7 +544,7 @@ func _finish_passage() -> void:
 		if washed:
 			hud.notice += "   ·   Tuta pulita" if not hud.notice.is_empty() else "Tuta pulita"
 		if s.hearts>before:
-			var gain := HEART_GAIN[roundi((s.hearts-before)*4.)] as String
+			var gain := HEART_GAIN[roundi((s.hearts-before)*8.)] as String
 			hud.notice += ("   ·   " if not hud.notice.is_empty() else "")+gain
 	elif not input_disabled and not get_window().has_focus():
 		pause_run(true)
@@ -1239,7 +1242,7 @@ func consume() -> void:
 				hud.toast = "Tuta pulita!  Jetpack ripristinato"
 				hud.toast_time = 1.65
 			"heal":
-				hud.belt_message = "Energia al massimo   ·   3 cuori" if e.value>1. else HEART_GAIN[roundi(e.value*4.)]
+				hud.belt_message = "Energia al massimo   ·   3 cuori" if e.value>1. else HEART_GAIN[roundi(e.value*8.)]
 				hud.belt_until = s.time+1.5
 			"belt":
 				hud.belt_message = e.value

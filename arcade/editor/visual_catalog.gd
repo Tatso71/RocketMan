@@ -53,6 +53,8 @@ static func item_ids() -> Array[String]:
 
 static func texture(id: String) -> Texture2D:
 	var type := id.trim_prefix("hazard:")
+	if type in Hazard.Bloom.SIZES:
+		return preload("res://arcade/cast/death_spore.gd").texture(Hazard.Bloom.SIZES[type])
 	if type==Hazard.Beetle.NAME:
 		if not _textures.has(id):
 			var icon := AtlasTexture.new()

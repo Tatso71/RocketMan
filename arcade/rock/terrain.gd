@@ -149,6 +149,8 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 	for cell in roots:
 		for plant in roots[cell]:
 			if not plant.gone:
+				if plant.bloom and cells.get(cell) in [Map.CORE,Map.LANDING_PAD,Map.ROOTS,Map.SPORES]:
+					continue
 				if plant.vent:
 					if not _shell_roots.has(cell):
 						_shell_roots[cell]=[]
@@ -833,7 +835,23 @@ func _block(pos: Vector2i, kind: int) -> void:
 			for offset in [-.19,0.,.19]:
 				var tangent := rim[root_edge].direction_to(rim[root_edge+1])
 				_root_seam(start+tangent*offset*.55,start.lerp(peak,.83)+tangent*offset*1.6,Color("be6233"))
-	if _roots.has(pos):
+	if _roots.has(pos) and _roots[pos].bloom:
+		# Follow the top bevel, fork down both sides, leave the ore exposed.
+		var copper := Color("e57d42")
+		var crown := rim[4].lerp(rim[5],.5)
+		crown.z = .54
+		for root_edge in [4,5]:
+			var side := 3 if root_edge==4 else 6
+			var knee := face[root_edge].lerp(peak,.15)
+			var elbow := face[side].lerp(peak,.20)
+			var tip := face[2 if root_edge==4 else 7].lerp(peak,.15)
+			knee.z = .54
+			elbow.z = .54
+			tip.z = .54
+			_root_seam(crown,knee,copper)
+			_root_seam(knee,elbow,copper.darkened(.1))
+			_root_seam(elbow,elbow.lerp(tip,.78 if root_edge==4 else .61),copper.darkened(.19))
+	elif _roots.has(pos):
 		var tint := Color("c49c50") if _roots[pos].kind==Map.Hazard.AGAVE else Color("6265a4")
 		if pos==_roots[pos].support and _roots.get(pos+Vector2i.UP)==_roots[pos]:
 			_root_seam(rim[0].lerp(rim[1],.06),rim[0].lerp(rim[1],.86),tint)

@@ -57,6 +57,14 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 
 - [x] **Torcia del fucile.** La scheda in plancia indica la torcia sopra la canna. Il gadget passivo ne aumenta la portata.
 
+## TODO · Bombe al gas X
+
+Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle prove e verificare in partita sia il gas corretto sia le bombe non idonee.
+
+- [ ] **Ferrum · Cirripedi** — Spegnere il getto e annerire il guscio. Il raggio sgretola il guscio morto e libera la Cenere di ferro.
+- [ ] **Fulmen · Corazzap** — Eliminare il Corazzap e recuperare la Scaglia dura elettrica. Il verde è attivo nella prova dedicata.
+- [ ] **Duna · [Spora di morte](duna.md#spora-di-morte)** — Dissolvere le spore volanti raggiunte dalla nube e annerire il fiore, convertendo le spore attaccate in diamanti viola.
+
 ## TODO · Creature generiche
 
 - [ ] **Gas sulla tuta.** Alcuni nemici ignorano Elio se la tuta è sporca di un particolare gas. Prima prova su Viridia: con il gas verde sulla tuta, il Saltabaccello resta nella tana anche quando Elio si avvicina.

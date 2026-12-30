@@ -49,13 +49,16 @@ static func force(t: float) -> float:
 
 func step(s, dt: float) -> void:
 	var wind := force(s.time)
-	if wind<.06:
+	if wind<=0.:
 		return
 	var body := Rect2(s.pos-s.HALF,s.HALF*2.)
 	for jet in jets:
+		jet.trace(s.world.cells)
+	if wind<.06:
+		return
+	for jet in jets:
 		if not body.intersects(jet.area):
 			continue
-		jet.trace(s.world.cells)
 		for i in ceili(jet.width+jet.offset):
 			var zone := jet.strip(i,front(s.time))
 			if zone.has_area() and body.intersects(zone):

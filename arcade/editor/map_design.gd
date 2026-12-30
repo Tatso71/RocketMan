@@ -49,7 +49,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME]
+		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME] or kind in Hazard.Bloom.SIZES
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
@@ -270,6 +270,8 @@ static func apply(world, patch: Dictionary) -> void:
 				elif row.size()!=3:
 					continue
 				if row[0] in Hazard.Welder.TYPES and not rail_errors(world,p).is_empty():
+					continue
+				if row[0] in Hazard.Bloom.SIZES and not Hazard.Bloom.fits(world,p,Hazard.Bloom.SIZES[row[0]]):
 					continue
 				if row[0] in [Hazard.Armadillo.NAME,Hazard.Beetle.NAME] and (world.solid(p+Vector2(0,.35)) or not world.solid(p-Vector2(0,.05))):
 					continue

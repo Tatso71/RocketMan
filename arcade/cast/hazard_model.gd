@@ -1,4 +1,6 @@
 extends Node3D
+const BloomModel = preload("res://arcade/cast/death_spore.gd")
+var bloom: BloomModel
 const BeetleModel = preload("res://arcade/cast/gemmivoro.gd")
 var beetle: BeetleModel
 const WormModel = preload("res://arcade/cast/verme.gd")
@@ -45,6 +47,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.bloom:
+		bloom = BloomModel.new()
+		add_child(bloom)
+		bloom.setup(h.bloom)
+		return
 	if h.beetle:
 		beetle = BeetleModel.new()
 		add_child(beetle)
@@ -233,6 +240,9 @@ func _spike(a: Sculpt) -> void:
 
 func sync(t: float) -> void:
 	var h := hazard
+	if bloom:
+		bloom.sync(t)
+		return
 	if worm:
 		visible = not h.gone and h.worm.phase in [Hazard.Worm.Phase.SURFACE,Hazard.Worm.Phase.DIVE,Hazard.Worm.Phase.EXPOSED]
 		if visible:

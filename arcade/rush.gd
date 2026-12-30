@@ -172,6 +172,7 @@ var levels := {"robbie":1,"sonar":1,"magnet":1,"ray":1,"filter":1,"workshop":1,"
 	"bomb":1,"vacuum":1,"cargo":1,"team":1}
 # Stock is measured in percent of one vial, separately for each colour.
 var gas_bank := [0,0,0]
+var death_spore_gas := 0 # Gas X has no assigned colour in the campaign.
 var corazzap_gas := 0 # Gas X is undecided. Only the dedicated trial enables green.
 var cirripede_gas := 0 # Gas X is undecided. Only previews enable a substitute.
 var gas_ammo := [0,0,0]
@@ -348,6 +349,11 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin,world.roost(origin))
+			if hazard.bloom:
+				hazard.bloom.rng.seed = spawn_seed ^ hash(origin)
+				if not world.plant_roots.has(hazard.support):
+					world.plant_roots[hazard.support] = []
+				world.plant_roots[hazard.support].append(hazard)
 			if hazard.worm:
 				hazard.worm.hearing = world.worm_hearing.get(origin,Hazard.Worm.HEARING)
 			if hazard.rumble:
@@ -811,13 +817,15 @@ func _object_signals() -> Array[Dictionary]:
 				found.append({"p":Vector2(cell)+Vector2(.5,.3)})
 	elif Album.NATIVE_HAZARDS.has(sonar_target) or Album.ENVIRONMENT.has(sonar_target):
 		for h in hazards:
+			if h.bloom and not h.bloom.rooted:
+				continue
 			if Album.HAZARDS[h.kind]==sonar_target and not h.gone and not h.hidden:
 				if h.swarm:
 					for b in h.swarm.bats:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1569,6 +1577,14 @@ func lightning() -> void:
 					flower = h
 					bat = b
 			continue
+		if h.bloom:
+			if h.bloom.ready():
+				var offset := h.bloom.center-pos
+				var along := offset.dot(aim)
+				if along>=0. and along<dist and absf(offset.cross(aim))<=h.bloom.radius and world.clear_path(pos,h.bloom.center):
+					flower = h
+					dist = along
+			continue
 		if h.hidden or h.gone or (not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
@@ -1594,7 +1610,9 @@ func lightning() -> void:
 		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.beetle:
+		if flower.bloom:
+			flower.bloom.release(aim)
+		elif flower.beetle:
 			flower.beetle.hit(flower,self)
 		elif flower.worm:
 			flower.worm.hit(flower,self)
@@ -1789,6 +1807,8 @@ func smash(p: Vector2, radius: float, bomb := false) -> void:
 			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
 			h.rumble.hit(h,self)
+		if bomb and h.bloom:
+			h.bloom.bomb(self,p,radius,0)
 		if h.beetle and not h.gone and p.distance_to(h.beetle.center)<radius and world.clear_path(p,h.beetle.center):
 			h.beetle.hit(h,self)
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.SURFACE and not h.gone and not h.hidden and p.distance_to(h.worm.center)<radius and world.clear_path(p,h.worm.center):
@@ -1872,6 +1892,11 @@ func _land_capsule(ball: Dictionary) -> void:
 	if ball.mode==NORMAL:
 		placed.append(p)
 		return
+	var chemical: int = ball.mode-GAS+1 if is_gas_bomb(ball.mode) else 0
+	for h in hazards:
+		if h.bloom and not h.gone:
+			h.bloom.bomb(self,p,bomb_radius(),chemical)
+			h.gone = h.bloom.dead
 	if ball.mode==OVERLOAD:
 		var radius := bomb_radius()
 		emit("overload",p,radius)

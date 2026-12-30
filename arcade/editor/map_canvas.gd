@@ -349,6 +349,10 @@ func _hazards() -> void:
 			if kind==Hazard.BAT:
 				_colony(p,world.roost(p).count)
 				continue
+			if kind in Hazard.Bloom.SIZES:
+				var height := Hazard.Bloom.height(Hazard.Bloom.SIZES[kind])
+				_icon(p+Vector2(0,height*.5),"hazard:"+kind,height*scale_px)
+				continue
 			if kind==Hazard.Worm.NAME:
 				_icon(p-Vector2(0,.5),"hazard:"+kind,maxf(10.,scale_px*.97))
 				continue
