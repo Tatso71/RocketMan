@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "mother_gem": {
+      "name": "Gemma madre",
+      "path": "assets/ui/items/mother_gem.svg"
+    },
     "worm_tooth": {
       "name": "Dente di verme antipatico",
       "path": "assets/ui/items/worm_tooth.svg"

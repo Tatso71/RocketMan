@@ -44,6 +44,7 @@ var vista := Vista.new()
 var cast := Cast.new()
 var fungi: FungiModel
 var buds := {}
+var mother_gems := preload("res://arcade/cast/mother_gem.gd").new()
 var encounters: Array[HazardModel] = []
 var hero: Node3D
 var explorer_skulls := {} # Ladder foot -> visor and its own pulse material.
@@ -142,6 +143,7 @@ func _ready() -> void:
 	lamp.light_energy = 2.7
 	add_child(vista)
 	vista.setup(destination,training)
+	add_child(mother_gems)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination,training,s.world.plant_roots,s.world.steel)
 	if s.sandstorm:
@@ -1098,7 +1100,9 @@ func _process(dt: float) -> void:
 	if destination=="Fulmen":
 		audio.sync_wings(s.hazards,s.pos,audible and not (hud.paused or hud.in_transit or s.ended or aboard),dt)
 	if destination=="Duna":
-		audio.sync_worms(s.hazards,s.pos,audible and not (hud.paused or hud.in_transit or s.ended or aboard),dt)
+		var duna_audible := audible and not (hud.paused or hud.in_transit or s.ended or aboard)
+		audio.sync_worms(s.hazards,s.pos,duna_audible,dt)
+		audio.sync_beetles(s.hazards,s.pos,duna_audible,dt)
 	if flight and not input_disabled:
 		_advance_flight(flight.clock+minf(dt,.06))
 		return
@@ -1170,6 +1174,8 @@ func consume() -> void:
 			audio.welder(e.kind,e.value,s.pos.distance_to(e.p))
 		elif e.kind.begins_with("miopia_"):
 			audio.miopia(e.kind,s.pos.distance_to(e.p))
+		elif e.kind in ["beetle_break","beetle_acid"]:
+			audio.beetle(e.kind,s.pos.distance_to(e.p))
 		elif e.kind in ["corazzap_dash","corazzap_pop"]:
 			audio.corazzap(e.kind,s.pos.distance_to(e.p))
 		elif e.kind.begins_with("rumble_"):
@@ -1320,6 +1326,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 	var focus := center+Vector2(cos(149*s.time),sin(115*s.time))*shake
 	camera.position = Vector3(focus.x,focus.y,28)
 	_sync_boxes(focus)
+	mother_gems.sync(s.loot,focus,s.time)
 	vista.follow(focus,s.time)
 	if visor:
 		visor.visible = not s.fog_layers.is_empty() and not (s.ended or hud.in_transit or aboard)

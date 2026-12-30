@@ -234,6 +234,10 @@ func _worm_dust(at: Vector2, normal: Vector2, burst: int) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"beetle_break":
+			spray(e.p,12,Color("552d6d"),4.6,6.,true)
+			spray(e.p,10,Color("ffb748"),4.,3.,true)
+			spray(e.p,15,Color("b1ef47"),3.1,3.,false)
 		"worm_break":
 			_scatter_stones(e.p)
 			spray(e.p,14,Color("ffb64e"),3.4,4.,true)
@@ -680,6 +684,49 @@ func _enemy_health_bar(at: Vector2,stats: Dictionary,capacity: int) -> void:
 	for i in range(1,capacity):
 		var split := left+Vector2(i*44./capacity,0)
 		segment(split-Vector2(0,3),split+Vector2(0,3),Color("120c25"),1.5)
+
+# Shell, mandibles, cut wing membranes and legs fly off on separate arcs.
+const BEETLE_PARTS := [
+	Rect2(87,12,658,305), Rect2(162,378,436,278), Rect2(957,337,420,337),
+	Rect2(90,680,657,334), Rect2(957,337,420,337), Rect2(162,378,436,278),
+	Rect2(90,680,657,334), Rect2(957,337,420,337)]
+func _beetle_parts(b: Rush.Hazard.Beetle) -> void:
+	var t := b.acid_age
+	if t>.77:
+		return
+	for i in BEETLE_PARTS.size():
+		var side := 1. if i%2==0 else -1.
+		var speed := Vector2(side*(1.3+fposmod(i*1.41,3.)),3.1+fposmod(i*2.7,3.7))
+		var pt := b.center+speed*t-Vector2(0.,10.*t*t)
+		if not s.world.clear_path(b.center,pt):
+			continue
+		var size := Vector2(BEETLE_PARTS[i].size)*.059
+		var fade := 1.-smoothstep(.38,.77,t)
+		draw_set_transform(screen(pt),side*t*(7.+i))
+		draw_texture_rect_region(preload("res://arcade/cast/gemmivoro.png"),Rect2(-size*.5,size),BEETLE_PARTS[i],Color(1.,1.,1.,fade))
+	draw_set_transform(Vector2.ZERO)
+
+func _beetle_acid(b: Rush.Hazard.Beetle) -> void:
+	if b.acid_age>=b.ACID_LIFE or not Rect2(-140,-140,1560,1000).has_point(screen(b.center)):
+		return
+	var t := b.acid_age
+	var fade := 1.-smoothstep(b.ACID_LIFE-.6,b.ACID_LIFE,t)
+	var radius := b.acid_radius()
+	for i in 92:
+		var angle := i*2.39996+.16*sin(2.*t+i*3.1)
+		var u := sqrt(fposmod(.41421356*i+.15,1.))*(.92+.08*sin(4.*t+i))
+		var pt := b.center+Vector2.from_angle(angle)*radius*u
+		if not s.world.clear_path(b.center,pt):
+			continue
+		var dot := screen(pt)
+		if i%2==0:
+			halo(dot,(37.+9.*sin(i+t*3.))*minf(radius,1.),Color(.47,.98,.06,.39*fade))
+		if i%3==1:
+			continue
+		var size := 1.45+.84*sin(i+t*6.)
+		disc(dot,size,Color(.86,1.,.26,.85*fade))
+		if i%5==0:
+			draw_arc(dot,size+2.,0.,TAU,12,Color(.76,1.,.19,.7*fade),1.,true)
 
 func _moth(m: Rush.Hazard.Moth) -> void:
 	var at := screen(m.center)
@@ -1215,6 +1262,20 @@ func _draw() -> void:
 					if not b.dead:
 						_bat_effects(b)
 			continue
+		if h.beetle:
+			if h.gone:
+				_beetle_acid(h.beetle)
+				_beetle_parts(h.beetle)
+			else:
+				var b := h.beetle
+				for i in b.cargo.size():
+					var at := screen(b.gem_position(i))
+					var radius := 8.7 if b.cargo.size()<=3 else 6.7
+					disc(at,radius+.6,Color("261637"))
+					jewel(at,radius,s.time*2.+i,b.cargo[i])
+					if b.state==b.State.COLLECT and i==b.cargo.size()-1:
+						sparkle(at,12.*sin(PI*b.age/b.MOUNT),Color.WHITE)
+			continue
 		if h.worm:
 			if not h.gone and h.worm.bar_left>0.:
 				var at := screen(h.worm.bar_position())
@@ -1261,6 +1322,9 @@ func _draw() -> void:
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
 		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
+		if kind==Rush.Hazard.Beetle.MOTHER:
+			tint = Color("ecefff")
+			sparkle(p+Vector2(12,-12),5.+3.*sin(a*2.),Color.WHITE)
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
 			var tail: Vector2 = g.v*FLIP*2.35
@@ -1280,6 +1344,8 @@ func _draw() -> void:
 			p = _static_gem_position(p,a)
 		if ingredient:
 			var r := (19. if kind=="pod_shell" else 15.)+launch*4.
+			if kind==Rush.Hazard.Beetle.MOTHER:
+				continue
 			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))
 			draw_set_transform(p,launch*TAU+.14*sin(a+g.phase))
 			draw_texture_rect(Icons.texture(kind),Rect2(-r,-r,r*2,r*2),false)

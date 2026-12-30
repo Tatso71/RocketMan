@@ -59,6 +59,17 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [x] **Ingrediente.** Ogni verme ucciso lascia un Dente di verme antipatico. Cade fuori dalla tana e fluttua sopra il terreno. Robbie trasporta i denti in una bolla dedicata fino alla nave.
 - [ ] **Da decidere.** Ricetta e rigenerazione.
 
+### Gemmivoro
+
+- [x] **Prova in galleria.** Il coleottero senza occhi parte con tre diamanti blu. Pattuglia il pavimento e raccoglie altri diamanti liberi fino a un totale di dieci. Le gemme formano un mucchio sul dorso e mantengono il proprio colore. Si muove indipendentemente dal vento. Quando vede Elio a portata, apre le ali d’ambra per 0,55 s, si solleva e carica. Un morso costa un cuore.
+- [x] **Aggressività.** Con dieci gemme attacca entro 3 m e riposa 1,6 s dopo la carica. Con le tre iniziali passa a 6 m e 0,9 s. A dorso vuoto arriva a 8 m e 0,5 s. Ogni gemma persa aumenta gradualmente portata e frequenza.
+- [x] **Serie di morsi.** Prima di fuggire tenta un affondo con 7–10 gemme, due con 4–6 e tre con 0–3. Ogni affondo ha il suo preavviso e conta anche se Elio lo schiva. Se Elio esce dalla portata o si ripara dietro una roccia, la serie si interrompe. Il primo colpo a terra provoca subito la serie in base alle gemme rimaste dopo il colpo, anche oltre la normale portata di avvistamento se Elio è visibile. Altri colpi a terra staccano gemme senza azzerare il preavviso o i morsi rimasti. Abbatterlo in volo interrompe la serie.
+- [x] **Recupero.** A terra un colpo stacca una gemma. In volo libera tutte le gemme e il coleottero cade stordito. I diamanti rimbalzano e restano raccoglibili. Il Gemmivoro aspetta due secondi prima di poterli riprendere. A corazza vuota basta un ultimo colpo a terra per eliminarlo. Una bomba normale ha lo stesso effetto di un colpo di fucile.
+- [x] **Fuga.** Fugge al termine della serie. Se viene abbattuto in volo, cade sul dorso e agita freneticamente le zampe. Resta vulnerabile per 1,05 s, inclusi gli ultimi 0,2 s in cui si ribalta prima di decollare. Si allontana di 3–4 m se ha spazio. Appena atterra prepara un contrattacco se vede Elio a portata, altrimenti cerca diamanti sul piano raggiunto. Il ronzio segue l’apertura delle ali e la distanza da Elio.
+- [x] **Gemma madre.** Alla morte il carapace si rompe e sprigiona acido per 2,45 s. Entro 1,65 m infligge un cuore al contatto e uno ogni secondo, fino a tre cuori, senza spinta. La roccia ripara Elio. Rimane una Gemma madre bianca a forma di corona di cristalli, un ingrediente flottante da portare alla nave in bolla.
+- [x] **Editor.** In Pericoli autoctoni scegli Gemmivoro e clicca la cella libera sopra un pavimento. Lascia spazio per la carica. I diamanti sullo stesso piano sono facoltativi. [Prova di raccolta, combattimento ed editor](../../tests/integration/duna_gemmivoro_smoke.gd).
+- [ ] **Distribuzione.** Decidere dove piazzarlo nella mappa definitiva.
+
 ## 4 · Mappa completa, audio e collaudo
 
 - [x] [Tema originale di Duna](../../arcade/music/duna.wav) approvato e integrato nella sandbox. Loop di 60 secondi a 112 BPM sul canale musica.

@@ -513,9 +513,16 @@
 				"electric_scale": "Scaglia dura elettrica",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
+				"mother_gem": "Gemma madre",
 				"pod_shell": "Gusci di baccello",
 				"scream_drop": "Goccia d’urlo",
 				"worm_tooth": "Dente di verme antipatico"
+			},
+			"mother_gem": {
+				"count": 1,
+				"output_icon": "assets/ui/items/mother_gem.svg",
+				"planet": "Duna",
+				"source": "gemmivoro"
 			},
 			"overload": {
 				"count": 3,

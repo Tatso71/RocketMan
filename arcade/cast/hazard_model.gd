@@ -1,4 +1,6 @@
 extends Node3D
+const BeetleModel = preload("res://arcade/cast/gemmivoro.gd")
+var beetle: BeetleModel
 const WormModel = preload("res://arcade/cast/verme.gd")
 var worm: WormModel
 
@@ -43,6 +45,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.beetle:
+		beetle = BeetleModel.new()
+		add_child(beetle)
+		beetle.sync(h.beetle,0.)
+		return
 	if h.worm:
 		worm = WormModel.new()
 		add_child(worm)
@@ -233,6 +240,9 @@ func sync(t: float) -> void:
 		return
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
+		return
+	if beetle:
+		beetle.sync(h.beetle,t)
 		return
 	if flower:
 		flower.sync(t)

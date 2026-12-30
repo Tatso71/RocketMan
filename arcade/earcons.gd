@@ -24,6 +24,7 @@ var planet := "Ocra"
 var music := AudioStreamPlayer.new()
 var chart_music := AudioStreamPlayer.new()
 var ambient_active := false
+var beetle_buzz: AudioStreamPlayer
 var worm_slide: AudioStreamPlayer
 var wings: AudioStreamPlayer
 var wing_gain := 0.
@@ -63,6 +64,11 @@ func _ready() -> void:
 		worm_slide.bus = &"Effects"
 		worm_slide.volume_linear = 0.
 		add_child(worm_slide)
+		beetle_buzz = AudioStreamPlayer.new()
+		beetle_buzz.stream = preload("res://arcade/sfx/gemmivoro/buzz.wav")
+		beetle_buzz.bus = &"Effects"
+		beetle_buzz.volume_linear = 0.
+		add_child(beetle_buzz)
 	if planet=="Fulmen":
 		wings = AudioStreamPlayer.new()
 		wings.stream = preload("res://arcade/sfx/fulmen/bat_flutter.wav")
@@ -198,7 +204,42 @@ func sync_worms(hazards: Array, listener: Vector2, enabled: bool, dt: float) -> 
 	elif not worm_slide.playing:
 		worm_slide.play()
 
+func sync_beetles(hazards: Array, listener: Vector2, enabled: bool, dt: float) -> void:
+	if not beetle_buzz:
+		return
+	var gain := 0.
+	var pitch := 1.
+	if enabled and not (paused or muted or ambient_active):
+		for h in hazards:
+			if h.gone or not h.beetle:
+				continue
+			var spread: float = h.beetle.wing_open()
+			var level := spread*(1.-smoothstep(1.,11.,listener.distance_to(h.beetle.center)))
+			if level>gain:
+				gain = level
+				pitch = .84+.23*spread+.09*sin(13.*h.beetle.age)
+	beetle_buzz.volume_linear = lerpf(beetle_buzz.volume_linear,.32*gain,1.-exp(-22.*dt))
+	beetle_buzz.pitch_scale = lerpf(beetle_buzz.pitch_scale,pitch,1.-exp(-14.*dt))
+	if beetle_buzz.volume_linear<.003 or paused or muted or ambient_active or not enabled:
+		beetle_buzz.stop()
+	elif not beetle_buzz.playing:
+		beetle_buzz.play()
+
+func beetle(kind: String, distance: float) -> void:
+	if distance>11. or paused or ambient_active:
+		return
+	var attenuation := 25.*smoothstep(2.,11.,distance)
+	if kind=="beetle_break":
+		play("rumble_death",1.58,-10.-attenuation)
+		play("agave_snap",.82,-8.-attenuation)
+	else:
+		play("gas_release",.68,-9.-attenuation)
+		play("spine_burst",.68,-10.-attenuation)
+
 func _stop_weather() -> void:
+	if beetle_buzz:
+		beetle_buzz.stop()
+		beetle_buzz.volume_linear = 0.
 	if worm_slide:
 		worm_slide.stop()
 		worm_slide.volume_linear = 0.

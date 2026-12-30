@@ -133,6 +133,12 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('mother_gem', 'Gemma madre',
+  p('M32 59 12 48 4 22 17 26 23 34 22 15 32 3 42 15 41 34 47 26 60 22 52 48Z','#f9ffff','stroke="#ffffff" stroke-width="3"') +
+  p('M32 3 32 21 22 15Z M32 21 42 15 39 47 32 59Z M4 22 17 33 12 48Z M60 22 47 33 52 48Z','#aaebff','stroke="none"') +
+  p('M22 15 32 21 32 59 24 40Z M12 48 17 33 32 59Z M47 33 52 48 32 59Z','#c6bdff','stroke="none"') +
+  p('M32 59 21 44 24 32 32 36 40 32 43 44Z','#fff','stroke="none"') +
+  p('M32 36 40 32 43 44 32 59Z','#c0e8ff','stroke="none"'));
 add('worm_tooth', 'Dente di verme antipatico',
   p('M6 57Q19 40 14 19L24 6 46 7 57 19 50 34Q33 54 6 57Z','#d45719','stroke="#ffde88" stroke-width="2.5"') +
   p('M7 56Q21 39 15 19L34 16 49 30Q35 48 7 56Z','#ffb42c','stroke="none"') +
