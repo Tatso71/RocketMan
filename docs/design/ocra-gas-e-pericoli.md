@@ -203,9 +203,13 @@ La mappa di spedizione di Ocra contiene sette incontri, tre Scorpiondini, due Ag
 
 **Ocra · [Scorpiondino](atlante-fauna.html#Ocra-scorpione) · Godot · due tane in superficie, una oltre ciascun pozzo ai lati della nave, e una a ovest a 10 m di profondità.** La tana occupa un normale blocco di roccia dura che richiede due colpi di raggio base. Prima del primo colpo ha le stesse dimensioni, la stessa superficie e le stesse venature dei blocchi vicini. Nessuna crepa speciale lo tradisce.
 
+**Come riconoscerlo.** Le placche di arenaria dorata coprono il corpo senza occhi. Le chele si muovono su giunti color bronzo. Cerca il riflesso acquamarina in fondo alla coda segmentata e mira lì. La puntura toglie tre quarti di cuore.
+
+**Editor di Ocra.** Scegli **Pericoli autoctoni → Scorpiondino**. Clicca direttamente sul blocco di **roccia dura**. La cella subito sopra deve essere libera. Per modificare la tana usa prima **Togli pericolo**.
+
 ![La coda cerca alla cieca](scorpiondino-sonaglio.jpg)
 
-![L’uscita tra i detriti](scorpiondino-uscita.jpg)
+![Il balzo fuori dalla tana](scorpiondino-uscita.jpg)
 
 ![La puntura](scorpiondino-attacco.jpg)
 
@@ -213,17 +217,17 @@ La mappa di spedizione di Ocra contiene sette incontri, tre Scorpiondini, due Ag
 
 **Uscita dalla tana.** Al primo colpo la pietra si incrina e senti il sonaglio. Per 0,35 secondi la coda frusta l’aria alla cieca. La punta verde petrolio è vulnerabile anche in movimento. Poi lo Scorpiondino sfonda la tana in uno spruzzo di schegge e terriccio.
 
-**Combattimento e fuga.** Da vicino hai un secondo dal primo avviso per schivare o colpire la punta. Se lo stani da oltre 2 m, ti insegue appena esce. Prepara il primo affondo in 1,5 secondi, senza contare i salti. Se Elio resta entro 6,7 m, Scorpiondino lo insegue lungo la galleria alla velocità del ragnetto e tenta altre due punture. Segui il sonaglio. Negli ultimi 0,3 s di ogni inseguimento blocca la mira e puoi schivare. Il pungiglione arriva a 2 m. Dopo circa quattro secondi di combattimento, o se perdi il contatto, cerca una tana.
+**Combattimento e fuga.** Da vicino hai un secondo dal primo avviso per schivare o colpire la punta. Se lo stani da oltre 2 m, ti insegue appena esce. Prepara il primo affondo in 1,5 secondi, senza contare i salti. Se Elio resta entro 6,7 m, Scorpiondino lo insegue lungo la galleria alla velocità del ragnetto e tenta altre due punture. Segui il sonaglio. Negli ultimi 0,3 s di ogni inseguimento blocca la mira e puoi schivare. Il pungiglione arriva a 2 m. Dopo il terzo affondo cerca una tana. Se alla fine di un affondo Elio dista almeno 6,7 m, la fuga inizia prima.
 
-**Avvertimento.** Entro 2,5 m si sente il sonaglio breve, che si riattiva oltre 3,5 m. Dopo un secondo di sosta la roccia trema e il sonaglio aumenta di volume. Se Elio resta sul blocco per un altro secondo, emerge la coda e parte il normale preavviso di un secondo. Scendere prima che emerga annulla il risveglio.
+**Avvertimento.** Entro 2,5 m, se la visuale è libera, la pietra vibra e si sente il sonaglio breve. Il segnale si riattiva oltre 3,5 m. Dopo un secondo di sosta sulla tana la roccia trema e il sonaglio aumenta di volume. Se Elio resta sul blocco per un altro secondo, emerge la coda e parte il normale preavviso di un secondo. Scendere prima che emerga annulla il risveglio.
 
 **Movimento.** Scorpiondino si gira verso Elio e avanza a scatti. Blocca la mira negli ultimi 0,3 s prima della puntura. Puoi passargli alle spalle.
 
-![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) **Gemma del pungiglione · in progetto.** Se lo uccidi con una bomba a gas, lo Scorpiondino non esplode e lascia la punta integra come ingrediente. Nessuna nube verde petrolio. Con il raggio ottieni la nube, senza gemma. Colore proposto per punta e ingrediente · verde petrolio con riflesso acqua.
+![Gemma del pungiglione](../../assets/ui/items/scorpiondino_tip.svg) **Gemma del pungiglione · in progetto.** Se lo uccidi con una bomba a gas, lo Scorpiondino non esplode e lascia la punta integra come ingrediente. Nessuna nube verde petrolio. Con il raggio ottieni la nube, senza gemma. L’icona riprende il verde petrolio e il riflesso acquamarina del pungiglione già visibile in gioco.
 
 **Prova giocabile · Rotolamento.** Colpisci la corazza con il raggio. Lo Scorpiondino si chiude a palla e rotola nella direzione del colpo. Si ferma contro i muri e cade se manca il terreno. Quando si rialza senti il sonaglio e parte il contrattacco. I colpi sulla corazza non possono interrompere questa risposta. Per eliminarlo mira al pungiglione quando torna visibile. Sul piano, un colpo orizzontale lo spinge di circa 1,9 blocchi. Il rotolamento non genera gas né ingredienti.
 
-![Impatto, rotolamento e ritorno verso Elio](scorpiondino-rotolamento.png)
+![Scorpiondino rotola con la coda raccolta](scorpiondino-rotolamento.png)
 
 **Morte e gas verde petrolio.** Quando colpisci la punta, Scorpiondino raccoglie le zampe, chiude le chele e ripiega la coda. Se viene colpito in volo si chiude a palla e cade ruotando. A terra trema ed esplode dopo almeno 0,72 s dal colpo in una nube verde petrolio di raggio 85 cm. Dodici frammenti di corazza color rame partono a raggiera, ruotano e rimbalzano sulla roccia senza fare danni. La nube resta sul pianeta durante la sessione, si ferma contro la roccia e sporca la tuta. Il contatto consente di attraversarla senza danno diretto. Raccolta e ricette del gas verde petrolio restano da definire.
 
@@ -241,7 +245,7 @@ La mappa di spedizione di Ocra contiene sette incontri, tre Scorpiondini, due Ag
 
 ![La corsa verso una nuova tana](scorpiondino-fuga.jpg)
 
-**Animazione.** La pietra oscilla all’uscita e al rientro. Le quattro zampe visibili alternano il passo e sollevano granelli di terra. Il carapace è privo di occhi. Le chele davanti scattano freneticamente a turno durante la corsa. Scorpiondino si infossa a metà, si dimena e sparisce di colpo in uno sbuffo di terra. Fino a quel momento puoi colpire la punta. La pietra trema ancora per mezzo secondo e ripete il segnale una volta se Elio si trova vicino dopo due secondi. Il primo colpo di raggio base lo stana.
+**Animazione.** La pietra oscilla all’uscita e al rientro. Le quattro zampe visibili alternano il passo e sollevano granelli di terra. Scorpiondino si infossa a metà, si dimena e sparisce di colpo in uno sbuffo di terra. Fino a quel momento puoi colpire la punta. La pietra trema ancora per mezzo secondo e ripete il segnale una volta se Elio si trova vicino dopo due secondi. Il primo colpo di raggio base lo stana.
 
 **Raggio potenziato.** Se il primo colpo distrugge il blocco in un solo impulso, lo Scorpiondino fugge senza attaccare. Questa eccezione vale solo prima che sia iniziato il sonaglio.
 

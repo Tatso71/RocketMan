@@ -74,6 +74,8 @@ L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie confe
 
 La seconda tappa comprende quattro gallerie asciutte collegate da pozzi. Le brecce richiedono granate normali e le risalite richiedono scale. Il raggio resta al livello 1. Jetpack, scatto, raccogli gas e costruzione di cubi sono disattivati. L’obiettivo di Ocra richiede il deposito di 100 diamanti blu. Alla sconfitta i diamanti persi vengono ridistribuiti nel livello. Le mappe della modalità libera restano disponibili separatamente.
 
+Nella spedizione ci sono tre [Scorpiondini](atlante-fauna.html#Ocra-scorpione), due [Agavi infami](atlante-fauna.html#Ocra-agave) e due [Sputaspine](atlante-fauna.html#Ocra-sputaspine). Oltre i pozzi ai lati della nave e nella galleria ovest a 10 m, una roccia dura che vibra segnala una tana. Per stanare lo Scorpiondino basta un colpo di raggio base. Mira poi alla punta acquamarina.
+
 Cinque sacche facoltative aggiungono deviazioni laterali e profonde con vene di diamanti. La [mappa annotata](ocra-mappa-zone.png) mostra le zone A–I e i pozzi dove costruire le scale. Si rigenera con `GODOT=/percorso/godot python3 tools/design/render-ocra-map.py` per la versione SVG.
 
 Le zone J–Q aggiungono otto sacche irregolari con Blob Rossi e diamanti. La piattaforma sotto la Sfera è continua. Su Ocra si costruisce una scala ai lati per raggiungere la prima galleria. Nel tutorial la scala di discesa è già montata a sinistra della nave. Si scava la parete con le gemme, poi si costruisce la scala nel pozzo largo un blocco a destra per raggiungere il Blob Rosso.

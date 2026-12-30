@@ -580,6 +580,7 @@ func draw_space(h) -> void:
 # The departure scene already owns the foreground planet and its ship.
 func draw_neighbors(h) -> void:
 	preload("res://arcade/story/chart_barriers.gd").draw(h,self)
+	preload("res://arcade/story/chart_wreck.gd").draw(h,self)
 	for edge: Array in Atlas.ROUTES:
 		_route(h,edge[0],edge[1])
 	for i in PLANETS.size():
@@ -590,6 +591,7 @@ func _draw_atlas(h, _destination: int, selected: int, landed := false) -> void:
 	draw_space(h)
 	_draw_landmarks(h)
 	preload("res://arcade/story/chart_barriers.gd").draw(h,self)
+	preload("res://arcade/story/chart_wreck.gd").draw(h,self)
 	for edge: Array in Atlas.ROUTES:
 		_route(h,edge[0],edge[1])
 	var angle := orbit_angle()
