@@ -504,6 +504,8 @@ func _rebuild_palette() -> void:
 		var id: int = entry[0]
 		var b := Button.new()
 		b.text = entry[1]
+		if id==Map.CORE and world!=null and Canvas.Slabs.FINISHES.has("Cenere" if world.practice_world else world.planet):
+			b.tooltip_text = "Roccia indistruttibile. Dipingi celle adiacenti per unirle. Usa Scava per separarle."
 		b.toggle_mode = true
 		_style_button(b)
 		b.button_group = tools
@@ -551,6 +553,10 @@ func _rebuild_palette() -> void:
 			var tier: Dictionary = Map.Gems.TIERS[GEM_KINDS[id]]
 			b.tooltip_text = "%s · %d blu"%[tier.rarity,tier.value]
 			b.add_theme_color_override("font_color",Blobs.COLORS.get(GEM_KINDS[id],Color("f7c748") if id==GEM_GOLD else Color("83eaff")).lightened(.2))
+		elif id==Map.CORE and world!=null and Canvas.Slabs.FINISHES.has("Cenere" if world.practice_world else world.planet):
+			var finish = Canvas.Slabs.FINISHES["Cenere" if world.practice_world else world.planet]
+			var lip: Vector3 = finish.slab_lip
+			b.add_theme_color_override("font_color",Color(lip.x,lip.y,lip.z).lightened(.24))
 		elif Canvas.COLORS.has(id) and id!=0:
 			b.add_theme_color_override("font_color",Canvas.COLORS[id].lightened(.35))
 		if Map.STEEL_WIDTH.has(id):

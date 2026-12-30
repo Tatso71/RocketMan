@@ -42,6 +42,8 @@ var _colors := PackedColorArray()
 var _rock_data := PackedVector2Array()
 var _cell_tags := PackedVector2Array()
 var _tremors := PackedVector3Array()
+var _continuous_core := false
+var _regions := {}
 var _planet := "Ocra"
 var _training := false
 var _ochre := false
@@ -135,18 +137,36 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		add_child(_seams)
 	_planet = planet
 	_training = training
-	if planet not in ["Ocra","Ferrum"]:
+	if planet not in ["Ocra","Ferrum","Duna"]:
 		_spores.shader = preload("res://arcade/rock/spores.gdshader")
 		_spores.set_shader_parameter("nox",planet=="Abisso")
 	_cells = cells
 	_material.shader = preload("res://arcade/rock/sandstone.gdshader")
 	_material.set_shader_parameter("map_origin", Vector2(MASK_ORIGIN))
-	if _ferrum:
+	var finish_id := "Cenere" if training else planet
+	_continuous_core = Slabs.FINISHES.has(finish_id)
+	_material.set_shader_parameter("continuous_core",_continuous_core)
+	if _continuous_core:
+		_material.set_shader_parameter("slab_edge_light",finish_id in ["Ocra","Ferrum","Viridia","Fulmen","Nox"])
+		_regions = Slabs.regions(_cells,Map.CORE)
+		var finish: Dictionary = Slabs.FINISHES[finish_id]
+		for key in finish:
+			_material.set_shader_parameter(key,finish[key])
+	if planet=="Duna":
+		const Storm = preload("res://arcade/duna_storm.gd")
+		_material.set_shader_parameter("duna",true)
+		_material.set_shader_parameter("jet_mouth",Storm.JET_MOUTH)
+		_material.set_shader_parameter("column_mouth",Storm.COLUMN_MOUTH)
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/vista/duna_river.png"))
+	elif _ferrum:
 		_material.set_shader_parameter("ferrum",true)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/ferrum_wall.png"))
 	elif _ochre:
 		_material.set_shader_parameter("ochre",true)
+		_material.set_shader_parameter("wall_tint",Vector3(.64,.66,.69))
+		_material.set_shader_parameter("wall_contrast",-.12)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/ocra_wall.png"))
 	elif planet=="Nox":
@@ -177,6 +197,16 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 
 func refresh(changed: Array[Vector2i]) -> void:
 	var dirty := {}
+	if _continuous_core:
+		for cell in changed:
+			if _regions.has(cell)==(_cells.get(cell)==Map.CORE):
+				continue
+			var updated := Slabs.regions(_cells,Map.CORE)
+			for p: Vector2i in updated:
+				if updated[p]!=_regions.get(p):
+					dirty[p-Vector2i(posmod(p.x,CHUNK),posmod(p.y,CHUNK))] = true
+			_regions = updated
+			break
 	for pos in changed:
 		_stamp(pos)
 		if _cells.has(pos - Vector2i.DOWN):
@@ -216,7 +246,7 @@ func _rebuild(origin: Vector2i) -> void:
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
 	_chunks[origin].mesh = _bake()
-	if _planet not in ["Ocra","Ferrum"]:
+	if _planet not in ["Ocra","Ferrum","Duna"]:
 		# Glow belongs to its chunk so digging the floor removes it with the cap.
 		var chunk := _chunks[origin]
 		for old in chunk.get_children():
@@ -314,7 +344,8 @@ func _square_corner(p: Vector2i) -> bool:
 	if p.y in [-1,0] and absf(p.x-Map.SHAFT)<=Map.PAD_BLOCKS_PER_SIDE+.5:
 		return true
 	for offset: Vector2i in CORNERS:
-		if _cells.get(p-offset) in [Map.BLUE_CUBE,Map.LANDING_PAD]:
+		var kind = _cells.get(p-offset)
+		if kind in [Map.BLUE_CUBE,Map.LANDING_PAD] or (_continuous_core and kind==Map.CORE):
 			return true
 	return false
 
@@ -443,7 +474,169 @@ func _rootlet(base: Vector3,along: Vector3,inward: Vector3,tint: Color) -> void:
 	var fork := bend.lerp(elbow,.45+.35*variation)
 	_tri(fork-inward*.009,fork+inward*.009,fork+drift*.046+inward*.019,tint.darkened(.12))
 
+const Slabs = preload("res://arcade/rock/slab_tiles.gd")
+
+func _slab(pos: Vector2i) -> void:
+	# Keep the electrical network connected even across a single continuous face.
+	if _seams:
+		var junctions := PackedVector3Array()
+		for i in 4:
+			_junction(pos+CORNERS[i],i,false,junctions)
+		_seams.update_cell(pos,junctions)
+	var mask := Slabs.mask(_cells,pos,Map.CORE)
+	var points := Slabs.outline(mask,pos,_cells)
+	var origin := Vector3(pos.x,pos.y,.48)
+	var center := origin+Vector3(.5,.5,0.)
+	var start := _vertices.size()
+	if points.size()==4:
+		_quad(origin,origin+Vector3.RIGHT,origin+Vector3.RIGHT+Vector3.UP,origin+Vector3.UP,Color.WHITE)
+	else:
+		var last := points[-1]
+		for point in points:
+			_tri(center,origin+Vector3(last.x,last.y,0.),origin+Vector3(point.x,point.y,0.),Color.WHITE)
+			last = point
+	_rock_data.resize(_vertices.size())
+	_cell_tags.resize(_vertices.size())
+	var region: Rect2i = _regions[pos]
+	var variation := float(posmod(hash(region.position),256))/255.
+	for i in range(start,_vertices.size()):
+		_rock_data[i] = Vector2(Map.CORE,mask)
+		var v := _vertices[i]
+		# Explicit cell coordinates avoid fract() wrapping at shared pixel centres.
+		_colors[i] = Color(clampf(v.x-pos.x,0.,1.),clampf(v.y-pos.y,0.,1.),variation)
+		_cell_tags[i] = Slabs.projection(region,Vector2(v.x,v.y))
+	for side in 4:
+		if mask & (1<<side):
+			continue
+		var direction: Vector2i = Slabs.SIDES[side]
+		var adjacent = _cells.get(pos+direction)
+		if adjacent in [Map.DIRT,Map.STONE,Map.COMPACT,Map.BRECCIA,Map.CYAN,Map.GREEN,Map.ROOTS,Map.SPORES]:
+			_rock_joint(pos,direction,adjacent)
+
+# Bake the join into the slab's chunk. refresh() also invalidates neighbour
+# chunks, so mining the adjoining block restores the clean, walkable edge.
+func _rock_joint(pos: Vector2i, direction: Vector2i, kind: int) -> void:
+	var normal := Vector2(direction)
+	var tangent := Vector2(absf(normal.y),absf(normal.x))
+	var edge := Vector2(pos)+Vector2(.5,.5)+normal*.5
+	var rng := RandomNumberGenerator.new()
+	var adjacent := pos+direction
+	var tint := _joint_tint(adjacent,kind)
+	rng.seed = hash(Vector3i(pos.x,pos.y,direction.x+2*direction.y))
+	# Keep both corners clear. A second join can meet this one at right angles.
+	var depth := rng.randf_range(.07,.22)
+	var previous := Vector3(edge.x-.5*tangent.x,edge.y-.5*tangent.y,.54)
+	var outward := Vector3(normal.x,normal.y,0.)
+	var last_anchor := previous+outward*.065+Vector3.BACK*.01
+	for i in range(1,7):
+		var t := (i+rng.randf_range(-.35,.35))/6. if i<6 else 1.
+		var base := edge+tangent*(t-.5)
+		var inset := depth*rng.randf_range(.15,1.)*sin(PI*t)
+		var tip := base-normal*inset
+		var point := Vector3(tip.x,tip.y,.54)
+		var anchor := Vector3(base.x,base.y,.55)+outward*.065
+		var shade := -outward*.023+Vector3.FORWARD*.012
+		_quad(previous+shade,point+shade,point,previous,tint.darkened(.48))
+		_tri(previous,point,anchor,tint.darkened(rng.randf_range(.03,.29)))
+		_tri(previous,anchor,last_anchor,tint.darkened(.13))
+		last_anchor = anchor
+		previous = point
+	var count := rng.randi_range(0,2) if direction.y!=0 else rng.randi_range(1,3)
+	var start := rng.randf_range(.20,.42)
+	for i in count:
+		var t := start+i*.17
+		var radius := rng.randf_range(.047,.14)
+		var at := edge-normal*depth*.52+tangent*(t-.5)
+		var center := Vector3(at.x,at.y,.69+i*.014)
+		_joint_stone(center,radius,tint,rng)
+		var drift := -normal*radius*1.09+tangent*rng.randf_range(-.064,.064)
+		_joint_stone(center+Vector3(drift.x,drift.y,.08),radius*.39,tint.lightened(.08),rng)
+
+func _ocra_tint(center: Vector2, kind: int, depth: float) -> Color:
+	var body := Color("ee8637").lerp(Color("ac4730"),depth)
+	if kind==Map.STONE:
+		body = Color("bb5028").lerp(Color("793626"),depth)
+	body *= .89 + .11*sin(center.y*2.7 + .7*sin(center.x*.95))
+	return body
+
+func _ferrum_stone(depth: float) -> Color:
+	return Color("684347").lerp(Color("423945"),depth)
+
+func _viridia_tint(kind: int, depth: float) -> Color:
+	if kind==Map.STONE:
+		return Color("3b7271")
+	return Color("287657").lerp(Color("125263"),depth)
+
+func _joint_tint(pos: Vector2i, kind: int) -> Color:
+	if _training:
+		if kind==Map.BRECCIA:
+			return Color("a1816e")
+		if kind==Map.STONE:
+			return Slabs.ASH_HARD
+		return Slabs.ASH_SOFT.lerp(Slabs.ASH_LIGHT,.5)
+	if _ochre or _ferrum:
+		if kind==Map.COMPACT:
+			return Color("8297ae")
+		if kind==Map.BRECCIA:
+			return Color("75302b")
+		var center := Vector2(pos)+Vector2(.5,.5)
+		var depth := _depth(center)
+		if _ochre:
+			return _ocra_tint(center,kind,depth)
+		if kind==Map.STONE:
+			return _ferrum_stone(depth)
+		var sample := RandomNumberGenerator.new()
+		sample.seed = hash(pos)+6201
+		var body := _bedrock(sample.randf(),0.,depth)
+		return body.lerp(Color("f36c30"),.25) if pos.y==-1 else body
+	if kind==Map.COMPACT:
+		return Color("5c779b")
+	if kind==Map.BRECCIA:
+		return Color("512439")
+	if _planet=="Viridia":
+		return _viridia_tint(kind,_depth(Vector2(pos)+Vector2(.5,.5)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(pos)+6201
+	# Match the two bedrock samples consumed before the planet palette.
+	rng.randf()
+	rng.randf()
+	if _planet in ["Fulmen","Nox"]:
+		return Color("382c71") if kind==Map.STONE else _night_rock(rng.randf())
+	return _duna_tint(pos,kind,rng.randf())
+
+func _duna_tint(pos: Vector2i, kind: int, tone: float) -> Color:
+	if kind==0:
+		return Color("39142d")
+	if pos.y==-1:
+		return Color("864670") if tone<.20 else Color("be4936").lerp(Color("ff9239"),tone)
+	if kind==Map.STONE:
+		return Color("4a2143")
+	return Color("753c67").lerp(Color("a0587c"),tone) if tone<.85 else Color("a13c41")
+
+func _joint_stone(center: Vector3, radius: float, tint: Color, rng: RandomNumberGenerator) -> void:
+	var points := PackedVector3Array()
+	var peak := center+Vector3(-.2,.19,.32)*radius
+	var rotation := rng.randf_range(-.6,.6)
+	for i in 6:
+		var angle := rotation+TAU*(i+rng.randf_range(-.21,.21))/6.
+		points.append(center+Vector3(cos(angle),.87*sin(angle),0.)*radius*rng.randf_range(.8,1.15))
+	var highlight := Slabs.ASH_RIM if _training else Color("f4ac83")
+	if _planet=="Viridia":
+		highlight = Color("78d7bc")
+	elif _planet=="Fulmen":
+		highlight = Color("97b5ef")
+	elif _planet=="Nox":
+		highlight = Color("d0a6ed")
+	for i in 6:
+		var a := points[i]
+		var b := points[(i+1)%6]
+		var face := tint.lerp(highlight,.32) if i==1 else tint*(.86 if i>=3 else .99)
+		_tri(a,b,peak,face)
+
 func _block(pos: Vector2i, kind: int) -> void:
+	if _continuous_core and kind==Map.CORE:
+		_slab(pos)
+		return
 	if kind==Map.BLUE_CUBE:
 		_cube(pos)
 		return
@@ -464,7 +657,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = body.lerp(Color("353167"), _rng.randf_range(0,0.52))
 	elif pos.y == -1:
 		body = body.lerp(Color("f36c30"),0.25)
-	if _planet not in ["Ocra","Ferrum"]:
+	if _planet not in ["Ocra","Ferrum","Duna"]:
 		var nox := _planet=="Abisso"
 		body = _night_rock(_rng.randf())
 		if wall:
@@ -472,18 +665,13 @@ func _block(pos: Vector2i, kind: int) -> void:
 		elif kind==Map.STONE:
 			body = Color("262151" if nox else "382c71")
 	if _planet=="Viridia":
-		body = Color("287657").lerp(Color("125263"),depth)
-		if wall:
-			body = Color("133842").lerp(Color("215453"),_rng.randf())
-		elif kind==Map.STONE:
-			body = Color("3b7271")
+		body = Color("133842").lerp(Color("215453"),_rng.randf()) if wall else _viridia_tint(kind,depth)
 	if _ferrum and kind==Map.STONE:
-		body = Color("684347").lerp(Color("423945"),depth)
+		body = _ferrum_stone(depth)
 	if _ochre and not wall:
-		body = Color("ee8637").lerp(Color("ac4730"),depth)
-		if kind==Map.STONE:
-			body = Color("bb5028").lerp(Color("793626"),depth)
-		body *= .89 + .11*sin(center.y*2.7 + .7*sin(center.x*.95))
+		body = _ocra_tint(Vector2(center.x,center.y),kind,depth)
+	if _planet=="Duna":
+		body = _duna_tint(pos,kind,_rng.randf())
 	if kind==Map.CORE:
 		body = Color("642c24") if _ochre else Color("111329")
 	elif kind==Map.COMPACT:
@@ -496,11 +684,11 @@ func _block(pos: Vector2i, kind: int) -> void:
 		elif kind==Map.CORE:
 			body = Color("242f3c")
 		elif kind==Map.STONE:
-			body = Color("848d96")
+			body = Slabs.ASH_HARD
 		elif kind==Map.BRECCIA:
 			body = Color("a1816e")
 		else:
-			body = Color("b0b0aa").lerp(Color("d4d0c3"),_rng.randf())
+			body = Slabs.ASH_SOFT.lerp(Slabs.ASH_LIGHT,_rng.randf())
 	var top := not wall and not _cells.has(pos + Vector2i.DOWN)
 	var length := _rng.randf_range(0.27,0.45)
 	var rim := PackedVector3Array()
@@ -532,12 +720,14 @@ func _block(pos: Vector2i, kind: int) -> void:
 		var tint := body
 		if i == 4 and top and not special:
 			tint = Color("ffbf54") if _ochre else Color("eb853f").lerp(Color("8481df"),depth)
-			if _planet not in ["Ocra","Ferrum"]:
+			if _planet not in ["Ocra","Ferrum","Duna"]:
 				tint = Color("f79aff" if _planet=="Nox" else ("8062c7" if _planet=="Abisso" else "339dbe"))
+			if _planet=="Duna":
+				tint = Color("ffd173") if pos.y==-1 else body.lightened(.14)
 			if _ferrum:
 				tint = Color("ffaf61")
 			if _training:
-				tint = Color("d9d8ca")
+				tint = Slabs.ASH_RIM
 		_quad(rim[i],rim[j],face[j],face[i],tint)
 		_tri(face[i],face[j],peak,body*_rng.randf_range(0.96,1.04))
 		if not wall:
@@ -555,8 +745,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 	# Thin glints and tapered hairline fractures follow individual planes.
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
 	if _training:
-		highlight = Color("dddcd2")
-	if _planet not in ["Ocra","Ferrum"]:
+		highlight = Slabs.ASH_RIM
+	if _planet not in ["Ocra","Ferrum","Duna"]:
 		highlight = Color("bcacff" if _planet=="Abisso" else "92f4ff")
 	if _planet=="Nox":
 		highlight = Color("ffc5fb")
@@ -615,7 +805,7 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 		color = Color("542c23")
 	if _training:
 		color = Color("555d6c")
-	if _planet not in ["Ocra","Ferrum"]:
+	if _planet not in ["Ocra","Ferrum","Duna"]:
 		color = Color("201747" if _planet=="Abisso" else "102148")
 	for j in 2:
 		var h := _rng.randf_range(.14,.55)
@@ -641,7 +831,7 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
-	if _planet not in ["Ocra","Ferrum"]:
+	if _planet not in ["Ocra","Ferrum","Duna"]:
 		_glow_caps(base)
 		return
 	for j in 3:

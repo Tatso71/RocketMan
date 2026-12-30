@@ -335,8 +335,20 @@ func run() -> void:
 	var ferrum := Rush.new("Ferrum",1,2,false,false,false,{})
 	check(Design.id_for(game.world)=="ocra" and Design.id_for(cenere.world)=="cenere" and Design.id_for(ferrum.world)=="ferrum","World IDs distinguish identical seeds")
 	check(Design.read(cenere.world,directory).is_empty() and Design.read(ferrum.world,directory).is_empty(),"Edits cannot leak to other planets")
-	for planet_index in [2,3,4]:
+	for planet_index in [2,3,4,5]:
 		editor._switch_planet(planet_index)
+		var planet_name: String = editor.world.planet
+		await process_frame
+		check(editor.canvas.slabs.visible and editor.canvas._slab_finish==planet_name,"Anteprima dei lastroni di "+planet_name)
+		editor._play()
+		await process_frame
+		var terrain = editor.trial_holder.get_child(0).terrain
+		var finish = preload("res://arcade/rock/slab_tiles.gd").FINISHES[planet_name]
+		check(terrain._continuous_core and terrain._material.get_shader_parameter("slab_dark")==finish.slab_dark,"Palette dei lastroni di "+planet_name)
+		editor._end_trial()
+		await process_frame
+		if planet_name=="Fulmen":
+			continue # Fulmen has authored ladders.
 		var central := Vector2i(floori(Map.SHAFT),-2)
 		check(not editor.world.rung(central) and not editor.protected.has(central),"Old central shaft no longer has a protected ladder")
 		var side_cell := Vector2i(floori(Map.SHAFT)+Map.PAD_BLOCKS_PER_SIDE+1,-2)
@@ -357,11 +369,37 @@ func run() -> void:
 	editor._paint(protected_cell,true)
 	editor._finish_stroke()
 	check(editor.world.cells.has(protected_cell),"Tutorial lesson cell remains intact")
+	editor._restore({})
+	editor._select_section(0)
+	var monolith := Vector2i(1,-7)
+	var brush = editor.palette.get_child(3)
+	check(not brush.disabled,"Indistruttibile disponibile su Cenere")
+	brush.pressed.emit()
+	editor._paint(monolith,true)
+	editor._paint(monolith+Vector2i.RIGHT,false)
+	editor._finish_stroke()
+	await process_frame
+	check(editor.canvas.slabs.visible and editor.world.cells.get(monolith)==Map.CORE,"Anteprima del monolite")
+	editor._undo()
+	check(editor.world.cells.get(monolith)==Map.DIRT,"Annulla monolite")
+	editor._redo()
+	editor._play()
+	await process_frame
+	var tutorial = editor.trial_holder.get_child(0)
+	check(tutorial.terrain._regions.get(monolith)==Rect2i(monolith,Vector2i(2,1)),"Monolite nella prova di Cenere")
+	for lesson_cell in Map.PRACTICE_DIG_CELLS:
+		check(tutorial.s.world.cells.get(lesson_cell)==Map.DIRT,"Roccia del tutorial scavabile")
+	editor._end_trial()
+	await process_frame
 	editor._switch_planet(1)
 	check(editor.world.cells.get(cell,0)==desired,"Switching worlds retains unsaved drafts")
+	await process_frame
+	check(editor.canvas.slabs.visible and editor.canvas._slab_finish=="Ocra","Anteprima dei lastroni di Ocra")
 	editor._play()
 	await process_frame
 	var preview = editor.trial_holder.get_child(0)
+	var ocra_finish = preload("res://arcade/rock/slab_tiles.gd").FINISHES["Ocra"]
+	check(preview.terrain._continuous_core and preview.terrain._material.get_shader_parameter("slab_dark")==ocra_finish.slab_dark,"Palette dei lastroni di Ocra in gioco")
 	check(preview.map_preview and preview.s.world.cells.get(cell,0)==desired,"Playtest consumes unsaved draft")
 	editor._end_trial()
 	await process_frame

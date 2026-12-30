@@ -4,6 +4,7 @@ const Map = preload("res://arcade/burrow.gd")
 const Rush = preload("res://arcade/rush.gd")
 const ABOVE := Vector2i(0,1)
 const PALETTES := {
+	"Duna":[Color("ac4934"),Color("c98128"),Color("ffde83")],
 	"Fulmen":[Color("19294c"),Color("29769f"),Color("62ebff")],
 	"Viridia":[Color("237535"),Color("93d92e"),Color("ffef79")],
 	"Ferrum":[Color("643821"),Color("c98128"),Color("ffde83")],
@@ -30,7 +31,7 @@ func setup(s: Rush) -> void:
 			nests[h.support] = true
 	var rng := RandomNumberGenerator.new()
 	for cell: Vector2i in world.cells:
-		if world.planet=="Fulmen" or world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
+		if world.planet in ["Duna","Fulmen"] or world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
 			continue
 		rng.seed = hash(Vector3i(cell.x,cell.y,Map.SEEDS[world.planet]))
 		var density := .45 if cell.y==-1 else .19

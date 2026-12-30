@@ -357,7 +357,7 @@ func effect(e: Dictionary) -> void:
 			flashes.append({"p":e.p,"r":1.12 if pop else .58,"u":0.,"color":c,"speed":3.6})
 			spray(e.p,15 if pop else 7,c,5.6 if pop else 2.8,9,false)
 		"stir":
-			var chips: Color = {"Viridia":Color("337961"),"Ocra":Color("724337"),"Nox":Color("7953be"),"Abisso":Color("403667")}[Rush.Burrow.biome(s.world.planet)]
+			var chips: Color = {"Duna":Color("994961") if s.pos.y<0. else Color("e37538"),"Viridia":Color("337961"),"Ocra":Color("724337"),"Nox":Color("7953be"),"Abisso":Color("403667")}[Rush.Burrow.biome(s.world.planet)]
 			spray(e.p+Vector2(0,-.13),4,chips,1.15,4,true)
 		"split":
 			spray(e.p,11,Color("ffb454"),4.,6.,false)

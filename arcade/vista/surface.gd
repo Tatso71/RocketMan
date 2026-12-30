@@ -5,6 +5,8 @@ const Cabin = preload("res://arcade/vista/cabin.gd")
 const SKY := preload("res://arcade/vista/ocra_sky.gdshader")
 const CANYON := preload("res://arcade/vista/canyon.gdshader")
 
+const DunaWind = preload("res://arcade/vista/duna_wind.gd")
+var _wind: DunaWind
 var _fulmen_ridge: MeshInstance3D
 var _sky := MeshInstance3D.new()
 var _atmosphere := ShaderMaterial.new()
@@ -12,6 +14,22 @@ var _layers: Array[Node3D] = []
 var _rng := RandomNumberGenerator.new()
 var cabin := Cabin.new()
 
+
+# Silhouette of the gold dunes, in pixels of the 1983 x 793 panorama.
+func _duna_ridge() -> CurveTexture:
+	var profile := Curve.new()
+	for point in [Vector2(0,393),Vector2(79,377),Vector2(155,369),Vector2(217,371),
+			Vector2(377,388),Vector2(453,397),Vector2(545,413),Vector2(654,444),
+			Vector2(732,436),Vector2(800,425),Vector2(935,390),Vector2(999,368),
+			Vector2(1037,359),Vector2(1055,359),Vector2(1127,371),Vector2(1214,387),
+			Vector2(1320,399),Vector2(1390,407),Vector2(1462,397),Vector2(1520,401),
+			Vector2(1582,390),Vector2(1648,395),Vector2(1715,368),Vector2(1753,364),
+			Vector2(1804,369),Vector2(1920,395),Vector2(1983,407)]:
+		profile.add_point(point/Vector2(1983,793),0.,0.,Curve.TANGENT_LINEAR,Curve.TANGENT_LINEAR)
+	var texture := CurveTexture.new()
+	texture.width = 1024
+	texture.curve = profile
+	return texture
 
 var _planet := "Ocra"
 var _training := false
@@ -25,7 +43,12 @@ func setup(planet := "Ocra",training := false) -> void:
 	var window := QuadMesh.new()
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
-	if planet=="Fulmen":
+	if planet=="Duna":
+		window.size = Vector2(29,11.6)
+		_atmosphere.shader = preload("res://arcade/vista/duna.gdshader")
+		_atmosphere.set_shader_parameter("ridge",_duna_ridge())
+		_atmosphere.set_shader_parameter("panorama",preload("res://arcade/vista/duna.png"))
+	elif planet=="Fulmen":
 		_fulmen_ridge = preload("res://arcade/vista/fulmen_ridge.gd").new()
 		add_child(_fulmen_ridge)
 		window.size = Vector2(34.5,9.2)
@@ -52,6 +75,21 @@ func setup(planet := "Ocra",training := false) -> void:
 		var scenery := preload("res://arcade/vista/viridia.gd").new()
 		for layer in 3:
 			_layers.append(scenery.build(self,layer,planet))
+	elif planet=="Duna":
+		_wind = DunaWind.new()
+		add_child(_wind)
+		var bank := Node3D.new()
+		add_child(bank)
+		_layers.append(bank)
+		for index in range(-13,14):
+			var plant := Sprite3D.new()
+			plant.texture = preload("res://arcade/vista/duna_fans.png")
+			plant.hframes = 3
+			plant.frame = posmod(index,3)
+			var width := _rng.randf_range(1.25,2.25)
+			plant.pixel_size = width*3./plant.texture.get_width()
+			plant.position = Vector3(index*3.4+_rng.randf_range(-.65,.65),width*.30,-3.6)
+			bank.add_child(plant)
 	elif planet!="Fulmen":
 		_canyon()
 	_soil_edge()
@@ -62,6 +100,13 @@ func setup(planet := "Ocra",training := false) -> void:
 func follow(camera_center: Vector2, t: float) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
+	if _planet=="Duna":
+		_sky.position = Vector3(x,3.05,-34.)
+		_atmosphere.set_shader_parameter("camera_x",x/29.)
+		_wind.sync(x,t)
+		_layers[0].position.x = x*.20
+		cabin.animate(t)
+		return
 	if _planet=="Fulmen":
 		_atmosphere.set_shader_parameter("ages",preload("res://arcade/fulmen_storm.gd").ages(t))
 		_sky.position = Vector3(x*.91-.27,4.36,-34.)
@@ -191,6 +236,7 @@ func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
 
 func _soil_edge() -> void:
 	var palette: Array = {
+		"Duna":["281b18","9f4b24","ffbd56"],
 		"Viridia":["18251c","604226","496925"],
 		"Nox":["121129","483255","477b91"],
 		"Cenere":["191728","463e51","958491"],

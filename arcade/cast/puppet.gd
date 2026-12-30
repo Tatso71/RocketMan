@@ -302,6 +302,20 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 	if arm.visible:
 		_aim(t,Vector2(aim.x*side,aim.y),charge)
 
+# Called after pose, so the usual rig restores all joints next frame.
+func sand_roll(progress: float, turns: int) -> void:
+	var tuck := smoothstep(0.,.14,progress)*(1.-smoothstep(.76,1.,progress))
+	var spin := turns*smoothstep(0.,.97,progress)
+	var arc := absf(sin(PI*spin))
+	rotation.z = TAU*spin-.11*sin(progress*TAU)*tuck
+	position.y += (.12+.19*arc)*tuck
+	head.rotation.z += .27*tuck
+	arm.rotation.y = 1.36*tuck
+	for i in 2:
+		legs[i].rotation.z = lerpf(legs[i].rotation.z,1.34+.23*i,tuck)
+		knees[i].rotation.z = lerpf(knees[i].rotation.z,-1.98,tuck)
+		_roll_boot(i,.48*tuck)
+
 func _jump_pose(t: float, rise: float) -> void:
 	if _jump_start < 0.:
 		for i in 2:

@@ -27,11 +27,17 @@ func check_seams():
 	for x in range(-8,9):
 		for y in range(-6,0):
 			cells[Vector2i(x,y)] = Rush.Burrow.DIRT
+	for x in range(-8,9):
+		cells[Vector2i(x,-4)] = Rush.Burrow.CORE
 	terrain.setup(cells,"Fulmen")
 	var seams = terrain._seams
 	var t := Storm.HITS[0].x+Storm.DELAY+3./Storm.SPEED
 	terrain.sync_storm(t)
 	var key := Vector2i(0,-3)
+	var slab_cell := Vector2i(0,-4)
+	assert(terrain._regions[slab_cell].size==Vector2i(17,1))
+	assert(seams._outlines[slab_cell].size()==8)
+	assert(seams._rows[Vector2i(0,-4)].mesh.get_surface_count()==1)
 	var original: ArrayMesh = seams._rows[key].mesh
 	assert(original.get_surface_count()==1)
 	terrain.sync_storm(t+DT)

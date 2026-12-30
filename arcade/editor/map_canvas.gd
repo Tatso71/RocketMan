@@ -5,6 +5,10 @@ signal zoom_changed(pixels_per_metre: float)
 signal stroke_finished
 signal cursor_changed(cell: Vector2i)
 const Belt = preload("res://arcade/belt.gd")
+const Slabs = preload("res://arcade/rock/slab_tiles.gd")
+var backdrop := Node2D.new()
+var slabs := Node2D.new()
+var _slab_finish := ""
 const Map = preload("res://arcade/burrow.gd")
 const VentArt = preload("res://arcade/cast/cirripede.gd")
 const Hazard = preload("res://arcade/hazard.gd")
@@ -50,6 +54,14 @@ var preview_flower: Hazard.Spore
 var hazard_links: Array[Vector2i] = []
 
 func _ready() -> void:
+	backdrop.show_behind_parent = true
+	add_child(backdrop)
+	backdrop.draw.connect(_draw_backdrop)
+	backdrop.add_child(slabs)
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://arcade/editor/slab_preview.gdshader")
+	slabs.material = finish
+	slabs.draw.connect(_draw_slabs)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	resized.connect(func(): queue_redraw())
@@ -190,7 +202,11 @@ func _gem(p: Vector2, kind: String) -> void:
 	_icon(p,"blue_diamond" if kind=="blue" else "blob_"+kind,r*2.)
 
 func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
-	draw_rect(rect,COLORS.get(material,Color.WHITE))
+	var ash: bool = world.practice_world and material in [Map.DIRT,Map.STONE]
+	var base: Color = COLORS.get(material,Color.WHITE)
+	if ash:
+		base = Slabs.ASH_HARD if material==Map.STONE else Slabs.ASH_SOFT
+	draw_rect(rect,base)
 	if not detail or scale_px<17. or material==Map.LANDING_PAD:
 		return
 	var variant := posmod(hash(cell),4)
@@ -210,7 +226,9 @@ func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 	var tile_size := Vector2(Rocks.get_size())/4.
 	var source := Rect2(Vector2(variant,row)*tile_size+Vector2.ONE*3.,tile_size-Vector2.ONE*6.)
 	var tint := Color(1.,1.,1.,alpha)
-	if material==Map.CORE:
+	if ash:
+		tint = Color(base.r*1.52,base.g*1.52,base.b*1.52,alpha)
+	elif material==Map.CORE:
 		tint = Color(.72,.79,1.,alpha)
 	draw_texture_rect_region(Rocks,rect,source,tint)
 	if Map.ORES.has(material):
@@ -337,16 +355,56 @@ func _hazards() -> void:
 			else:
 				_marker(p,Color("ff6940") if kind==Hazard.LAVA else Color("ffaf48"),"circle")
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO,size),Color("0b1321"))
+func _draw_backdrop() -> void:
+	backdrop.draw_rect(Rect2(Vector2.ZERO,size),Color("0b1321"))
 	if world==null:
 		return
 	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
 	var right: int = world.PRACTICE_RIGHT+1 if world.practice_world else world.RIGHT
 	var bottom: int = -9 if world.practice_world else world.BOTTOM
 	var bounds := _world_rect(Rect2(left,bottom,right-left,world.CEILING-bottom))
-	draw_rect(bounds,Color("20304a"))
-	draw_rect(_world_rect(Rect2(left,bottom,right-left,-bottom)),COLORS[0])
+	backdrop.draw_rect(bounds,Color("20304a"))
+	backdrop.draw_rect(_world_rect(Rect2(left,bottom,right-left,-bottom)),COLORS[0])
+
+func _draw_slabs() -> void:
+	if world==null or not slabs.visible:
+		return
+	var regions := Slabs.regions(world.cells,Map.CORE)
+	var visible := Rect2(Vector2.ZERO,size)
+	for cell: Vector2i in regions:
+		if not visible.intersects(cell_rect(cell)):
+			continue
+		var region: Rect2i = regions[cell]
+		var bits := Slabs.mask(world.cells,cell,Map.CORE)
+		var variation := float(posmod(hash(region.position),256))/255.
+		var points := PackedVector2Array()
+		var colors := PackedColorArray()
+		var uvs := PackedVector2Array()
+		for local in Slabs.outline(bits,cell,world.cells):
+			var at := Vector2(cell)+local
+			points.append(to_screen(at))
+			colors.append(Color(clampf(local.x,0.,1.),clampf(local.y,0.,1.),variation,bits/255.))
+			uvs.append(Slabs.projection(region,at))
+		slabs.draw_polygon(points,colors,uvs)
+
+func _draw() -> void:
+	backdrop.queue_redraw()
+	if world==null:
+		slabs.visible = false
+		return
+	var finish_id: String = "Cenere" if world.practice_world else world.planet
+	slabs.visible = detail and Slabs.FINISHES.has(finish_id)
+	if slabs.visible and finish_id!=_slab_finish:
+		_slab_finish = finish_id
+		var finish: Dictionary = Slabs.FINISHES[finish_id]
+		for key in finish:
+			slabs.material.set_shader_parameter(key,finish[key])
+	if slabs.visible:
+		slabs.queue_redraw()
+	var left: int = world.PRACTICE_LEFT if world.practice_world else world.LEFT
+	var right: int = world.PRACTICE_RIGHT+1 if world.practice_world else world.RIGHT
+	var bottom: int = -9 if world.practice_world else world.BOTTOM
+	var bounds := _world_rect(Rect2(left,bottom,right-left,world.CEILING-bottom))
 	if show_objects:
 		for at: Vector2 in world.hazard_positions.get(Hazard.Spore.NAME,[]):
 			_flower(at)
@@ -357,7 +415,8 @@ func _draw() -> void:
 		var rect := cell_rect(c)
 		if not visible.intersects(rect):
 			continue
-		_rock(rect,c,world.cells[c])
+		if not (slabs.visible and world.cells[c]==Map.CORE):
+			_rock(rect,c,world.cells[c])
 	for c: Vector2i in world.steel:
 		var rect := cell_rect(c)
 		rect.size.x *= Map.STEEL_WIDTH[world.steel[c]]

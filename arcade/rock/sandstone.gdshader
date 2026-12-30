@@ -21,6 +21,11 @@ uniform vec3 stone_tremors[16];
 varying vec3 p;
 
 // Material IDs from Burrow. UV.y varies the finish between neighbouring faces.
+uniform bool duna = false;
+uniform bool continuous_core = false;
+uniform bool slab_edge_light = false;
+uniform vec2 jet_mouth;
+uniform vec2 column_mouth;
 const int CORE = 5;
 const int COMPACT = 6;
 const int BRECCIA = 7;
@@ -31,7 +36,7 @@ const int BLUE_CUBE = 11;
 void vertex() {
 	p = VERTEX;
 	for (int i = 0; i < tremor_count; i++) {
-		if (UV2 == stone_tremors[i].xy && VERTEX.z > 0.0) {
+		if (UV.x != float(CORE) && UV2 == stone_tremors[i].xy && VERTEX.z > 0.0) {
 			VERTEX.x += stone_tremors[i].z;
 		}
 	}
@@ -49,6 +54,49 @@ float grain(vec2 v) {
 	f = f*f*(3.0-2.0*f);
 	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
 	           mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+
+// Two pairs of stone centres straddle the vents. Their shared edges run
+// through the outlets, including when a newly excavated cell exposes more wall.
+vec2 slab_seed(vec2 cell, float lower_x) {
+	if (cell.y==0. && (cell.x==-1. || cell.x==0.)) {
+		return vec2(0.,.5)+sign(cell.x+.5)*vec2(.45,-.08);
+	}
+	if (cell.x==-1. && (cell.y==-2. || cell.y==-1.)) {
+		return vec2(lower_x,-1.)+sign(cell.y+1.5)*vec2(.08,.47);
+	}
+	return cell+.19+.62*vec2(hash(cell+4.),hash(cell-13.));
+}
+
+// Distance to the joint, facing, mineral variation and opening width.
+vec4 slab_field(vec2 point) {
+	vec2 scale = vec2(5.1,(jet_mouth.y-column_mouth.y)/1.5);
+	vec2 jet = point-jet_mouth;
+	vec2 column_delta = point-column_mouth;
+	float opening = 1.-smoothstep(.15,1.35,min(length(jet),length(column_delta)));
+	vec2 wear = vec2(grain(point*1.6),grain(point*1.8+8.))-.5;
+	vec2 q = (jet+wear*.22*(1.-.52*opening))/scale+vec2(0.,.5);
+	vec2 first = vec2(0.), second = vec2(0.);
+	vec2 best = vec2(10.);
+	for (int j=-1; j<=1; j++) {
+		for (int i=-1; i<=1; i++) {
+			vec2 site = slab_seed(floor(q)+vec2(float(i),float(j)),(column_mouth.x-jet_mouth.x)/scale.x);
+			float d = dot(q-site,q-site);
+			if (d<best.x) {
+				second = first;
+				first = site;
+				best = vec2(d,best.x);
+			} else if (d<best.y) {
+				second = site;
+				best.y = d;
+			}
+		}
+	}
+	vec2 axis = (second-first)/scale;
+	float edge = .5*(best.y-best.x)/length(axis);
+	float depth = .014+.016*grain(point*4.)+.078*opening;
+	edge += .038*(grain(point*9.)-.5)+.055*(grain(point*3.6)-.5);
+	return vec4(edge-depth,dot(normalize(axis),vec2(-.52,.85)),hash(first),opening);
 }
 
 // Angular fragments embedded in a darker matrix. The two nearest
@@ -127,6 +175,8 @@ float crack(vec2 q, int pattern){
  return d+(grain(q*68.)-.5)*.009+(grain(q*141.)-.5)*.005;
 }
 
+#include "res://arcade/rock/slab_tiles.gdshaderinc"
+
 void fragment() {
 	vec3 n = normalize(cross(dFdx(p),dFdy(p)));
 	n *= sign(n.z);
@@ -185,6 +235,17 @@ void fragment() {
 			color += vec3(.26,.32,.34)*smoothstep(.76,.97,strata);
 		} else if (rock == BRECCIA) {
 			color = breccia(q*vec2(3.35,4.2)+coarse*.19,color);
+		} else if (rock == CORE && continuous_core) {
+			vec2 border = slab_border(int(round(UV.y)),COLOR.rg);
+			color = faceted_slab(UV2,COLOR.b,border,coarse,grit,dust);
+			// Catch light inside the silhouette, only facing an open cell.
+			if (slab_edge_light && border.x < .13) {
+				vec2 local = COLOR.rg-.5;
+				vec2 side = abs(local.x)>abs(local.y) ? vec2(sign(local.x),0.) : vec2(0.,sign(local.y));
+				float air = 1.-texture(deposits,uv+side*.5*step_uv).r;
+				float edge = 1.-smoothstep(.0,.13,border.x);
+				color += slab_lip * air * edge * (.17+.09*grit+.08*side.y);
+			}
 		} else if (rock == CORE) {
 			// A glassy fracture reflects broad cold streaks across black facets.
 			float reflection = fract(q.x*.89-q.y*.61+n.x*.26+UV.y);
@@ -193,7 +254,9 @@ void fragment() {
 			color += (ochre ? vec3(.54,.31,.14) : vec3(.24,.35,.55))*(sheen*.66+rim*1.45);
 			color += (ochre ? vec3(.74,.52,.24) : vec3(.38,.51,.73))*(1.-smoothstep(.0,.034,abs(reflection-.72)));
 		}
-		if (training) {
+		if (continuous_core && rock==CORE) {
+			color *= .96+.08*dust;
+		} else if (training) {
 			color *= .91+coarse*.10+grit*.07;
 		} else {
 			color *= 0.72+coarse*.12+grit*.17+dust*.17+band*.10;
@@ -226,13 +289,48 @@ void fragment() {
 			color += halo*.44;
 			ALBEDO = color * 0.35;
 			if (illustrated_wall) {
-				vec2 st = p.xy / vec2(21.,-10.5) + vec2(.43,.11);
+				vec4 slab = vec4(0.);
+				vec2 origin = p.xy;
+				if (duna) {
+					slab = slab_field(p.xy);
+					origin += vec2(7.1,4.2)*slab.z;
+				}
+				vec2 st = origin / vec2(21.,-10.5) + vec2(.43,.11);
 				st += vec2(.049*sin(.56*p.y + .15*p.x),.065*sin(.46*p.x + .21*p.y));
 				st = 1. - abs(mod(st,2.) - 1.);
 				vec3 backdrop = texture(wall_art,st).rgb;
 				float shade = 1. - .48*roof - .32*floor_ao - .23*wall;
 				ALBEDO *= .24;
 				color = color*.19 + (OUTPUT_IS_SRGB ? backdrop : pow(backdrop,vec3(.4545))) * max(.12,shade) * .63;
+				if (duna) {
+					float sediment = dot(color,vec3(.32,.54,.14));
+					color = vec3(.068,.012,.058)+sediment*vec3(1.34,.51,.58);
+					color += vec3(.42,.15,.035)*smoothstep(.20,.39,sediment);
+					color = mix(color,vec3(.27,.118,.215),.29)*(.71+.49*slab.z);
+					float bevel = 1.-smoothstep(.0,.11+.085*coarse,slab.x);
+					color *= .78+.22*smoothstep(.0,.38,slab.x);
+					color *= 1.+.48*bevel*min(0.,slab.y);
+					color += vec3(.15,.077,.064)*bevel*max(0.,slab.y);
+					float chip = 1.-smoothstep(.005,.032,abs(slab.x-.035-.026*coarse));
+					color += vec3(.19,.084,.056)*chip*max(.0,slab.y)*(.24+.76*coarse);
+					color += vec3(.19,.109,.065)*slab.w*bevel*max(.0,slab.y);
+					color = mix(vec3(.054,.014,.042),color,smoothstep(-.012,.013,slab.x));
+					// Sand lodges on broken ledges, leaving the recess itself in shadow.
+					if (slab.w>.18 && abs(slab.x)<.28) {
+						float pocket = grain(p.xy*6.3)*.65+grit*.35;
+						float bank = slab.w*(.035+.19*smoothstep(.28,.85,pocket));
+						float lip = smoothstep(-.044,-.006,slab.x);
+						float sand = lip*(1.-smoothstep(bank-.04,bank+.012,slab.x+.045*(dust-.5)));
+						sand *= smoothstep(.19,.62,slab.w)*smoothstep(.20,.49,pocket);
+						vec3 honey = mix(vec3(.48,.22,.095),vec3(.99,.74,.34),dust*.62+grit*.38);
+						color = mix(color,honey*(.82+.18*slab.y),sand);
+					}
+					// Sample the surface mask so only actual openings admit sunlight.
+					float ray = p.x-.34*p.y;
+					float opening = 1.-texture(deposits,(vec2(ray,-.5)+map_origin)*step_uv).r;
+					float beam = opening*smoothstep(-5.,-.8,p.y)*max(.0,shade);
+					color += vec3(.95,.50,.16)*beam*(.62+.38*grain(vec2(ray*16.,0.)));
+				}
 				color *= wall_tint;
 				// Scale all channels together to preserve the petrol tint in the shadows.
 				float wall_luma = dot(color,vec3(.2126,.7152,.0722));

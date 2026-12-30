@@ -7,6 +7,7 @@ const PLANET_THEMES := {
 	"Ferrum": "res://arcade/music/ferrum.wav",
 	"Viridia": "res://arcade/music/viridia.wav",
 	"Fulmen": "res://arcade/music/fulmen.wav",
+	"Duna": "res://arcade/music/duna.wav",
 }
 const CHART_THEME = preload("res://arcade/music/stellar_ambient.res")
 const CHART_DB := -12.0
@@ -180,6 +181,16 @@ func _weather(key: String, db: float) -> void:
 	var voice: AudioStreamPlayer = weather[key]
 	voice.volume_db = db
 	voice.play()
+
+func sync_sandstorm(previous: float, now: float) -> void:
+	const Sand = preload("res://arcade/duna_storm.gd")
+	var phase := fposmod(now,Sand.PERIOD)
+	var before := phase-(now-previous)
+	if before<Sand.WARNING and phase>=Sand.WARNING:
+		play("rumble_breath",.93,-13.)
+	if before<Sand.GUST and phase>=Sand.GUST:
+		play("rumble_burrow",.57,-15.)
+		play("rumble_breath",.64,-9.)
 
 func sync_storm(previous: float, now: float, previous_y: float, y: float) -> void:
 	if now<=previous or weather.is_empty():

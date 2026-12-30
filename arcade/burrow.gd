@@ -39,9 +39,9 @@ const PRACTICE_BLOB := Vector2(1.95,-3.47)
 const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
 const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
-const SITES := {"Fulmen":"Valle schermata","Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
+const SITES := {"Duna":"Mare di dune","Fulmen":"Valle schermata","Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
 const FREE_SITES := ["Ferrum","Nox","Viridia"]
-const SEEDS := {"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
+const SEEDS := {"Duna":7121,"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
 
 static func biome(destination: String) -> String:
 	return "Ocra" if destination=="Ferrum" else destination
@@ -140,6 +140,10 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	if planet=="Viridia":
 		buds[Vector2i(-17,-2)] = true
 	site = Site.new(planet)
+	if planet=="Duna":
+		preload("res://arcade/duna_mine.gd").build(self,seed_value)
+		liquid = Liquid.new(cells,[],[])
+		return
 	practice_world = training and planet=="Ocra"
 	expedition_world = expedition and planet=="Ocra"
 	if not practice_world and not expedition_world:

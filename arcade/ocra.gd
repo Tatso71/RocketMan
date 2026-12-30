@@ -1122,6 +1122,8 @@ func _process(dt: float) -> void:
 		controls()
 		if destination=="Fulmen":
 			audio.sync_storm(previous_time,s.time,previous_pos.y,s.pos.y)
+		elif s.sandstorm:
+			audio.sync_sandstorm(previous_time,s.time)
 	if not map_preview and s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
 		push_warning("Impossibile salvare le scoperte dell’album.")
 		album_retry_at = s.time+5.
@@ -1356,7 +1358,10 @@ func render_run(dt: float, fraction := 1.) -> void:
 	hero.arm.position.x = -.17*smoothstep(0.,Rush.LAUNCH_DELAY,s.bomb_wait)
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
 	hero.funnel.visible = tool==Rush.SUCTION
-	hero.pose(pose_time,velocity,s.facing,s.grounded,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	var roll := s.sandstorm.roll_progress(pose_time) if s.sandstorm else 1.
+	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	if roll<1.:
+		hero.sand_roll(roll,s.sandstorm.turns)
 	for ring in hero.rings:
 		ring.visible = tool==Rush.RAY
 	hero.tip.visible = tool==Rush.RAY

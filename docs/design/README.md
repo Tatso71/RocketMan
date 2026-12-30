@@ -30,11 +30,18 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
+[Duna · Stato e lista di lavoro](duna.md)
+
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
 ## TODO · Mappa stellare e storia
 
 - [ ] **Collegare la base orbitante abbandonata alla storia.** L’anello spezzato è già visibile sulla carta stellare tra Viridia e Vulcania. Definire come Elio potrà raggiungerlo a metà gioco e quali indizi sulla storia troverà a bordo. La base sarà esplorabile come un pianeta, con muri indistruttibili e scale.
+
+## TODO · Collezione di reperti archeologici
+
+- [ ] Nascondere su ogni pianeta reperti rari come easter egg, intrappolati da secoli nei blocchi indistruttibili del sottosuolo.
+- [ ] Con l’ultimo potenziamento dell’assorbitore, permettere a Elio di estrarli spendendo diamanti gialli e di aggiungerli alla collezione. Costo da definire.
 
 ## TODO · Interfaccia
 

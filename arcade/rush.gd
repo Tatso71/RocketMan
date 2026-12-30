@@ -10,6 +10,7 @@ const GasBurst = preload("res://arcade/gas_burst.gd")
 const Throw = preload("res://arcade/throw_arc.gd")
 const Wave = preload("res://arcade/pressure_wave.gd")
 const HERO_SCALE := 0.75
+const Sandstorm = preload("res://arcade/duna_storm.gd")
 const Storm = preload("res://arcade/fulmen_storm.gd")
 const CLIMB_SPEED := 2.55
 const LADDER_EXIT_MARGIN := 1.0
@@ -139,6 +140,7 @@ var jet_restarting := false
 var squash := 0.0
 var invulnerable := 0.0
 var bite_wait := 0.0 # Colony bites must not confer immunity to live ladders.
+var sandstorm: Sandstorm
 var time := 0.0
 var hearts := float(MAX_HEARTS)
 var stain_source := ""
@@ -320,10 +322,12 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		gem_counts[kind] = 0
 	practice_enabled = training and planet=="Ocra"
 	expedition_enabled = expedition and planet=="Ocra"
-	if not practice_enabled and not expedition_enabled and not discover_jetpack and planet!="Fulmen":
+	if not practice_enabled and not expedition_enabled and not discover_jetpack and planet not in ["Fulmen","Duna"]:
 		belt.discover("jetpack")
 	if practice_enabled or expedition_enabled:
 		order.assign([RAY,NORMAL])
+	if planet=="Duna":
+		sandstorm = Sandstorm.new()
 	world = Burrow.new(Burrow.SEEDS[planet],planet,practice_enabled,expedition_enabled)
 	var authored := preload("res://arcade/editor/map_design.gd")
 	if build_trial.is_valid():
@@ -975,6 +979,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		motion(dt,move,jump,hold_jump)
 	if vine_kick_left>0.:
 		_step_vine_kick(dt)
+	if sandstorm:
+		sandstorm.step(self,dt)
 	var prev := pos
 	pos = _pilot_slide(Vector2(vel.x*dt,0),0)
 	if absf(pos.x-prev.x) < absf(vel.x*dt)-0.0001:
@@ -1917,20 +1923,23 @@ func _spill_diamonds(direction: Vector2) -> int:
 			ticket -= maxi(0,count)
 			if ticket>=0:
 				continue
-			pending_gems[kind] -= 1
-			gem_counts[kind] -= 1
-			var value: int = Gems.TIERS[kind].value
-			gems -= value
-			diamond_balance -= value
-			score = maxi(0,score-10*value)
-			if kind=="blue":
-				blue_available -= 1
 			var spread := lerpf(-.62,.62,(i+.5)/amount)+rng.randf_range(-.12,.12)
 			var velocity := direction.rotated(spread)*rng.randf_range(5.5,8.5)+Vector2(0,2.)
-			loot.append({"p":pos,"v":velocity,"age":0.,"kind":kind,"launch":.48,
-				"pickup_delay":BOMB_PICKUP_DELAY,"phase":rng.randf_range(0.,TAU)})
+			drop_carried_gem(kind,velocity,BOMB_PICKUP_DELAY)
 			break
 	return amount
+
+func drop_carried_gem(kind: String, velocity: Vector2, delay: float) -> void:
+	pending_gems[kind] -= 1
+	gem_counts[kind] -= 1
+	var value: int = Gems.TIERS[kind].value
+	gems -= value
+	diamond_balance -= value
+	score = maxi(0,score-10*value)
+	if kind=="blue":
+		blue_available -= 1
+	loot.append({"p":pos,"v":velocity,"age":0.,"kind":kind,"launch":.48,
+		"pickup_delay":delay,"phase":rng.randf_range(0.,TAU)})
 
 func update_bombs(dt: float) -> void:
 	for i in range(gas_bursts.size()-1,-1,-1):
