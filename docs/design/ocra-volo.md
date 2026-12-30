@@ -58,7 +58,7 @@ La carta mostra anche i mondi futuri, fra cui Brina ghiacciata, Vulcania lavica 
 
 Ferrum mostra una superficie metallica grigio ferro con ossidazioni brune. Pelagia è rappresentato come un gigante gassoso giallo, con turbini di gas dorati. Le due palette conservano questi caratteri anche quando la distanza suggerisce un clima diverso.
 
-La vecchia mappa libera di Ocra è conservata con il nome Ferrum per una futura spedizione avanzata. Ocra nella storia usa il percorso semplificato senza jetpack e senza aspiratore. La scena `arcade/ocra_story.tscn` permette di provarlo direttamente. La grafica definitiva di Ferrum resta da progettare.
+[Ferrum](ferrum.md) è una delle due tappe giocabili dopo Ocra. Ocra nella storia usa il percorso semplificato senza jetpack e senza aspiratore. La scena `arcade/ocra_story.tscn` permette di provarlo direttamente.
 
 **Giocabile.** Su Cenere il tutorial si svolge in un avamposto di 19 blocchi di larghezza con due gallerie asciutte. Robbie assegna un ordine per volta. Si scende dalla scala della nave, si scavano i due blocchi segnati e si costruiscono tre tratti nel pozzo per salire alla galleria superiore. Il compito richiede anche la salita effettiva. Jetpack e scatto sono disattivati su Cenere. Nella galleria superiore si incontra un solo Blob Rosso, senza fenditura né rinascita. Si usa il raggio contro di lui e si apre la breccia lanciando e detonando una bomba normale. Dietro la breccia ci sono diamanti blu e un cuore.
 
@@ -72,7 +72,7 @@ L’obiettivo è riportare a bordo almeno otto diamanti blu fisici. Robbie confe
 
 ## Spedizione di storia su Ocra
 
-La seconda tappa comprende quattro gallerie asciutte collegate da pozzi. Le brecce richiedono granate normali e le risalite richiedono scale. Il raggio resta al livello 1. Jetpack, scatto, raccogli gas e costruzione di cubi sono disattivati. La ricarica richiede 50 diamanti blu al rientro. In caso di sconfitta i blu persi ricompaiono vicino alla nave. Le mappe della modalità libera restano disponibili separatamente.
+La seconda tappa comprende quattro gallerie asciutte collegate da pozzi. Le brecce richiedono granate normali e le risalite richiedono scale. Il raggio resta al livello 1. Jetpack, scatto, raccogli gas e costruzione di cubi sono disattivati. L’obiettivo di Ocra richiede il deposito di 100 diamanti blu. Alla sconfitta i diamanti persi vengono ridistribuiti nel livello. Le mappe della modalità libera restano disponibili separatamente.
 
 Cinque sacche facoltative aggiungono deviazioni laterali e profonde con vene di diamanti. La [mappa annotata](ocra-mappa-zone.png) mostra le zone A–I e i pozzi dove costruire le scale. Si rigenera con `GODOT=/percorso/godot python3 tools/design/render-ocra-map.py` per la versione SVG.
 
@@ -84,19 +84,27 @@ La progressione prevista apre tre destinazioni dopo Viridia. Pianeti, condizioni
 
 **Decollo ordinario.** Quando non è prevista una scena di trama, scegli **Decolla** dalla nave su Ocra o dal laboratorio. Lo stacco mostra il pianeta grande e centrato. La camera arretra dal primo fotogramma, lentamente all’inizio e poi sempre più velocemente. La Sfera emerge dalla superficie e sale lungo una traiettoria ellittica tangente all’orbita. Il pianeta resta al centro durante la salita e poi si sposta fino a coincidere con la sua icona sulla carta. La Sfera e la sua icona seguono la stessa ellisse e mantengono orientamento, fase e velocità durante il passaggio. La sequenza dura tre secondi. Esc o Start salta alla pianificazione. In questa prova la batteria può essere scarica, il decollo non costa risorse e Indietro riapre il menu di bordo. La carta aperta dalla pausa mostra invece la nave atterrata. Su Cenere, **Decolla · Prova in orbita** permette di rientrare senza completare il tutorial. A ricarica completata il pulsante avvia il decollo narrativo verso Ocra.
 
-**Atterraggio.** Dalla carta, VAI mostra il trasferimento verso il mondo scelto quando necessario. La camera si avvicina al pianeta seguendo in senso inverso la transizione orbitale, con il cambio da icona a Sfera 3D sul lato nascosto e il raccordo con la discesa effettiva sulla piattaforma. Se il pianeta è quello attuale, la spedizione rimane la stessa. Esc porta all'atterraggio. La carta riproduce un brano ambient in loop.
+**Atterraggio.** Scegli **Vai e orbita** per restare sulla carta o **Vai e atterra** per proseguire automaticamente fino alla superficie. Il trasferimento si raccorda alla traiettoria orbitale. Atterrare e decollare sullo stesso pianeta non consuma carica. La camera si avvicina al pianeta seguendo in senso inverso la transizione orbitale, con il cambio da icona a Sfera 3D sul lato nascosto e il raccordo con la discesa effettiva sulla piattaforma. Se il pianeta è quello attuale, la spedizione rimane la stessa. Esc porta all'atterraggio. La carta riproduce un brano ambient in loop.
 
 
 **Simulatore giocabile.** Apri **Esc → Cambia pianeta → Carta stellare**. Usa + e −, rotella o pizzico sul trackpad per lo zoom. Trascina lo sfondo per spostarti. Le sagome con il punto interrogativo sono corpi di scenario senza rotte. Scegli una tappa con il mouse o con le frecce e Invio. Il costo in giorni luce si applica a ogni singolo salto. A ogni scalo la batteria torna piena, senza limiti al numero di viaggi. Il livello 1 copre 3 giorni luce. Distanze e livelli superiori sono valori di prova.
 
 | Tratta | Giorni luce | Livello minimo |
 | --- | ---: | ---: |
+| Cenere ↔ Ocra | 3 | 1 |
 | Ocra ↔ Viridia | 3 | 1 |
+| Ocra ↔ Ferrum | 4 | 2 |
 | Viridia ↔ Fulmen | 4 | 2 |
 | Ferrum ↔ Fulmen | 4 | 2 |
 | Fulmen ↔ Vulcania o Duna | 5 | 3 |
 
 La tempesta fra Viridia e Nox e la fascia di asteroidi fra Ferrum e Brina impediscono i salti diretti in entrambi i sensi. Da Ocra si passa per Viridia o Ferrum e poi obbligatoriamente per Fulmen. Da lì si raggiungono Nox via Vulcania e Brina via Duna. Fulmen è giocabile nella Valle schermata. Dopo ogni fulmine la corrente scende nelle fratture a 7 m/s e percorre anche le scale costruite da Elio. Se il fronte lo raggiunge mentre è agganciato, anche da fermo, perde mezzo cuore e si stacca. Per evitarlo basta saltare prima del passaggio. Il bagliore residuo è innocuo.
+
+### Fulmen · Campo abbandonato
+
+[Guida alla discesa, incontri e pennelli](fulmen.md) · [Immagini di gioco](atlante-fauna.html#Fulmen)
+
+Sulla mappa si incontrano i Pippilettrici, i tre modelli di Saldatore e le reti di funghi elettrici. Per provare Corazzap e Miopia Blu aggiungili dall’editor. La prima scarica insegna a leggere le scale, il recupero del jetpack resta facoltativo.
 
 **Tempesta di Fulmen.** Il lampo è solo visivo. I tuoni lontani hanno un ritmo indipendente con intervalli casuali di 9–16 secondi. Sottoterra la corrente si sente quando raggiunge la quota di Elio. La scossa sulla scala ha un suono dedicato solo se subisce danno.
 
@@ -140,7 +148,7 @@ Nella carta aperta durante una spedizione la Sfera indica il pianeta attuale con
 
 La [prova nella guida](arcade.html#volo) permette di valutare i comandi e i tempi del volo assistito.
 
-## Scegli la destinazione
+### Scegli la destinazione nella simulazione
 
 Al computer di bordo, accanto a laboratorio e attrezzatura, apri **Rotta**. La carta stellare mostra i tre pianeti animati. Selezionane uno per vedere ambiente, pericolo caratteristico, difficoltà e condizioni di volo. Ocra è la prima destinazione suggerita. Le tratte oltre la portata della batteria restano visibili ma bloccate.
 

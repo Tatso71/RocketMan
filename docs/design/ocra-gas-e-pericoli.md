@@ -6,7 +6,7 @@
 
 Su Ocra, a est della scala, trovi una nube verde. La aspiri per aprirti la strada. Ora hai una bolla, il tuo unico posto è occupato e hai qualche diamante a rischio. Quanto vuoi spingerti oltre prima di metterli al sicuro? Puoi avvicinarti alla nube per completare la bolla o rientrare con una raccolta parziale. Quando hai abbastanza gas puoi investire 2 diamanti blu in una bomba oppure risparmiare per lo studio del prossimo animale.
 
-**Punto di partenza giocabile.** Le spedizioni hanno già scavo, nubi contaminanti, pozze acide, cascate per lavarsi, blob, tre amici da incontrare e un obiettivo di 50 diamanti blu. Un animale nuovo viaggia in bolla fino al portello. Lo studio costa 5 diamanti blu e rivela il potere. Solo i compagni selezionati volano al seguito e conferiscono abilità. Il [README](../../README.md) descrive i comandi e le funzioni disponibili.
+**Punto di partenza giocabile.** Le spedizioni hanno già scavo, nubi contaminanti, pozze acide, cascate per lavarsi, blob, obiettivi e compagni diversi a seconda della tappa. Un animale nuovo viaggia in bolla fino al portello. Lo studio costa 5 diamanti blu e rivela il potere. Solo i compagni selezionati volano al seguito e conferiscono abilità. Il [README](../../README.md) descrive i comandi e le funzioni disponibili.
 
 **Obiettivo della prova.** Rendere il viaggio di ritorno una scelta breve e interessante. Ogni spedizione deve restare completabile con la capacità iniziale, anche dopo aver usato tutte le bombe a gas.
 
@@ -53,7 +53,7 @@ Robbie si posiziona sopra la testa di Elio e lo smaterializza con un cono di luc
 
 **Esempio su Ocra.** La prima nube verde contiene il 100% di una bolla. Se raccogli il 60%, il 40% residuo si ridistribuisce. Puoi aspirarlo subito o dopo il rientro. Se raccogli invece un altro 60% di verde con un solo posto, completi la bolla e lasci il 20% nella nube. Il verde e il viola restano separati.
 
-**Vittoria.** Al rientro servono tre animali portati a bordo e 50 diamanti blu confermati dai depositi della spedizione. Il totale depositato misura l’obiettivo. Il saldo disponibile paga le spese. Con 48 diamanti blu già confermati e un diamante verde appena raccolto, hai **1 cristallo a rischio** del valore di **2 diamanti blu**. Raggiungi 50/50 al rientro. Spendere 2 diamanti blu in laboratorio dopo il deposito lascia intatto il 50/50.
+**Completamento.** Cenere richiede 8 blu alla prima visita e Ocra ne richiede 100. Nelle spedizioni libere servono 50 blu equivalenti depositati e tutti i compagni locali consegnati. Su Viridia vive Echofin, su Ferrum Mossback. Fulmen non ha compagni da consegnare. Il totale depositato misura l’obiettivo. Il saldo disponibile paga le spese. Con 48 diamanti blu già confermati e un diamante verde appena raccolto, hai **1 cristallo a rischio** del valore di **2 diamanti blu**. Raggiungi 50/50 al rientro. Spendere 2 diamanti blu in laboratorio dopo il deposito lascia intatto il 50/50.
 
 **Sconfitta.** Alla perdita dell’ultimo cuore il riepilogo indica la causa. Riparti a bordo sullo stesso pianeta. Perdi le bolle in viaggio e i cristalli temporanei raccolti dall’ultimo deposito. I cristalli persi scompaiono definitivamente. Gli animali in viaggio tornano alle tane. A bordo restano i depositi precedenti, gli studi e i potenziamenti. Durante il gioco la GUI mostra sempre quanti cristalli rischi di perdere.
 
@@ -177,7 +177,7 @@ Prima prova con una bolla piena sulla via del ritorno. Confrontare il richiamo d
 
 ## Pericoli giocabili e proposte
 
-La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor li trovi in **Pericoli autoctoni**. [Ferrum](ferrum.md) ha tre pericoli autoctoni, il Cristallo baionetta, Rimbombo e il Cirripede. Nox ospita il fungo a soffietto. I funghi elettrici sono esclusivi di Fulmen. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Gli altri incontri e gli altri impieghi del gas sono proposte. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
+La mappa di spedizione di Ocra contiene sette incontri, tre Scorpiondini, due Agavi infami e due Sputaspine. Nell’editor li trovi in **Pericoli autoctoni**. [Ferrum](ferrum.md) ha tre pericoli autoctoni, il Cristallo baionetta, Rimbombo e il Cirripede. Nox ospita il fungo a soffietto. I funghi elettrici sono esclusivi di Fulmen. Abisso è la mappa dell’editor con gli spuntoni di fondale. Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava sono elementi ambientali trasversali. Il getto di Ferrum è un esempio riutilizzabile su altri pianeti. Su [Viridia](viridia-proposta.md) sono presenti i tre pericoli della foresta. Per [Fulmen](fulmen.md) distingui i gruppi già distribuiti dalle prove in editor. Il primo attraversamento deve funzionare con equipaggiamento iniziale e senza gas. I segnali usano forma, movimento e suono per distinguersi anche al buio.
 
 **Ocra · [Agave infame](atlante-fauna.html#Ocra-agave) · Godot · est a 4 m e ovest a 23 m.** L’esca al centro della rosetta usa lo stesso disegno, gli stessi riflessi e la stessa oscillazione dei diamanti gialli veri. Un filo sottilissimo la collega al cuore della pianta.
 
@@ -280,6 +280,10 @@ La mappa di spedizione di Ocra contiene cinque incontri di prova. Nell’editor 
 | Liana affamata | Una goccia tradisce il bocciolo appeso. | Schiva il morso e spara quando resta a terra. | Da definire |
 | Soffialia | Vola tra i tronchi e libera polline velenoso. | Evita la nube e continua a colpirla. | Da definire |
 
+### Fulmen · Valle schermata
+
+La [guida agli incontri](fulmen.md) distingue colonie, rotaie e reti di funghi della spedizione dai due pennelli ancora da distribuire. Su Corazzap il gas verde vale soltanto nella prova. Miopia Blu si attiva toccando un fiore acceso. Il gas blu scuro che emette appanna la vista per 5 s e non è una nuova miscela per il fucile.
+
 ### Nox · Foresta di micelio
 
 La vegetazione reagisce al passaggio. **Giocabile · Fungo a soffietto.** A est oltre la nube verde, sul ripiano a 15 m, il fungo si gonfia in 0,7 s e sporca la tuta del 48% entro 1,3 m, poi riposa 3 s. Una parete ferma le spore. Il filtro riduce la dose e Sporello la annulla. La nube viola preparata interrompe anche uno sbuffo in carica e il riposo dura fino a 3 s dopo la sua scomparsa. Scavando il terreno sotto al fungo lo rimuovi.
@@ -305,7 +309,7 @@ Mantenere una nicchia respirabile al termine di ogni corrente anche dopo lo scav
 
 ## Verifiche prima di estendere il sistema
 
-1. **Un posto basta.** Completare ciascun sito con 50 diamanti blu confermati e tre animali a bordo senza acquistare capienza. Su Ocra provare la conversione verde. Su Abisso raggiungere Luccivola senza esca. Contare i rientri fatti soltanto per svuotare il carico.
+1. **Un posto basta.** Completare le spedizioni senza acquistare capienza. Su Ocra verificare il conteggio dei soli blu, su Viridia la consegna di Echofin e su Fulmen la raccolta del jetpack con la bolla piena. Contare i rientri fatti soltanto per svuotare il carico.
 2. **Il pieno si capisce.** Con un animale nell’unico posto, provare ad aspirare una nube. Verificare che il gas resti nella grotta. Dopo il deposito, tornare, aspirare e interrompere. Verificare che due depositi del 60% e del 40% permettano una sola conversione.
 3. **La perdita è leggibile.** Con due posti o più, perdere l’ultimo cuore trasportando gas, un animale e un diamante verde a 48/50. Verificare che il riepilogo corrisponda alle perdite e che la nave conservi il 48/50. Ritrovare l’animale alla tana e raccogliere due nuovi diamanti blu. Verificare la vittoria al deposito.
 4. **I varchi tengono.** Provare i raggi massimi e Mossback accanto al nucleo, alla base e a ciascun ingresso del lago. Verificare che l’aspiratore rispetti i varchi e che lo sbuffo della bomba a gas lasci intatti gli ostacoli e i bersagli vicini.

@@ -8,9 +8,21 @@
 
 [Prototipo grafico del Saltabaccello](carte/index.html) · Clicca o trascina la carta per girarla. Nel gioco i pacchetti viaggiano nelle bolle di Robbie e si aprono a bordo. La prova su Viridia comprende sei carte distinte e un doppione.
 
-[Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta e a un ingrediente esclusivo. La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
+[Elementi ambientali](atlante-fauna.html#ambiente) · Bolle di gas, sacche di liquidi, cascate pulisci-tuta e cascate di lava possono comparire su ogni mondo. Le creature amiche aiutano Elio. I blob e Pepe sono pericoli generici. I pericoli autoctoni attaccano, feriscono o fuggono. Non aiutano Elio a muoversi, scavare o raggiungere risorse. Ogni [pericolo autoctono](atlante-fauna.html#pericoli) è legato nel design a un pianeta. Le ricompense effettive sono elencate nella [mappa della produzione](mappa-produzione.md#ingredienti-raccoglibili). La lava può comparire su più mondi e non ha un ingrediente esclusivo. [TODO sulle scoperte di Robbie](arcade-miscele.md#robbie).
 
-**Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia e Nox hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.
+**Carta stellare in sviluppo.** Cenere, Ocra, Ferrum, Viridia, Fulmen e Nox hanno livelli giocabili. La foresta di micelio con i funghi luminosi è ora su Nox. Per provarla usa Maiusc + clic su Nox oppure il launcher. Il vecchio fondale sommerso rimane nell’editor come Abisso. Viridia ha una prima zona esplorabile nella Foresta delle radici. Sulla carta `!` indica che manca il livello, `!!` che mancano sia livello sia musica. La nota barrata indica che manca solo la musica.
+
+## Da Cenere a Fulmen
+
+| Tappa | Livello pubblicato | Da ricordare |
+| --- | --- | --- |
+| [Cenere](ocra-volo.md#prima-spedizione-su-cenere) | Tutorial di Robbie, due gallerie asciutte | Deposita 8 diamanti blu fisici per partire la prima volta. |
+| [Ocra](ocra-gas-e-pericoli.md) | Luccivola, 3 Scorpiondini, 2 Agavi infami e 2 Sputaspine | Obiettivo di 100 blu. Si può ripartire prima. |
+| [Viridia](viridia-proposta.md) | Echofin, Liana affamata, Saltabaccello e Soffialia | Il Bocciolo pendulo è flora innocua. Cerca la goccia per distinguere la Liana. |
+| [Ferrum](ferrum.md) | Mossback e Cristallo baionetta | Rimbombo e Cirripede sono disponibili nelle prove e nell’editor. |
+| [Fulmen](fulmen.md) | 9 Saldatori, 2 colonie e 4 reti di funghi elettrici | Jetpack permanente nel bunker. Corazzap e Miopia Blu sono disponibili nelle prove e nell’editor. |
+
+Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Consulta i costi](ocra-volo.md#carta-stellare-e-batteria-galattica) · [Esplora le gallerie](arcade.html#atlante) · [Apri le immagini di Fulmen](atlante-fauna.html#Fulmen)
 
 **Tre colpi sul vetro** · [Diario di spedizione](diario.html) · [Diario in PDF](Diario-di-spedizione.pdf)
 
@@ -52,9 +64,9 @@
 
 [Ombra · Torcia del fucile e cristalli](ombra.md) · [Concept di superficie e sottosuolo](atlante-fauna.html#Ombra)
 
-Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di gioco e le illustrazioni di riferimento. Seleziona un’immagine per aprirla nella scheda del pianeta. I comandi e le creature raffigurati nelle illustrazioni sono indicativi. Su Cenere, Ocra, Viridia, Ferrum e Nox la stessa vista include il sottosuolo ripreso nel gioco. Le mappe degli habitat e i ritratti descrivono gli incontri previsti. Gadget e ritrovamenti verranno definiti per ciascun mondo.
+Ogni scheda porta il nome del pianeta. La panoramica raccoglie le schermate di gioco e le illustrazioni di riferimento. Seleziona un’immagine per aprirla nella scheda del pianeta. I comandi e le creature raffigurati nelle illustrazioni sono indicativi. Su Cenere, Ocra, Viridia, Ferrum, Fulmen e Nox la stessa vista include il sottosuolo ripreso nel gioco. Le mappe degli habitat e i ritratti descrivono gli incontri previsti. Gadget e ritrovamenti verranno definiti per ciascun mondo.
 
-**Paesaggi incontaminati.** Rocce, piante, ghiaccio e fenomeni atmosferici raccontano il pianeta. Le uniche tracce tecnologiche in superficie e nelle grotte sono quelle portate dal giocatore. I fari sono strutture orbitali. Anche su Pelagia le riserve d’acqua sono cavità naturali.
+**Paesaggi incontaminati.** Rocce, piante, ghiaccio e fenomeni atmosferici raccontano il pianeta. Su Fulmen i resti della spedizione precedente raccontano perché il campo è stato abbandonato. Conservare le parabole rotte, le rotaie e il bunker tra le rocce. I fari sono strutture orbitali. Anche su Pelagia le riserve d’acqua sono cavità naturali.
 
 **Cascate dinamiche.** Ogni getto visibile deve avere una sorgente raggiungibile nel livello. La colonna d’acqua si ferma sul primo blocco solido, scende quando lo scavi e si accorcia se costruisci un ripiano. Il getto lava la tuta e intercetta i proiettili acidi. Sul fondale usare roccia, foschia e vegetazione. Rappresentare le sacche finite con una superficie orizzontale.
 

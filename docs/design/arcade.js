@@ -95,7 +95,7 @@ const doses = [
   {name:"Polarizzatore", price:6, base:1, step:"Fai colpire il campione da una scarica del Blob Elettrico.", effect:"Triplica la portata del magnete per 8 s. Le pareti continuano a bloccare i cristalli."},
   {name:"Schiuma pulente", price:4, base:1, step:"Risciacqua il campione sotto una cascata.", effect:"Azzera la contaminazione della tuta."}
 ];
-samples.Ferrum = samples.Ocra;
+
 let recipeSite = guide.maps.find(m => m.name==="Abisso");
 const picks = [1,2,3].map(n=>el("dose-"+n));
 const doseName = d => d.id ? guide.belt[d.id].name : d.name;
@@ -140,7 +140,7 @@ function showRecipes(site) {
   }).join("");
   compareDoses();
 }
-for (const site of guide.maps) {
+for (const site of guide.maps.filter(m => samples[m.name])) {
   const button = document.createElement("button");
   button.textContent = site.name;
   button.addEventListener("click",()=>showRecipes(site));
@@ -158,9 +158,9 @@ el("gas-targets").innerHTML = guide.gasIdeas.map(([target, ...effects]) =>
   '<tr><th scope="row">'+safe(target)+'</th>'+cells(effects)+'</tr>'
 ).join("");
 
-// The same species can live on multiple Arcade planets independently of the campaign.
+// Native habitats come from the expedition, portraits from the concept board.
 const gifts = {
-  luccivola: "Apre le radici su Ocra e Abisso. Estende il richiamo del magnete, soprattutto per le gemme appena liberate.",
+  luccivola: "Apre i varchi di radici, anche sul lago di Viridia. Estende il richiamo del magnete, soprattutto per le gemme appena liberate.",
   mossback: "Estende di 0,8 m il raggio di scavo delle bombe.",
   sporello: "Apre i varchi di spore di Nox e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi.",
   echofin: "Il jetpack passa da 2,25 a 3,15 s di volo e si ricarica il 20% più velocemente."
@@ -218,14 +218,17 @@ el("slots").innerHTML = '<tbody><tr><th scope="row">Posti</th>'+cells(cargo.leve
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
 const labels = {6:"Raggio 2",8:"Luccivola",9:"Filtro 2 o Sporello"};
-el("gates").innerHTML = rows(guide.maps.map(m => [m.name, ...m.gates.map(g => labels[g[2]])]));
+el("gates").innerHTML = rows(guide.maps.filter(m => m.gates.length).map(m => [m.name, ...m.gates.map(g => labels[g[2]])]));
 const liquid = ["#26c8fd","#bdff41","#fa53ba"];
 const terrain = {
+  Fulmen:["#324e84","#483c7a","Segui le scale fino al bunker a 47 m. Salta prima che la scarica raggiunga il piolo. Svela gli incontri per localizzare il jetpack."],
+  Viridia:["#257c65","#155661","Distingui la Liana dal bocciolo innocuo osservando le gocce. Cerca Echofin nel lago."],
+  Ferrum:["#9c5037","#744351","Aspetta che le punte di quarzo rientrino. Mossback aumenta il raggio di scavo delle bombe."],
   Ocra:["#ae6038","#773d42","Scava tra i terrazzamenti e costruisci scale per ritrovare la strada verso la nave."],
   Nox:["#266663","#194352","Sfrutta le cascate tra le volte della foresta per lavare la tuta dopo le nubi di gas."],
   Abisso:["#213e75","#202b53","Cerca un ripiano asciutto prima di immergerti. Il casco ha "+guide.oxygen+" secondi di aria."]
 };
-terrain.Ferrum = terrain.Ocra;
+
 let siteIndex = 0;
 function draw(index) {
   siteIndex = index;
@@ -235,10 +238,14 @@ function draw(index) {
   el("site").textContent = m.name+" · "+m.title;
   el("counts").textContent = m.actors.length+" blob  ·  "+m.acid+" pozze acide  ·  "+m.springs+" cascate";
   el("route").textContent = route;
-  el("map-note").textContent = reveal ? "Accessi al lago da sinistra e da destra · "+m.gates.map(g=>labels[g[2]]).join(" / ")+
-     "   ·   "+m.friends.map(f=>guide.species[f[2]]).join(", ")+"   ·   "+[...new Set(m.hazards.map(h=>h[2]))].join(" / ") :
+  const revealed = [
+    ...m.gates.map(g=>labels[g[2]]), ...m.friends.map(f=>guide.species[f[2]]),
+    ...new Set(m.hazards.map(h=>h[2])), ...(m.jetpack ? ["Jetpack"] : [])
+  ];
+  el("map-note").textContent = reveal ? revealed.join(" · ") :
      "Mappa iniziale · "+m.cells[0].length+" × "+m.cells.length+" m · Profondità in metri";
   const legend = [["Acqua",liquid[0]],["Acido","linear-gradient(90deg,#bdff41,#fa53ba)"],["Gas","linear-gradient(90deg,#bdff4177,#fa53ba77)",true],["Roccia compatta",materials[6]],["Breccia",materials[7]],["Nucleo",materials[5]]];
+  if (m.ladders.length) legend.push(["Scala","#ffbd60"],["Acciaio",materials[10]]);
   if (el("actors").checked) Object.entries(guide.kinds).forEach(([k,name])=>legend.push([name,guide.colors[k],true]));
   if (el("holes").checked) legend.push(["△ Tana","#050815"]);
   el("legend").innerHTML = legend.map(([name,color,round])=>'<span><i class="'+(round?'dot':'')+'" style="background:'+color+'"></i>'+safe(name)+'</span>').join("");
@@ -275,6 +282,10 @@ function draw(index) {
   m.cells.forEach((row,y)=>[...row].forEach((v,j)=>{
     if (v!=="0") box(j-row.length/2,y,.97,.97,materials[parseInt(v,16)]);
   }));
+  m.ladders.forEach(([x,y])=>{
+    for(const dx of [.18,.72]) box(x+dx,y-1,.1,1,"#ffbd60");
+    for(const dy of [.25,.75]) box(x+.18,y-dy,.64,.1,"#ffbd60");
+  });
   m.water.forEach(([x,y,h,k])=>box(x,y-h,1,h,liquid[k]));
   m.falls.forEach(([x,y,w,h])=>{box(x,y,w,h,"#00a4de");box(x+w*.38,y,.1,h,"#baffff")});
   m.gas.forEach(([x,y,w,h,k])=>{
@@ -285,7 +296,7 @@ function draw(index) {
   });
   for (let h=0;h<=m.cells.length;h+=8) label(-50,h+.4,h+"","#a1b9dd");
   m.actors.forEach(([x,y,kind,hx,hy])=>{
-    if (el("holes").checked) {
+    if (el("holes").checked && hx!=null) {
       ctx.beginPath();
       ctx.moveTo(hx*16-13,hy*16+8);
       ctx.lineTo(hx*16+6,hy*16-13);
@@ -302,9 +313,16 @@ function draw(index) {
   dot(guide.origin,-.45,8,"#ffe898","#fff6da");
   label(guide.origin,-1.7,"Nave","#ffe898");
   if (reveal) {
-    m.hazards.forEach(([x,y,name],i)=>{
+    if (m.jetpack) {
+      const [x,y] = m.jetpack;
+      dot(x,y,9,"#40eaff","#fff");
+      label(x+4,y,"Jetpack","#40eaff");
+    }
+    const seen = new Set();
+    m.hazards.forEach(([x,y,name])=>{
       dot(x,y,9,"#f48029","#fff3d4");
-      if (!i || name!==m.hazards[i-1][2]) label(x,y+1.9,name,"#ffbf72");
+      if (!seen.has(name)) label(x,y+1.9,name,"#ffbf72");
+      seen.add(name);
     });
     m.gates.forEach(([x,y,k],i)=>{
       dot(x,y,8,"#46ffe6","#fff");
@@ -323,14 +341,10 @@ guide.maps.forEach((m,index)=>{
   button.textContent = m.name;
   button.addEventListener("click",()=>draw(index));
   el("planets").append(button);
-  if (m.name==="Ferrum" || !m.hazards.length) return;
-  const [,,name,delay] = m.hazards[0];
-  const card = el("encounter-"+m.name);
-  card.textContent = (m.name==="Ocra"?"Ferrum":m.name)+" · "+name;
+  const show = ()=>{el("reveal").checked=true; draw(index)};
   const route = el("show-"+m.name);
-  route.textContent = "Atlante · "+it(delay)+" s di preavviso";
-  route.addEventListener("click",()=>{el("reveal").checked=true; draw(index)});
-  if(m.name==="Ocra") el("show-lava").addEventListener("click",()=>{el("reveal").checked=true; draw(index)});
+  if (route) route.addEventListener("click",show);
+  if (m.name==="Ferrum") el("show-lava").addEventListener("click",show);
   if(!guide.ideas[m.name].length) return;
   el("proposals").insertAdjacentHTML("beforeend", '<details><summary>'+safe(m.name)+" · "+safe(m.title)+
     '</summary><div class="scroll"><table><thead><tr><th>Pericolo</th><th>Segnale e movimento</th><th>Contromisura</th><th>Possibile uso del gas</th></tr></thead><tbody>'+

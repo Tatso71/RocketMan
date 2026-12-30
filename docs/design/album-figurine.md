@@ -2,13 +2,17 @@
 
 Proposta editoriale per RocketMan Arcade. Il set minimo comprende **55 figurine uniche in 20 box**. Un box trovato nella roccia dà sempre le stesse carte. Si completa l’album esplorando, senza ripetere una spedizione per tentare un’altra estrazione.
 
+## Fulmen e il set minimo
+
+La scheda P06 e il box B10 restano proposte. Per le prossime carte consultare la [guida di Fulmen](fulmen.md). Il morso giallo del Pippilettrico, il cambio di direzione del Saldatore e le tre pulsazioni dei funghi sono già osservabili nella spedizione. La carica di Corazzap e i fiori sensibili di Miopia Blu si provano nell’editor. Questi spunti non aggiungono carte alle 55 previste. La scoperta di una specie nel registro di bordo è distinta dall’apertura dei box.
+
 ## Cosa c’è già
 
 Il [prototipo di apertura](../../arcade/album/opening.gd) contiene sei soggetti, Luccivola, Viridia, Saltabaccello, Elio, Robbie e Nina. L’editor permette di nascondere box da una a quattro carte. Il [gioco](../../arcade/rush.gd) gestisce il trasporto in bolla, il deposito al portello, il Radar di livello 2 e la conversione dei doppioni in diamanti. Oggi due box da tre danno lo stesso terzetto di personaggi.
 
 **Il catalogo e i collocamenti sotto sono proposti.** Conservano le rarità delle sei carte pilota, con testi rivisti. Richiedono identificativi stabili al posto della selezione per formato e coordinate. I 20 box del set escludono i doppioni e quindi non producono diamanti di compensazione. Le aperture di prova restano separate dalla collezione.
 
-Le spedizioni di Cenere, Ocra, Viridia, Ferrum e Nox esistono. Le altre nove destinazioni della [carta stellare](../../arcade/story/stellar_atlas.gd) sono tappe di progetto, anche quando esiste una prova isolata, come per la torcia di Ombra. La Terra del menu e Abisso dell’editor sono due ricordi fuori rotta. Non richiedono un viaggio dedicato.
+Le spedizioni di Cenere, Ocra, Viridia, Ferrum, Fulmen e Nox esistono. Le altre otto destinazioni della [carta stellare](../../arcade/story/stellar_atlas.gd) sono tappe di progetto, anche quando esiste una prova isolata, come per la torcia di Ombra. La Terra del menu e Abisso dell’editor sono due ricordi fuori rotta. Non richiedono un viaggio dedicato.
 
 ## Come si legge l’album
 
@@ -163,7 +167,7 @@ Un box da una carta insegna a osservare un dettaglio. Due carte premiano una dev
 
 - Per categoria si contano 6 personaggi, 16 pianeti, 4 carte fauna, 18 mostri, 5 armi e 6 segreti.
 - Per rarità si contano 16 comuni, 14 non comuni, 13 rare, 9 molto rare e 3 rarissime.
-- Sui cinque mondi con spedizioni già giocabili si potrebbero posare B01–B09, per 15 figurine. Le altre 40 dipendono dai livelli futuri. Fino alla loro pubblicazione il contatore dovrebbe distinguere le carte ottenibili da quelle previste.
+- Sui sei mondi con spedizioni già giocabili si potrebbero posare B01–B10, per 18 figurine. Le altre 37 dipendono dai livelli futuri. Fino alla loro pubblicazione il contatore dovrebbe distinguere le carte ottenibili da quelle previste.
 
 ## Regole di consegna e prove
 

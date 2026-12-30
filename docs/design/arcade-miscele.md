@@ -28,6 +28,20 @@ Le regole si trovano nel [laboratorio](../../arcade/laboratory.gd), nella [spedi
 
 **Regola generale.** Le mappe non contengono mai ingredienti già pronti, nemmeno nascosti nella roccia. Ogni ingrediente nasce da un’azione del giocatore. La mappa può contenere la fonte, per esempio un fungo elettrico. La lista completa e le ricette che consumano gli ingredienti sono da definire.
 
+### Dalla prima spedizione al bunker di Fulmen
+
+Gli ingredienti dello stesso tipo condividono una bolla con il contatore delle unità. Al portello passano nelle scorte. Il jetpack si installa direttamente e lascia la bolla libera.
+
+| Pianeta | Azione e ricompensa | Limiti della prova |
+| --- | --- | --- |
+| Cenere e Ocra | Nel tutorial si raccolgono diamanti. Su Ocra le [ricompense autoctone](ocra-gas-e-pericoli.md#ricompense-di-ocra) sono in progetto. | L’esca dell’Agave non è un ingrediente. |
+| Viridia | Il Saltabaccello aperto lascia due gusci alla morte. La Soffialia lascia un Pezzo d’ala fatato. | Il succo della Liana è previsto. Il Bocciolo pendulo è innocuo. |
+| Ferrum | Colpisci Rimbombo dopo l’urlo per una Goccia d’urlo. Sgretola col raggio il Cirripede morto per 1–3 unità di Cenere di ferro. | Il gas verde per il Cirripede è provvisorio. |
+| Fulmen | Ogni Pippilettrico eliminato con una bomba può dare un’ala. La riserva è di 0–1 per cinque individui o 0–2 per dieci. | Più bombe condividono la riserva. Si rinnova solo dopo un atterraggio altrove e il ritorno. |
+| Fulmen, prova | Corazzap lascia una Scaglia dura elettrica. | Gas verde solo nel test. Miopia Blu e Saldatore non danno ingredienti. |
+
+Il gas di [Miopia Blu](fulmen.md#miopia-blu) è un attacco. Il suo effetto visivo può sovrapporsi tre volte. Non entra nelle ricette del laboratorio.
+
 ### Succo di liana affamata
 
 **Previsto su Viridia.** Si otterrà uccidendo la Liana affamata con un metodo ancora da definire. La goccia rosa che tradisce il bocciolo è solo un indizio. Il laboratorio elenca il succo tra gli ingredienti in preparazione.

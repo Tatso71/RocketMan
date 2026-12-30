@@ -1,6 +1,7 @@
 extends SceneTree
 ## Build data for docs/design/arcade.html. A classic script works directly on file://.
 const Rush = preload("res://arcade/rush.gd")
+const Mine = preload("res://arcade/fulmen_mine.gd")
 const OUTPUT := "res://design/generated/arcade.js"
 const DOCS := "res://docs/design/"
 
@@ -9,8 +10,16 @@ func _map(s: Rush) -> Dictionary:
 	var m := {"name":g.planet, "title":g.SITES[g.planet], "cells":[], "gas":[], "falls":[],
 		"water":[], "acid":g.pool_kinds.size()-g.pool_kinds.count(0), "actors":[], "friends":[], "gates":[],
 		"heart":[g.site.heart.x,-g.site.heart.y],"hazards":[]}
+	m.ladders = []
+	for cell in g.ladders:
+		m.ladders.append([cell.x,-cell.y])
+	if g.planet=="Fulmen":
+		m.jetpack = [Mine.JETPACK.x,-Mine.JETPACK.y]
+	for cap in g.electric_caps:
+		m.hazards.append([cap.x,-cap.y,"Funghi elettrici",null])
+	var names := {Rush.Hazard.QUARTZ:Rush.Hazard.QUARTZ_NAME,Rush.Hazard.BAT:Rush.Hazard.Colony.NAME}
 	for h in s.hazards:
-		m.hazards.append([h.origin.x,-h.origin.y,Rush.Hazard.QUARTZ_NAME if h.kind==Rush.Hazard.QUARTZ else h.kind,h.DELAY[h.kind]])
+		m.hazards.append([h.origin.x,-h.origin.y,names.get(h.kind,h.kind),h.DELAY.get(h.kind)])
 	for d in range(1,1-g.BOTTOM):
 		var line := ""
 		for x in range(g.LEFT,g.RIGHT):
@@ -35,7 +44,7 @@ func _map(s: Rush) -> Dictionary:
 	for block in g.ORES:
 		m.veins[g.ORES[block]] = g.cells.values().count(block)
 	for e in s.enemies:
-		m.actors.append([e.p.x,-e.p.y,e.kind,e.fissure.origin.x,-e.fissure.origin.y])
+		m.actors.append([e.p.x,-e.p.y,e.kind,e.fissure.origin.x if e.fissure else null,-e.fissure.origin.y if e.fissure else null])
 	for f in s.friends:
 		m.friends.append([f.p.x,-f.p.y,f.kind])
 	for c in g.gates:
@@ -92,19 +101,14 @@ func _initialize() -> void:
 	for kind in Rush.Blobs.COLORS:
 		data.colors[kind] = "#"+Rush.Blobs.COLORS[kind].to_html(false)
 	for name in Rush.Burrow.SITES:
-		var m := _map(Rush.new(name,0,0))
+		var m := _map(Rush.new(name,0,0,false,false,name=="Ocra"))
 		data.maps.append(m)
-		var biome := Rush.Burrow.biome(name)
-		var encounters := _rows(hazards.get_slice("### "+biome,1),"Pericolo")
-		var playable: Dictionary = Rush.Hazard.ENCOUNTERS[biome].duplicate()
-		# Soffialia is placed in the authored map, outside the procedural defaults.
-		if biome=="Viridia":
-			playable[Rush.Hazard.MOTH] = true
-		data.ideas[name] = encounters.filter(func(row): return not playable.has(Rush.Hazard.QUARTZ if row[0]==Rush.Hazard.QUARTZ_NAME else row[0]))
-		if encounters.size()-data.ideas[name].size()!=playable.size():
-			push_error("Check playable encounters for "+name)
-			quit(1)
-			return
+		# Compare the planet's own table with encounters in the published map.
+		var heading: String = "### "+name+" ·"
+		var section := hazards.get_slice(heading,1).get_slice("\n### ",0) if hazards.contains(heading) else ""
+		var encounters := _rows(section,"Pericolo")
+		var placed: Array = m.hazards.map(func(h): return h[2])
+		data.ideas[name] = encounters.filter(func(row): return not placed.has(row[0]))
 	var species: Array = JSON.parse_string(FileAccess.get_file_as_string("res://design/v1/creatures.json"))
 	for entry in species:
 		var planet: String = entry.planet.trim_prefix("planet_").capitalize()

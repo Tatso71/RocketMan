@@ -37,7 +37,7 @@
       <div>
         <span class="kicker">Guida al game design</span>
         <h1>Il ritorno <br>alla nave<span>.</span></h1>
-        <p>Porta a bordo tutti e <strong>tre gli animali</strong> del pianeta e deposita in totale <strong><span data-field="goal"></span> diamanti blu</strong>. Puoi fare più viaggi. Scegli quando rischiare un’altra galleria e quando rientrare con Robbie.</p>
+        <p>Su <strong>Cenere</strong> riporta 8 diamanti blu a Robbie. Su <strong>Ocra</strong> punta a 100 blu. Nelle spedizioni libere deposita il valore di <span data-field="goal"></span> blu e porta alla nave i compagni locali. Solo il primo decollo da Cenere richiede di completare il tutorial.</p>
         <a class="cta" href="#atlante">Esplora l’atlante <span>↓</span></a>
       </div>
     </div>
@@ -90,7 +90,7 @@
       <div class="row controls">
         <label><input id="actors" type="checkbox" checked> Blob</label>
         <label><input id="holes" type="checkbox"> Tane</label>
-        <label><input id="reveal" type="checkbox"> Svela animali, varchi, pericoli e cuore</label>
+        <label><input id="reveal" type="checkbox"> Svela incontri, varchi, cuore e jetpack</label>
         <label><input id="zoom" type="checkbox"> Ingrandisci</label>
       </div>
       <div class="scroll" tabindex="0" aria-label="Mappa scorrevole">
@@ -99,10 +99,10 @@
       <div id="legend" class="row"></div>
       <p class="note" id="map-note"></p>
     </article>
-    <p>La griglia mostra il pianeta all’atterraggio. Ogni cella misura un metro. Rimuovere il terreno fa cadere animali terrestri, blob a terra e diamanti, sposta gli spruzzi delle cascate e ridistribuisce i liquidi.</p>
+    <p>Cenere è il <a href="atlante-fauna.html#Cenere">tutorial</a>. La griglia mostra le spedizioni successive e Abisso, disponibile solo nell’editor. Ogni cella misura un metro. Rimuovere il terreno fa cadere animali terrestri, blob a terra e diamanti, sposta gli spruzzi delle cascate e ridistribuisce i liquidi.</p>
     <details>
       <summary>Come aprire il lago e raggiungere Echofin</summary>
-      <p>Il guscio nero attorno al lago è indistruttibile. Per superarlo scegli se acquistare un potenziamento o studiare un compagno e portarlo in missione. Entrambi i percorsi costano <span data-field="study"></span> diamanti blu. Un varco aperto resta accessibile per tutta la spedizione.</p>
+      <p>Il guscio nero attorno al lago è indistruttibile. Per superarlo scegli se acquistare un potenziamento o studiare un compagno e portarlo in missione. Su Viridia puoi portare Luccivola da Ocra oppure usare il raggio di livello 2. Un varco aperto resta accessibile per tutta la spedizione.</p>
       <div class="scroll"><table>
         <thead><tr><th>Pianeta</th><th>Ingresso sinistro</th><th>Ingresso destro</th></tr></thead>
         <tbody id="gates"></tbody>
@@ -144,7 +144,7 @@
     <article class="panel">
       <img class="icon" src="../../assets/ui/items/blob_thief.svg" alt="Blob Ladro">
       <h3>Insegui la maschera nera</h3>
-      <p>Il Ladro può apparire quando porti una bolla, quando una creatura selvatica è in vista entro 6 m o su Nox. A pancia vuota può teletrasportarsi alle tue spalle. Girati quando vedi l’anello rosa per interrompere il salto. Ingloba una bolla al seguito e fugge dietro la roccia.</p>
+      <p>Il Ladro compare solo dove viene piazzato con il pennello Pericoli generici. A pancia vuota può teletrasportarsi alle tue spalle. Girati quando vedi l’anello rosa per interrompere il salto. Ingloba una bolla al seguito e fugge dietro la roccia.</p>
       <p>Colpiscilo tre volte di fila. Dopo 0,85 s la barra diventa turchese e si ricarica. Alla sconfitta avvicinati al cerchio dorato con uno spazio libero per recuperare la creatura o il gas.</p>
     </article>
     <details><summary>Probabilità di uscita dalle tane</summary>
@@ -168,7 +168,7 @@
     </details>
   </section>
   <section id="creature">
-    <span class="kicker">Quattro specie giocabili · Tre per sito</span>
+    <span class="kicker">Quattro specie giocabili · Una per pianeta con fauna</span>
     <h2>Creature e abilità</h2>
     <p>Raggiungi la creatura con un posto libero per farla entrare in bolla. Dopo il deposito, lo studio costa <strong><span data-field="study"></span> diamanti blu</strong>. Scegli <strong>Porta in missione</strong> per attivare il potere e far volare il compagno al tuo fianco. I tre compagni possono seguirti insieme. Le loro abilità si sommano e non occupano bolle.</p>
     <div class="cards pets" id="pets"></div>
@@ -181,7 +181,7 @@
   <section id="gemme">
     <span class="kicker">Economia della spedizione</span>
     <h2>Diamanti e valori per colore</h2>
-    <p>Premi <kbd>Esc</kbd> per controllare i valori. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i diamanti blu che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
+    <p>A bordo apri Ordine armi per controllare i valori. Il saldo e i prezzi sono espressi in diamanti blu equivalenti. Il laboratorio accetta tutti i colori. Il contatore in alto a destra registra quante gemme raccogli. Il saldo sulla nave indica i diamanti blu che puoi spendere. Se perdi l’ultimo cuore, perdi solo le gemme ancora in viaggio e le bolle che trasporti.</p>
     <p>Alla nascita, ogni famiglia ha il <strong><span data-field="chance"></span>%</strong> di probabilità di portare una gemma. Il pianeta determina la distribuzione dei colori. Seleziona un pianeta per vedere le probabilità. Su Ocra escono solo blu e verdi. A ogni divisione del Corallo un solo figlio eredita il premio.</p>
     <label>Pianeta <select id="gem-planet"></select></label>
     <div class="scroll panel" tabindex="0" aria-label="Probabilità delle gemme">
@@ -206,7 +206,7 @@
       <p class="note">La stima presuppone uno scavo uniforme e il rientro con tutti i premi. Le gemme libere si aggiungono a parte. Ogni rinascita vale un nuovo sorteggio. I frammenti di un Corallo contano insieme come una famiglia.</p>
     </article>
     <details>
-      <summary>Riserve iniziali dei tre pianeti</summary>
+      <summary>Riserve iniziali delle mappe</summary>
       <p id="vein-rule"></p>
       <div class="scroll"><table>
         <thead><tr><th>Pianeta</th><th>Blu liberi</th><th>Vene blu</th><th>Vene verdi</th><th>Valore da scavo</th><th>Famiglie iniziali</th><th>Valore atteso dai primi blob</th></tr></thead>
@@ -237,18 +237,18 @@
     <div class="scroll panel" tabindex="0" aria-label="Tabella dei potenziamenti">
       <table><thead id="levels"></thead><tbody id="tools"></tbody></table>
     </div>
-    <details><summary>Carico da 1 a 10 bolle</summary><div class="scroll"><table id="slots"></table></div></details>
+    <details><summary>Carico da 1 a 3 bolle</summary><div class="scroll"><table id="slots"></table></div></details>
     <details><summary>Rocce, costruzioni e scavo</summary>
       <p><strong>Raggio.</strong> Il primo strato solido ferma ogni impulso. I diamanti liberi lasciano passare il colpo. La pietra richiede due impulsi iniziali o uno con il raggio potenziato. La roccia compatta a strati richiede almeno il livello 2.</p>
       <p><strong>Bombe.</strong> La breccia ramata cede solo con l’esplosione. Tieni premuto per aumentare la gittata, rilascia per lanciare, premi <kbd>Q</kbd> per far esplodere anche in volo. Il nucleo nero e la base di atterraggio beige restano intatti.</p>
       <p><strong>Passerelle.</strong> Tieni premuto <kbd>Shift</kbd> e mira in una cella libera e asciutta. Un clic acquista un cubo per un diamante blu. Romperlo non restituisce nulla.</p>
-      <p><strong>Scale.</strong> Ogni pressione di <kbd>L</kbd> aggiunge gratis un tratto dal basso, senza rimuovere i precedenti. Puoi prolungare una scala anche in volo sopra una pozza.</p>
+      <p><strong>Scale.</strong> Premi <kbd>L</kbd> per costruire. Dall’alto o in acqua il tratto cade verso il fondo e si impila sui precedenti. Su Fulmen anche le scale costruite da Elio conducono la corrente.</p>
     </details>
   </section>
   <section id="cintura">
     <span class="kicker">Laboratorio · Cintura</span>
     <h2>Tre posti in cintura</h2>
-    <p>Apri <strong>Cintura</strong> in laboratorio. Ogni oggetto che fabbrichi va nel primo posto libero. Da Ocra il teletrasporto è in scorta. Seleziona un posto libero e aggancialo. A zero cariche seleziona il gadget equipaggiato per ricaricarlo a bordo. I tre posti della cintura lasciano libere tutte le bolle per il gas e gli animali.</p>
+    <p>A bordo apri <strong>Gadgets</strong>. Il primo posto è libero. Gli altri costano 5 e 10 blu equivalenti. Assegna i gadget consegnati e spostali senza perdere livello o cariche. I posti della cintura sono indipendenti dalle tre bolle e dai tre compagni. Il jetpack di Fulmen si installa al contatto.</p>
     <div class="cards" id="belt-recipes"></div>
     <h3>Come usare gli oggetti</h3>
     <p>In missione clicca su un posto sotto le armi o usa il comando corrispondente. I tasti seguono la posizione dell’oggetto sulla cintura.</p>
@@ -262,17 +262,20 @@
   </section>
   <section id="pericoli">
     <span class="kicker">Pericoli autoctoni</span>
-    <h2>Quattro incontri da provare</h2>
+    <h2>Incontri da provare</h2>
     <div class="cards">
-      <article><h3 id="encounter-Ocra"></h3><p>A est, a 4 m di profondità, tre quarzi tremano e scattano dal lato da cui arrivi. Aspetta che rientrino o sorvolali. Ogni ondata può toglierti un cuore. Per rimuovere una punta, colpisci 10 volte la roccia sotto di essa.</p><a id="show-Ocra" href="#atlante"></a></article>
+      <article><h3>Ocra · Agave infame</h3><p>Le foglie sono innocue. Evita il diamante giallo legato alla rosetta. Le radici proteggono due blocchi sotto la pianta.</p><a id="show-Ocra" href="#atlante">Mostra Ocra</a></article>
+      <article><h3>Viridia · Liana affamata</h3><p>Una goccia tradisce la Liana fra i 14 boccioli innocui. Schiva il morso e colpiscila al suolo.</p><a id="show-Viridia" href="#atlante">Mostra Viridia</a></article>
+      <article><h3>Fulmen · Valle schermata</h3><p>Due colonie, nove Saldatori e quattro reti di funghi. Per Corazzap e Miopia Blu usa l’editor. <a href="atlante-fauna.html#Fulmen">Vedi gli incontri</a>.</p><a id="show-Fulmen" href="#atlante">Mostra Fulmen</a></article>
+      <article><h3>Ferrum · Cristallo baionetta</h3><p>A est, a 4 m di profondità, tre quarzi tremano e scattano dal lato da cui arrivi. Aspetta che rientrino o sorvolali. Ogni ondata può toglierti un cuore. Per rimuovere una punta, colpisci 10 volte la roccia sotto di essa.</p><a id="show-Ferrum" href="#atlante">Mostra Ferrum</a></article>
       <article><h3>Fulmen · Funghi elettrici</h3><p>Durante la scarica usa Sovraccarico per ottenere tre frammenti per fungo. Questa modalità è provvisoria. La bomba speciale è da definire.</p></article>
-      <article><h3 id="encounter-Nox"></h3><p>A est, a 15 m, sfiora il cappello arancione. Allontanati di oltre 1,3 m prima dello sbuffo. Le spore sporcano la tuta. Sporello le filtra. Il gas viola interrompe il gonfiore e il fungo riposa altri 3 s dopo la nube.</p><a id="show-Nox" href="#atlante"></a></article>
-      <article><h3 id="encounter-Abisso"></h3><p>Nel primo pozzo a ovest, a 19 m, guarda gli anelli sul fondale. Quando si stringono, nuota almeno due metri sopra le punte. Un contatto costa ½ cuore. Se svuoti il pozzo le punte si ritirano.</p><a id="show-Abisso" href="#atlante"></a></article>
+      <article><h3>Nox · Fungo a soffietto</h3><p>A est, a 15 m, sfiora il cappello arancione. Allontanati di oltre 1,3 m prima dello sbuffo. Le spore sporcano la tuta. Sporello le filtra. Il gas viola interrompe il gonfiore e il fungo riposa altri 3 s dopo la nube.</p><a id="show-Nox" href="#atlante">Mostra Nox</a></article>
+      <article><h3>Abisso · Spuntoni di fondale</h3><p>Nel primo pozzo a ovest, a 19 m, guarda gli anelli sul fondale. Quando si stringono, nuota almeno due metri sopra le punte. Un contatto costa ½ cuore. Se svuoti il pozzo le punte si ritirano.</p><a id="show-Abisso" href="#atlante">Mostra Abisso</a></article>
     </div>
     <h2>Elementi ambientali</h2>
     <p>Come le cascate d’acqua, le sacche di liquidi e le bolle di gas, la lava può comparire su più pianeti.</p>
     <div class="cards">
-      <article><h3>Ferrum · Cascata di lava</h3><p>A ovest, a 31 m di profondità, la fenditura pulsa per 1,35 s. Il contatto è letale anche in scatto. Aspetta che la lava finisca di cadere, poi attraversa nei 2,6 s di pausa. Puoi anche scavare sopra la sorgente.</p><a id="show-lava" href="#atlante">Atlante · Cascata di lava</a></article>
+      <article><h3>Ferrum · Cascata di lava</h3><p>A ovest, a 28 m di profondità, la fenditura pulsa per 1,35 s. Il contatto è letale anche in scatto. Aspetta che la lava finisca di cadere, poi attraversa nei 2,6 s di pausa. Puoi anche scavare sopra la sorgente.</p><a id="show-lava" href="#atlante">Atlante · Cascata di lava</a></article>
     </div>
     <h2 id="elio">La tuta di Elio</h2>
     <p>In missione vedi il volto di Elio dietro la visiera. La plancia mostra la tuta con la visiera oscurata. Seleziona «Luce sul fucile» per gestire il gadget nella cintura. Le giunture scure aiutano a seguire i movimenti di Elio anche sulle rocce chiare.</p>
@@ -321,8 +324,9 @@
     </article>
     <p><strong>Punta al centro.</strong> Entro 1 m dal centro e sotto 2 m/s ottieni un atterraggio perfetto. Sotto 4 m/s con i piedi sulla base va bene. Negli altri casi Robbie ti aiuta. Il volo è una prova nella guida e lascia intatte le partite.</p>
     <details><summary>Rotte e batteria galattica</summary>
+      <p><strong>In partita</strong> scegli Vai e orbita o Vai e atterra. Da Ocra puoi andare su Viridia con 3 tacche o su Ferrum con 4. Da entrambe le destinazioni servono 4 tacche per Fulmen. Il rientro sul pianeta in orbita è gratuito. Non esistono collegamenti diretti Viridia–Nox e Ferrum–Brina.</p>
       <p>Apri <strong>Esc → Cambia pianeta → Carta stellare</strong> per provare le rotte. La simulazione lascia intatta la spedizione. Se invece cambi pianeta direttamente, riparti senza saldo, studi e potenziamenti.</p>
-      <p>La batteria di livello 1 copre <strong>3 giorni luce per salto</strong> e torna piena a ogni scalo. Puoi viaggiare tra Ocra e Viridia tutte le volte che vuoi. Nella simulazione il livello 2 porta la capacità a 4 giorni luce, il livello 3 a 5. I costi dei potenziamenti sono ancora da definire.</p>
+      <p>Nella simulazione la batteria di livello 1 copre <strong>3 giorni luce per salto</strong> e torna piena a ogni scalo. Puoi viaggiare tra Ocra e Viridia tutte le volte che vuoi. Nella simulazione il livello 2 porta la capacità a 4 giorni luce, il livello 3 a 5. I costi dei potenziamenti sono ancora da definire.</p>
       <p>All’arrivo il razzo si assesta sulle zampe e l’astronauta esce dal portello. I blob aspettano la prima azione. <a href="ocra-volo.md">Leggi la proposta completa</a>.</p>
     </details>
   </section>

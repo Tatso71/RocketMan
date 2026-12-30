@@ -4,7 +4,7 @@
 
 ## Come riconoscerli
 
-Le tre spedizioni hanno sette tipi di blob. Su Ocra non compaiono Elettrici. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
+Il catalogo comprende sette tipi di blob. La distribuzione varia per livello. I Pippilettrici e i Saldatori della [Valle schermata](fulmen.md) seguono regole proprie e non nascono dalle fenditure. Su Ocra non compaiono Elettrici. Forma e colore anticipano l’attacco. Il nucleo mostra la ricompensa.
 
 L’esploratore ha tre cuori divisi in quarti. Il Ladro ruba senza ferire. L’urto con gli altri adulti costa ½ cuore, quello con un piccolo di Corallo costa ¼ anche dopo la seconda divisione. Ogni colpo concede 1,8 secondi di protezione. La cattura lascia invariata la salute. Su ciascuna mappa trovi un solo cuore bonus.
 

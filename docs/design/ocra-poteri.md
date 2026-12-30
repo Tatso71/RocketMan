@@ -4,16 +4,16 @@
 
 ## Già giocabile
 
-Cenere non ospita animali. Su Ocra nella storia Luccivola si unisce gratis quando la porti a bordo. Nelle spedizioni libere trovi tre amici su Ferrum e Nox, quattro su Viridia. Il Radar segnala una zona di ricerca. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
+Cenere e Fulmen non ospitano compagni locali. Su Ocra nella storia Luccivola si unisce gratis quando la porti a bordo. Ferrum, Viridia e Nox hanno ciascuno una specie amica. Il Radar indica la direzione e la distanza delle specie già incontrate. Per vedere l’animale avvicinati e libera la visuale. Luccivola scappa una volta lasciando una scia. Raggiungila prima che si fermi oppure cercala in fondo alla tana.
 
-Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 diamanti blu e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Saldo, studio e squadra valgono per la spedizione corrente.
+Una nuova creatura viaggia in bolla. Premi E al portello della nave per depositarla gratuitamente. Lo studio costa 5 diamanti blu e rivela il potere. Scegli chi portare in missione. Puoi cambiare squadra gratis o tenere a bordo un animale studiato. La bolla serve solo al trasporto. I poteri si attivano quando il compagno vola al tuo seguito. Compagni consegnati, studio e squadra seguono la nave tra pianeti durante la partita.
 
 | Compagno | Dove vive | Effetto in squadra |
 | --- | --- | --- |
-| Luccivola | Tutti i siti con fauna | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
-| Mossback | Ferrum e Viridia | Aumenta il raggio di scavo delle bombe. |
-| Sporello | Nox e Viridia | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
-| Echofin | Laghi delle spedizioni libere | Porta l’autonomia da 2,25 a 3,15 secondi e aumenta del 20% la velocità di ricarica. |
+| Luccivola | Ocra | Apre le radici. Estende il richiamo del magnete, soprattutto per le gemme appena liberate. |
+| Mossback | Ferrum | Aumenta il raggio di scavo delle bombe. |
+| Sporello | Nox | Apre le cortine di spore e filtra le nubi naturali. Pozze acide e attacchi dei blob restano pericolosi. |
+| Echofin | Lago di Viridia | Porta l’autonomia da 2,25 a 3,15 secondi e aumenta del 20% la velocità di ricarica. |
 
 Parti con un posto in squadra. Il secondo e il terzo si sbloccano separatamente dalle bolle di trasporto per 5 e 10 diamanti blu equivalenti. I compagni non occupano le bolle di trasporto. I poteri agiscono ognuno sul proprio sistema. Con Mossback e Luccivola uno scoppio apre più roccia e il magnete richiama le gemme appena uscite. Lo stesso richiamo funziona con il raggio. Questa regola evita di progettare una mossa per ognuna delle 630 coppie possibili del catalogo. I cristalli vengono dalla roccia, dalle gallerie e dai blob. Le specie pacifiche danno solo abilità.
 
@@ -33,7 +33,13 @@ Il settore allagato di Abisso conserva funghi luminosi e pozzi al buio. Pelagia 
 
 La cintura parte vuota. Nell’editor, in **Gadgets**, puoi inserire un gadget per tipo, spostarlo scegliendo un’altra cella o toglierlo. Un livello può anche restare senza gadget. Il tutorial è escluso.
 
-La lista di bordo mostra solo i gadget consegnati. Ogni ritrovamento viaggia in una bolla che il Ladro può rubare. Se muori prima del deposito, il gadget torna nel punto di ritrovamento. Monta il jetpack in uno dei tre slot per volare tenendo premuto il salto in aria.
+La lista di bordo mostra solo i gadget consegnati. Ogni gadget di cintura viaggia in una bolla che il Ladro può rubare. Se muori prima del deposito, il gadget torna nel punto di ritrovamento.
+
+### Jetpack permanente
+
+Nel [bunker di Fulmen](fulmen.md#la-discesa) basta toccare il jetpack. Funziona anche con le bolle piene, lascia liberi i tre slot e resta installato nei viaggi successivi. Tieni premuto il salto in aria per dare spinta. Echofin ne aumenta l’autonomia.
+
+### Costruzione e trasporto
 
 **Crea blocchi** occupa uno slot. Con Maiusc + clic sinistro (LT + X sul controller) spendi un diamante blu per posare un cubo. È disattivato su Cenere e nella spedizione iniziale di Ocra. Nella prova di Ombra è già montato.
 

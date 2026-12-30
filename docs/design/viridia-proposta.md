@@ -2,6 +2,10 @@
 
 [Confronta le viste nell’atlante](atlante-fauna.html#Viridia)
 
+## Spedizione
+
+Da Ocra servono tre tacche. La tempesta chiude la rotta verso Nox. Per proseguire verso [Fulmen](fulmen.md) servono quattro tacche. Echofin è l’unico compagno locale. Luccivola può seguire Elio da Ocra e aprire le radici del lago. In alternativa usa il raggio di livello 2. Il bonus di volo di Echofin diventa utile dopo il recupero del jetpack.
+
 ## Pericoli autoctoni
 
 [Apri le schede nell’atlante](atlante-fauna.html#Viridia-pericoli) · [Distingui i boccioli immobili](atlante-fauna.html#Viridia-flora)

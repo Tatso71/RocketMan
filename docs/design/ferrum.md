@@ -2,7 +2,7 @@
 
 [Apri l’atlante illustrato](atlante-fauna.html#Ferrum-pericoli) · [Album delle figurine](album-figurine.md#ferrum) · [Mappa della produzione](mappa-produzione.md)
 
-Ferrum ha tre pericoli autoctoni giocabili. Le prove dedicate permettono di incontrarli senza presupporre che siano già distribuiti nella spedizione. **Mossback** è la creatura amichevole del pianeta e amplia lo scavo delle bombe. La lava è un pericolo ambientale comune a più mondi.
+Ferrum ha tre pericoli autoctoni giocabili. La spedizione contiene tre Cristalli baionetta. Per incontrare Rimbombo e Cirripede usa i pennelli dei pericoli autoctoni o le prove dedicate. La cascata di lava è un elemento ambientale. Da Ocra servono quattro tacche per Ferrum e altre quattro per [Fulmen](fulmen.md). La fascia di asteroidi chiude il passaggio diretto a Brina. **Mossback** è la creatura amichevole del pianeta e amplia lo scavo delle bombe. La lava è un pericolo ambientale comune a più mondi.
 
 ## Rimbombo
 
