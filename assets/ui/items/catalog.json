@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "worm_tooth": {
+      "name": "Dente di verme antipatico",
+      "path": "assets/ui/items/worm_tooth.svg"
+    },
     "electric_scale": {
       "name": "Scaglia dura elettrica",
       "path": "assets/ui/items/electric_scale.svg"

@@ -18,6 +18,9 @@ uniform int live_count = 0;
 uniform vec3 live_caps[16];
 uniform int tremor_count = 0;
 uniform vec3 stone_tremors[16];
+uniform sampler2D worm_field : filter_nearest, repeat_disable;
+uniform sampler2D worm_shell : filter_linear, repeat_disable;
+varying float pressure;
 varying vec3 p;
 
 // Material IDs from Burrow. UV.y varies the finish between neighbouring faces.
@@ -34,8 +37,21 @@ const int BLUE_CUBE = 11;
 
 void vertex() {
 	p = VERTEX;
+	pressure = 0.;
+	if (duna && UV.x != float(CORE) && UV2 != vec2(0.)) {
+		bool backing = UV2.y > 128.;
+		vec2 cell = UV2 - vec2(0.,backing ? 256. : 0.);
+		vec3 wave = texelFetch(worm_field,ivec2(cell+map_origin),0).rgb;
+		pressure = wave.z * (backing ? -1. : 1.);
+		if (pressure>0.) {
+			vec2 local = VERTEX.xy-cell-.5;
+			float deep = 1.-length(wave.xy);
+			VERTEX.xy += pressure*(wave.xy+deep*(local*.28+vec2(0.,.48)));
+			VERTEX.z += pressure*.65;
+		}
+	}
 	for (int i = 0; i < tremor_count; i++) {
-		if (UV.x != float(CORE) && UV2 == stone_tremors[i].xy && VERTEX.z > 0.0) {
+		if (UV.x != float(CORE) && UV2 == stone_tremors[i].xy && VERTEX.z > 0.) {
 			VERTEX.x += stone_tremors[i].z;
 		}
 	}
@@ -392,6 +408,18 @@ void fragment() {
  color=mix(inner,color,smoothstep(-.003,.003,d));
  ALBEDO*=smoothstep(-.01,.018,d);
  }
+	if (pressure<0.) {
+		vec2 local = (p.xy-UV2+vec2(0.,256.))-.5;
+		vec2 uv = (vec2(1816.,372.)+clamp(local,vec2(-.6),vec2(.6))*vec2(260.,-260.))/vec2(2172.,724.);
+		vec3 shell = texture(worm_shell,uv).rgb;
+		color = mix(color,shell*.85,smoothstep(0.,.22,-pressure));
+	} else if (pressure>0.) {
+		vec2 local = p.xy-UV2-.5;
+		float rim = smoothstep(.34,.54,length(local));
+		float lift = smoothstep(0.,.18,pressure);
+		color += pressure*vec3(.67,.29,.07);
+		color += lift*rim*mix(vec3(-.2,-.12,-.12),vec3(.51,.23,.06),smoothstep(-.25,.25,local.y));
+	}
 	EMISSION = OUTPUT_IS_SRGB ? color : pow(max(vec3(0.),color),vec3(2.2));
 }
 

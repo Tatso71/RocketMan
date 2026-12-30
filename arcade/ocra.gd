@@ -1097,6 +1097,8 @@ func _process(dt: float) -> void:
 	audio.update_ambient(audible and hud.page=="chart",audible and cabin,dt)
 	if destination=="Fulmen":
 		audio.sync_wings(s.hazards,s.pos,audible and not (hud.paused or hud.in_transit or s.ended or aboard),dt)
+	if destination=="Duna":
+		audio.sync_worms(s.hazards,s.pos,audible and not (hud.paused or hud.in_transit or s.ended or aboard),dt)
 	if flight and not input_disabled:
 		_advance_flight(flight.clock+minf(dt,.06))
 		return

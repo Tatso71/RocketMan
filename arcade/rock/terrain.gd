@@ -41,6 +41,9 @@ var _vertices := PackedVector3Array()
 var _colors := PackedColorArray()
 var _rock_data := PackedVector2Array()
 var _cell_tags := PackedVector2Array()
+var _pressure: Image
+var _pressure_tex: ImageTexture
+var _pushed := false
 var _tremors := PackedVector3Array()
 var _continuous_core := false
 var _regions := {}
@@ -74,12 +77,37 @@ func sync_lightning(network: ElectricFungi) -> void:
 	if count>0:
 		_material.set_shader_parameter("live_caps",_emitters)
 
+# One texel per rock. Several worms can move through the same chunk.
+func _sync_pressure(hazards: Array[Map.Hazard]) -> void:
+	var active := false
+	if _pushed:
+		_pressure.fill(Color(0,0,0,0))
+	for hazard in hazards:
+		if hazard.gone or not hazard.worm:
+			continue
+		var worm := hazard.worm
+		for c: Vector2i in worm.bumps:
+			var pixel := c+MASK_ORIGIN
+			var strength: float = worm.bumps[c]
+			if strength>_pressure.get_pixelv(pixel).b:
+				var n: Vector2 = worm.offsets[c]
+				_pressure.set_pixelv(pixel,Color(n.x,n.y,strength,1.))
+				active = true
+	if active or _pushed:
+		_pressure_tex.update(_pressure)
+	_pushed = active
+
 # Move only the face of the refuge. Its lattice edges stay attached to
 # the surrounding rocks and the collision grid remains stationary.
 func sync_tremors(hazards: Array[Map.Hazard]) -> void:
+	if _planet=="Duna":
+		_sync_pressure(hazards)
+		return
 	var count := 0
 	_tremors.resize(16)
 	for hazard in hazards:
+		if count==_tremors.size():
+			break
 		if hazard.gone or hazard.kind!=Map.Hazard.SCORPION:
 			continue
 		var elapsed := Map.Hazard.STONE_TREMOR-hazard.stone_tremor
@@ -143,6 +171,12 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 	_cells = cells
 	_material.shader = preload("res://arcade/rock/sandstone.gdshader")
 	_material.set_shader_parameter("map_origin", Vector2(MASK_ORIGIN))
+	if planet=="Duna":
+		_pressure = Image.create_empty(_mask.get_width(),_mask.get_height(),false,Image.FORMAT_RGBAF)
+		_pressure_tex = ImageTexture.create_from_image(_pressure)
+		_material.set_shader_parameter("worm_field",_pressure_tex)
+		_material.set_shader_parameter("worm_shell",preload("res://arcade/duna_worm.png"))
+		_material.set_shader_parameter("tremor_count",0)
 	var finish_id := "Cenere" if training else planet
 	_continuous_core = Slabs.FINISHES.has(finish_id)
 	_material.set_shader_parameter("continuous_core",_continuous_core)
@@ -665,8 +699,14 @@ func _block(pos: Vector2i, kind: int) -> void:
 		_slab(pos)
 		return
 	if kind==Map.BLUE_CUBE:
+		var start := _vertices.size()
 		_cube(pos)
+		if _planet=="Duna":
+			_cell_tags.resize(_vertices.size())
+			for vertex in range(start,_vertices.size()):
+				_cell_tags[vertex] = Vector2(pos)
 		return
+	var backing := _vertices.size()
 	var wall := kind == 0
 	var pts := PackedVector3Array()
 	var center := Vector3.ZERO
@@ -813,8 +853,12 @@ func _block(pos: Vector2i, kind: int) -> void:
 		if _garden(pos):
 			var base := Vector3(pos.x+.5,pos.y+.98,-2.36)
 			_mushrooms(base)
-	if kind==Map.STONE:
+	if kind==Map.STONE or _planet=="Duna":
 		_cell_tags.resize(_vertices.size())
+		if _planet=="Duna":
+			# Stationary backing visible through the gaps between moving faces.
+			for vertex in range(backing,first_face):
+				_cell_tags[vertex] = Vector2(pos)+Vector2(0,256)
 		for vertex in range(first_face,_vertices.size()):
 			_cell_tags[vertex] = Vector2(pos)
 	for i in 4:

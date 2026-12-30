@@ -49,6 +49,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
+		"Duna": return kind==Hazard.Worm.NAME
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
@@ -249,6 +250,7 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.has("hazards") and not world.practice_world:
 		world.hazard_positions.clear()
 		world.roosts.clear()
+		world.worm_hearing.clear()
 		for row in patch.hazards:
 			if row is Array and row.size()>=3 and row[0] is String and native_allowed(world,row[0]):
 				var p := Vector2(float(row[1]),float(row[2]))
@@ -262,6 +264,9 @@ static func apply(world, patch: Dictionary) -> void:
 					if wings!=row[4] or wings<0 or wings>Hazard.Colony.wing_limit(count):
 						continue
 					world.set_roost(p,count,wings)
+				elif row[0]==Hazard.Worm.NAME and row.size()==4:
+					if typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT] or row[3]<1 or row[3]>Hazard.Worm.MAX_HEARING or int(row[3])!=row[3]:
+						continue
 				elif row.size()!=3:
 					continue
 				if row[0] in Hazard.Welder.TYPES and not rail_errors(world,p).is_empty():
@@ -270,12 +275,16 @@ static func apply(world, patch: Dictionary) -> void:
 					continue
 				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue
+				if row[0]==Hazard.Worm.NAME and not Hazard.Worm.can_burrow(world,Vector2i(p.floor())+Vector2i.UP):
+					continue
 				if row[0]==Hazard.SCORPION and world.cells.get(Vector2i(p.floor())+Vector2i.UP)!=world.STONE:
 					continue
 				if within(world,Vector2i(p.floor())):
 					if not world.hazard_positions.has(row[0]):
 						world.hazard_positions[row[0]] = []
 					world.hazard_positions[row[0]].append(p)
+					if row[0]==Hazard.Worm.NAME and row.size()==4 and row[3]!=Hazard.Worm.HEARING:
+						world.worm_hearing[p] = int(row[3])
 	if world.planet=="Duna" and patch.get("sand_jets") is Array:
 		world.sand_jets.clear()
 		for row in patch.sand_jets:
@@ -392,7 +401,7 @@ static func build_patch(base, edited) -> Dictionary:
 		patch["cirripedi"]=[]
 		for cell: Vector2i in edited.vents:
 			patch.cirripedi.append([cell.x,cell.y]+edited.vents[cell])
-	if edited.hazard_positions!=base.hazard_positions or edited.roosts!=base.roosts:
+	if edited.hazard_positions!=base.hazard_positions or edited.roosts!=base.roosts or edited.worm_hearing!=base.worm_hearing:
 		var hazards: Array = []
 		for kind in edited.hazard_positions:
 			for p: Vector2 in edited.hazard_positions[kind]:
@@ -400,6 +409,8 @@ static func build_patch(base, edited) -> Dictionary:
 				if kind==Hazard.BAT:
 					var roost: Dictionary = edited.roost(p)
 					row.append_array([roost.count,roost.wings])
+				if kind==Hazard.Worm.NAME and edited.worm_hearing.has(p):
+					row.append(edited.worm_hearing[p])
 				hazards.append(row)
 		patch["hazards"] = hazards
 	return patch

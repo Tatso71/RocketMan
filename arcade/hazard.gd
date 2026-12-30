@@ -1,5 +1,7 @@
 extends RefCounted
 ## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const Worm = preload("res://arcade/verme.gd")
+var worm: Worm
 const Moth = preload("res://arcade/soffialia.gd")
 const MOTH := Moth.NAME
 var moth: Moth
@@ -152,11 +154,15 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 		moth = Moth.new(p)
 	if kind==SEED:
 		seedling = Seed.new(p)
-	hidden = type==SCORPION
+	if type==Worm.NAME:
+		worm = Worm.new(p)
+	hidden = type==SCORPION or worm!=null
 	origin = p
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if worm:
+		return worm.center
 	if armadillo:
 		return armadillo.center
 	if welder:
@@ -188,6 +194,10 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if worm:
+		if not gone:
+			worm.step(self,s,dt)
+		return
 	if spore:
 		spore.step(s,dt)
 		return

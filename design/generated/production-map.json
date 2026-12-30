@@ -157,6 +157,7 @@
 			],
 			"split_depth": {
 				"Abisso": 2,
+				"Duna": 1,
 				"Fulmen": 1,
 				"Nox": 2,
 				"Ocra": 1,
@@ -193,6 +194,20 @@
 						"green": 20,
 						"red": 10,
 						"violet": 20
+					}
+				},
+				"Duna": {
+					"rest": [
+						12,
+						16
+					],
+					"weights": {
+						"coral": 0,
+						"egg": 0,
+						"electric": 0,
+						"green": 0,
+						"red": 0,
+						"violet": 0
 					}
 				},
 				"Fulmen": {
@@ -499,7 +514,8 @@
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
 				"pod_shell": "Gusci di baccello",
-				"scream_drop": "Goccia d’urlo"
+				"scream_drop": "Goccia d’urlo",
+				"worm_tooth": "Dente di verme antipatico"
 			},
 			"overload": {
 				"count": 3,
@@ -521,6 +537,12 @@
 				"output_icon": "assets/ui/items/scream_drop.svg",
 				"planet": "Ferrum",
 				"source": "rimbombo"
+			},
+			"worm_tooth": {
+				"count": 1,
+				"output_icon": "assets/ui/items/worm_tooth.svg",
+				"planet": "Duna",
+				"source": "verme"
 			}
 		},
 		"intake_cone_deg": [

@@ -53,7 +53,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -97,7 +97,8 @@ var _gem_rng := RandomNumberGenerator.new()
 var pos := START
 var vel := Vector2.ZERO
 var buddy := START + Vector2(-1.65,.46)
-const BUDDY_HALF := Vector2(.24,.23)
+# Allow for the thrusters, antenna and hover motion inside a one-cell shaft.
+const BUDDY_HALF := Vector2(.35,.47)
 var buddy_ladder_direction := -1.
 var buddy_single_file := false
 var buddy_side := -1.
@@ -347,6 +348,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin,world.roost(origin))
+			if hazard.worm:
+				hazard.worm.hearing = world.worm_hearing.get(origin,Hazard.Worm.HEARING)
 			if hazard.rumble:
 				# Replace the terrain only in the playable copy. Erasing the brush restores it.
 				world.cells.erase(hazard.rumble.home)
@@ -814,7 +817,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1158,7 +1161,7 @@ func _buddy_waypoint(trail: Vector2, dt: float) -> Vector2:
 		if grid.is_in_boundsv(start) and grid.is_in_boundsv(goal):
 			buddy_route = grid.get_point_path(start,goal)
 		buddy_replan = .3
-	while not buddy_route.is_empty() and buddy.distance_to(buddy_route[0])<.08:
+	while not buddy_route.is_empty() and buddy.distance_to(buddy_route[0])<.02:
 		buddy_route.remove_at(0)
 	if buddy_route.is_empty() or not _buddy_clear(buddy,buddy_route[0]):
 		return buddy
@@ -1202,10 +1205,6 @@ func _follow_buddy(dt: float) -> void:
 			buddy_ladder_direction = signf(vel.y)
 		var column := world.slide(pos,Vector2(floorf(pos.x)+.5-pos.x,0),BUDDY_HALF)
 		trail = world.slide(column,Vector2(0.,-1.18*buddy_ladder_direction),BUDDY_HALF)
-		if buddy_ladder_direction<0. and buddy.y>=column.y:
-			trail.y = minf(trail.y,buddy.y)
-		elif buddy_ladder_direction>0. and buddy.y<=column.y:
-			trail.y = maxf(trail.y,buddy.y)
 	elif side_blocked:
 		trail = world.slide(pos,Vector2(0.,.86),BUDDY_HALF)
 	trail = _buddy_waypoint(trail,dt)
@@ -1570,7 +1569,16 @@ func lightning() -> void:
 					flower = h
 					bat = b
 			continue
-		if h.hidden or h.gone or (not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+		if h.hidden or h.gone or (not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+			continue
+		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
+			for part: Vector2 in h.worm.exposed:
+				var delta := part-pos
+				var projection := delta.dot(aim)
+				if projection>=0. and projection<dist and absf(delta.cross(aim))<.46 and world.clear_path(pos,part):
+					flower = h
+					h.worm.center = part
+					dist = projection
 			continue
 		var center := h.target_center()
 		var offset := center-pos
@@ -1586,7 +1594,9 @@ func lightning() -> void:
 		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
 		emit("zap",endpoint)
-		if flower.armadillo:
+		if flower.worm:
+			flower.worm.hit(flower,self)
+		elif flower.armadillo:
 			emit("carapace",endpoint)
 		elif flower.welder:
 			flower.welder.hit()
@@ -1648,6 +1658,8 @@ func lightning() -> void:
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
 	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
 	for h in hazards:
+		if h.worm and tool==Burrow.Tool.BOMB:
+			h.worm.uncover(h,world,blocks)
 		if h.swarm and not h.gone and tool==Burrow.Tool.RAY:
 			h.swarm.hit_ceiling(self,Vector2i((p+dir*.01).floor()))
 		if h.rumble and not h.gone and (not blocks.is_empty() or not world.resisted.is_empty()):
@@ -1775,6 +1787,8 @@ func smash(p: Vector2, radius: float, bomb := false) -> void:
 			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
 			h.rumble.hit(h,self)
+		if h.worm and h.worm.phase==Hazard.Worm.Phase.SURFACE and not h.gone and not h.hidden and p.distance_to(h.worm.center)<radius and world.clear_path(p,h.worm.center):
+			h.worm.hit(h,self,3 if bomb else 1)
 		if h.moth and not h.gone and p.distance_to(h.moth.center)<radius and world.clear_path(p,h.moth.center):
 			h.moth.hit(h,self)
 		if h.seedling and not h.gone:
@@ -2088,7 +2102,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in [Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
+			var lift := .5-half.y if piece.get("kind") in [Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

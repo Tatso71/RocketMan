@@ -24,6 +24,7 @@ var planet := "Ocra"
 var music := AudioStreamPlayer.new()
 var chart_music := AudioStreamPlayer.new()
 var ambient_active := false
+var worm_slide: AudioStreamPlayer
 var wings: AudioStreamPlayer
 var wing_gain := 0.
 var wing_duck := 0.
@@ -56,6 +57,12 @@ func _ready() -> void:
 	chart_music.volume_db = CHART_DB
 	chart_music.bus = &"Music"
 	add_child(chart_music)
+	if planet=="Duna":
+		worm_slide = AudioStreamPlayer.new()
+		worm_slide.stream = preload("res://arcade/sfx/worm_slide.wav")
+		worm_slide.bus = &"Effects"
+		worm_slide.volume_linear = 0.
+		add_child(worm_slide)
 	if planet=="Fulmen":
 		wings = AudioStreamPlayer.new()
 		wings.stream = preload("res://arcade/sfx/fulmen/bat_flutter.wav")
@@ -169,7 +176,32 @@ func intake(active: bool, fill: float) -> void:
 	if not suction.playing:
 		suction.play()
 
+func sync_worms(hazards: Array, listener: Vector2, enabled: bool, dt: float) -> void:
+	if not worm_slide:
+		return
+	var gain := 0.
+	var pitch := 1.
+	if enabled and not (paused or muted or ambient_active):
+		for h in hazards:
+			if not h.worm or h.gone or h.worm.speed<=0. or h.worm.bumps.is_empty():
+				continue
+			var speed: float = smoothstep(0.,9.5,h.worm.speed)
+			var distance := listener.distance_to(h.worm.base-Vector2(0,.5))
+			var level := (.23+.17*speed)*(1.-smoothstep(1.,10.,distance))
+			if level>gain:
+				gain = level
+				pitch = .73+.42*speed
+	worm_slide.volume_linear = lerpf(worm_slide.volume_linear,gain,1.-exp(-24.*dt))
+	worm_slide.pitch_scale = lerpf(worm_slide.pitch_scale,pitch,1.-exp(-13.*dt))
+	if worm_slide.volume_linear<.003 or paused or muted or ambient_active:
+		worm_slide.stop()
+	elif not worm_slide.playing:
+		worm_slide.play()
+
 func _stop_weather() -> void:
+	if worm_slide:
+		worm_slide.stop()
+		worm_slide.volume_linear = 0.
 	if wings:
 		wings.stop()
 		wing_gain = 0.
@@ -370,7 +402,15 @@ func rumble(kind: String, value: int, distance: float) -> void:
 		"rumble_death": play(kind,1.,-7.-attenuation)
 
 func cue(kind: String, t: float) -> void:
-	if kind=="ladder_shock":
+	if kind=="worm_warn":
+		play("rumble_burrow",1.14,-13.)
+	elif kind=="worm_rise":
+		play("rumble_leap",1.24,-12.)
+	elif kind=="worm_bite":
+		play("agave_snap",.74,-9.)
+	elif kind=="worm_break":
+		play("rumble_death",1.27,-11.)
+	elif kind=="ladder_shock":
 		_weather("shock",-4.)
 	elif kind in ["collect","ingredient"]:
 		if t - last_chime < 0.056:

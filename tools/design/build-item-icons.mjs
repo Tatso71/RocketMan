@@ -133,6 +133,13 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('worm_tooth', 'Dente di verme antipatico',
+  p('M6 57Q19 40 14 19L24 6 46 7 57 19 50 34Q33 54 6 57Z','#d45719','stroke="#ffde88" stroke-width="2.5"') +
+  p('M7 56Q21 39 15 19L34 16 49 30Q35 48 7 56Z','#ffb42c','stroke="none"') +
+  p('M7 56Q21 38 15 19L34 16Q30 37 7 56Z','#fff2ab','stroke="none"') +
+  p('M15 19 24 6 46 7 34 16Z','#ffd362','stroke="none"') +
+  p('M34 16 46 7 56 19 49 30Z','#fa8823','stroke="none"') +
+  p('M17 20 33 17 20 26Z','#fffbe1','stroke="none"'));
 add('electric_scale', 'Scaglia dura elettrica',
   p('M6 48Q9 16 55 5L49 36Q42 55 19 58Z','#40207e','stroke="#beacff" stroke-width="2"') +
   p('M7 47Q19 19 54 6L34 35 18 53Z','#9558ec') +

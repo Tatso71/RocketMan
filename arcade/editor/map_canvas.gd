@@ -27,6 +27,7 @@ var offset := Vector2.ZERO
 const Jet = preload("res://arcade/sand_jet.gd")
 const NO_SELECTION := Vector2i(-999,-999)
 var sand_selected := NO_SELECTION
+var worm_selected := Vector2.INF
 var sand_tools_active := false
 var sand_brush := false
 var sand_preview := Vector3i(0,10,2)
@@ -348,6 +349,9 @@ func _hazards() -> void:
 			if kind==Hazard.BAT:
 				_colony(p,world.roost(p).count)
 				continue
+			if kind==Hazard.Worm.NAME:
+				_icon(p-Vector2(0,.5),"hazard:"+kind,maxf(10.,scale_px*.97))
+				continue
 			if kind==Hazard.RUMBLE:
 				_icon(p,"hazard:"+kind,maxf(10.,scale_px*.97))
 				continue
@@ -545,6 +549,11 @@ func _draw() -> void:
 				_sand_path(sand_selected,world.sand_jets[sand_selected],true)
 		if preview:
 			_sand_path(hover,sand_preview,true)
+		if worm_selected.is_finite():
+			var origin := to_screen(worm_selected-Vector2(0,.5))
+			var metres: int = world.worm_hearing.get(worm_selected,Hazard.Worm.HEARING)
+			draw_arc(origin,metres*scale_px,0.,TAU,160,Color("ffbf64bc"),2.,true)
+			draw_arc(origin,scale_px*.54,0.,TAU,36,Color("ffbf64"),2.,true)
 	if hover.x!=-999 and not pan_mode and not space_held and not panning:
 		var welder := brush_icon.trim_prefix("hazard:")
 		if welder in Hazard.Welder.TYPES:

@@ -1,4 +1,6 @@
 extends Node3D
+const WormModel = preload("res://arcade/cast/verme.gd")
+var worm: WormModel
 
 const Hazard = preload("res://arcade/hazard.gd")
 const Sculpt = preload("res://arcade/cast/sculpt.gd")
@@ -41,6 +43,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.worm:
+		worm = WormModel.new()
+		add_child(worm)
+		visible = false
+		return
 	if h.spore:
 		flower = Flower.new()
 		add_child(flower)
@@ -219,6 +226,11 @@ func _spike(a: Sculpt) -> void:
 
 func sync(t: float) -> void:
 	var h := hazard
+	if worm:
+		visible = not h.gone and h.worm.phase in [Hazard.Worm.Phase.SURFACE,Hazard.Worm.Phase.DIVE,Hazard.Worm.Phase.EXPOSED]
+		if visible:
+			worm.sync(h.worm)
+		return
 	visible = (not h.gone or h.severed) and (not h.hidden or not h.darts.is_empty())
 	if not visible:
 		return

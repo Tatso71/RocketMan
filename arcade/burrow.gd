@@ -60,6 +60,7 @@ var plant_roots := {}
 var living_rocks := {}
 var vents := {}
 var hazard_positions: Dictionary = {}
+var worm_hearing := {} # Authored hearing radius in metres, keyed by spawn.
 var roosts := {} # Perch position -> authored colony size and wing budget.
 
 var darkness := 0

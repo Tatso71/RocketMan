@@ -183,7 +183,7 @@ func _corazzap_wake(b: Rush.Hazard.Armadillo) -> void:
 			draw_primitive([start+top,end+top,end+bottom,start+bottom],
 				[Color(c0,c0.a*fade),Color(c0,c0.a*strength),Color(c1,c1.a*strength),Color(c1,c1.a*fade)],[])
 
-func _pod_gravel(at: Vector2,count: int) -> void:
+func _pod_gravel(at: Vector2,count: int,stone := Color("397863"),top := Color("b1e6bf")) -> void:
 	for i in count:
 		if specks.size()>=300:
 			break
@@ -193,7 +193,7 @@ func _pod_gravel(at: Vector2,count: int) -> void:
 			"v":Vector2(side*rng.randf_range(.85,2.1),rng.randf_range(2.2,3.8)),
 			"life":life,"total":life,"shard":true,"stone":true,
 			"size":rng.randf_range(3.5,6.2),"spin":side*rng.randf_range(7.,19.),
-			"c":Color("397863").lightened(rng.randf_range(0.,.24)),"top":Color("b1e6bf")})
+			"c":stone.lightened(rng.randf_range(0.,.24)),"top":top})
 
 func _fragment_flight(a: Dictionary,dt: float) -> void:
 	var remaining := dt
@@ -213,8 +213,32 @@ func _fragment_flight(a: Dictionary,dt: float) -> void:
 		else:
 			a.p.y = next.y
 
+func _worm_dust(at: Vector2, normal: Vector2, burst: int) -> void:
+	var axis := normal if normal!=Vector2.ZERO else Vector2(0,1)
+	var tangent := axis.orthogonal()
+	for i in burst*3:
+		if specks.size()>=300:
+			return
+		var drift := tangent*rng.randf_range(-1.,1.)
+		var life := rng.randf_range(.27,.53)
+		var pos := at+drift*.14
+		if i%3==0:
+			specks.append({"p":pos,"v":axis*rng.randf_range(.5,1.5)+drift,
+				"life":life,"total":life,"dust":true,"size":rng.randf_range(14.,25.),
+				"c":Color("ab5c47").lerp(Color("ffd59d"),rng.randf_range(.18,.84))})
+		else:
+			specks.append({"p":pos,"v":axis*rng.randf_range(1.3,3.2)+drift*1.7,
+				"life":life*.75,"total":life*.75,"shard":true,"stone":true,
+				"size":rng.randf_range(1.6,3.3),"spin":rng.randf_range(-17.,17.),
+				"c":Color("863e3b"),"top":Color("e69864")})
+
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"worm_break":
+			_scatter_stones(e.p)
+			spray(e.p,14,Color("ffb64e"),3.4,4.,true)
+		"worm_gravel","worm_warn","worm_rise":
+			_worm_dust(e.p,e.value,7 if e.kind=="worm_rise" else (4 if e.kind=="worm_warn" else 2))
 		"bat_dust":
 			spray(e.p,3,Color("98aaf2"),1.5,1.65,false)
 		"bat_pop":
@@ -450,6 +474,10 @@ func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 		a.life -= dt
 		if a.life <= 0 or (a.has("acid_drop") and s.world.solid(a.p)) or (a.has("smoke") and (s.stain<=0. or s.swimming or s.washing or s.world.solid(a.p))):
 			specks.remove_at(i)
+		elif a.has("dust"):
+			a.p += a.v*dt
+			a.v *= exp(-4.5*dt)
+			a.v.y += .85*dt
 		elif a.has("spin"):
 			_fragment_flight(a,dt)
 		else:
@@ -1187,6 +1215,18 @@ func _draw() -> void:
 					if not b.dead:
 						_bat_effects(b)
 			continue
+		if h.worm:
+			if not h.gone and h.worm.bar_left>0.:
+				var at := screen(h.worm.bar_position())
+				var alpha := smoothstep(0.,.32,h.worm.bar_left)
+				segment(at-Vector2(29,0),at+Vector2(29,0),Color(Color("180d24"),alpha),10.)
+				for i in Rush.Hazard.Worm.HP:
+					var left := at+Vector2(i*11-26,0)
+					var tint := Color("ffb442") if i<h.worm.health else Color("533044")
+					tint.a = alpha
+					segment(left,left+Vector2(9,0),tint,6.)
+					segment(left-Vector2(0,2),left+Vector2(9,-2),tint.lightened(.38),1.)
+			continue
 		if h.armadillo and not h.gone:
 			_corazzap_wake(h.armadillo)
 			continue
@@ -1220,7 +1260,7 @@ func _draw() -> void:
 		var a := s.time*3+float(g.p.x)
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
-		var tint := Color("ffb32b") if kind in ["pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
+		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
 		var launch := maxf(0.,1.-g.age/g.launch) if g.has("launch") else 0.
 		if g.has("pull"):
 			var tail: Vector2 = g.v*FLIP*2.35
@@ -1299,7 +1339,13 @@ func _draw() -> void:
 	for a: Dictionary in specks:
 		var r := maxf(.4,float(a.size)*minf(1,a.life*5))
 		var p := screen(a.p)
-		if a.has("smoke"):
+		if a.has("dust"):
+			var age: float = 1.-a.life/a.total
+			var radius: float = a.size*(.4+smoothstep(0.,1.,age))
+			var opacity := .68*smoothstep(0.,.09,age)*(1.-smoothstep(.15,1.,age))
+			halo(p,radius,Color(a.c,opacity))
+			halo(p+Vector2(.23,-.24)*radius,radius*.71,Color(a.c.lightened(.24),opacity*.7))
+		elif a.has("smoke"):
 			_puff(p,a.size,1.-a.life/a.total)
 		elif a.has("pollen"):
 			var fade: float = a.life/a.total

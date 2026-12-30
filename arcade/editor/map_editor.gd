@@ -57,6 +57,7 @@ var vent_times: Array[SpinBox] = []
 const REMOVE_PACK := 80
 const BAT := 85
 const BAT_SMALL := 86
+var hearing := SpinBox.new()
 var bat_wings := SpinBox.new()
 const BAT_COUNTS := {BAT_SMALL:Hazard.Colony.SMALL,BAT:Hazard.Colony.COUNT}
 const MIOPIA := 91
@@ -70,7 +71,8 @@ var sand_panel := VBoxContainer.new()
 var sand_direction := OptionButton.new()
 var sand_width := SpinBox.new()
 var sand_reach := SpinBox.new()
-const ENCOUNTER_TOOLS := {MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const WORM := 95
+const ENCOUNTER_TOOLS := {WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -268,6 +270,14 @@ func _build_ui() -> void:
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
+	side.add_child(hearing)
+	hearing.min_value = 1
+	hearing.max_value = Hazard.Worm.MAX_HEARING
+	hearing.value = Hazard.Worm.HEARING
+	hearing.prefix = "Udito"
+	hearing.suffix = "m"
+	hearing.tooltip_text = "Clicca un verme per modificarlo. Il raggio segue la testa durante la caccia."
+	hearing.value_changed.connect(_hearing_changed)
 	side.add_child(bat_wings)
 	bat_wings.prefix = "Ali di pipistrello"
 	bat_wings.min_value = 0
@@ -518,7 +528,7 @@ func _section_entries() -> Array:
 	if section==0:
 		return SECTIONS[0]+STEEL_TOOLS
 	if section==4 and world!=null and world.planet=="Duna":
-		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"]]
+		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[NO_HAZARD,"Togli pericolo"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
@@ -1116,6 +1126,17 @@ func _place_vent(cell: Vector2i, point: Vector2) -> void:
 	world.vents[cell]=[face,tool-VENT,vent_times[0].value,vent_times[1].value,vent_times[2].value]
 	status.text="Cirripede · getto %.1f s · pausa %.1f s · ritardo %.1f s"%world.vents[cell].slice(2)
 
+func _hearing_changed(value: float) -> void:
+	var at := canvas.worm_selected
+	if tool!=WORM or not at.is_finite():
+		return
+	stroke_before = Design.build_patch(base,world)
+	if value==Hazard.Worm.HEARING:
+		world.worm_hearing.erase(at)
+	else:
+		world.worm_hearing[at] = int(value)
+	_finish_stroke()
+
 func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 	if world.practice_world:
 		status.text = "I pericoli del tutorial di Cenere restano invariati."
@@ -1153,7 +1174,7 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		for family in Hazard.OCRA:
 			if world.hazard_positions.get(family,[]).has(Vector2(cell.x+.5,cell.y)):
 				return
-	if world.solid(point) or world.hazard_positions.get(Hazard.RUMBLE,[]).has(Vector2(cell)+Vector2(.5,-.5)):
+	if (tool!=WORM and world.solid(point)) or world.hazard_positions.get(Hazard.RUMBLE,[]).has(Vector2(cell)+Vector2(.5,-.5)):
 		status.text = "Scegli uno spazio libero."
 		return
 	if tool==ELECTRIC_FUNGUS:
@@ -1171,7 +1192,20 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.Spore.NAME:
+	if kind==Hazard.Worm.NAME:
+		var rock := cell if world.cells.has(cell) else cell+Vector2i.UP
+		if not Hazard.Worm.can_burrow(world,rock):
+			status.text = "Scegli una roccia scavabile o lo spazio appena sopra."
+			return
+		at = Vector2(rock)+Vector2(.5,1.)
+		canvas.worm_selected = at
+		if world.hazard_positions.get(kind,[]).has(at):
+			hearing.set_value_no_signal(world.worm_hearing.get(at,Hazard.Worm.HEARING))
+			status.text = "Verme selezionato · regola l’udito a sinistra."
+			return
+		if hearing.value!=Hazard.Worm.HEARING:
+			world.worm_hearing[at] = int(hearing.value)
+	elif kind==Hazard.Spore.NAME:
 		at = Vector2(cell)+Vector2(.5,.5)
 	elif kind==Hazard.BAT:
 		_paint_colony(Vector2(cell.x+.5,cell.y+1.),false)
@@ -1244,7 +1278,7 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 		var positions: Array = world.hazard_positions[kind]
 		for i in positions.size():
 			var p: Vector2 = positions[i]
-			var distance := point.distance_to(p-Vector2(0,.5) if kind==Hazard.LIANA else p)
+			var distance := point.distance_to(p-Vector2(0,.5) if kind in [Hazard.LIANA,Hazard.Worm.NAME] else p)
 			if kind in Hazard.Welder.TYPES:
 				distance = point.distance_to(Vector2(clampf(point.x,p.x-2.,p.x+2.),p.y-.5))
 			if kind==Hazard.BAT:
@@ -1264,6 +1298,8 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 	if found_kind==Visuals.ELECTRIC_FUNGUS:
 		world.electric_caps.remove_at(found)
 	else:
+		if found_kind==Hazard.Worm.NAME:
+			world.worm_hearing.erase(world.hazard_positions[found_kind][found])
 		if found_kind==Hazard.BAT:
 			world.roosts.erase(world.hazard_positions[found_kind][found])
 		world.hazard_positions[found_kind].remove_at(found)
@@ -1480,12 +1516,17 @@ func _refresh() -> void:
 	canvas.sand_preview = _sand_settings()
 	vent_panel.visible=tool in range(VENT,VENT+3)
 	canvas.bat_count = BAT_COUNTS.get(tool,Hazard.Colony.COUNT)
+	hearing.visible = tool==WORM
+	if tool!=WORM or not world.hazard_positions.get(Hazard.Worm.NAME,[]).has(canvas.worm_selected):
+		canvas.worm_selected = Vector2.INF
+	else:
+		hearing.set_value_no_signal(world.worm_hearing.get(canvas.worm_selected,Hazard.Worm.HEARING))
 	bat_wings.visible = BAT_COUNTS.has(tool)
 	bat_wings.max_value = Hazard.Colony.wing_limit(canvas.bat_count)
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
 	var rail := canvas.brush_icon.trim_prefix("hazard:") in Hazard.Welder.TYPES
-	radius_row.visible = tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
+	radius_row.visible = tool!=WORM and tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
 	if rail and canvas.hover.x!=-999:
 		_cursor(canvas.hover)
 	canvas.gem_brush = GEM_KINDS.has(tool)

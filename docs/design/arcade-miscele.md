@@ -39,6 +39,7 @@ Gli ingredienti dello stesso tipo condividono una bolla con il contatore delle u
 | Ferrum | Colpisci Rimbombo dopo l’urlo per una Goccia d’urlo. Sgretola col raggio il Cirripede morto per 1–3 unità di Cenere di ferro. | Il gas verde per il Cirripede è provvisorio. |
 | Fulmen | Ogni Pippilettrico eliminato con una bomba può dare un’ala. La riserva è di 0–1 per cinque individui o 0–2 per dieci. | Più bombe condividono la riserva. Si rinnova solo dopo un atterraggio altrove e il ritorno. |
 | Fulmen, prova | Corazzap lascia una Scaglia dura elettrica. | Gas verde solo nel test. Miopia Blu e Saldatore non danno ingredienti. |
+| Duna | Il Verme antipatico lascia un Dente di verme antipatico alla morte. | Ricetta da definire. |
 
 Il gas di [Miopia Blu](fulmen.md#miopia-blu) è un attacco. Il suo effetto visivo può sovrapporsi tre volte. Non entra nelle ricette del laboratorio.
 

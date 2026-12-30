@@ -57,5 +57,27 @@ func _initialize() -> void:
 		follow._follow_buddy(1./60.)
 		check(follow.buddy.distance_to(before)<.15 and not follow.world.blocked(follow.buddy,Rush.BUDDY_HALF),"Robbie flies around the shelf")
 	check(follow.buddy.distance_to(follow.pos)<2.,"Robbie reaches Elio on the lower floor")
+	for direction in [-1.,1.]:
+		var ladder := Rush.new("Duna",1,2)
+		ladder.pos = Vector2(14.5,-10.5)
+		ladder.climbing = true
+		ladder.buddy_ladder_direction = direction
+		ladder.buddy = ladder.pos-Vector2(0.,.04*direction)
+		for frame in 90:
+			ladder._follow_buddy(1./60.)
+		check(absf(ladder.buddy.y-ladder.pos.y+1.18*direction)<.01,"Robbie restores spacing on a paused ladder")
+		ladder.world.cells.clear()
+		var wall_y := -13 if direction>0. else -9
+		ladder.world.cells[Vector2i(14,wall_y)] = ladder.world.CORE
+		ladder.pos.y = -10.5-.1*direction
+		ladder.buddy = ladder.pos
+		for frame in 90:
+			ladder._follow_buddy(1./60.)
+		var clearance := ladder.buddy.y+12. if direction>0. else -9.-ladder.buddy.y
+		check(clearance>.45 and clearance<.51,"Robbie keeps hover clearance at ladder ends")
+		ladder.pos.y += direction*.6
+		for frame in 90:
+			ladder._follow_buddy(1./60.)
+		check(absf(ladder.buddy.y-ladder.pos.y+1.18*direction)<.01,"Spacing returns when the ladder clears")
 	print("OCRA PILOT: ",failures," failures")
 	quit(1 if failures else 0)
