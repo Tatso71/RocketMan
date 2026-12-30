@@ -496,31 +496,45 @@ func _cactus(a: Sculpt) -> void:
 		shot.add_child(dart)
 		shots.append(shot)
 
+const SCORPION_SKIN = preload("res://arcade/cast/scorpiondino.png")
+
+# Six isolated parts on a 3 × 2 sheet. Anchors are measured from the
+# upper-left corner of each tile, in pixels, at the joint of the part.
+func _stone_part(parent: Node3D, tile: int, anchor: Vector2, width: float, z: float) -> Sprite3D:
+	var part := Sprite3D.new()
+	part.texture = SCORPION_SKIN
+	part.region_enabled = true
+	part.region_rect = Rect2((tile%3)*512,512 if tile>=3 else 0,512,512)
+	part.pixel_size = width/512.
+	part.offset = Vector2(256.-anchor.x,anchor.y-256.)
+	part.position.z = z
+	part.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	part.alpha_scissor_threshold = .45
+	parent.add_child(part)
+	return part
+
 func _scorpion(a: Sculpt) -> void:
 	tail = a.joint(self)
-	for i in 11:
-		var segment := a.joint(tail)
-		a.part(segment,"c06128" if i%2 else "a7491c",0.,0.,0.,.24,.23,.23,a.CUT)
-		segments.append(segment)
-	var tip := Hazard.STINGER
+	for i in 8:
+		segments.append(_stone_part(tail,3,Vector2(260,250),.31,.10+.008*i))
 	barb = a.joint(tail)
-	a.part(barb,Hazard.GasBurst.PETROL,0.,0.,0.,.22,.46,.2,a.FLAME,a.LED)
-	a.part(barb,Hazard.GasBurst.AQUA,-.038,.02,.061,.056,.32,.053,a.FLAME,a.LED)
-	a.part(barb,"e78a26",0.,.16,-.05,.27,.25,.24,a.CUT)
-	signal_light.position = Vector3(tip.x,tip.y,.2)
+	_stone_part(barb,2,Vector2(115,390),.49,.18)
 	a.glow(signal_light,"50e8cc",0.,0.,0.,.78,.78,.85)
-	a.part(body,"a34516",0.,.28,.2,.76,.53,.58,a.CUT)
-	for side in [-1,1]:
-		var claw := a.joint(body,side*.29,.31,.36)
+	_stone_part(body,0,Vector2(275,264),.80,.24).position.y = .34
+	for i in 4:
+		var leg := a.joint(body,0.,.26,.28 if i<2 else .19)
+		legs.append(leg)
+		var foot := _stone_part(leg,4,Vector2(116,130),.44,0.)
+		if i>=2:
+			foot.modulate = Color(.62,.54,.50)
+	for i in 2:
+		var claw := a.joint(body,-.14,.29,.33 if i==0 else .17)
 		claws.append(claw)
-		a.part(claw,"a64719",side*.075,.03,0.,.26,.14,.15,a.CUT).rotation.z = side*.34
-		a.part(claw,"ed792c",side*.18,.1,.04,.26,.4,.24,a.PINCER).rotation.z = side*.76
-		for i in 2:
-			var leg := a.joint(body,side*(.14+i*.12),.22,.13-i*.12)
-			legs.append(leg)
-			var reach := .14+i*.13
-			a.part(leg,"dc6b25",side*reach*.5,.035,0.,reach+.07,.11,.13,a.CUT).rotation.z = side*.24
-			a.part(leg,"a4491c",side*(reach+.045),-.073,0.,.11,.31,.12,a.CUT).rotation.z = side*.31
+		_stone_part(claw,5,Vector2(398,242),.38,0.)
+		var pincer := _stone_part(claw,1,Vector2(409,246),.48 if i==0 else .41,.02)
+		pincer.position.x = -.216
+		if i==1:
+			pincer.modulate = Color(.88,.80,.74)
 
 func _sync_scorpion(h: Hazard,t: float) -> void:
 	position = Vector3(h.origin.x,h.origin.y,-.32)
@@ -549,41 +563,53 @@ func _sync_scorpion(h: Hazard,t: float) -> void:
 	var shift := pivot-pivot.rotated(rotation.z)
 	position += Vector3(shift.x,shift.y,0.)
 	position.x += tremble
-	body.rotation.y = h.facing*.42*(1.-curl)
-	body.scale = Vector3(1.-.23*curl,1.+.09*curl,1.-.12*curl)
-	barb.scale = Vector3.ONE*(1.-.94*curl)
+	var mirror := -h.facing # The source artwork faces left.
+	body.scale = Vector3(mirror*(1.-.23*curl),1.+.09*curl,1.)
+	barb.scale = Vector3(mirror,1.,1.)*(1.-.94*curl)
 	body.position.x = shell.x
 	body.position.y = shell.y-.28+.032*pace*absf(sin(h.stride))
 	body.rotation.z = tremble*2.+wobble*1.65+.045*pace*sin(h.stride)+h.recoil*sin(h.recoil*115.)
 	for i in legs.size():
-		var side := signf(legs[i].position.x)
+		var side := -1. if i%2==0 else 1.
 		var beat := h.stride+(PI if i in [1,2] else 0.)
-		legs[i].rotation.z = pace*.46*sin(beat)-side*(.56*(1.-rise+dive)+1.55*tuck+.87*airborne)
-		legs[i].position.y = .22+.19*tuck+pace*.085*maxf(0.,cos(beat))
+		var leg := legs[i]
+		leg.position.x = side*(.10 if i<2 else .015)
+		leg.scale = Vector3(side,1.,1.)*(1.-.75*tuck)
+		leg.rotation.z = pace*.36*sin(beat)-side*(.52*(1.-rise+dive)+.87*airborne)
+		leg.position.y = .26+.06*tuck+pace*.09*maxf(0.,cos(beat))
 	for i in claws.size():
 		var claw := claws[i]
-		var side := -1. if i==0 else 1.
 		var flick := pace*sin(h.tail_clock*56.+i*PI)
-		claw.position.x = side*(.29-.18*tuck)+h.facing*(.08+.055*flick)*(1.-tuck)
-		claw.position.y = .31+.07*flick-.1*tuck
-		claw.rotation.z = side*(2.25*tuck+.88*airborne+.54*(1.-rise+dive)+.18*sin(t*5.)+.26*h.progress()+.56*flick)
+		claw.position.x = -.10 if i==0 else -.24
+		claw.position.y = .27 if i==0 else .36
+		claw.scale = Vector3.ONE*(1.-.84*tuck)
+		claw.rotation.z = (.15 if i==0 else -.52)+.07*sin(t*5.+i)+.17*flick-.18*h.progress()
 	var snap := h.snap()
 	var tip := h.stinger_offset()
-	signal_light.position = Vector3(tip.x,tip.y,.2)
-	var arch := Vector2(-h.facing*(.84+.15*sin(h.tail_clock*8.-.6)),1.58+.1*sin(h.tail_clock*11.))
-	var bend := arch.lerp(Vector2(tip.x*.58,tip.y+.26),snap)
-	var start := Vector2(.03+shell.x,.18+body.position.y)
-	bend.y -= dive*1.15
-	bend.x += wobble
-	bend = bend.lerp(Vector2(-h.facing*.62,.8),curl)
+	signal_light.position = Vector3(tip.x,tip.y,.21)
+	signal_light.scale = Vector3.ONE*(1.+.14*sin(35.*t))
+	barb.position = Vector3(tip.x,tip.y,0.)
+	barb.rotation.z = mirror*(.25*snap+.09*sin(h.tail_clock*8.))
+	# Keep the point on the gameplay target. The last link follows its collar.
+	var socket := tip+Vector2(mirror*.235,.225).rotated(barb.rotation.z)*(1.-.94*curl)
+	var start := Vector2(shell.x+.19*mirror,shell.y+.04)
+	var bow := mirror*(.81+.08*sin(h.tail_clock*8.-.6))
+	var bend := Vector2(bow,1.52+.08*sin(h.tail_clock*11.)-dive*1.35)
+	bend = bend.lerp(Vector2(socket.x*.54+.32*mirror,socket.y+.48),snap)
+	var prev := start.lerp(Vector2(0.,.075),curl)
 	for i in segments.size():
-		var v := float(i)/segments.size()
-		var xy := start.lerp(bend,v).lerp(bend.lerp(tip,v),v)
+		var v := float(i+1)/segments.size()
+		var xy := start.lerp(bend,v).lerp(bend.lerp(socket,v),v)
 		if dying or rolling:
-			var angle := -PI*.5-h.facing*TAU*v*.94
+			var angle := -PI*.5+mirror*TAU*v
 			var wrapped := Vector2(0.,.32)+Vector2.from_angle(angle)*.245
 			xy = xy.lerp(wrapped,curl if rolling else smoothstep(.04*v,.28+.1*v,h.age))
-		segments[i].position = Vector3(xy.x,xy.y,.16+.32*curl)
-	barb.position = Vector3(tip.x,tip.y,.24)
-	barb.rotation.z = (tip-bend).angle()+PI/2
-	signal_light.scale = Vector3.ONE*(1.+.14*sin(35.*t))
+		var link := segments[i]
+		var middle := (prev+xy)*.5
+		link.position.x = middle.x
+		link.position.y = middle.y
+		link.rotation.z = (xy-prev).angle()-PI*.5
+		link.scale.x = mirror*(1.12-.29*v)
+		link.scale.y = maxf(.62,(xy.distance_to(prev)+.043)/.20)
+		link.position.z = .10+.008*i+.32*curl
+		prev = xy
