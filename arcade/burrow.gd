@@ -45,6 +45,9 @@ const SEEDS := {"Duna":7121,"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"
 
 static func biome(destination: String) -> String:
 	return "Ocra" if destination=="Ferrum" else destination
+var marsh_grass: Dictionary[Vector2,bool] = {}
+var plant_scales: Dictionary[Vector2,float] = {}
+var wetland: Dictionary[Vector2,String] = {}
 var sand_jets: Dictionary[Vector2i,Vector3i] = {}
 var planet: String
 var practice_world := false

@@ -812,6 +812,9 @@ func _object_signals() -> Array[Dictionary]:
 			if world.bud_visible(cell):
 				found.append({"p":world.bud_center(cell)})
 	elif Album.NATIVE_FLORA.has(sonar_target):
+		for cell: Vector2 in world.wetland:
+			if world.wetland[cell]==Album.NATIVE_FLORA[sonar_target] and Album.Wetland.supported(world,Vector2i(cell.floor()),world.wetland[cell]):
+				found.append({"p":cell+Vector2(0,.4)*float(world.plant_scales.get(cell,1.))})
 		for cell: Vector2i in world.crystals:
 			if world.crystals[cell]==sonar_target and not world.cells.has(cell):
 				found.append({"p":Vector2(cell)+Vector2(.5,.3)})
@@ -825,7 +828,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.frog or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1585,7 +1588,7 @@ func lightning() -> void:
 					flower = h
 					dist = along
 			continue
-		if h.hidden or h.gone or (not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+		if h.hidden or h.gone or (not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
 			for part: Vector2 in h.worm.exposed:
@@ -1612,6 +1615,8 @@ func lightning() -> void:
 		emit("zap",endpoint)
 		if flower.bloom:
 			flower.bloom.release(aim)
+		elif flower.frog:
+			flower.frog.hit(flower,self)
 		elif flower.beetle:
 			flower.beetle.hit(flower,self)
 		elif flower.worm:
@@ -1809,6 +1814,8 @@ func smash(p: Vector2, radius: float, bomb := false) -> void:
 			h.rumble.hit(h,self)
 		if bomb and h.bloom:
 			h.bloom.bomb(self,p,radius,0)
+		if bomb and h.frog and not h.gone and p.distance_to(h.frog.center)<radius and world.clear_path(p,h.frog.center):
+			h.frog.hit(h,self,true)
 		if h.beetle and not h.gone and p.distance_to(h.beetle.center)<radius and world.clear_path(p,h.beetle.center):
 			h.beetle.hit(h,self)
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.SURFACE and not h.gone and not h.hidden and p.distance_to(h.worm.center)<radius and world.clear_path(p,h.worm.center):

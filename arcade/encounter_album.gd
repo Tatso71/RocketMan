@@ -8,6 +8,7 @@ const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
 	Hazard.Bloom.SMALL:"death_spore",Hazard.Bloom.MEDIUM:"death_spore",Hazard.Bloom.LARGE:"death_spore",
+	Hazard.Frog.NAME:"lingualunga",
 	Hazard.Beetle.NAME:"gemmivoro",
 	Hazard.Worm.NAME:"verme",
 	Hazard.Spore.NAME:"miopia",
@@ -22,9 +23,13 @@ const HAZARDS := {
 const ENVIRONMENT := {"lava":Hazard.LAVA}
 const CRYSTAL := "ombra_crystal"
 const BUD := "viridia_bud"
-const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo"}
+const Wetland = preload("res://arcade/duna_wetland.gd")
+const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo",
+	"duna_tifa":Wetland.PLANTS[0],"duna_rosetta":Wetland.PLANTS[1],"duna_felce":Wetland.PLANTS[2],
+	"duna_carice":Wetland.PLANTS[3],"duna_soldinella":Wetland.PLANTS[4]}
 const NATIVE_HAZARDS := {
 	"death_spore":Hazard.Bloom.NAME,
+	"lingualunga":Hazard.Frog.NAME,
 	"gemmivoro":Hazard.Beetle.NAME,
 	"verme":Hazard.Worm.NAME,
 	"miopia":Hazard.Spore.NAME,
@@ -72,6 +77,10 @@ func record(id: String, planet: String) -> void:
 	dirty = true
 
 func obstacles(s) -> void:
+	for c: Vector2 in s.world.wetland:
+		if s.world.wetland[c] in Wetland.PLANTS and Wetland.supported(s.world,Vector2i(c.floor()),s.world.wetland[c]):
+			var factor: float = s.world.plant_scales.get(c,1.)
+			observe(s,NATIVE_FLORA.find_key(s.world.wetland[c]),c+Vector2(0,.4)*factor,Vector2(.44,.4)*factor)
 	if not found.has(BUD):
 		for cell: Vector2i in s.world.buds:
 			if s.world.bud_visible(cell):
@@ -89,6 +98,9 @@ func obstacles(s) -> void:
 		if h.bloom:
 			if h.bloom.rooted:
 				observe(s,id,h.bloom.center,Vector2.ONE*h.bloom.radius)
+			continue
+		if h.frog:
+			observe(s,id,h.frog.center,Hazard.Frog.HALF)
 			continue
 		if h.beetle:
 			observe(s,id,h.beetle.center,Hazard.Beetle.HALF)

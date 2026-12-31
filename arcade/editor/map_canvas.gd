@@ -38,10 +38,16 @@ var pan_mode := false
 var pan_button := MOUSE_BUTTON_NONE
 var space_held := false
 var previous := Vector2i.ZERO
+var last_tuft := Vector2.ZERO
 var grid := true
 var show_objects := true
 var brush_radius := 0
 var steel_brush := 0
+const Flora = preload("res://arcade/cast/duna_wetland.gd")
+const Wetland = Flora.Wetland
+var plant_factor := 1.
+var flora_eraser := false
+var grass_eraser := false
 var brush_icon := ""
 var rail_errors := {}
 var bat_count := Hazard.Colony.COUNT
@@ -162,7 +168,8 @@ func _gui_input(event: InputEvent) -> void:
 			if event.pressed:
 				painting = true
 				previous = cell_at(event.position)
-				painted.emit(previous,true,world_at(event.position),event.shift_pressed)
+				last_tuft = world_at(event.position)
+				painted.emit(previous,true,last_tuft,event.shift_pressed)
 			elif painting:
 				painting = false
 				stroke_finished.emit()
@@ -173,11 +180,27 @@ func _gui_input(event: InputEvent) -> void:
 		hover = cell_at(event.position)
 		hover_point = world_at(event.position)
 		cursor_changed.emit(hover)
-		if not panning and painting and hover!=previous:
+		if not panning and painting and brush_icon==Visuals.GRASS:
+			# Space the stroke from the first click, independent of grid seams and mouse speed.
+			const SPACING := .79
+			if hover.y!=floori(last_tuft.y):
+				last_tuft = hover_point
+				painted.emit(hover,false,last_tuft,false)
+			else:
+				var count := floori(absf(hover_point.x-last_tuft.x)/SPACING)
+				var step := signf(hover_point.x-last_tuft.x)*SPACING
+				for i in count:
+					last_tuft.x += step
+					painted.emit(Vector2i(last_tuft.floor()),false,last_tuft,false)
+			previous = hover
+		elif not panning and painting and hover!=previous:
 			var steps := maxi(absi(hover.x-previous.x),absi(hover.y-previous.y))
 			for i in range(1,steps+1):
 				var point := Vector2i(Vector2(previous).lerp(Vector2(hover),float(i)/steps).round())
-				painted.emit(point,false,Vector2(point)+Vector2(.5,.5),false)
+				var at := Vector2(point)+Vector2(.5,.5)
+				if grass_eraser:
+					at.x = point.x+fposmod(hover_point.x,1.)
+				painted.emit(point,false,at,false)
 			previous = hover
 		queue_redraw()
 		accept_event()
@@ -203,6 +226,18 @@ func _icon(p: Vector2, id: String, diameter: float, tint := Color.WHITE) -> void
 		return
 	var center := to_screen(p)
 	draw_texture_rect(texture,Rect2(center-Vector2.ONE*diameter*.5,Vector2.ONE*diameter),false,tint)
+
+func _flora(at: Vector2, kind: String, tint := Color.WHITE, factor := 1.) -> void:
+	var size := Vector2(1.,.35)
+	var tex := sprite(kind)
+	if kind!=Visuals.GRASS:
+		size.x = Flora.width_for(kind)*factor
+		size.y = size.x*tex.get_height()/tex.get_width()*Flora.height_factor(kind)
+	var anchor := .94 if kind==Visuals.GRASS or kind in Flora.PLANTS else .90
+	var rect := Rect2(to_screen(at-Vector2(.5*size.x,-anchor*size.y)),size*scale_px)
+	if kind!=Visuals.GRASS and hash(at)%2==0:
+		rect.size.x *= -1.
+	draw_texture_rect(tex,rect,false,tint)
 
 func _gem(p: Vector2, kind: String) -> void:
 	var color: Color = Blobs.COLORS.get(kind,Color("f7c748") if kind=="gold" else Color("4deaff"))
@@ -519,7 +554,15 @@ func _draw() -> void:
 			draw_rect(_world_rect(pool),Color("c176dc30"))
 		for fall: Rect2 in world.falls:
 			draw_rect(_world_rect(fall),Color("70b9ee55"))
+		for at: Vector2 in world.wetland:
+			var kind: String = world.wetland[at]
+			if kind==Flora.DRIP:
+				_icon(at+Vector2(0,.5),kind,scale_px*.92)
+			else:
+				_flora(at,kind,Color.WHITE,world.plant_scales.get(at,1.))
 		_hazards()
+		for at: Vector2 in world.marsh_grass:
+			_flora(at,Visuals.GRASS)
 		for c: Vector2i in world.buds:
 			_icon(Vector2(c)+Vector2(.5,.5),Visuals.BUD,maxf(10.,scale_px*3.2))
 		for c: Vector2i in world.crystals:
@@ -566,6 +609,19 @@ func _draw() -> void:
 		for c in liquid_preview:
 			var amount:=1. if preview_fill and c.y<hover.y else preview_volume
 			draw_rect(_world_rect(Rect2(Vector2(c),Vector2(1.,amount))),Color(liquid_tint,.46))
+		if hover_point.is_finite() and (flora_eraser or brush_icon==Visuals.GRASS or brush_icon in Wetland.species(world)):
+			var base := Wetland.root(hover,hover_point)
+			if flora_eraser:
+				var target := Wetland.nearest(world.marsh_grass if grass_eraser else world.wetland,base)
+				if target.is_finite():
+					draw_circle(to_screen(target),6.,Color("ff745c"),false,2.,true)
+					return
+			else:
+				var valid := Wetland.supported(world,hover,brush_icon)
+				if valid:
+					_flora(base,brush_icon,Color(1.,1.,1.,.72),plant_factor)
+				draw_circle(to_screen(base),3.,Color("6fe9ff") if valid else Color("ff745c"))
+				return
 		var rect := cell_rect(hover-Vector2i(brush_radius,0)).grow(0.)
 		rect = Rect2(rect.position-Vector2(0,brush_radius*scale_px),Vector2.ONE*scale_px*(2*brush_radius+1))
 		if steel_brush:

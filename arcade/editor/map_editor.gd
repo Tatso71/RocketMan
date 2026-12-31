@@ -71,12 +71,22 @@ var sand_panel := VBoxContainer.new()
 var sand_direction := OptionButton.new()
 var sand_width := SpinBox.new()
 var sand_reach := SpinBox.new()
+const Wetland = Design.Wetland
+const FROG := 97
+const DRIP := 98
+const NO_DRIP := 99
+const PLANTS_SECTION := 10
+const GRASS_SECTION := 11
+var plant_size := SpinBox.new()
+const REEDS := 100
+const GRASS := 105
+const NO_GRASS := 106
 const BLOOM_SMALL := 67
 const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -251,7 +261,7 @@ func _build_ui() -> void:
 	var brush_label := Label.new()
 	brush_label.text = "PENNELLI"
 	side.add_child(brush_label)
-	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali","Flora autoctona","Pacchetti di figurine"]:
+	for name in ["Terreno e scale","Diamanti sciolti","Pericoli generici","Ricompense","Pericoli autoctoni","Creature amiche","Gadgets","Elementi ambientali","Flora autoctona","Pacchetti di figurine","Piante","Erba"]:
 		section_picker.add_item(name)
 	section_picker.item_selected.connect(_select_section)
 	side.add_child(section_picker)
@@ -274,6 +284,16 @@ func _build_ui() -> void:
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
+	plant_size.min_value = Wetland.MIN_SCALE*100.
+	plant_size.max_value = 100
+	plant_size.value = 100
+	plant_size.tooltip_text = "Dimensione della prossima pianta rispetto alla sua taglia naturale."
+	plant_size.prefix = "Scala"
+	plant_size.suffix = "%"
+	plant_size.value_changed.connect(func(value):
+		canvas.plant_factor = value*.01
+		canvas.queue_redraw())
+	side.add_child(plant_size)
 	side.add_child(hearing)
 	hearing.min_value = 1
 	hearing.max_value = Hazard.Worm.MAX_HEARING
@@ -490,6 +510,16 @@ func _sand_at(cell: Vector2i, point: Vector2) -> Vector2i:
 	return Canvas.NO_SELECTION
 
 func _tool_icon(id: int) -> String:
+	if id==GRASS:
+		return Wetland.GRASS
+	if id==NO_GRASS:
+		return ""
+	if id==DRIP:
+		return Wetland.DRIP
+	if id==NO_DRIP:
+		return ""
+	if id>=REEDS and id<REEDS+Wetland.species(world).size():
+		return Wetland.species(world)[id-REEDS]
 	if id in SAND_TOOLS:
 		return ""
 	if id>=Fluids.ERASE:
@@ -533,7 +563,7 @@ func _section_entries() -> Array:
 		return SECTIONS[0]+STEEL_TOOLS
 	if section==4 and world!=null and world.planet=="Duna":
 		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],
-			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[NO_HAZARD,"Togli pericolo"]]
+			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[NO_HAZARD,"Togli pericolo"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
@@ -566,11 +596,22 @@ func _section_entries() -> Array:
 		return rewards
 	if section==9:
 		return [[81,"1 figurina"],[82,"2 figurine"],[83,"3 figurine"],[84,"4 figurine"],[REMOVE_PACK,"Togli pacchetto"]]
+	if section==GRASS_SECTION:
+		return [[GRASS,Wetland.GRASS if world.planet=="Duna" else "Erba locale"],[NO_GRASS,"Togli erba"]]
+	if section==PLANTS_SECTION:
+		var plants := []
+		var species := Wetland.species(world)
+		for i in species.size():
+			plants.append([REEDS+i,species[i]])
+		plants.append([ERASE_CRYSTAL,"Togli pianta"])
+		return plants
 	if section==8:
 		if world!=null and world.planet=="Viridia":
 			return [[BUD,"Bocciolo pendulo"]]+FLORA_TOOLS
 		return FLORA_TOOLS
 	if section==7:
+		if world!=null and world.planet=="Duna":
+			return [[DRIP,Wetland.DRIP],[NO_DRIP,"Togli gocce"]]+ENVIRONMENT_TOOLS+Fluids.entries()
 		return ENVIRONMENT_TOOLS if world!=null and world.practice_world else ENVIRONMENT_TOOLS+Fluids.entries()
 	if section!=1:
 		return SECTIONS[section]
@@ -593,6 +634,9 @@ func _rebuild_palette() -> void:
 		var id: int = entry[0]
 		var b := Button.new()
 		b.text = entry[1]
+		if section==PLANTS_SECTION and Wetland.species(world).is_empty():
+			b.text = "Nessuna pianta locale"
+			b.disabled = true
 		if id==SAND:
 			b.tooltip_text = "Clicca in una cella vuota per aggiungere una fessura."
 		elif id==EDIT_SAND:
@@ -631,6 +675,16 @@ func _rebuild_palette() -> void:
 		if BAT_COUNTS.has(id):
 			var span := 2*Hazard.Colony.half_width(BAT_COUNTS[id])+1
 			b.tooltip_text = "Clicca al centro sotto %d celle d’acciaio o su una colonia per cambiarne la dimensione."%span
+		if id==DRIP:
+			b.tooltip_text = "Clicca la cella vuota sotto il soffitto. Le gocce cadono fino al primo blocco."
+		if id>=REEDS and id<REEDS+Wetland.species(world).size():
+			b.tooltip_text = "Clicca sopra il terreno. Posizione orizzontale libera, anche più piante per blocco."
+		if id==GRASS:
+			b.tooltip_text = "Trascina sopra il pavimento. L’erba cresce davanti alle piante e a Lingualunga."
+		if id==NO_GRASS:
+			b.tooltip_text = "Rimuove solo l’erba. Per le piante usa Togli pianta."
+		if id==FROG:
+			b.tooltip_text = "Clicca sopra il pavimento. Puoi coprirla con Piante ed Erba."
 		if id==MIOPIA:
 			b.tooltip_text = "Clicca una cella libera. Solo i fiorellini con il centro acceso attivano la Miopia Blu."
 		if id==RUMBLE:
@@ -697,7 +751,7 @@ func _load_planet(next: int) -> void:
 	_protect()
 	canvas.world = world
 	canvas.protected = protected
-	if section in [4,5,8]:
+	if section in [4,5,8,PLANTS_SECTION,GRASS_SECTION]:
 		tool = _section_entries()[0][0]
 	_rebuild_palette()
 	canvas.fit.call_deferred()
@@ -791,7 +845,7 @@ func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) ->
 			_paint_liquid(cell)
 		return
 	if tool>=GEM or Map.STEEL_WIDTH.get(tool,1)>1:
-		if first:
+		if first or tool in [GRASS,NO_GRASS]:
 			_paint_cell(cell,point if point.is_finite() else Vector2(cell)+Vector2(.5,.5),snap)
 		_refresh()
 		return
@@ -893,6 +947,7 @@ func _paint_cell(cell: Vector2i, point := Vector2.INF, snap := false) -> void:
 	for c in tiles:
 		world.clear_steel(c)
 		world.cells[c] = Map.LANDING_PAD if Map.STEEL_WIDTH.has(tool) else tool
+		Wetland.prune(world,c)
 		world.ladders.erase(c)
 		_remove_gems(c)
 		world.liquid.water.erase(c)
@@ -973,7 +1028,45 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 	if world.hidden_kind(cell)!="":
 		status.text = "Usa Togli pacchetto prima di modificare questa roccia."
 		return
+	var root := Wetland.root(cell,point)
+	var ceiling := Vector2(cell)+Vector2(.5,0)
+	if tool==NO_GRASS:
+		if world.marsh_grass.erase(Wetland.nearest(world.marsh_grass,root)):
+			status.text = "Erba rimossa."
+		return
+	if tool==GRASS:
+		if not Wetland.supported(world,cell,Wetland.GRASS):
+			status.text = "Traccia l’erba nella cella vuota sopra il pavimento."
+			return
+		world.marsh_grass[root] = true
+		status.text = "Erba in primo piano."
+		return
+	if tool==NO_DRIP:
+		if world.wetland.get(ceiling)==Wetland.DRIP:
+			world.wetland.erase(ceiling)
+			status.text = "Gocce rimosse."
+		return
+	if tool==DRIP or (tool>=REEDS and tool<REEDS+Wetland.species(world).size()):
+		var overhead := tool==DRIP
+		var species: String = Wetland.DRIP if overhead else Wetland.species(world)[tool-REEDS]
+		if (overhead and world.planet!="Duna") or not Wetland.supported(world,cell,species):
+			status.text = "Serve un soffitto." if overhead else "Serve un pavimento sotto la cella libera."
+			return
+		var at := ceiling if overhead else root
+		world.wetland[at] = species
+		if not overhead and plant_size.value<100.:
+			world.plant_scales[at] = plant_size.value*.01
+		else:
+			world.plant_scales.erase(at)
+		status.text = species+" · posizionamento completato."
+		return
 	if tool==ERASE_CRYSTAL:
+		if section==PLANTS_SECTION:
+			var at := Wetland.nearest(world.wetland,root)
+			if world.wetland.erase(at):
+				world.plant_scales.erase(at)
+				status.text = "Pianta rimossa."
+			return
 		if world.buds.erase(cell):
 			status.text = "Bocciolo rimosso."
 		elif world.crystals.erase(cell):
@@ -1105,6 +1198,8 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 	if tool==0:
 		world.clear_steel(cell)
 		world.cells.erase(cell)
+		for neighbour in [cell+Vector2i.UP,cell+Vector2i.DOWN]:
+			Wetland.prune(world,neighbour)
 	else:
 		# Do not bury fixed actors or unique pickups when drawing new rock.
 		if not world.cells.has(cell) and _fixed_object_at(cell):
@@ -1533,10 +1628,13 @@ func _refresh() -> void:
 		hearing.set_value_no_signal(world.worm_hearing.get(canvas.worm_selected,Hazard.Worm.HEARING))
 	bat_wings.visible = BAT_COUNTS.has(tool)
 	bat_wings.max_value = Hazard.Colony.wing_limit(canvas.bat_count)
+	plant_size.visible = section==PLANTS_SECTION and tool!=ERASE_CRYSTAL
+	canvas.flora_eraser = tool==NO_GRASS or (tool==ERASE_CRYSTAL and section==PLANTS_SECTION)
+	canvas.grass_eraser = tool==NO_GRASS
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
 	var rail := canvas.brush_icon.trim_prefix("hazard:") in Hazard.Welder.TYPES
-	radius_row.visible = tool!=WORM and tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
+	radius_row.visible = section not in [PLANTS_SECTION,GRASS_SECTION] and tool!=WORM and tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
 	if rail and canvas.hover.x!=-999:
 		_cursor(canvas.hover)
 	canvas.gem_brush = GEM_KINDS.has(tool)

@@ -43,6 +43,8 @@ var grass := Grass.new()
 var vista := Vista.new()
 var cast := Cast.new()
 var fungi: FungiModel
+const WetlandModel = preload("res://arcade/cast/duna_wetland.gd")
+var wetland: WetlandModel
 var buds := {}
 var mother_gems := preload("res://arcade/cast/mother_gem.gd").new()
 var encounters: Array[HazardModel] = []
@@ -155,6 +157,10 @@ func _ready() -> void:
 	grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
+	if not s.world.wetland.is_empty():
+		wetland = WetlandModel.new()
+		add_child(wetland)
+		wetland.setup(s.world)
 	for cell: Vector2i in s.world.buds:
 		var bud := HazardModel.Vine.new()
 		add_child(bud)
@@ -1345,6 +1351,8 @@ func render_run(dt: float, fraction := 1.) -> void:
 		terrain.sync_lightning(s.fungi)
 	terrain.sync_cracks(s.world.wear)
 	terrain.sync_tremors(s.hazards)
+	if wetland:
+		wetland.sync(s,dt)
 	for cell: Vector2i in buds:
 		var bud: HazardModel.Vine = buds[cell]
 		bud.visible = absf(cell.x-focus.x)<16. and absf(cell.y-focus.y)<10. and s.world.bud_visible(cell)

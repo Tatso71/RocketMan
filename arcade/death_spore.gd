@@ -184,7 +184,7 @@ func _disturb(s) -> void:
 				if _touches(s,segment,.32):
 					_contact(now,h,segment)
 					break
-		elif h.beetle or (h.worm and h.worm.phase in [h.Worm.Phase.SURFACE,h.Worm.Phase.DIVE]):
+		elif h.frog or h.beetle or (h.worm and h.worm.phase in [h.Worm.Phase.SURFACE,h.Worm.Phase.DIVE]):
 			var p: Vector2 = h.target_center()
 			if _touches(s,p,.43):
 				_contact(now,h,p)

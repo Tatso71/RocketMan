@@ -1,5 +1,7 @@
 extends RefCounted
 ## Editor visuals derive from the same registered icons and model families used in the game.
+const Flora = preload("res://arcade/duna_wetland.gd")
+const GRASS = Flora.GRASS
 const Album = preload("res://arcade/encounter_album.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const Blobs = preload("res://arcade/blobs.gd")
@@ -53,8 +55,15 @@ static func item_ids() -> Array[String]:
 
 static func texture(id: String) -> Texture2D:
 	var type := id.trim_prefix("hazard:")
-	if type in Hazard.Bloom.SIZES:
-		return preload("res://arcade/cast/death_spore.gd").texture(Hazard.Bloom.SIZES[type])
+	const Wetland = preload("res://arcade/cast/duna_wetland.gd")
+	if type==GRASS:
+		return preload("res://arcade/editor/marsh_grass.svg")
+	if type==Wetland.DRIP or Flora.origin(type)!="":
+		if not _textures.has(id):
+			_textures[id] = Wetland.icon(type)
+		return _textures[id]
+	if type==Hazard.Frog.NAME:
+		return preload("res://arcade/cast/lingualunga_icon.png")
 	if type==Hazard.Beetle.NAME:
 		if not _textures.has(id):
 			var icon := AtlasTexture.new()

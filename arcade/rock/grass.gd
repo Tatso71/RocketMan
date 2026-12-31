@@ -1,10 +1,12 @@
 extends MultiMeshInstance3D
 ## One two-sided patch per exposed ledge. Y points up in the burrow.
+const Flora = preload("res://arcade/duna_wetland.gd")
 const Map = preload("res://arcade/burrow.gd")
 const Rush = preload("res://arcade/rush.gd")
 const ABOVE := Vector2i(0,1)
 const PALETTES := {
-	"Duna":[Color("ac4934"),Color("c98128"),Color("ffde83")],
+	"Cenere":[Color("413f44"),Color("82847b"),Color("cbc7ac")],
+	"Duna":[Color("53402b"),Color("89933b"),Color("d4d479")],
 	"Fulmen":[Color("19294c"),Color("29769f"),Color("62ebff")],
 	"Viridia":[Color("237535"),Color("93d92e"),Color("ffef79")],
 	"Ferrum":[Color("643821"),Color("c98128"),Color("ffde83")],
@@ -13,6 +15,7 @@ const PALETTES := {
 	"Abisso":[Color("342467"),Color("9766de"),Color("ffafe3")],
 }
 var nests := {}
+var _painted: Dictionary[Vector2,Transform3D] = {}
 var _roots: Dictionary[Vector2i,Transform3D] = {}
 var _material := ShaderMaterial.new()
 var _plants: MultiMeshInstance3D
@@ -21,6 +24,8 @@ var _revision := -1
 
 func _supports_patch(world: Map, cell: Vector2i) -> bool:
 	var kind: int = world.cells.get(cell,0)
+	if world.planet=="Duna":
+		return world.cells.has(cell)
 	# On the story route the canyon floor is mostly solid bedrock.
 	return kind in [Map.DIRT,Map.STONE] or (world.expedition_world and kind==Map.CORE)
 
@@ -30,6 +35,12 @@ func setup(s: Rush) -> void:
 		if h.seedling:
 			nests[h.support] = true
 	var rng := RandomNumberGenerator.new()
+	# Keep both rows of blades in front of foliage and of the complete hero rig.
+	for c: Vector2 in world.marsh_grass:
+		rng.seed = hash(c)
+		var width := 1.14 if rng.randf()<.5 else -1.14
+		var basis := Basis.from_scale(Vector3(width,rng.randf_range(.85,1.12),.085))
+		_painted[c] = Transform3D(basis,Vector3(c.x,c.y-.045,Flora.GRASS_Z))
 	for cell: Vector2i in world.cells:
 		if world.planet in ["Duna","Fulmen"] or world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
 			continue
@@ -49,15 +60,15 @@ func setup(s: Rush) -> void:
 		var x := cell.x+.5+rng.randf_range(-.25,.25)*(1.-width)
 		if rng.randf()<.5:
 			width = -width
-		var basis := Basis.from_scale(Vector3(width,rng.randf_range(.78,1.18),1.))
-		_roots[cell] = Transform3D(basis,Vector3(x,cell.y+.95,0.))
+		var basis := Basis.from_scale(Vector3(width,rng.randf_range(.78,1.18),.085))
+		_roots[cell] = Transform3D(basis,Vector3(x,cell.y+.95,Flora.GRASS_Z))
 	_material.shader = preload("res://arcade/rock/grass.gdshader")
 	material_override = _material
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = _patch(PALETTES[world.planet])
-	multimesh.instance_count = _roots.size()
+	multimesh.mesh = _patch(PALETTES["Cenere" if world.practice_world else world.planet])
+	multimesh.instance_count = _roots.size()+_painted.size()
 	if world.planet=="Viridia":
 		_setup_plants(preload("res://arcade/rock/viridia_plants.png"))
 	elif world.planet=="Nox":
@@ -102,6 +113,11 @@ func _reserved(s: Rush, cell: Vector2i) -> bool:
 func refresh(world: Map) -> void:
 	var count := 0
 	var plants := 0
+	for at: Vector2 in _painted:
+		var air := Vector2i(at.floor())
+		if Flora.supported(world,air,Flora.GRASS) and not world.liquid.water.has(air):
+			multimesh.set_instance_transform(count,_painted[at])
+			count += 1
 	for cell: Vector2i in _roots.keys():
 		# Digging uproots the grass permanently. Covering it only hides it.
 		if not _supports_patch(world,cell):
@@ -115,9 +131,8 @@ func refresh(world: Map) -> void:
 		if _plants and (nests.has(cell) or cell.y < -1 or world.planet in ["Ocra","Ferrum","Nox"]):
 			var patch := _roots[cell]
 			var seed_value := hash(cell)
-			var front: bool = nests.has(cell) or seed_value % 3 == 0
-			patch.origin.z = 1.1 if front else -.85
-			patch.basis = patch.basis.scaled(Vector3(1.38,.85 if front else 1.18,1.))
+			patch.origin.z = Flora.PLANT_Z
+			patch.basis = patch.basis.scaled(Vector3(1.38,.85 if nests.has(cell) or seed_value % 3 == 0 else 1.18,1.))
 			_plants.multimesh.set_instance_transform(plants,patch)
 			_plants.multimesh.set_instance_custom_data(plants,Color((seed_value >> 5) % 3,0,0))
 			plants += 1

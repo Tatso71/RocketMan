@@ -145,7 +145,7 @@ const worlds = [
  ['Fulmen','6edecb','Campo giocabile','Nella Valle schermata resta un campo abbandonato. La prima fila di acciaio si apre in un solo punto, alla scala a destra della nave. Dopo il primo lampo segui le indicazioni di Robbie. Il jetpack è a 47 m nel bunker.', '',[]],
  ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
  ['Vulcania','ff8261','Proposta','Le sacche nel basalto si raffreddano a diverse altezze. Avvicinati alle tane dalle terrazze superiori.', '350,62 350,130 93,130 93,240 368,240 368,334 663,334 M350,130 550,130 550,238',[[20,110,130,'Sfiato sulfureo'],[4,166,240,'Strato di carbone'],[18,524,334,'Caldera'],[19,550,219,'Terrazza di titanio']]],
- ['Duna','edb677','Proposta','Una tempesta ha aperto il pozzo centrale. Scendi sotto la crosta di sabbia e cerca il letto del fiume secco.', '350,62 350,145 179,145 179,219 582,219 582,344 103,344 M350,145 610,145',[[21,207,145,'Cresta di sabbia'],[22,586,145,'Arco dorato'],[5,315,219,'Letto di argilla'],[23,178,344,'Cava di fosfati']]],
+ ['Duna','edb677','Mappa breve giocabile','Da Fulmen servono 5 tacche. Scendi dalla prima scala e osserva le rocce a destra. Durante la tempesta cerca riparo fuori dai getti di sabbia. Gli habitat delle creature amiche sono ancora proposte.', '350,62 350,145 179,145 179,219 582,219 582,344 103,344 M350,145 610,145',[[21,207,145,'Cresta di sabbia'],[22,586,145,'Arco dorato'],[5,315,219,'Letto di argilla'],[23,178,344,'Cava di fosfati']]],
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
  ['Concordia','abdfbd','Proposta','Attraversa i due anelli e ritrova il punto in cui i richiami delle creature si sovrappongono.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
@@ -239,8 +239,18 @@ const fulmenPhotos=[
  ['corazzap','Corazzap','Grotta di prova · Osserva il ripiano sulla destra.'],
  ['miopia','Miopia Blu','Grotta di prova · I fiori luminosi scatenano la nube.']
 ];
-const placement=title=>['Corazzap','Miopia Blu','Rimbombo','Cirripede'].includes(title)?'Editor e prova':'In gioco';
+const placement=title=>['Lingualunga','Gemmivoro','Spora di morte','Corazzap','Miopia Blu','Rimbombo','Cirripede'].includes(title)?'Editor e prova':'In gioco';
+const dunaPhotos=[
+ ['lingualunga','Lingualunga','La gola ambrata si gonfia prima dello scatto. Le gocce dal soffitto segnalano un ambiente umido.'],
+ ['verme','Verme antipatico','A 4 m di profondità, a destra della prima scala.'],
+ ['gemmivoro','Gemmivoro','Le ali d’ambra si aprono prima della carica.'],
+ ['spore','Spora di morte','Da sinistra, le tre taglie da 10, 15 e 20 spore.']
+];
 const dangers=[
+ ['Lingualunga','Duna','Tra le cinque piante paludose cerca una gola ambrata. Dopo il balzo si gonfia per 0,6 secondi. Salta la lingua o spara alla rana per liberarti. Se raggiungi la bocca perdi mezzo cuore. Allo scoperto bastano tre colpi o una bomba. Mezza interrata subisce metà danno e salta fuori se colpita. Se perde di vista Elio, scappa con un balzo lungo.'],
+ ['Verme antipatico','Duna','Segui il pietrisco e le rocce che si sollevano. Può uscire anche dalla parete o dal soffitto. Schiva il morso da mezzo cuore e spara quando emerge. Ha cinque tacche. La bomba lo scopre se è nascosto e gli toglie tre tacche se è già fuori. Lascia un Dente di verme antipatico.'],
+ ['Gemmivoro','Duna','Parte con tre gemme e ne trasporta fino a dieci. Meno ne ha, più spesso attacca, fino a tre morsi da un cuore. A terra ogni colpo stacca una gemma. In volo le perde tutte e cade sul dorso. Finiscilo a terra e aspetta che svanisca l’acido prima di prendere la Gemma madre.'],
+ ['Spora di morte','Duna','Il vento che raggiunge il fiore, un colpo o un nuovo contatto con una creatura staccano 2–5 spore. Una bomba ordinaria le libera tutte. Ogni spora sospesa costa ⅛ di cuore. Dopo 20 secondi i germogli ricrescono sfalsati. In prova il gas verde dissolve le spore nella nube e annerisce la pianta. Quelle ancora attaccate diventano diamanti, metà blu, un quarto rossi e un quarto viola.'],
  ['Saldatore Pazzo','Fulmen','Nove carrelli su rotaie di sfondo. Il Dritto spara in verticale, il Doppio in diagonale. Ogni raggio costa mezzo cuore. Il fascio del Pesante ne toglie uno. Spara al carrello per invertirne la marcia. In editor clicca al centro di cinque celle libere.'],
  ['Corazzap','Fulmen','Trema e si illumina di blu prima dello scatto. Supera i piccoli vuoti. Il contatto respinge Elio e costa mezzo cuore. È immune al raggio. Solo nella prova il gas verde lo frantuma e libera una Scaglia dura elettrica.'],
  ['Miopia Blu','Fulmen','Evita il centro acceso dei fiorellini. Gli steli sono innocui. I fiori toccati si ritraggono, gli altri si spengono. La nube costa un quarto di cuore e appanna la vista per 5 secondi, fino a tre effetti sovrapposti. Allontanati per consentire la riapertura.'],
@@ -267,6 +277,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <h3>Già in Godot · Mappe e prove dedicate</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,placement(title)==='In gioco'?where:where+' · Editor e prova')).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Duna-pericoli">Duna · Tre animali e un fiore pericoloso ↗</a></h3>
 <h3><a href="#Ferrum-pericoli">Ferrum · Tre pericoli autoctoni ↗</a></h3>
 <h3><a href="#Viridia-pericoli">Viridia · Tre pericoli autoctoni ↗</a></h3>
 <div class="grid">${viridiaDangers.map(d=>dangerCard(...d)).join('')}</div>
@@ -359,6 +370,8 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
+ ${name==='Duna'?`<p>Il Verme abita la mappa breve. Per provare gli altri tre incontri usa i pennelli di Pericoli autoctoni. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
+ ${dunaPhotos.map(([file,title,caption])=>`<a href="duna-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${title} · ${caption}</figcaption>`).join('')}`:''}
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
  ${name==='Fulmen'?`<p><a href="fulmen.md">Guida al bunker e ai pennelli ↗</a> · <a href="arcade.html#atlante">Mappa delle gallerie ↗</a></p>
  <p>Nella spedizione trovi due colonie da dieci, nove Saldatori e quattro reti di funghi. Corazzap e Miopia Blu si aggiungono dall’editor.</p>
@@ -451,6 +464,9 @@ overview.insertAdjacentHTML('beforeend','<h3>Ferrum · Pericoli autoctoni</h3>')
 for(const [file,title] of ferrumPhotos){
  overview.insertAdjacentHTML('beforeend',`<a href="#Ferrum-pericoli"><img src="ferrum-${file}.png" alt="${title}">Ferrum<span>${title}</span></a>`);
 }
+overview.insertAdjacentHTML('beforeend','<h3>Duna · Pericoli autoctoni</h3>');
+for(const [file,title] of dunaPhotos)
+ overview.insertAdjacentHTML('beforeend',`<a href="#Duna-pericoli"><img loading="lazy" src="duna-${file}.png" alt="${title}">${title}<span>${placement(title)}</span></a>`);
 overview.insertAdjacentHTML('beforeend','<h3>Fulmen · Pericoli autoctoni</h3>');
 for(const [file,title] of [['pippittrico','Pippilettrico'],...fulmenPhotos]){
  overview.insertAdjacentHTML('beforeend',`<a href="#Fulmen-pericoli"><img loading="lazy" src="fulmen-${file}.png" alt="${title}">${title}<span>${placement(title)}</span></a>`);

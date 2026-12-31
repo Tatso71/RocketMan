@@ -42,8 +42,8 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [x] **Fessure di sabbia.** Quattro direzioni, larghezza e portata configurabili, anteprima, ostacoli dinamici, salvataggio e prova. [Test di integrazione](../../tests/integration/duna_editor_smoke.gd).
 - [ ] **Compagno.** Confrontare [catalogo](creatures.md) e atlante. Sabbuffo, Dorimio e Fosfolino sono candidati di Duna. Argillotto compare nell’atlante di Duna ma il catalogo lo assegna a Ferrum. Risolvere la discrepanza prima del piazzamento. Il designer propone di provare prima Sabbuffo, che anticipa le tempeste.
 - [ ] **Recupero.** Verificare trasporto in bolla, deposito in nave, disponibilità in squadra e persistenza fra pianeti senza duplicati.
-- [ ] **Flora autoctona.** Definire almeno una pianta locale, la sua reazione alla sabbia o al passaggio di Elio e come scoprirla nell’album. Tenere separati il pennello della flora e quello delle eventuali imitazioni pericolose.
-- [ ] **Pericoli autoctoni.** Proporre le sagome e provare un incontro alla volta. Per ciascuno definire attivazione, avviso, danno, difesa, sconfitta, ingrediente ed eventuale rigenerazione. Verificare collisioni su terreno rotto, suoni e leggibilità anche senza audio.
+- [x] **Flora paludosa.** Cinque piante innocue in primo piano. Avvicinati a ciascuna per scoprirla nell’album.
+- [x] **[Quattro pericoli autoctoni](atlante-fauna.html#Duna-pericoli).** Il Verme antipatico si incontra nella mappa breve. Il Gemmivoro, la Spora di morte e Lingualunga si possono piazzare dall’editor.
 - [ ] **Blob.** Definire [famiglie, pause e divisioni](../../arcade/blobs.gd). Provare le fenditure senza sovrapporre il primo incontro alla prima tempesta.
 
 ### Verme antipatico
@@ -70,6 +70,31 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [x] **Editor.** In Pericoli autoctoni scegli Gemmivoro e clicca la cella libera sopra un pavimento. Lascia spazio per la carica. I diamanti sullo stesso piano sono facoltativi. [Prova di raccolta, combattimento ed editor](../../tests/integration/duna_gemmivoro_smoke.gd).
 - [ ] **Distribuzione.** Decidere dove piazzarlo nella mappa definitiva.
 
+### Spora di morte
+
+- [x] **Editor.** In Pericoli autoctoni scegli ×10, ×15 o ×20. Clicca la cella libera sopra un pavimento con spazio per la corolla. Le tre taglie condividono la stessa voce nell’album, scoperta avvicinandosi al fiore o subendo il danno di una spora.
+- [x] **Distacco.** Ogni sparo sul fiore, nuovo contatto con una creatura o raffica libera da 2 a 5 spore casuali, fino a esaurimento. Nel sottosuolo serve un getto di sabbia che raggiunga il fiore. Una creatura ferma a contatto o un getto continuo contano una volta sola.
+- [x] **Ricrescita.** Ogni spora ha un timer di 20 secondi dal distacco. I germogli si aprono con un piccolo scatto in ordine casuale, sfalsati di 45–65 ms. Quelle già in volo continuano a fluttuare senza gravità fino al contatto con Elio o con il gas X. Ciascuna si consuma al contatto e costa ⅛ di cuore se Elio è vulnerabile. [Prova di gioco ed editor](../../tests/integration/duna_spore_smoke.gd).
+- [x] **Radici e bombe.** Le radici proteggono il blocco sotto il fiore vivo e avvolgono solo le rocce scavabili. Una bomba non idonea scuote la pianta, che oscilla sulla base ed espelle tutte le spore mature in un solo colpo. Ricrescono dopo 20 secondi.
+- [x] **Bomba al gas X.** La nube dura 4 secondi e dissolve le spore in volo che raggiunge. Se raggiunge il centro del fiore, la pianta si contorce e sfuma al nero senza espellere altre spore. Ogni spora ancora attaccata diventa un diamante. La ripartizione è 50% blu, 25% rossi e 25% viola, arrotondata alle proporzioni più vicine con sorteggio in caso di parità. La ricrescita si ferma e il blocco torna alla sua resistenza naturale. Le rocce schermano il gas. Il gas definitivo resta da scegliere. Il verde è provvisorio nelle prove dell’editor.
+
+### Lingualunga e le grotte umide
+
+![Lingualunga nella grotta di Duna](duna-lingualunga.png)
+
+- **Pericoli autoctoni → Lingualunga.** Clicca la cella vuota sopra il pavimento. La rana verde oliva con macchie fucsia dorme mezza interrata. Se perde di vista Elio per 0,18 secondi, balza fino a 3,8 m in direzione opposta e si nasconde. Quando vede Elio balza verso di lui e gonfia la gola ambrata per 0,6 secondi. Salta la lingua o colpisci la rana per liberarti. Se arrivi alla bocca perdi mezzo cuore. Una roccia ferma la lingua e la presa si interrompe prima di un getto attivo.
+- **Combattimento.** Allo scoperto bastano tre colpi di raggio o una bomba normale. Mezza interrata subisce metà danno, anche dalle bombe. Un colpo non letale la fa balzare fuori per attaccare se vede Elio o fuggire se non lo vede. La gola si sgonfia e il corpo si dissolve in gocce ambrate.
+- **Piante.** Tifa ramata, Rosetta di fango, Felce a riccio, Carice bruna e Soldinella sono cinque pennelli separati. Scegli una scala dal 25% al 100% prima di posarle, anche nella cella della rana. La Tifa e la Felce sono più alte del 35%. Le fronde si piegano al balzo e durante la carica.
+- **Erba → Erba palustre.** Trascina nelle celle vuote sopra il pavimento. L’erba si piega al passaggio di Elio e sta davanti alla pianta, che a sua volta copre Lingualunga. Puoi dipingere i tre strati in qualsiasi ordine. Clicca nella cella vuota sopra il pavimento per collocare più piante e ciuffi sullo stesso blocco. La radice segue il cursore in orizzontale e si appoggia al suolo. Il cerchio rosso indica la radice più vicina per la gomma selezionata. Usa *Togli erba*, *Togli pianta* o *Togli pericolo* per cancellarli separatamente.
+- **Elementi ambientali → Gocce d’acqua.** Clicca nella cella vuota subito sotto il soffitto. La goccia si forma sulla punta della roccia e si rompe sul primo blocco sottostante. Lo scavo cambia il punto d’impatto. È un indizio visivo, senza accumulo d’acqua o effetti sull’intelligenza della rana.
+
+[Prova di gioco e pennelli](../../tests/integration/duna_frog_smoke.gd)
+
+### Altre due idee da provare
+
+1. **Granchio specchio** alza una chela di quarzo e devia il raggio verso il soffitto. Elio può scavalcarlo per colpirlo alle spalle o aspettare che abbassi la chela per avanzare.
+2. **Falena del deserto** si aggrappa al lato riparato di una roccia prima della raffica. Indica un rifugio, ma quando riapre le ali scuote via la sabbia. Elio deve lasciarle spazio appena torna la calma.
+
 ## 4 · Mappa completa, audio e collaudo
 
 - [x] [Tema originale di Duna](../../arcade/music/duna.wav) approvato e integrato nella sandbox. Loop di 60 secondi a 112 BPM sul canale musica.
@@ -80,11 +105,3 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [ ] **Editor.** Controllare pennelli per pianeta d’origine, anteprima, vincoli di posa, annulla, ripristina, salvataggio, riapertura e prova della bozza.
 - [ ] **Ultima passata grafica.** A mappa definitiva aggiungere dettagli ai bordi e negli spazi vuoti. Ricontrollare la leggibilità dei percorsi e delle minacce.
 - [ ] **Verifica e pubblicazione.** Testare carta, atterraggio, editor, pericoli, morte e ritorno. Aggiornare gli indicatori di livello e musica, la guida e l’atlante con schermate Godot dei contenuti giocabili. Per nuovi ingredienti o sblocchi rigenerare icone e mappa della produzione.
-
-### Spora di morte
-
-- [x] **Editor.** In Pericoli autoctoni scegli ×10, ×15 o ×20. Clicca la cella libera sopra un pavimento con spazio per la corolla. Le tre taglie condividono la stessa voce nell’album, scoperta avvicinandosi al fiore o subendo il danno di una spora.
-- [x] **Distacco.** Ogni sparo sul fiore, nuovo contatto con una creatura o raffica libera da 2 a 5 spore casuali, fino a esaurimento. Nel sottosuolo serve un getto di sabbia che raggiunga il fiore. Una creatura ferma a contatto o un getto continuo contano una volta sola.
-- [x] **Ricrescita.** Ogni spora ha un timer di 20 secondi dal distacco. I germogli si aprono con un piccolo scatto in ordine casuale, sfalsati di 45–65 ms. Quelle già in volo continuano a fluttuare senza gravità fino al contatto con Elio o con il gas X. Ciascuna si consuma al contatto e costa ⅛ di cuore se Elio è vulnerabile. [Prova di gioco ed editor](../../tests/integration/duna_spore_smoke.gd).
-- [x] **Radici e bombe.** Le radici proteggono il blocco sotto il fiore vivo e avvolgono solo le rocce scavabili. Una bomba non idonea scuote la pianta, che oscilla sulla base ed espelle tutte le spore mature in un solo colpo. Ricrescono dopo 20 secondi.
-- [x] **Bomba al gas X.** La nube dura 4 secondi e dissolve le spore in volo che raggiunge. Se raggiunge il centro del fiore, la pianta si contorce e sfuma al nero senza espellere altre spore. Ogni spora ancora attaccata diventa un diamante. La ripartizione è 50% blu, 25% rossi e 25% viola, arrotondata alle proporzioni più vicine con sorteggio in caso di parità. La ricrescita si ferma e il blocco torna alla sua resistenza naturale. Le rocce schermano il gas. Il gas definitivo resta da scegliere. Il verde è provvisorio nelle prove dell’editor.

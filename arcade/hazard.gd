@@ -1,5 +1,7 @@
 extends RefCounted
 ## Native hazards and environmental lava vents start at authored encounter sites. Electric fungi have a separate circuit system. Heights use the same metre grid as the excavated cells.
+const Frog = preload("res://arcade/lingualunga.gd")
+var frog: Frog
 const Bloom = preload("res://arcade/death_spore.gd")
 var bloom: Bloom
 const Beetle = preload("res://arcade/gemmivoro.gd")
@@ -144,6 +146,8 @@ var stream_bottom := 0.
 
 func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
+	if type==Frog.NAME:
+		frog = Frog.new(p)
 	if type in Bloom.SIZES:
 		bloom = Bloom.new(p,Bloom.SIZES[type])
 	if type==Beetle.NAME:
@@ -169,6 +173,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if frog:
+		return frog.center
 	if bloom:
 		return bloom.center
 	if beetle:
@@ -206,6 +212,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if frog:
+		frog.step(self,s,dt)
+		return
 	if bloom:
 		bloom.step(s,dt)
 		return

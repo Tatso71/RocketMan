@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local authored changes to the deterministic arcade terrain.
+const Wetland = preload("res://arcade/duna_wetland.gd")
 const DIRECTORY := "res://arcade/maps"
 const DRAFT_DIRECTORY := "user://map-drafts"
 const VERSION := 1
@@ -49,7 +50,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME] or kind in Hazard.Bloom.SIZES
+		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME] or kind in Hazard.Bloom.SIZES
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
@@ -158,6 +159,8 @@ static func apply(world, patch: Dictionary) -> void:
 				var c := cell_at(row)
 				if within(world,c) and world.bud_visible(c):
 					world.buds[c] = true
+	_load_flora(world,patch.get("wetland"),false)
+	_load_flora(world,patch.get("marsh_grass"),true)
 	if patch.get("crystals") is Array:
 		world.crystals.clear()
 		for row in patch.crystals:
@@ -273,7 +276,7 @@ static func apply(world, patch: Dictionary) -> void:
 					continue
 				if row[0] in Hazard.Bloom.SIZES and not Hazard.Bloom.fits(world,p,Hazard.Bloom.SIZES[row[0]]):
 					continue
-				if row[0] in [Hazard.Armadillo.NAME,Hazard.Beetle.NAME] and (world.solid(p+Vector2(0,.35)) or not world.solid(p-Vector2(0,.05))):
+				if row[0] in [Hazard.Armadillo.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME] and (world.solid(p+Vector2(0,.35)) or not world.solid(p-Vector2(0,.05))):
 					continue
 				if row[0]==Hazard.RUMBLE and not rumble_site(world,Vector2i(p.floor())):
 					continue
@@ -344,6 +347,10 @@ static func build_patch(base, edited) -> Dictionary:
 		buds.sort()
 		for c: Vector2i in buds:
 			patch.buds.append([c.x,c.y])
+	if edited.wetland!=base.wetland or edited.plant_scales!=base.plant_scales:
+		patch.wetland = _save_flora(edited.wetland,false,edited.plant_scales)
+	if edited.marsh_grass!=base.marsh_grass:
+		patch.marsh_grass = _save_flora(edited.marsh_grass,true)
 	if edited.crystals!=base.crystals:
 		patch.crystals = []
 		var positions: Array = edited.crystals.keys()
@@ -433,3 +440,56 @@ static func save(world, patch: Dictionary, target_directory := DIRECTORY) -> Err
 	file.store_string(JSON.stringify(patch,"\t",true,true)+"\n")
 	file.close()
 	return DirAccess.rename_absolute(temporary,path)
+
+# Rows store the support column and optional horizontal offset from its centre.
+static func _load_flora(world, rows, grass: bool) -> void:
+	if not rows is Array:
+		return
+	var layer: Dictionary = world.marsh_grass if grass else world.wetland
+	layer.clear()
+	if not grass:
+		world.plant_scales.clear()
+	var size := 2 if grass else 3
+	for row in rows:
+		if not row is Array or row.size()<size or row.size()>size+(1 if grass else 2):
+			continue
+		if typeof(row[0]) not in [TYPE_INT,TYPE_FLOAT] or typeof(row[1]) not in [TYPE_INT,TYPE_FLOAT]:
+			continue
+		if not grass and row[2] not in Wetland.species(world) and not (row[2]==Wetland.DRIP and world.planet=="Duna"):
+			continue
+		var kind: String = Wetland.GRASS if grass else row[2]
+		var cell := cell_at(row)
+		if not within(world,cell) or not Wetland.supported(world,cell,kind):
+			continue
+		var at := Vector2(cell)+Vector2(.5,0)
+		if row.size()>size and kind!=Wetland.DRIP:
+			if typeof(row[size]) not in [TYPE_INT,TYPE_FLOAT]:
+				continue
+			at.x += row[size]
+			if not at.is_finite() or floori(at.x)!=cell.x:
+				continue
+		if grass:
+			layer[at] = true
+		else:
+			if row.size()==size+2 and kind!=Wetland.DRIP:
+				if typeof(row[-1]) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(row[-1]):
+					continue
+				world.plant_scales[at] = clampf(row[-1],Wetland.MIN_SCALE,1.)
+			layer[at] = kind
+
+static func _save_flora(layer: Dictionary, grass: bool, scales := {}) -> Array:
+	var rows := []
+	var positions := layer.keys()
+	positions.sort()
+	for at: Vector2 in positions:
+		var col := floori(at.x)
+		var row := [col,int(at.y)]
+		if not grass:
+			row.append(layer[at])
+		var offset := at.x-col-.5
+		if offset!=0. or scales.has(at):
+			row.append(offset)
+		if scales.has(at):
+			row.append(scales[at])
+		rows.append(row)
+	return rows
