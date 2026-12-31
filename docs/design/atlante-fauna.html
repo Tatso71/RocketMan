@@ -145,7 +145,7 @@ const worlds = [
  ['Fulmen','6edecb','Campo giocabile','Nella Valle schermata resta un campo abbandonato. La prima fila di acciaio si apre in un solo punto, alla scala a destra della nave. Dopo il primo lampo segui le indicazioni di Robbie. Il jetpack è a 47 m nel bunker.', '',[]],
  ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
  ['Vulcania','ff8261','Proposta','Le sacche nel basalto si raffreddano a diverse altezze. Avvicinati alle tane dalle terrazze superiori.', '350,62 350,130 93,130 93,240 368,240 368,334 663,334 M350,130 550,130 550,238',[[20,110,130,'Sfiato sulfureo'],[4,166,240,'Strato di carbone'],[18,524,334,'Caldera'],[19,550,219,'Terrazza di titanio']]],
- ['Duna','edb677','Mappa breve giocabile','Da Fulmen servono 5 tacche. Scendi dalla prima scala e osserva le rocce a destra. Durante la tempesta cerca riparo fuori dai getti di sabbia. Gli habitat delle creature amiche sono ancora proposte.', '350,62 350,145 179,145 179,219 582,219 582,344 103,344 M350,145 610,145',[[21,207,145,'Cresta di sabbia'],[22,586,145,'Arco dorato'],[5,315,219,'Letto di argilla'],[23,178,344,'Cava di fosfati']]],
+ ['Duna','edb677','Mappa grande giocabile','Da Fulmen servono 5 tacche. Due ingressi e 30 scale collegano la superficie alla cava, 45 m più in basso. Nelle gallerie trovi dieci getti di sabbia e cinque specie autoctone.', '',[]],
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
  ['Concordia','abdfbd','Proposta','Attraversa i due anelli e ritrova il punto in cui i richiami delle creature si sovrappongono.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
@@ -153,8 +153,9 @@ const worlds = [
 ];
 
 const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Prismara','Brina','Ombra']);
-const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen'];
+const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen','Duna'];
 const caves={
+ Duna:['A 20 m, le gocce e i ciuffi d’erba segnalano le tane di Lingualunga nel fiume secco.','A 45 m, due scale collegano la cava alle gallerie superiori. Cerca il pacchetto da quattro figurine sotto il margine ovest.'],
  Fulmen:['A 4 m di profondità trovi un diamante viola accanto all’esploratore disteso con una mano sulla scala. Le gallerie asciutte sono collegate da 28 scale.', 'A 20 m a ovest, 28 m a est, 36 e 46 m a ovest trovi i funghi elettrici. Conta tre pulsazioni e attendi che gli archi si spengano.', 'A 47 m una sola scala entra nel bunker di acciaio. Il jetpack fluttua dietro la schiena del secondo esploratore seduto. Avvicinati per installarlo.'],
  Nox:['A 16 metri, la cascata incontra il pavimento della grotta. I filamenti azzurri sulla parete sono micelio e restano fermi.'],
  Ferrum:['A 9 metri, il getto scende fino al primo blocco solido. Cerca i ventagli dorati e gli arbusti dalle bacche rosse sulle terrazze asciutte.','A 36 metri, le pareti diventano più scure. I riflessi ramati segnano i bordi della roccia. Le venature blu e verdi indicano dove scavare.'],
@@ -331,8 +332,10 @@ for(const [name,color,status,description,path,animals] of worlds){
  section.innerHTML=`<h2>${name}</h2>${badge(name,true)}<p>${description}</p>
  <div class="views" role="group" aria-label="Viste di ${name}"></div>
  <div class="gallery">
- ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="${name==='Fulmen'?'Campo abbandonato':'Grafica progettata'}">
- ${pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
+ ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="${name==='Duna'?'Dalla nave alla cava':name==='Fulmen'?'Campo abbandonato':'Grafica progettata'}">
+ ${name==='Duna'?pictures(name).map(([file,label],i)=>`<h3>${['0–13 m · I due ingressi','20–26 m · Il fiume secco','32–45 m · Le gallerie del vento e la cava'][i]}</h3>
+ <p>${['Scendi a destra della nave (X −2) oppure dal pozzo orientale (X 33). A 4 m osserva le rocce che si sollevano. A ovest trovi le Pulci, a est il Gemmivoro e una colonna di sabbia.','Tra una nicchia e l’altra, cerca le macchie fucsia della rana. Quando la gola si gonfia, salta per evitare la lingua.','A 32 m trovi un cuore all’estremità est. Attraversa i corridoi di arenaria indistruttibile tra due raffiche e raggiungi le scale a X −16 e X 15.'][i]}</p>
+ <a href="${file}"><img src="${file}" alt="${label}"></a><figcaption>${i===0?'La prima scala si apre subito oltre la piattaforma di atterraggio.':label}</figcaption>`).join(''):pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
  ${name==='Ferrum'?`<h3>Incontri nelle grotte</h3>${ferrumGallery}<p><a href="#Ferrum-pericoli">Segnali, difese e ingredienti ↗</a></p>`:''}
  ${name==='Viridia'?`<h3>Incontri nelle grotte</h3>${viridiaGallery}<p><a href="#Viridia-pericoli">Soffialia, pericoli e flora autoctona ↗</a></p>`:''}
  ${name==='Ombra'?`<h3>Esplorare al buio</h3>
@@ -342,7 +345,21 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Al bivio, memorizza la forma dei cristalli. Al ritorno, Luccivola può aiutarti a riconoscere il passaggio con una breve scia. Il resto della grotta rimane al buio.</p>`:''}
  </figure>`:''}
  ${name==='Viridia'?shot('viridia-set.png','Tavola botanica','art'):''}
- ${name==='Fulmen'?`<figure data-label="Scala elettrificata" id="Fulmen-scala">
+ ${name==='Duna'?`<figure data-label="Tempesta" id="Duna-tempesta">
+ <h3>9 s di calma · 2 s di preavviso · 3 s di raffica</h3>
+ <p>In superficie la sabbia attraversa il paesaggio senza ferire Elio. Sottoterra, osserva i granelli dorati tra le lastre di roccia. Indicano la direzione del prossimo getto anche durante la calma.</p>
+ <a href="duna-getto.png"><img src="duna-getto.png" alt="Getto verso sinistra e scala di riparo nel corridoio a 8 metri"></a>
+ <figcaption>A 8 m il getto da destra ti respinge verso l’ingresso. Scendi lungo la scala centrale finché il casco è sotto il pavimento.</figcaption>
+ <p>A 13 m la sabbia sale dal basso. Aspetta in una nicchia o dietro una roccia. Se la scavi, la raffica successiva può arrivare più lontano. Per ogni raffica rischi mezzo cuore e da 1 a 3 diamanti blu del carico. Puoi recuperarli dopo i capitomboli.</p>
+ <p><strong>Editor · Pericoli autoctoni → Fessura di sabbia</strong><br>Con Crea imposta direzione, larghezza (1–4 m) e portata (1–24 m). Con Modifica seleziona la freccia o la fascia del getto. Con Cancella clicca sulla freccia.</p>
+ </figure>
+ <figure data-label="Flora" id="Duna-flora">
+ <h3>Le cinque piante del fiume secco</h3>
+ <a href="duna-sottosuolo.png"><img src="duna-sottosuolo.png" alt="Vegetazione paludosa lungo la galleria di Duna"></a>
+ <p>Tifa ramata e Felce a riccio formano i ripari più alti. Rosetta di fango, Carice bruna e Soldinella completano la copertura. Le fronde si piegano al passaggio di Lingualunga. Le cinque piante sono innocue. Il fiore con le spore luminose è invece una <a href="#Duna-pericoli">Spora di morte</a>.</p>
+ <p>Nel livello ci sono 45 piante, 56 ciuffi e 12 punti di gocciolamento. Le gocce si infrangono sul primo blocco senza fare danni.</p>
+ <p><strong>Editor · Piante ed Erba</strong><br>Sposta il pennello in orizzontale per distribuire più elementi sullo stesso blocco. La base segue il terreno. Puoi ridurre le piante fino al 25%. L’erba mantiene la sua taglia. La gomma rimuove l’elemento più vicino.</p>
+ </figure>`:name==='Fulmen'?`<figure data-label="Scala elettrificata" id="Fulmen-scala">
  <h3>Quando scendere</h3>
  <p>La corrente scende lungo le fratture delle rocce e le scale, comprese quelle costruite da Elio. Se il fronte ti raggiunge mentre sei agganciato, perdi mezzo cuore e lasci la presa. Puoi evitarlo saltando prima che ti raggiunga.</p>
  <a href="fulmen-scala.png"><img src="fulmen-scala.png" alt="Robbie proietta tre frecce azzurre sulla prima scala di Fulmen"></a>
@@ -357,10 +374,10 @@ for(const [name,color,status,description,path,animals] of worlds){
  <path d="M${path}" stroke="${ink}" opacity=".65" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
  <text x="${entry}" y="42" text-anchor="middle">▼ Nave</text>${markers}</svg>
  <figcaption>${animals.length} creature amiche · Sezione schematica degli habitat</figcaption></figure>`}
- <figure data-label="Creature" id="${name}-creature">
+ ${name==='Duna'?'':`<figure data-label="Creature" id="${name}-creature">
  <h3>${name==='Ombra'?'Sei specie ospiti · Risposte alla torcia':animals.length===0?'Nessuna creatura amica':animals.length===1?'Una creatura amica':animals.length+' creature amiche'}</h3>
  <div class="grid">${cards}</div>
- </figure>
+ </figure>`}
  <figure data-label="${name==='Viridia'?'Pericoli e flora autoctona':'Pericoli autoctoni'}">
  ${name==='Viridia'?`<div id="Viridia-pericoli"><h3>Pericoli autoctoni e flora di Viridia</h3>
  ${viridiaGallery}
@@ -372,15 +389,15 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
- ${name==='Duna'?`<p>Le cinque specie abitano le gallerie fino a 45 m di profondità. Puoi spostarle con i pennelli di Pericoli autoctoni. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
- ${dunaPhotos.map(([file,title,caption])=>`<a href="duna-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${title} · ${caption}</figcaption>`).join('')}`:''}
+ ${name==='Duna'?`<p>40 Pulci degli alberghi, 5 Lingualunga, 4 Vermi antipatici, 4 Gemmivori e 8 Spore di morte. Nell’editor li trovi in <strong>Pericoli autoctoni</strong>. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
+ ${dunaPhotos.map(([file,title,caption])=>`<h3>${title}</h3><a href="duna-${file}.png"><img loading="lazy" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${caption}</figcaption><p>${dangers.find(([t,w])=>t===title&&w==='Duna')[2]}</p>`).join('')}`:''}
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
  ${name==='Fulmen'?`<p><a href="fulmen.md">Guida al bunker e ai pennelli ↗</a> · <a href="arcade.html#atlante">Mappa delle gallerie ↗</a></p>
  <p>Nella spedizione trovi due colonie da dieci, nove Saldatori e quattro reti di funghi. Corazzap e Miopia Blu si aggiungono dall’editor.</p>
  <div class="vir-photos">${fulmenPhotos.map(([file,title,caption])=>`<a href="fulmen-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="fulmen-${file}.png" alt="${title}"><strong>${title}</strong><br>${caption}</a>`).join('')}</div>
  <a href="fulmen-pippittrico.png"><img src="fulmen-pippittrico.png" alt="Un Pippilettrico si illumina di giallo mentre morde Elio"></a>
  <p>Nell’editor scegli <strong>Pericoli autoctoni → Pippilettrico ×5 o ×10</strong>. Imposta le Ali di pipistrello da 0 a 1 per la colonia piccola o da 0 a 2 per la grande. Ogni vittima di una bomba lascia un’ala fino a esaurimento. Clicca al centro sotto 3 o 7 celle d’acciaio consecutive, oppure su una colonia per modificarla. Usa <strong>Togli pericolo</strong> su un membro per rimuovere la colonia.</p>`:''}
- <div class="grid">${dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,placement(title))).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
+ <div class="grid">${name==='Duna'?'':dangers.filter(([,where])=>where===name).map(([title,,description])=>dangerCard(title,description,placement(title))).join('')||(name==='Ocra'?'':'<p>Nessun pericolo autoctono assegnato nell’atlante.</p>')}</div></div>`}
  ${name==='Ocra'?`<h3 id="Ocra-agave">Agave infame · Ocra</h3>
  <p><strong>Radici.</strong> Le radici tengono insieme i due blocchi in verticale sotto la pianta. Finché è viva, né il fucile né lo scatto né le bombe possono romperli. Alla sua morte ogni blocco recupera la resistenza del proprio materiale. Nel prototipo la pianta non si può ancora uccidere. Per passare, scava di lato o sotto il secondo blocco.</p>
  <p><strong>Godot · grafica approvata · prova in superficie.</strong> Nella mappa di spedizione trovi le agavi a est a 4 m e a ovest a 23 m di profondità. <a href="ocra-agave-infame.png">Concept originale ↗</a></p>
@@ -420,7 +437,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  </figure>
  </div>
  ${playable?'':'<p class="pending">Livello in progetto</p>'}
- <div class="inventory">${name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
+ <div class="inventory">${name==='Duna'?'Ritrovamenti · 141 diamanti liberi, un cuore e un pacchetto da quattro figurine.':name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
  const views=section.querySelector('.views');
  const figures=section.querySelectorAll('.gallery > figure');
  for(const figure of figures){
