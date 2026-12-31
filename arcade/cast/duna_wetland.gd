@@ -1,4 +1,5 @@
 extends Node3D
+const Crystals = preload("res://arcade/cast/vulcania_crystals.gd")
 const ROOTS = preload("res://arcade/cast/plant_roots.gdshader")
 const SHEET = preload("res://arcade/cast/duna_wetland.png")
 const Wetland = preload("res://arcade/duna_wetland.gd")
@@ -14,7 +15,24 @@ var plants := {}
 var drips := {}
 var water: Texture2D
 
+const GRAVEL = preload("res://arcade/cast/vulcania_gravel.png")
+const BOULDERS := [
+	Rect2(33,58,397,324),Rect2(440,67,379,316),Rect2(831,100,403,283),
+	Rect2(25,579,394,201),Rect2(446,426,363,354),Rect2(836,478,388,302),
+	Rect2(24,924,388,251),Rect2(436,886,375,289),Rect2(824,916,409,259)]
+var rubble := {}
+static var strips := {}
+static func gravel(at: Vector2) -> AtlasTexture:
+	var i := posmod(hash(at),15)
+	if not strips.has(i):
+		var tex := AtlasTexture.new()
+		tex.atlas = GRAVEL
+		tex.region = Rect2(16+428*(i%5),[140,376,600][i/5],428,68)
+		strips[i] = tex
+	return strips[i]
+
 const SHEETS := {
+	"Vulcania":preload("res://arcade/cast/vulcania_geodes.png"),
 	"Ocra":preload("res://arcade/rock/ocra_plants.png"),
 	"Viridia":preload("res://arcade/rock/viridia_plants.png"),
 	"Ferrum":preload("res://arcade/rock/ferrum_plants.png"),
@@ -61,7 +79,9 @@ static func icon(kind: String) -> AtlasTexture:
 		return texture
 	var planet := Wetland.origin(kind)
 	texture.atlas = _foliage(planet)
-	if planet=="Duna":
+	if planet=="Vulcania":
+		texture.region = BOULDERS[Wetland.GEODES.find(kind)]
+	elif planet=="Duna":
 		texture.region = RECTS[PLANTS.find(kind)]
 	else:
 		var w := texture.atlas.get_width()/3.
@@ -86,6 +106,21 @@ func setup(world) -> void:
 	# Reuse slots only beyond the reach of two fully bent fronds.
 	var leaves := ShaderMaterial.new()
 	leaves.shader = ROOTS
+	if world.planet=="Vulcania":
+		var gravel_mat := ShaderMaterial.new()
+		gravel_mat.shader = ROOTS
+		gravel_mat.set_shader_parameter("foliage",GRAVEL)
+		var anchors: Array = world.marsh_grass.keys()
+		anchors.sort()
+		for j in anchors.size():
+			var at: Vector2 = anchors[j]
+			var gravel_sprite := _sprite(gravel(at),1.,Wetland.GRASS_Z+.08*j/anchors.size())
+			gravel_sprite.offset.y = gravel_sprite.texture.get_height()*.44
+			gravel_sprite.position.x = at.x
+			gravel_sprite.position.y = at.y
+			gravel_sprite.material_override = gravel_mat
+			rubble[at] = gravel_sprite
+	var minerals := Crystals.new() if world.planet=="Vulcania" else null
 	var roots: Array = world.wetland.keys()
 	roots.sort()
 	var first := 0
@@ -95,12 +130,17 @@ func setup(world) -> void:
 			first += 1
 		slots = maxi(slots,i-first+1)
 	var step := (Wetland.GRASS_Z-Wetland.PLANT_Z-.10)/(slots+1)
+	var layer := Wetland.BOULDER_Z if world.planet=="Vulcania" else Wetland.PLANT_Z
 	for i in roots.size():
 		var c: Vector2 = roots[i]
 		var kind: String = world.wetland[c]
+		var variant := Wetland.CRYSTALS.find(kind)
+		if variant>=0:
+			plants[c] = minerals.place(self,c,variant,world.plant_scales.get(c,1.))
+			continue
 		var drip := kind==DRIP
 		var width := width_for(kind)*float(world.plant_scales.get(c,1.))
-		var z := Wetland.PLANT_Z+step*(1+i%slots)
+		var z := layer+step*(1+i%slots)
 		var plant := _sprite(icon(kind),width,z if not drip else -.16)
 		# With distinct depths, blend fine leaf edges once instead of switching
 		# between an opaque prepass and transparency as the texture moves.
@@ -122,10 +162,15 @@ func setup(world) -> void:
 			drips[c] = sprites
 
 func sync(s,dt: float) -> void:
+	for at: Vector2 in rubble:
+		rubble[at].visible = Wetland.supported(s.world,Vector2i(at.floor()),Wetland.GRASS) and absf(s.pos.x-at.x)<24. and absf(s.pos.y-at.y)<16.
 	for c: Vector2 in plants:
-		var sprite: Sprite3D = plants[c]
+		var node: Node3D = plants[c]
+		node.visible = Wetland.supported(s.world,Vector2i(c.floor()),s.world.wetland[c]) and absf(s.pos.x-c.x)<24. and absf(s.pos.y-c.y)<16.
+		if s.world.planet=="Vulcania":
+			continue
+		var sprite: Sprite3D = node
 		var drip := drips.has(c)
-		sprite.visible = Wetland.supported(s.world,Vector2i(c.floor()),s.world.wetland[c]) and absf(s.pos.x-c.x)<24. and absf(s.pos.y-c.y)<16.
 		var t: float = s.time+float(hash(c)%997)*.017
 		if drip:
 			_water(s.world,drips[c],sprite.position,t,sprite.visible)

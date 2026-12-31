@@ -2,9 +2,14 @@ extends RefCounted
 
 # Orthographic camera at +Z. Leave room for Elio's weapon and climbing gear.
 const PLANT_Z := 3.2
+const BOULDER_Z := -1.38
 const GRASS_Z := 3.55
 const PLANTS := ["Tifa ramata","Rosetta di fango","Felce a riccio","Carice bruna","Soldinella"]
+const GEODES := ["Cupola","Cuneo","Gemelli","Lastra","Guglia","Spacco","Dorso","Macigno","Grappolo"]
+const CRYSTALS := ["Aghi","Lance","Drusa","Colonne","Ventaglio","Vette","Pettine","Corona",
+	"Lama","Guglie","Raggi","Organo","Doppio arco"]
 const LOCAL := {
+	"Vulcania":GEODES+CRYSTALS,
 	"Duna":PLANTS,
 	"Ocra":["Agave cremisi","Agave dorata","Agave arancio"],
 	"Ferrum":["Arbusto a bacche","Ventaglio dorato","Foglie di rame"],

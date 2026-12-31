@@ -30,8 +30,11 @@
 ## P2 · Editor, vita e suoni
 
 - [ ] Aggiungere pennelli per lastre termiche, colate e sfiati. Verificare modifica, cancellazione, salvataggio, riapertura e prova.
-- [ ] Preparare varianti di cristalli e rocce per decorare il livello dall’editor. Verificare che siano distinguibili dai diamanti raccoglibili.
-- [ ] Valutare Lavillo come guida al calore e progettare separatamente il primo pericolo autoctono.
+- [x] In Piante si trovano nove massi con cristalli d’ambra e tredici formazioni di cristalli decorativi, scalabili dal 25% al 100%. La gomma rimuove la formazione più vicina al cursore. Il bagliore segue la scala dei cristalli. Erba sparge pietrisco e schegge di cristallo in primo piano. I massi e il guscio chiuso del Falso Geode stanno dietro Elio. Il pietrisco resta davanti ai suoi stivali. Le decorazioni hanno ascissa libera e appoggio sul terreno.
+- [x] Il Falso Geode 03 si piazza tra i pericoli autoctoni. Un indicatore lo distingue dai massi solo nell’editor. È indistruttibile e protegge il blocco di appoggio. Aprendo il guscio risucchia Elio verso la bocca. Si evita saltando o arretrando prima della presa. Alternare rapidamente sinistra e destra riempie l’anello, che arretra quando il ritmo cala. Allo scadere dei 2 s lo sputo costa un cuore. Se l’anello si completa prima, Elio esce illeso. L’album registra la creatura quando si rivela.
+- [ ] Rivedere il risucchio e l’animazione del Falso Geode dopo la prova in gioco. Verificare la presa camminando da entrambi i lati, la schivata e la scala di Elio durante ingoio e sputo.
+- [ ] Bombardino 01 scelto per la prossima prova.
+- [ ] Valutare Lavillo come guida al calore.
 - [ ] Preparare tema musicale e suoni distinti per preavviso, ebollizione e fiammata.
 
 ## P3 · Spedizione

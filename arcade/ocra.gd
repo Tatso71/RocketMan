@@ -162,7 +162,7 @@ func _ready() -> void:
 		grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
-	if not s.world.wetland.is_empty():
+	if not s.world.wetland.is_empty() or (destination=="Vulcania" and not s.world.marsh_grass.is_empty()):
 		wetland = WetlandModel.new()
 		add_child(wetland)
 		wetland.setup(s.world)
@@ -1375,6 +1375,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 	for cell: Vector2i in buds:
 		var bud: HazardModel.Vine = buds[cell]
 		bud.visible = absf(cell.x-focus.x)<16. and absf(cell.y-focus.y)<10. and s.world.bud_visible(cell)
+	var swallow := 0.
 	for model in encounters:
 		if model.flower or (model.swarm and model.hazard.swarm.mode==Map.Hazard.Colony.Mode.SLEEP):
 			var gap := (model.hazard.origin-focus).abs()
@@ -1382,7 +1383,13 @@ func render_run(dt: float, fraction := 1.) -> void:
 				model.visible = false
 				continue
 		model.sync(s.time,s.world.event_interval)
+		if model.geode:
+			swallow = maxf(swallow,model.geode.swallow)
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
+	if destination=="Vulcania" and not aboard and landing_left<=0.:
+		hero.visible = swallow<1.
+		hero.scale = Vector3.ONE*Rush.HERO_SCALE*lerpf(1.,.90,swallow)
+		struggle.y += .085*sin(PI*swallow)-.31*swallow
 	set_position_xy(hero,pos+struggle)
 	hero.rotation.z = -1.65*struggle.x
 	hero.pack.visible = s.jetpack_available
@@ -1400,7 +1407,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
 	hero.funnel.visible = tool==Rush.SUCTION
 	var roll := s.sandstorm.roll_progress(pose_time) if s.sandstorm else 1.
-	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
+	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and swallow==0. and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
 	if roll<1.:
 		hero.sand_roll(roll,s.sandstorm.turns)
 	for ring in hero.rings:

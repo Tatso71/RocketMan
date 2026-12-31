@@ -47,6 +47,22 @@ static func build(world, seed_value: int) -> void:
 			cells.erase(step)
 			world.ladders[step] = true
 	world.hazard_positions[world.Hazard.LAVA] = [Vector2(12.5,-1)]
+	world.hazard_positions[world.Hazard.Geode.NAME] = [Vector2(2.5,0)]
+	const Flora = preload("res://arcade/duna_wetland.gd")
+	for i in Flora.GEODES.size():
+		var at := Vector2([-.45,.85,4.35,5.45,7.65,8.65,14.4,15.4,17.1][i],0.)
+		world.wetland[at] = Flora.GEODES[i]
+		world.plant_scales[at] = [.98,.58,.9,.72,.68,.87,.82,1.,.55][i]
+	# Authored formations share the plant layer, including its eraser and scale.
+	var variant := 0
+	for row in [[0,-22,-15,-11,0,4,9,13,19,24,32],[-5,-4,-1,5,10,14,18],[-10,-7,-2,5,7,13,15,18]]:
+		for x in row.slice(1):
+			var base := Vector2(x+.5,row[0])
+			if Flora.supported(world,Vector2i(base.floor()),Flora.CRYSTALS[variant]):
+				world.wetland[base] = Flora.CRYSTALS[variant]
+			variant = (variant+1)%Flora.CRYSTALS.size()
+	for i in 12:
+		world.marsh_grass[Vector2(-.8+.86*i,0)] = true
 
 
 # Heights refer to the walking surface, one metre above the rock origin.

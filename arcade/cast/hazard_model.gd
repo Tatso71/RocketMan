@@ -1,6 +1,8 @@
 extends Node3D
 const FleaModel = preload("res://arcade/cast/hotel_flea.gd")
 var flea: FleaModel
+const GeodeModel = preload("res://arcade/cast/falso_geode.gd")
+var geode: GeodeModel
 const FrogModel = preload("res://arcade/cast/lingualunga.gd")
 var frog: FrogModel
 const BloomModel = preload("res://arcade/cast/death_spore.gd")
@@ -55,6 +57,11 @@ func setup(h: Hazard, art: Sculpt) -> void:
 		flea = FleaModel.new()
 		add_child(flea)
 		flea.setup(art,h.flea)
+		return
+	if h.geode:
+		geode = GeodeModel.new()
+		add_child(geode)
+		geode.sync(h.geode,0.)
 		return
 	if h.frog:
 		frog = FrogModel.new()
@@ -258,6 +265,9 @@ func sync(t: float, interval := preload("res://arcade/fulmen_storm.gd").PERIOD) 
 		visible = not h.gone
 		if visible:
 			flea.sync(h.flea,t)
+		return
+	if geode:
+		geode.sync(h.geode,t)
 		return
 	if frog:
 		frog.sync(h.frog,t)

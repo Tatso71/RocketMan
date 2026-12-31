@@ -337,7 +337,7 @@ func _draw() -> void:
 			var top := task_top()
 			planet_tasks.draw(self,_planet_task_list(),s.time,top,comms)
 		var message := robbie_message()
-		if message.is_empty():
+		if message.is_empty() or s.captor:
 			comms.dismiss()
 		elif robbie_speaking():
 			comms.dismiss()
@@ -351,7 +351,9 @@ func _draw() -> void:
 			draw_bubbles()
 			_belt_bar()
 			_team_bar()
-		if s.belt.recall>0.:
+		if s.captor and s.captor.state==Rush.Hazard.Geode.State.HOLD:
+			_geode_escape()
+		elif s.belt.recall>0.:
 			hint("Teletrasporto   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
 		elif s.time<belt_until:
 			hint(belt_message,YELLOW)
@@ -419,6 +421,22 @@ func _draw() -> void:
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
 	else:
 		menu()
+
+func _geode_escape() -> void:
+	var g := s.captor
+	var p := screen(g.origin+Vector2(0,2.1)).clamp(Vector2(100,190),Vector2(1180,590))
+	var left := maxf(0.,g.LIMIT-g.age)
+	draw_circle(p,42.,Color(INK,.94))
+	draw_arc(p,35.,0.,TAU,80,Color("415476"),7.,true)
+	if g.effort>0.:
+		draw_arc(p,35.,-PI*.5,TAU*g.effort-PI*.5,80,MINT,7.,true)
+	title("%.1f"%(ceilf(left*10.)*.1),p,23,YELLOW if left>.7 else Color("ff775d"))
+	for side in [-1,1]:
+		var at := p+Vector2(side*62.,0.)
+		var active: bool = g.last!=side
+		draw_circle(at,17.,INK)
+		title("←" if side<0 else "→",at,23,MINT if active else Color("8291a7"))
+	hint("Alterna rapidamente  ←  e  →  per liberarti",MINT)
 
 func _air_meter() -> void:
 	var y := _tool_top()+84.

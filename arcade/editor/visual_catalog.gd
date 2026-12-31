@@ -58,12 +58,18 @@ static func texture(id: String) -> Texture2D:
 	const Wetland = preload("res://arcade/cast/duna_wetland.gd")
 	if type==GRASS:
 		return preload("res://arcade/editor/marsh_grass.svg")
+	if type in Flora.CRYSTALS:
+		if not _textures.has(id):
+			_textures[id] = _formation_icon(Flora.CRYSTALS.find(type))
+		return _textures[id]
 	if type==Wetland.DRIP or Flora.origin(type)!="":
 		if not _textures.has(id):
 			_textures[id] = Wetland.icon(type)
 		return _textures[id]
 	if type==Hazard.Flea.NAME:
 		return preload("res://arcade/editor/hotel_flea.svg")
+	if type==Hazard.Geode.NAME:
+		return Wetland.icon(Flora.GEODES[0])
 	if type==Hazard.Frog.NAME:
 		return preload("res://arcade/cast/lingualunga_icon.png")
 	if type==Hazard.Beetle.NAME:
@@ -145,3 +151,23 @@ static func breccia_texture(planet: String, training: bool, variant: int) -> Tex
 	texture.filter_clip = true
 	_breccia_tiles[key] = texture
 	return texture
+
+# Project the actual prism faces once per brush, without a 3D viewport in the editor.
+static func _formation_icon(variant: int) -> Texture2D:
+	const Crystals = preload("res://arcade/cast/vulcania_crystals.gd")
+	var g := Crystals.geometry(variant,Vector2i.UP)
+	var svg := PackedStringArray(['<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192">'])
+	for i in range(0,g.points.size(),3):
+		var a := g.points[i]
+		var b := g.points[i+1]
+		var c := g.points[i+2]
+		if (b-a).cross(c-a).z>=0.:
+			continue
+		var tint := g.colors[i].lightened(.12).to_html(false)
+		svg.append('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#%s" stroke="#%s" stroke-width=".6"/>'%[
+			96.+80.*a.x,153.6-80.*a.y,96.+80.*b.x,153.6-80.*b.y,96.+80.*c.x,153.6-80.*c.y,tint,tint])
+	svg.append("</svg>")
+	var image := Image.new()
+	image.load_svg_from_string("".join(svg))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)

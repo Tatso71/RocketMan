@@ -84,14 +84,15 @@ const PLANTS_SECTION := 10
 const GRASS_SECTION := 11
 var plant_size := SpinBox.new()
 const REEDS := 100
-const GRASS := 105
-const NO_GRASS := 106
+const GEODE := 124 # 100–123 reserved for local decorations.
+const GRASS := GEODE+1
+const NO_GRASS := GRASS+1
 const BLOOM_SMALL := 67
 const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -605,7 +606,7 @@ func _section_entries() -> Array:
 	if section==4 and world!=null and world.planet=="Duna":
 		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],
 			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[FLEA,Hazard.Flea.NAME],[NO_HAZARD,"Togli pericolo"]]
-	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
+	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen","Vulcania"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
 			var kind: String=ENCOUNTER_TOOLS[id]
@@ -638,13 +639,15 @@ func _section_entries() -> Array:
 	if section==9:
 		return [[81,"1 figurina"],[82,"2 figurine"],[83,"3 figurine"],[84,"4 figurine"],[REMOVE_PACK,"Togli pacchetto"]]
 	if section==GRASS_SECTION:
+		if world!=null and world.planet=="Vulcania":
+			return [[GRASS,"Pietrisco e schegge"],[NO_GRASS,"Togli pietrisco"]]
 		return [[GRASS,Wetland.GRASS if world.planet=="Duna" else "Erba locale"],[NO_GRASS,"Togli erba"]]
 	if section==PLANTS_SECTION:
 		var plants := []
 		var species := Wetland.species(world)
 		for i in species.size():
 			plants.append([REEDS+i,species[i]])
-		plants.append([ERASE_CRYSTAL,"Togli pianta"])
+		plants.append([ERASE_CRYSTAL,"Gomma" if world.planet=="Vulcania" else "Togli pianta"])
 		return plants
 	if section==8:
 		if world!=null and world.planet=="Viridia":
@@ -668,13 +671,17 @@ func _rebuild_palette() -> void:
 			group.remove_child(child)
 			child.queue_free()
 	steel_bar.visible = section==0
-	palette.columns = 2 if section==0 else 1
+	var minerals: bool = section==PLANTS_SECTION and world!=null and world.planet=="Vulcania"
+	palette.columns = 2 if section==0 or minerals else 1
+	plant_size.tooltip_text = "Scala della prossima formazione" if minerals else "Dimensione della prossima pianta rispetto alla sua taglia naturale."
 	snap_button.visible = section==1
 	simulate_button.visible=section==7 and world!=null and not world.practice_world
 	for entry: Array in _section_entries():
 		var id: int = entry[0]
 		var b := Button.new()
 		b.text = entry[1]
+		if minerals:
+			b.add_theme_font_size_override("font_size",13)
 		if section==PLANTS_SECTION and Wetland.species(world).is_empty():
 			b.text = "Nessuna pianta locale"
 			b.disabled = true
@@ -724,6 +731,19 @@ func _rebuild_palette() -> void:
 			b.tooltip_text = "Trascina sopra il pavimento. L’erba cresce davanti alle piante e a Lingualunga."
 		if id==NO_GRASS:
 			b.tooltip_text = "Rimuove solo l’erba. Per le piante usa Togli pianta."
+		if world!=null and world.planet=="Vulcania":
+			if id==GRASS:
+				b.tooltip_text = "Trascina per spargere pietrisco e frammenti di cristallo."
+			elif id==NO_GRASS:
+				b.tooltip_text = "Rimuove il pietrisco più vicino."
+			elif id>=REEDS and id<REEDS+Wetland.GEODES.size():
+				b.tooltip_text = "Masso decorativo innocuo. Posizione orizzontale libera."
+			elif minerals and id==ERASE_CRYSTAL:
+				b.tooltip_text = "Rimuovi il masso o il cristallo decorativo più vicino."
+			elif minerals:
+				b.tooltip_text = "Cristalli decorativi con bagliore. Posizione orizzontale libera."
+			elif id==GEODE:
+				b.tooltip_text = "Trappola indistruttibile. Lascia spazio per saltare."
 		if id==FLEA:
 			b.tooltip_text = "Clicca una cella libera accanto alla roccia o al centro della grotta per la parete di fondo. Ripassa per cambiare colore."
 		if id==FROG:
@@ -741,7 +761,7 @@ func _rebuild_palette() -> void:
 			b.tooltip_text = "Pericolo esclusivo di " + Fungi.HOME
 		var icon_key := _tool_icon(id)
 		if not icon_key.is_empty():
-			b.icon = Canvas.sprite(icon_key)
+			b.icon = Canvas.Flora.gravel(Vector2.ZERO) if id==GRASS and world.planet=="Vulcania" else Canvas.sprite(icon_key)
 			b.add_theme_constant_override("icon_max_width",21)
 		if GEM_KINDS.has(id):
 			var tier: Dictionary = Map.Gems.TIERS[GEM_KINDS[id]]
@@ -1075,14 +1095,14 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 	var ceiling := Vector2(cell)+Vector2(.5,0)
 	if tool==NO_GRASS:
 		if world.marsh_grass.erase(Wetland.nearest(world.marsh_grass,root)):
-			status.text = "Erba rimossa."
+			status.text = "Pietrisco rimosso." if world.planet=="Vulcania" else "Erba rimossa."
 		return
 	if tool==GRASS:
 		if not Wetland.supported(world,cell,Wetland.GRASS):
 			status.text = "Traccia l’erba nella cella vuota sopra il pavimento."
 			return
 		world.marsh_grass[root] = true
-		status.text = "Erba in primo piano."
+		status.text = "Pietrisco in primo piano." if world.planet=="Vulcania" else "Erba in primo piano."
 		return
 	if tool==NO_DRIP:
 		if world.wetland.get(ceiling)==Wetland.DRIP:
@@ -1108,7 +1128,7 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 			var at := Wetland.nearest(world.wetland,root)
 			if world.wetland.erase(at):
 				world.plant_scales.erase(at)
-				status.text = "Pianta rimossa."
+				status.text = "Formazione rimossa." if world.planet=="Vulcania" else "Pianta rimossa."
 			return
 		if world.buds.erase(cell):
 			status.text = "Bocciolo rimosso."
@@ -1335,7 +1355,12 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.Worm.NAME:
+	if kind==Hazard.Geode.NAME:
+		at = Vector2(cell.x+.5,cell.y)
+		if not Hazard.Geode.fits(world,at):
+			status.text = "Serve un pavimento con due celle libere sopra, senza scale."
+			return
+	elif kind==Hazard.Worm.NAME:
 		var rock := cell if world.cells.has(cell) else cell+Vector2i.UP
 		if not Hazard.Worm.can_burrow(world,rock):
 			status.text = "Scegli una roccia scavabile o lo spazio appena sopra."

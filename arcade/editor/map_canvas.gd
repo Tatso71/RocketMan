@@ -230,6 +230,13 @@ func _icon(p: Vector2, id: String, diameter: float, tint := Color.WHITE) -> void
 func _flora(at: Vector2, kind: String, tint := Color.WHITE, factor := 1.) -> void:
 	var size := Vector2(1.,.35)
 	var tex := sprite(kind)
+	if kind==Visuals.GRASS and world.planet=="Vulcania":
+		tex = Flora.gravel(at)
+		size.y = tex.get_height()/float(tex.get_width())
+	if kind in Wetland.CRYSTALS:
+		size = Vector2.ONE*2.4*factor
+		draw_texture_rect(tex,Rect2(to_screen(at+Vector2(-1.2,1.92)*factor),size*scale_px),false,tint)
+		return
 	if kind!=Visuals.GRASS:
 		size.x = Flora.width_for(kind)*factor
 		size.y = size.x*tex.get_height()/tex.get_width()*Flora.height_factor(kind)
@@ -376,6 +383,10 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Hazard.Geode.NAME:
+				_flora(p,Wetland.GEODES[0])
+				_marker(p+Vector2(0,.6),Color("ff5935"),"diamond")
+				continue
 			if kind==Hazard.Flea.NAME:
 				var diameter := maxf(12.,scale_px*.72)
 				var ink := Color(Hazard.Flea.COLORS[world.flea_colors.get(p,0)])
@@ -622,6 +633,8 @@ func _draw() -> void:
 			if flora_eraser:
 				var target := Wetland.nearest(world.marsh_grass if grass_eraser else world.wetland,base)
 				if target.is_finite():
+					if not grass_eraser and world.planet=="Vulcania":
+						_flora(target,world.wetland[target],Color(1.,.34,.26,.88),world.plant_scales.get(target,1.))
 					draw_circle(to_screen(target),6.,Color("ff745c"),false,2.,true)
 					return
 			else:

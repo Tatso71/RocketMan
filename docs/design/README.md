@@ -49,6 +49,10 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 - [ ] Nascondere su ogni pianeta reperti rari come easter egg, intrappolati da secoli nei blocchi indistruttibili del sottosuolo.
 - [ ] Con l’ultimo potenziamento dell’assorbitore, permettere a Elio di estrarli spendendo diamanti gialli e di aggiungerli alla collezione. Costo da definire.
 
+## TODO · Potenziamenti
+
+- [ ] **Jetpack avanzato** — Doppio Spazio. Alla prima pressione Elio decolla, alla seconda il jetpack ruota di 90° e lo spinge in avanti a razzo.
+
 ## TODO · Interfaccia
 
 - [ ] **Carica del jetpack.** Decidere se mostrare la carica residua nell’interfaccia fissa di gioco (HUD) o con una barra di energia sopra Elio.

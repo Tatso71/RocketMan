@@ -7,7 +7,7 @@ varying float root_depth;
 void vertex() {
 	// The Sprite3D pivot is the planting point. Measure height after wind and bending.
 	height = (MODEL_MATRIX * vec4(VERTEX, 0.)).y;
-	vec4 root = PROJECTION_MATRIX * VIEW_MATRIX * vec4(MODEL_MATRIX[3].xy, -.12, 1.);
+	vec4 root = PROJECTION_MATRIX * VIEW_MATRIX * vec4(MODEL_MATRIX[3].xy, min(-.12,MODEL_MATRIX[3].z), 1.);
 	root_depth = root.z/root.w;
 	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	root_depth = root_depth*.5+.5;

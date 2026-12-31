@@ -90,6 +90,7 @@ var heat_arrivals: Dictionary[Vector2i,float] = {}
 var heat_cycle := -1
 var fog_layers: Array[float] = []
 var fungi: ElectricFungi
+var captor: Hazard.Geode
 var gripping_agave: Hazard
 var hazards: Array[Hazard] = []
 var album := Album.new()
@@ -359,6 +360,7 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 				hazard.flea.settle(world)
 			if hazard.bloom:
 				hazard.bloom.rng.seed = spawn_seed ^ hash(origin)
+			if hazard.bloom or hazard.geode:
 				if not world.plant_roots.has(hazard.support):
 					world.plant_roots[hazard.support] = []
 				world.plant_roots[hazard.support].append(hazard)
@@ -943,7 +945,12 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		fire = false
 		# Cancel the throw before a forced trigger release can launch it.
 		winding = 0.
-	if gripping_agave:
+	if captor:
+		if captor.state==Hazard.Geode.State.HOLD:
+			captor.struggle(move.x,dt)
+		move = Vector2.ZERO
+		cube_target = Vector2.INF
+	if gripping_agave or captor:
 		fire = false
 		dash = false
 		build = false
@@ -1011,7 +1018,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			lightning()
 	if pop and chain_wait<0 and (not placed.is_empty() or flights.any(func(b): return b.mode==NORMAL)):
 		chain_wait = 0
-	if gripping_agave:
+	if gripping_agave or captor:
 		vel = Vector2.ZERO
 		thrust = false
 	elif boost > 0:
@@ -1569,7 +1576,7 @@ func build_cube(cell: Vector2i) -> bool:
 # Only axis-aligned excavation needs the two extra clearance probes.
 # On a slight downward aim the lower probe would hit the floor at our feet.
 func lightning() -> void:
-	if pulse_wait>0 or pulled_by_frog():
+	if captor or pulse_wait>0 or pulled_by_frog():
 		return
 	pulse_aim = aim
 	var dist := world.reach(pos,aim,ARC_RANGE)
@@ -1948,7 +1955,7 @@ func active_bombs() -> int:
 	return total
 
 func launch_bomb(kind: int, power: float) -> void:
-	if bomb_wait>0. or chain_wait>=0. or pulled_by_frog() or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
+	if captor or bomb_wait>0. or chain_wait>=0. or pulled_by_frog() or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
 		return
 	if is_gas_bomb(kind):
 		var color := kind-GAS+1
@@ -2560,7 +2567,7 @@ func update_enemies(dt: float) -> void:
 	blobs.update_fissures(self,dt)
 
 func _hurt(damage: float, kick: Vector2, cause: String, lethal := false, sound := "hurt") -> void:
-	if (invulnerable>0. and not lethal) or hearts<=0.:
+	if captor or (invulnerable>0. and not lethal) or hearts<=0.:
 		return
 	lose_hearts(damage,cause,sound)
 	invulnerable = 1.8

@@ -22,6 +22,8 @@ func run() -> void:
 	for i in Design.WORLDS.size():
 		editor._switch_planet(i)
 		var world = editor.world
+		world.wetland.clear()
+		world.plant_scales.clear()
 		var cell := Vector2i.ZERO
 		for ground: Vector2i in world.cells:
 			var air := ground+Vector2i.DOWN
@@ -41,8 +43,8 @@ func run() -> void:
 			var btn = editor.palette.get_child(n)
 			check(btn.text==species[n],name+" local name")
 			btn.pressed.emit()
-			editor.plant_size.value = 25+15*n
-			editor._paint(cell,true,at+Vector2(.125*n,.69))
+			editor.plant_size.value = 25+15*(n%6)
+			editor._paint(cell,true,at+Vector2(.03125*n,.69))
 			editor._finish_stroke()
 		editor.plant_size.value = 130
 		check(editor.plant_size.value==100,name+" max size")
@@ -55,16 +57,28 @@ func run() -> void:
 		plants.setup(copy)
 		var depths := []
 		for n in species.size():
-			var pos := at+Vector2(.125*n,0)
+			var pos := at+Vector2(.03125*n,0)
+			if species[n] in Flora.CRYSTALS:
+				var mineral: MeshInstance3D = plants.plants.get(pos)
+				check(mineral!=null and mineral.position.z<0. and mineral.get_child_count()==1,"Crystal and glow behind Elio")
+				check(is_equal_approx(mineral.scale.x,.25+.15*(n%6)),"Scaled mineral")
+				continue
 			var sprite: Sprite3D = plants.plants.get(pos)
 			if not sprite:
 				check(false,name+" missing sprite")
 				continue
 			var width := sprite.texture.get_width()*sprite.pixel_size
-			check(is_equal_approx(width,Model.width_for(species[n])*(.25+.15*n)),name+" scale")
-			check(sprite.position.z>Flora.PLANT_Z and sprite.position.z<Flora.GRASS_Z-.09,name+" foreground depth")
+			check(is_equal_approx(width,Model.width_for(species[n])*(.25+.15*(n%6))),name+" scale")
+			if name=="Vulcania":
+				check(sprite.position.z<0.,"Boulder behind Elio")
+			else:
+				check(sprite.position.z>Flora.PLANT_Z and sprite.position.z<Flora.GRASS_Z-.09,name+" foreground depth")
 			check(not depths.has(sprite.position.z),name+" separate overlapping foliage")
 			depths.append(sprite.position.z)
+		if name=="Vulcania":
+			check(plants.rubble.has(at) and plants.rubble[at].position.z>Flora.PLANT_Z,"Gravel in front")
+			plants.free()
+			continue
 		plants.free()
 		var grass := Grass.new()
 		grass.setup(Grass.Rush.new(world.planet,1,2,world.practice_world,false,world.expedition_world,patch))
