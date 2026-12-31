@@ -53,7 +53,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -387,7 +387,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 			if not thief.active:
 				_spawn_blob(kind,at,null,false)
 			continue
-		if Blobs.PROFILES[biome].weights[kind]==0:
+		# Standalone editor placements keep their species even at zero spawn weight.
+		if respawn and Blobs.PROFILES[biome].weights[kind]==0:
 			kind = blobs.roll_kind(planet,nest.kind=="violet" and blobs.needs_flyer(world,nest.hole))
 			if kind=="":
 				continue
@@ -901,6 +902,12 @@ func miopia_strength() -> float:
 func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
 	events.append({"kind":kind,"p":p,"value":value})
 
+func pulled_by_frog() -> bool:
+	for h in hazards:
+		if h.frog and not h.gone and h.frog.state==Hazard.Frog.State.PULL:
+			return true
+	return false
+
 func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool, fire: bool, cycle: bool, dash: bool, pop := false, build := false, cube_target := Vector2.INF) -> void:
 	if ended or belt.arriving:
 		return
@@ -912,6 +919,10 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	world.liquid.step(dt)
 	world.step_gas(dt)
 	update_immersion()
+	if (fire or winding>0.) and pulled_by_frog():
+		fire = false
+		# Cancel the throw before a forced trigger release can launch it.
+		winding = 0.
 	if gripping_agave:
 		fire = false
 		dash = false
@@ -1521,7 +1532,7 @@ func build_cube(cell: Vector2i) -> bool:
 # Only axis-aligned excavation needs the two extra clearance probes.
 # On a slight downward aim the lower probe would hit the floor at our feet.
 func lightning() -> void:
-	if pulse_wait>0:
+	if pulse_wait>0 or pulled_by_frog():
 		return
 	pulse_aim = aim
 	var dist := world.reach(pos,aim,ARC_RANGE)
@@ -1874,7 +1885,7 @@ func active_bombs() -> int:
 	return total
 
 func launch_bomb(kind: int, power: float) -> void:
-	if bomb_wait>0. or chain_wait>=0. or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
+	if bomb_wait>0. or chain_wait>=0. or pulled_by_frog() or kind<NORMAL or kind==SUCTION or kind>=MODES.size():
 		return
 	if is_gas_bomb(kind):
 		var color := kind-GAS+1
@@ -2138,7 +2149,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in [Hazard.Beetle.MOTHER,Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
+			var lift := .5-half.y if piece.get("kind") in [Hazard.Frog.ITEM,Hazard.Beetle.MOTHER,Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

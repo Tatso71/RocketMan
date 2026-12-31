@@ -81,11 +81,28 @@ func setup(world) -> void:
 	var image := Image.new()
 	image.load_svg_from_string('<svg width="48" height="72" xmlns="http://www.w3.org/2000/svg"><path d="M24 4 Q18 18 7 39 A19 19 0 1 0 41 39 Z" fill="#61c9f4" fill-opacity=".54" stroke="#abecff" stroke-width="3"/><path d="M12 47 Q12 42 17 35 M19 62 Q29 67 36 56" stroke="white" fill="none" stroke-width="4" stroke-linecap="round"/></svg>')
 	water = ImageTexture.create_from_image(image)
-	for c: Vector2 in world.wetland:
+	# Stable depth order, independent of camera motion and insertion order.
+	# Reuse slots only beyond the reach of two fully bent fronds.
+	var roots: Array = world.wetland.keys()
+	roots.sort()
+	var first := 0
+	var slots := 1
+	for i in roots.size():
+		while roots[i].x-roots[first].x>4.:
+			first += 1
+		slots = maxi(slots,i-first+1)
+	var step := (Wetland.GRASS_Z-Wetland.PLANT_Z-.10)/(slots+1)
+	for i in roots.size():
+		var c: Vector2 = roots[i]
 		var kind: String = world.wetland[c]
 		var drip := kind==DRIP
 		var width := width_for(kind)*float(world.plant_scales.get(c,1.))
-		var plant := _sprite(icon(kind),width,Wetland.PLANT_Z if not drip else -.16)
+		var z := Wetland.PLANT_Z+step*(1+i%slots)
+		var plant := _sprite(icon(kind),width,z if not drip else -.16)
+		# With distinct depths, blend fine leaf edges once instead of switching
+		# between an opaque prepass and transparency as the texture moves.
+		if not drip:
+			plant.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 		plant.offset.y = plant.texture.get_height()*(-.39 if drip else (.44 if kind in PLANTS else .40))
 		plant.position.x = c.x
 		plant.position.y = c.y+1. if drip else c.y
@@ -94,7 +111,7 @@ func setup(world) -> void:
 		plants[c] = plant
 		if drip:
 			var sprites: Array[Sprite3D] = []
-			for i in 6:
+			for j in 6:
 				sprites.append(_sprite(water,.092,.13))
 			drips[c] = sprites
 

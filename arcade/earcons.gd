@@ -447,6 +447,9 @@ func cue(kind: String, t: float) -> void:
 		play("rumble_burrow",1.14,-13.)
 	elif kind=="worm_rise":
 		play("rumble_leap",1.24,-12.)
+	elif kind=="frog_snap":
+		play("agave_snap",1.35,-4.)
+		play("impact",1.55,-9.)
 	elif kind=="worm_bite":
 		play("agave_snap",.74,-9.)
 	elif kind=="worm_break":

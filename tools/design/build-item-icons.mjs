@@ -133,6 +133,11 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('sticky_tongue', 'Lingua appiccicosa fuxia',
+  p('M5 10Q19 11 22 31C24 51 49 49 48 32C47 21 32 21 33 31Q34 36 39 33Q43 28 46 34C43 44 24 43 23 30C21 9 53 5 59 26C67 54 28 68 13 48Q7 39 9 27Q10 19 5 10Z','#cc1265','stroke="#ffd1ef" stroke-width="2.6"') +
+  p('M8 13Q18 19 18 32C19 55 54 53 53 31Q53 18 39 16Q57 15 58 33C59 54 26 65 14 43Q11 38 12 27Z','#ff419b') +
+  p('M25 29Q27 12 45 16Q30 17 29 30Q28 34 25 29M17 40Q30 59 50 42Q35 62 17 40','#ffa7dd') +
+  circle(52,23,3,'#fff2fc') + circle(13,25,2,'#fff'));
 add('mother_gem', 'Gemma madre',
   p('M32 59 12 48 4 22 17 26 23 34 22 15 32 3 42 15 41 34 47 26 60 22 52 48Z','#f9ffff','stroke="#ffffff" stroke-width="3"') +
   p('M32 3 32 21 22 15Z M32 21 42 15 39 47 32 59Z M4 22 17 33 12 48Z M60 22 47 33 52 48Z','#aaebff','stroke="none"') +

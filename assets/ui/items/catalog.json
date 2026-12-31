@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "sticky_tongue": {
+      "name": "Lingua appiccicosa fuxia",
+      "path": "assets/ui/items/sticky_tongue.svg"
+    },
     "mother_gem": {
       "name": "Gemma madre",
       "path": "assets/ui/items/mother_gem.svg"

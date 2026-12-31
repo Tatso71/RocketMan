@@ -234,6 +234,11 @@ func _worm_dust(at: Vector2, normal: Vector2, burst: int) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"frog_soil":
+			_worm_dust(e.p,e.value,2)
+		"frog_break":
+			spray(e.p,12,Color("98ce33"),3.6,4.,true)
+			spray(e.p,8,Color("ff329b"),3.1,3.,false)
 		"beetle_break":
 			spray(e.p,12,Color("552d6d"),4.6,6.,true)
 			spray(e.p,10,Color("ffb748"),4.,3.,true)
@@ -673,6 +678,23 @@ func _acid_bead(p: Vector2, velocity: Vector2, alpha: float) -> void:
 	_bead(p-tail*3.,3.,c)
 	_bead(p-tail*1.8,5.,c)
 	_bead(p,9.,c)
+
+func _frog_health_bar(f: Rush.Hazard.Frog) -> void:
+	if f.bar_left<=0. or f.cover>=1.:
+		return
+	var alpha := smoothstep(0.,.24,f.bar_left)*(1.-smoothstep(.72,1.,f.buried()))
+	var at := screen(f.center+Vector2(0,.84-.28*f.buried())).round()
+	var left := at-Vector2(29,0)
+	segment(left-Vector2(2,0),left+Vector2(60,0),Color(Color("180d24"),alpha),10.)
+	for i in int(f.MAX_HEALTH):
+		var start := left+Vector2(12*i,0)
+		segment(start,start+Vector2(10,0),Color(Color("54324a"),alpha),6.)
+		var fill := clampf(f.health-i,0.,1.)
+		if fill>0.:
+			var end := start+Vector2(10.*fill,0)
+			var tint := Color(Color("ff519e"),alpha)
+			segment(start,end,tint,6.)
+			segment(start-Vector2(0,2),end-Vector2(0,2),tint.lightened(.45),1.)
 
 func _enemy_health_bar(at: Vector2,stats: Dictionary,capacity: int) -> void:
 	if stats.wounds<=0.:
@@ -1276,6 +1298,9 @@ func _draw() -> void:
 					if b.state==b.State.COLLECT and i==b.cargo.size()-1:
 						sparkle(at,12.*sin(PI*b.age/b.MOUNT),Color.WHITE)
 			continue
+		if h.frog:
+			_frog_health_bar(h.frog)
+			continue
 		if h.worm:
 			if not h.gone and h.worm.bar_left>0.:
 				var at := screen(h.worm.bar_position())
@@ -1322,6 +1347,8 @@ func _draw() -> void:
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
 		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
+		if kind==Rush.Hazard.Frog.ITEM:
+			tint = Color("ff329b")
 		if kind==Rush.Hazard.Beetle.MOTHER:
 			tint = Color("ecefff")
 			sparkle(p+Vector2(12,-12),5.+3.*sin(a*2.),Color.WHITE)

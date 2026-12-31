@@ -51,6 +51,7 @@ func run() -> void:
 		check(copy.wetland.size()==species.size(),name+" saved plants")
 		var plants := Model.new()
 		plants.setup(copy)
+		var depths := []
 		for n in species.size():
 			var pos := at+Vector2(.125*n,0)
 			var sprite: Sprite3D = plants.plants.get(pos)
@@ -59,7 +60,9 @@ func run() -> void:
 				continue
 			var width := sprite.texture.get_width()*sprite.pixel_size
 			check(is_equal_approx(width,Model.width_for(species[n])*(.25+.15*n)),name+" scale")
-			check(is_equal_approx(sprite.position.z,Flora.PLANT_Z),name+" depth")
+			check(sprite.position.z>Flora.PLANT_Z and sprite.position.z<Flora.GRASS_Z-.09,name+" foreground depth")
+			check(not depths.has(sprite.position.z),name+" separate overlapping foliage")
+			depths.append(sprite.position.z)
 		plants.free()
 		var grass := Grass.new()
 		grass.setup(Grass.Rush.new(world.planet,1,2,world.practice_world,false,world.expedition_world,patch))

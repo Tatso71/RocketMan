@@ -67,6 +67,8 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 
 ## TODO · Creature generiche
 
+- [ ] **Mostro disarmante.** Creare una creatura che ruba il fucile a Elio e lo lancia via.
+
 - [ ] **Gas sulla tuta.** Alcuni nemici ignorano Elio se la tuta è sporca di un particolare gas. Prima prova su Viridia: con il gas verde sulla tuta, il Saltabaccello resta nella tana anche quando Elio si avvicina.
 
 Il Verme delle rocce è ora il [Verme antipatico di Duna](duna.md#verme-antipatico).

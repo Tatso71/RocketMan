@@ -42,8 +42,27 @@ func _init() -> void:
 	for sprite in parts:
 		if sprite not in [sac,tongue,tip]:
 			sprite.material_override = skin
-	for i in 8:
-		drops.append(part(Rect2(870,67,326,273),.22))
+	# Separate fragments sample the same cutouts and markings as the living frog.
+	for i in 12:
+		var source: Sprite3D = [head,legs[1][0],jaw,legs[0][2],sac,legs[1][3]][i%6]
+		var shard := part(source.region_rect,.22+.003*i)
+		shard.material_override = source.material_override
+		drops.append(shard)
+
+func _burst(age: float) -> void:
+	for i in drops.size():
+		var shard := drops[i]
+		var u := clampf((age-.05)/(.46+.14*sin(i*3.1+.8)),0.,1.)
+		shard.visible = age>=.05 and u<1.
+		if not shard.visible:
+			continue
+		var side := 1. if i%2 else -1.
+		var speed := .52+float((i*7)%11)*.105
+		var x := side*(.075+speed*u*(1.4-.4*u))
+		var y := .34+u*(1.32+.41*(i%5))-3.2*u*u
+		var w := (.24+.045*(i%4))*(1.-smoothstep(.48,1.,u))
+		pose(shard,x,y,w,w/shard.region_rect.size.aspect(),i+side*7.*u*(1.5-.5*u))
+		shard.modulate = Color(1.,1.,1.,1.-smoothstep(.58,1.,u))
 
 func pose(sprite: Sprite3D,x: float,y: float,w: float,ht: float,angle := 0.) -> void:
 	sprite.position.x = x
@@ -60,7 +79,8 @@ func _spring(f: Frog,load: float) -> Basis:
 	var dive := smoothstep(.56,.75,u)*(1.-smoothstep(.75,1.,u))
 	var impact := smoothstep(0.,.043,f.since_landing)*(1.-smoothstep(.043,.115,f.since_landing))
 	var settle := smoothstep(.07,.133,f.since_landing)*(1.-smoothstep(.133,.205,f.since_landing))
-	var power := 1.22 if f.escaping else (1. if f.attack else .76)
+	var long_leap := f.long_next if f.state==State.CROUCH else f.span>=3.25
+	var power := 1.22 if f.escaping or (f.attack and long_leap) else (1. if f.attack else .76)
 	var squash := .19*load*power+.215*impact-.06*settle
 	var extend := power*(.24*launch-.07*gather+.095*dive)
 	var x := 1.+.64*squash+extend
@@ -71,11 +91,13 @@ func _spring(f: Frog,load: float) -> Basis:
 func sync(f: Frog,t: float) -> void:
 	var age := f.age
 	var dead := f.state==State.DEAD
-	visible = not dead or age<.64
+	visible = not dead or age<.66
 	if not visible:
 		return
 	position = Vector3(f.center.x,f.center.y-Frog.HALF.y-.325*f.buried(),.06-.30*f.buried())
-	var breath := sin(t*4.2+f.center.x)
+	var breath := sin(t*4.2+f.center.x)*(1.-f.buried())
+	var wriggle := sin(f.cover*TAU*2.5)*sin(f.cover*PI) if f.digging else 0.
+	position.x += .093*wriggle
 	var load := smoothstep(0.,Frog.LOAD,age) if f.state==State.CROUCH else 0.
 	var flight := sin(PI*age/f.duration) if f.state==State.HOP else 0.
 	var stretch := smoothstep(0.,.24,age/f.duration)*(1.-smoothstep(.45,1.,age/f.duration)) if f.state==State.HOP else 0.
@@ -91,8 +113,8 @@ func sync(f: Frog,t: float) -> void:
 	var squash := smoothstep(.07,.38,age) if dead else 0.
 	if f.state==State.HOP:
 		load = 1.-smoothstep(0.,.19*f.duration,age)
-	basis = _spring(f,load)
-	var rise := .02*breath-.077*load+.235*charge+.06*flight-.23*squash
+	basis = Basis(Vector3.BACK,.096*wriggle)*_spring(f,load)
+	var rise := .02*breath-.077*load+.235*charge+.06*flight-.23*squash-.047*absf(wriggle)
 	var y := .42+rise
 	var recoil := .075*sin(PI*f.flash/.14)
 	var x := recoil+.028*breath-.055*open
@@ -123,12 +145,9 @@ func sync(f: Frog,t: float) -> void:
 		if sprite!=sac:
 			sprite.modulate = Color("a59b85") if sprite.position.z<0. else Color.WHITE
 		sprite.modulate = sprite.modulate.lerp(Color(2.,1.65,1.4),f.flash*5.)
-		sprite.modulate.a = 1.-smoothstep(.18,.46,age) if dead else 1.
-	for i in drops.size():
-		var drop := drops[i]
-		drop.visible = dead and age>.11
-		if drop.visible:
-			var u := clampf((age-.11)/.52,0.,1.)
-			var size := (.065+.026*sin(i*3.6))*(1.-smoothstep(.46,1.,u))
-			pose(drop,sin(i*2.39)*u*1.1,.28+u*(1.9+.68*sin(i*5.))-2.8*u*u,size,size,i+u*5.)
-			drop.modulate = Color.WHITE
+		sprite.modulate.a = 1.-smoothstep(.025,.105,age) if dead else 1.
+	if dead:
+		_burst(age)
+	else:
+		for shard in drops:
+			shard.visible = false

@@ -667,7 +667,7 @@ func _rebuild_palette() -> void:
 		elif id==Fluids.DRAIN:
 			b.tooltip_text="Elimina tutta la pozza collegata alla cella bagnata cliccata."
 		if BLOB_KINDS.has(id) and world!=null:
-			b.disabled = world.practice_world or (id!=BLOB_THIEF and Blobs.PROFILES[Map.biome(world.planet)].weights.get(BLOB_KINDS[id],0)<=0)
+			b.disabled = world.practice_world
 		if (section in [3,5,6] or id in [NO_LAVA,NO_ENEMY,HEART,ELECTRIC_FUNGUS,NO_HAZARD,FISSURE,NO_FISSURE] or ENCOUNTER_TOOLS.has(id)) and world!=null:
 			b.disabled = world.practice_world
 		if ENCOUNTER_TOOLS.get(id,"") in Hazard.Welder.TYPES:
@@ -1479,7 +1479,7 @@ func _erase_gem(point: Vector2) -> void:
 		_remove_gem(gem)
 
 func _place_enemy(point: Vector2, kind: String) -> void:
-	if world.practice_world or (kind!="thief" and Blobs.PROFILES[Map.biome(world.planet)].weights.get(kind,0)<=0):
+	if world.practice_world or not Blobs.HALF.has(kind):
 		status.text = "Specie non presente su questo pianeta."
 		return
 	var cell := Vector2i(point.floor())
