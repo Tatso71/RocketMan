@@ -569,7 +569,7 @@ func step(h,s,dt: float) -> void:
 	if phase==Phase.SURFACE:
 		_surface(h,s,dt)
 		return
-	if fposmod(s.time,s.sandstorm.PERIOD)>=s.sandstorm.WARNING:
+	if s.sandstorm.phase(s.time,s.sandstorm.period)>=s.sandstorm.WARNING:
 		_hide(h)
 		return
 	if phase==Phase.REST:

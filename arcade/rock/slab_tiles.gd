@@ -44,6 +44,12 @@ const FINISHES := {
 		"slab_mineral": Vector3(.525,.415,.745),
 		"slab_lip": Vector3(.795,.625,.95),
 	},
+	"Vulcania": {
+		"slab_dark": Vector3(.042,.046,.054),
+		"slab_light": Vector3(.225,.236,.258),
+		"slab_mineral": Vector3(.32,.22,.21),
+		"slab_lip": Vector3(.47,.44,.43),
+	},
 	"Duna": {
 		"slab_dark": Vector3(.17,.045,.126),
 		"slab_light": Vector3(.725,.337,.495),

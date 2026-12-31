@@ -36,8 +36,11 @@ func _sheet(area: Rect2, depth: float, jet: Storm.Jet = null) -> void:
 
 func sync(x: float,t: float) -> void:
 	sheets[0].position.x = x
-	var gust := Storm.force(t)
-	var warning := Storm.warning(t)
+	if not storm:
+		sheets[0].visible = false
+		return
+	var gust := Storm.force(t,storm.period)
+	var warning := Storm.warning(t,storm.period)
 	for i in sheets.size():
 		var plane := sheets[i]
 		plane.visible = plane!=sheets[0] or gust+warning>0.
@@ -47,6 +50,6 @@ func sync(x: float,t: float) -> void:
 			jet.trace(cells)
 			mat.set_shader_parameter("stops",jet.stops)
 		mat.set_shader_parameter("clock",t)
-		mat.set_shader_parameter("front",Storm.front(t))
+		mat.set_shader_parameter("front",Storm.front(t,storm.period))
 		mat.set_shader_parameter("gust",gust)
 		mat.set_shader_parameter("warning",warning)

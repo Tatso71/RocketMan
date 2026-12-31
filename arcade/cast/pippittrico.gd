@@ -37,8 +37,8 @@ func _panel(st: SurfaceTool, region: Rect2, at: Vector2, dimensions: Vector2, pi
 			st.set_uv2(Vector2(piece,uv.x))
 			st.add_vertex(Vector3(-p.x if piece==-1 else p.x,p.y,0.))
 
-func sync(group: Colony, t: float) -> void:
-	var waves := Storm.fronts(t)
+func sync(group: Colony, t: float, interval := Storm.PERIOD) -> void:
+	var waves := Storm.fronts(t,interval)
 	var slot := 0
 	# Draw the attacking bat last so its gold silhouette stays legible.
 	for pass_index in 2:

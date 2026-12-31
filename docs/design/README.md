@@ -32,10 +32,13 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
 [Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
+[Vulcania · Stato e lista di lavoro](vulcania.md)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
 ## TODO · Mappa stellare e storia
+
+- [ ] **Base orbitante abbandonata.** Qui il giocatore userà Robbie per la prima volta.
 
 - [ ] **Blackout nella stazione orbitante.** Far mancare la luce a intervalli durante l’esplorazione della base abbandonata.
 

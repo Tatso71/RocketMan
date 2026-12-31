@@ -17,6 +17,9 @@ var den: Vector2
 var lake: Rect2i
 
 func _init(planet: String) -> void:
+	if planet=="Vulcania":
+		preload("res://arcade/vulcania_mine.gd").layout(self)
+		return
 	if planet=="Duna":
 		preload("res://arcade/duna_mine.gd").layout(self)
 		return

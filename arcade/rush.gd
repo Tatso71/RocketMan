@@ -86,6 +86,8 @@ const HOVER := .105
 const BOB := .047
 const START := Vector2(Burrow.SHAFT,HALF.y)
 var world: Burrow
+var heat_arrivals: Dictionary[Vector2i,float] = {}
+var heat_cycle := -1
 var fog_layers: Array[float] = []
 var fungi: ElectricFungi
 var gripping_agave: Hazard
@@ -304,7 +306,7 @@ func descent_window() -> float:
 	for y in range(Burrow.Mine.ENTRY.y,0):
 		if not world.rung(Vector2i(Burrow.Mine.ENTRY.x,y)):
 			return -1.
-	return Storm.descent_window(time,-Burrow.Mine.ENTRY.y,CLIMB_SPEED)
+	return Storm.descent_window(time,-Burrow.Mine.ENTRY.y,CLIMB_SPEED,world.event_interval)
 
 func repopulate_roosts() -> void:
 	if world.planet!="Fulmen":
@@ -1053,7 +1055,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		fulmen_descended = true
 	# Resolve after motion so a jump on the crossing tick breaks contact.
 	if world.planet=="Fulmen" and climbing and not at_ladder_top() and has_ladder() \
-			and invulnerable<=0. and Storm.crosses(time,dt,prev.y,pos.y):
+			and invulnerable<=0. and Storm.crosses(time,dt,prev.y,pos.y,world.event_interval):
 		grip_lock = .25
 		_hurt(.5,Vector2(0.,-1.),"Scarica sulla scala di Fulmen",false,"ladder_shock")
 	_refill_jetpack(dt,hold_jump)
@@ -1086,6 +1088,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_suit(dt)
 	for hazard in hazards:
 		hazard.step(self,dt)
+	if world.planet=="Vulcania":
+		preload("res://arcade/vulcania_mine.gd").contact(self)
 	if world.planet=="Duna" and time>=next_crowd_check:
 		next_crowd_check = time+.2
 		Hazard.Flea.disperse(self,flea_crowds)

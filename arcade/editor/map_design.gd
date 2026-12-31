@@ -13,7 +13,7 @@ const Fungi = preload("res://arcade/electric_fungi.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Jet = preload("res://arcade/sand_jet.gd")
-const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen","Duna"]
+const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen","Duna","Vulcania"]
 # Abisso is the archived underwater layout, available only for editor trials.
 static var WORLDS := PLAYABLE + ["Abisso"]
 
@@ -150,6 +150,8 @@ static func apply(world, patch: Dictionary) -> void:
 		elif kind>=0 and row[3]>0. and row[3]<=1.:
 			world.liquid.set_cell(cell,kind,row[3])
 	world.liquid.wake()
+	if world.WEATHER.has(world.planet) and typeof(patch.get("event_interval")) in [TYPE_INT,TYPE_FLOAT]:
+		world.event_interval = clampf(patch.event_interval,world.WEATHER[world.planet].minimum,world.MAX_INTERVAL)
 	if typeof(patch.get("darkness")) in [TYPE_INT,TYPE_FLOAT]:
 		world.darkness = clampi(int(patch.darkness),0,100)
 	if world.planet=="Viridia" and patch.get("buds") is Array:
@@ -344,6 +346,8 @@ static func build_patch(base, edited) -> Dictionary:
 				liquids.append([c.x,c.y,Liquids.TYPES[kind].id if kind>=0 else "",amount])
 		if not liquids.is_empty():
 			patch.liquids=liquids
+	if not is_equal_approx(edited.event_interval,base.event_interval):
+		patch.event_interval = edited.event_interval
 	if edited.darkness!=base.darkness:
 		patch.darkness = edited.darkness
 	if edited.buds!=base.buds:

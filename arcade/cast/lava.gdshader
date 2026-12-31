@@ -19,6 +19,8 @@ float cap(float x, float y, float wobble) {
 	return min(side,bulb)-blend*blend/.52;
 }
 
+uniform float luminance_scale = 1.;
+
 void fragment() {
 	float y = UV.y * height;
 	float x = (UV.x - .5) * 2.6;
@@ -45,6 +47,7 @@ void fragment() {
 	float pool = landing*(1.-smoothstep(0.,.19,height-y));
 	lava = mix(lava,vec3(1.,.97,.52),pool*.9);
 	vec3 rgb = mix(vec3(1.,.20,.018),lava,core);
+	rgb *= luminance_scale;
 	ALBEDO = OUTPUT_IS_SRGB ? rgb : pow(rgb,vec3(2.2));
 	float bloom = .53*exp(-5.4*max(boundary,0.))*smoothstep(0.,.38,min(front,tail));
 	ALPHA = max(core,bloom)*fade;

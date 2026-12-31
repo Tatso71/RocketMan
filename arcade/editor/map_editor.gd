@@ -34,6 +34,9 @@ const NO_LAVA := 45
 const BUD := 47
 const CRYSTAL := 46
 const ERASE_CRYSTAL := 48
+var weather_row := HBoxContainer.new()
+var weather_label := Label.new()
+var interval := SpinBox.new()
 var darkness := HSlider.new()
 var darkness_label := Label.new()
 var dragging_darkness := false
@@ -283,6 +286,19 @@ func _build_ui() -> void:
 		_finish_stroke())
 	darkness.value_changed.connect(_change_darkness)
 	side.add_child(darkness)
+	side.add_child(weather_row)
+	weather_label.add_theme_font_size_override("font_size",13)
+	weather_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	weather_row.add_child(weather_label)
+	interval.max_value = Map.MAX_INTERVAL
+	interval.step = .1
+	interval.suffix = "s"
+	interval.custom_minimum_size.x = 86
+	interval.value_changed.connect(_change_interval)
+	weather_row.add_child(interval)
+	var reset_weather := _button("↺",func(): interval.value = base.event_interval)
+	reset_weather.tooltip_text = "Ripristina l’intervallo originale"
+	weather_row.add_child(reset_weather)
 	palette.columns = 2
 	palette.add_theme_constant_override("h_separation",5)
 	palette.add_theme_constant_override("v_separation",5)
@@ -447,6 +463,25 @@ func _build_ui() -> void:
 	bottom.add_child(coordinates)
 	summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(summary)
+
+func _change_interval(value: float) -> void:
+	if not weather_row.visible or is_equal_approx(world.event_interval,value):
+		return
+	stroke_before = Design.build_patch(base,world)
+	world.event_interval = value
+	_finish_stroke()
+
+func _show_weather() -> void:
+	weather_row.visible = Map.WEATHER.has(world.planet)
+	if not weather_row.visible:
+		return
+	var spec: Dictionary = Map.WEATHER[world.planet]
+	weather_label.text = spec.label+" ogni"
+	interval.tooltip_text = "Secondi tra gli inizi di due serie di sei fulmini" if world.planet=="Fulmen" else "Secondi tra gli inizi di due eventi"
+	interval.set_block_signals(true)
+	interval.min_value = spec.minimum
+	interval.value = world.event_interval
+	interval.set_block_signals(false)
 
 func _change_darkness(value: float) -> void:
 	if world==null or world.darkness==int(value):
@@ -1624,6 +1659,7 @@ func _refresh() -> void:
 	if world==null:
 		return
 	_show_darkness()
+	_show_weather()
 	volume_row.visible=section==7 and not world.practice_world
 	if tool!=EDIT_SAND:
 		canvas.sand_selected = Canvas.NO_SELECTION

@@ -252,7 +252,7 @@ func _spike(a: Sculpt) -> void:
 		a.part(ring,"fff791" if i==0 else "ff6180",0,0,0,1.,1.,1.,a.RING,a.LED).rotation.z = PI/2.
 	a.glow(signal_light,"ff3868",0,.45,.32,1.4,1.3,.51)
 
-func sync(t: float) -> void:
+func sync(t: float, interval := preload("res://arcade/fulmen_storm.gd").PERIOD) -> void:
 	var h := hazard
 	if flea:
 		visible = not h.gone
@@ -286,7 +286,7 @@ func sync(t: float) -> void:
 		welder.sync(h.welder,t)
 		return
 	if swarm:
-		swarm.sync(h.swarm,t)
+		swarm.sync(h.swarm,t,interval)
 		return
 	if vent:
 		vent.sync(h.vent)

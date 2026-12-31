@@ -30,10 +30,13 @@ void vertex() {
 	warmth = seed.b;
 }
 
+uniform float luminance_scale = 1.;
+
 void fragment() {
 	float r = length((UV*2.-1.)*1.7);
 	vec3 rgb = mix(vec3(1.,.26,.012),vec3(1.,.96,.42),1.-smoothstep(.12,.95,r));
 	rgb.g *= .72+.28*warmth;
+	rgb *= luminance_scale;
 	ALBEDO = OUTPUT_IS_SRGB ? rgb : pow(rgb,vec3(2.2));
 	ALPHA = smoothstep(0.,.035,above_floor)*strength*max(1.-smoothstep(.77,1.04,r),.27*(1.-smoothstep(.86,1.7,r)));
 }

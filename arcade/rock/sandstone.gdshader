@@ -35,9 +35,50 @@ const int ROOTS = 8;
 const int SPORES = 9;
 const int BLUE_CUBE = 11;
 
+// Floor texels store exposed, endangered, independent plate warmth and flame.
+uniform sampler2D thermal_field : filter_nearest, repeat_disable;
+uniform vec2 thermal_origin;
+uniform vec2 thermal_player;
+uniform float thermal_time;
+uniform sampler2D vent_sources : filter_nearest, repeat_disable;
+uniform vec4 wave_timing = vec4(0.);
+
+uniform sampler2D thermal_paths : filter_nearest, repeat_disable;
+uniform float quake;
+uniform float steam_start;
+uniform float cooling_time;
+uniform float cooling_stagger;
+uniform float heat_phase;
+
+float thermal_motion(ivec2 index){
+	if(any(lessThan(index,ivec2(0))) || any(greaterThanEqual(index,textureSize(thermal_field,0)))) return 0.;
+	vec4 heat=texelFetch(thermal_field,index,0);
+	float phase=heat_phase-cooling_stagger*texelFetch(thermal_paths,index,0).b;
+	float damage=heat.g*smoothstep(wave_timing.w,wave_timing.w+.08,phase)*(1.-smoothstep(wave_timing.y-.08,wave_timing.y,phase));
+	return .011*quake+.018*max(damage,heat.a);
+}
+
 void vertex() {
 	p = VERTEX;
 	pressure = 0.;
+	if(wave_timing.x>0. && VERTEX.z>0. && COLOR.a>.3){
+		float seed=dot(UV2,vec2(37.1,92.4));
+		vec2 origin=vec2(0.,1.)-thermal_origin;
+		float motion;
+		if(int(round(UV.x))==CORE){
+			// Duplicate seam vertices must agree even across chunks and hot/cold boundaries.
+			seed=COLOR.b*251.;
+			ivec2 lo=ivec2(floor(p.xy+origin-.001));
+			ivec2 hi=ivec2(floor(p.xy+origin+.001));
+			motion=thermal_motion(lo);
+			if(lo.x!=hi.x) motion=max(motion,thermal_motion(ivec2(hi.x,lo.y)));
+			if(lo.y!=hi.y) motion=max(motion,thermal_motion(ivec2(lo.x,hi.y)));
+			if(lo.x!=hi.x && lo.y!=hi.y) motion=max(motion,thermal_motion(hi));
+		}else{
+			motion=thermal_motion(ivec2(UV2+origin));
+		}
+		VERTEX.xy+=motion*vec2(sin(thermal_time*85.+seed),cos(thermal_time*109.-seed));
+	}
 	if (duna && UV.x != float(CORE) && UV2 != vec2(0.)) {
 		bool backing = UV2.y > 128.;
 		vec2 cell = UV2 - vec2(0.,backing ? 256. : 0.);
@@ -72,6 +113,8 @@ float grain(vec2 v) {
 }
 
 // The geology stays fixed when moving or removing a sand outlet.
+#include "res://arcade/rock/vulcania_heat.gdshaderinc"
+
 vec2 slab_seed(vec2 cell) {
 	// Preserve the two broad joints of the original riverbed.
 	if (cell.y==0. && (cell.x==-1. || cell.x==0.)) {
@@ -419,6 +462,14 @@ void fragment() {
 		float lift = smoothstep(0.,.18,pressure);
 		color += pressure*vec3(.67,.29,.07);
 		color += lift*rim*mix(vec3(-.2,-.12,-.12),vec3(.51,.23,.06),smoothstep(-.25,.25,local.y));
+	}
+	if(wave_timing.x>0.){
+		if(p.z < -1.) {
+			color=pressure_vent(color,p);
+		}else if(COLOR.a>.55 || p.z<.2){
+			vec2 cell=int(round(UV.x))==CORE ? floor(p.xy-COLOR.rg+.5) : UV2;
+			color=basalt_front(color,p,cell,sun);
+		}
 	}
 	EMISSION = OUTPUT_IS_SRGB ? color : pow(max(vec3(0.),color),vec3(2.2));
 }

@@ -145,16 +145,21 @@ func _ready() -> void:
 	lamp.light_energy = 2.7
 	add_child(vista)
 	vista.setup(destination,training)
+	if destination=="Vulcania":
+		vista._caldera.refresh(s.world)
 	add_child(mother_gems)
 	add_child(terrain)
 	terrain.setup(s.world.cells,destination,training,s.world.plant_roots,s.world.steel)
+	if destination=="Vulcania":
+		vista._caldera.bind_rock(terrain._material,s,terrain.vent_junctions,terrain.thermal_seams)
 	if s.sandstorm:
 		vista._wind.configure(s.sandstorm,s.world.cells)
 		terrain.set_sand_jets(s.sandstorm.jets)
 	if destination=="Fulmen":
 		_fulmen_camp()
 	add_child(grass)
-	grass.setup(s)
+	if destination!="Vulcania":
+		grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
 	if not s.world.wetland.is_empty():
@@ -177,6 +182,9 @@ func _ready() -> void:
 		var model := HazardModel.new()
 		add_child(model)
 		model.setup(h,cast)
+		if destination=="Vulcania" and model.melt:
+			model.melt.set_shader_parameter("luminance_scale",.94)
+			model.droplets.set_shader_parameter("luminance_scale",.94)
 		if model.flower:
 			model.flower.refresh_pearls(s.world)
 		encounters.append(model)
@@ -281,7 +289,7 @@ func _fulmen_camp() -> void:
 		cast.group_parts(field_pack,"field_pack")
 
 func _sync_fulmen(t: float) -> void:
-	var fronts := terrain.sync_storm(t)
+	var fronts := terrain.sync_storm(t,s.world.event_interval)
 	for foot: Vector2i in explorer_skulls:
 		var visor: Dictionary = explorer_skulls[foot]
 		var pulse := Rush.Storm.ladder_pulse(fronts,s.world.ladders,foot)
@@ -295,13 +303,15 @@ func _sync_fulmen(t: float) -> void:
 
 func _ladder_segment(g,origin: Vector3) -> void:
 	g.origin = origin
+	var rail := Color("7092ac") if destination=="Vulcania" else Color("ff993a")
+	var rung := Color("bdd5e2") if destination=="Vulcania" else Color("ffd66c")
 	for side in [-.34,.34]:
-		g.tube(Vector3(side,0,0),Vector3(side,1,0),.044,.044,Color("ff993a"),7)
+		g.tube(Vector3(side,0,0),Vector3(side,1,0),.044,.044,rail,7)
 		g.box(side,.03,.01,.124,.135,.11,Color("525572"))
 		g.box(side,.04,.067,.07,.045,.02,Color("78f4ff"),.005)
 	for j in 3:
 		var y := (j+.5)*Map.RUNG
-		g.tube(Vector3(-.34,y,.01),Vector3(.34,y,.01),.035,.035,Color("ffd66c"),7)
+		g.tube(Vector3(-.34,y,.01),Vector3(.34,y,.01),.035,.035,rung,7)
 
 func _ladder_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -312,6 +322,8 @@ func _ladder_material() -> StandardMaterial3D:
 	return material
 
 func draw_ladders() -> void:
+	if destination=="Vulcania":
+		vista._caldera.invalidate_ladders()
 	if destination=="Fulmen":
 		terrain.connect_ladders(s.world.ladders)
 	if is_instance_valid(ladders):
@@ -455,7 +467,7 @@ func advance_passage(dt: float) -> void:
 	var t := s.time+passage_time
 	# On exit, lead into the frozen mission clock without replaying a strike.
 	var sky_time := t-PASSAGE_SECONDS if destination=="Fulmen" and not entering else t
-	vista.follow(center,sky_time)
+	vista.follow(center,sky_time,s.world.event_interval)
 	if destination=="Fulmen":
 		_sync_fulmen(sky_time)
 	hud.update_frame(dt,center,false)
@@ -1138,9 +1150,9 @@ func _process(dt: float) -> void:
 		capture_pose()
 		controls()
 		if destination=="Fulmen":
-			audio.sync_storm(previous_time,s.time,previous_pos.y,s.pos.y)
+			audio.sync_storm(previous_time,s.time,previous_pos.y,s.pos.y,s.world.event_interval)
 		elif s.sandstorm:
-			audio.sync_sandstorm(previous_time,s.time)
+			audio.sync_sandstorm(previous_time,s.time,s.world.event_interval)
 	if not map_preview and s.album.dirty and s.time>=album_retry_at and s.album.save()!=OK:
 		push_warning("Impossibile salvare le scoperte dell’album.")
 		album_retry_at = s.time+5.
@@ -1168,7 +1180,10 @@ func consume() -> void:
 						break
 		if hud.torch:
 			hud.torch.dirty = true
-		grass.refresh(s.world)
+		if destination=="Vulcania":
+			vista._caldera.refresh(s.world)
+		else:
+			grass.refresh(s.world)
 		springs.update_terrain(s.world)
 		s.changed.clear()
 	for e in s.events:
@@ -1333,10 +1348,13 @@ func render_run(dt: float, fraction := 1.) -> void:
 	center = center.lerp(target,1-exp(-8*dt))
 	shake = move_toward(shake,0,dt*0.88)
 	var focus := center+Vector2(cos(149*s.time),sin(115*s.time))*shake
+	if destination=="Vulcania":
+		var quake := preload("res://arcade/vulcania_mine.gd").tremor(s.time,s.world.event_interval)
+		focus += Vector2(.034*sin(68.*s.time),.048*sin(84.*s.time)+.015*cos(43.*s.time))*quake
 	camera.position = Vector3(focus.x,focus.y,28)
 	_sync_boxes(focus)
 	mother_gems.sync(s.loot,focus,s.time)
-	vista.follow(focus,s.time)
+	vista.follow(focus,s.time,s.world.event_interval)
 	if visor:
 		visor.visible = not s.fog_layers.is_empty() and not (s.ended or hud.in_transit or aboard)
 		if visor.visible:
@@ -1344,7 +1362,8 @@ func render_run(dt: float, fraction := 1.) -> void:
 			visor.material.set_shader_parameter("focus",camera.unproject_position(Vector3(pos.x,pos.y,0))/get_viewport().get_visible_rect().size)
 	if destination=="Fulmen":
 		_sync_fulmen(s.time)
-	grass.sync(s)
+	if destination!="Vulcania":
+		grass.sync(s)
 	springs.sync(s.time,focus,s.world.liquid.revision)
 	if fungi:
 		fungi.sync(s.time)
@@ -1362,7 +1381,7 @@ func render_run(dt: float, fraction := 1.) -> void:
 			if gap.x>16. or gap.y>(11. if model.flower else 8.):
 				model.visible = false
 				continue
-		model.sync(s.time)
+		model.sync(s.time,s.world.event_interval)
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
 	set_position_xy(hero,pos+struggle)
 	hero.rotation.z = -1.65*struggle.x

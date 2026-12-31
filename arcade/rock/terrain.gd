@@ -13,6 +13,8 @@ const MASK_ORIGIN := Vector2i(2-Map.LEFT,2-Map.BOTTOM)
 const CORNERS := [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.ONE, Vector2i.DOWN]
 const EDGES := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
+var vent_junctions := {}
+var thermal_seams := {}
 var _cells: Dictionary
 var _cracked := {}
 
@@ -167,7 +169,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		add_child(_seams)
 	_planet = planet
 	_training = training
-	if planet not in ["Ocra","Ferrum","Duna"]:
+	if planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		_spores.shader = preload("res://arcade/rock/spores.gdshader")
 		_spores.set_shader_parameter("nox",planet=="Abisso")
 	_cells = cells
@@ -192,6 +194,9 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		_material.set_shader_parameter("duna",true)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/vista/duna_river.png"))
+	elif planet=="Vulcania":
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/vulcania_wall.png"))
 	elif _ferrum:
 		_material.set_shader_parameter("ferrum",true)
 		_material.set_shader_parameter("illustrated_wall",true)
@@ -302,6 +307,8 @@ func _rebuild(origin: Vector2i) -> void:
 	for x in range(origin.x, origin.x + CHUNK):
 		for y in range(origin.y, origin.y + CHUNK):
 			var pos := Vector2i(x, y)
+			if _planet=="Vulcania":
+				thermal_seams.erase(pos)
 			if _seams and _cells.get(pos) in [null,Map.LANDING_PAD,Map.BLUE_CUBE]:
 				_seams.update_cell(pos)
 			if _cells.has(pos) and _cells[pos]!=Map.LANDING_PAD:
@@ -309,7 +316,7 @@ func _rebuild(origin: Vector2i) -> void:
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
 	_chunks[origin].mesh = _bake()
-	if _planet not in ["Ocra","Ferrum","Duna"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		# Glow belongs to its chunk so digging the floor removes it with the cap.
 		var chunk := _chunks[origin]
 		for old in chunk.get_children():
@@ -385,6 +392,16 @@ func _junction(p: Vector2i, i: int, wall: bool, pts: PackedVector3Array) -> Vect
 	if wall:
 		point = Vector3(point.x*1.72,point.y*1.93,-4.12)
 		shift *= 1.8
+		# Save the broadest split of each patch while building the cave mesh.
+		if _planet=="Vulcania" and i==0 and p.y<0:
+			var at := Vector2(point.x,point.y)
+			var patch := Vector2i((at/5.).floor())
+			var offset := at-(Vector2(patch)+Vector2(.5,.5))*5.
+			var half_gap := Vector2(shift.x,shift.y)
+			if absf(offset.x)<1.17 and absf(offset.y)<1.14:
+				var previous: Vector4 = vent_junctions.get(patch,Vector4.ZERO)
+				if half_gap.length()>previous.z:
+					vent_junctions[patch] = Vector4(at.x,at.y,half_gap.length(),half_gap.angle())
 		if p.y == 0:
 			point.y = 0.
 			shift.y = 0.
@@ -665,7 +682,16 @@ func _joint_tint(pos: Vector2i, kind: int) -> Color:
 	rng.randf()
 	if _planet in ["Fulmen","Nox"]:
 		return Color("382c71") if kind==Map.STONE else _night_rock(rng.randf())
+	if _planet=="Vulcania":
+		return _obsidian(kind,rng.randf())
 	return _duna_tint(pos,kind,rng.randf())
+
+func _obsidian(kind: int, tone: float) -> Color:
+	if kind==0:
+		return Color("211122")
+	if kind==Map.STONE:
+		return Color("101115").lerp(Color("212329"),tone)
+	return Color("1b1d21").lerp(Color("393b41"),tone)
 
 func _duna_tint(pos: Vector2i, kind: int, tone: float) -> Color:
 	if kind==0:
@@ -703,7 +729,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 	if kind==Map.BLUE_CUBE:
 		var start := _vertices.size()
 		_cube(pos)
-		if _planet=="Duna":
+		if _planet in ["Duna","Vulcania"]:
 			_cell_tags.resize(_vertices.size())
 			for vertex in range(start,_vertices.size()):
 				_cell_tags[vertex] = Vector2(pos)
@@ -726,7 +752,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = body.lerp(Color("353167"), _rng.randf_range(0,0.52))
 	elif pos.y == -1:
 		body = body.lerp(Color("f36c30"),0.25)
-	if _planet not in ["Ocra","Ferrum","Duna"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		var nox := _planet=="Abisso"
 		body = _night_rock(_rng.randf())
 		if wall:
@@ -741,6 +767,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = _ocra_tint(Vector2(center.x,center.y),kind,depth)
 	if _planet=="Duna":
 		body = _duna_tint(pos,kind,_rng.randf())
+	if _planet=="Vulcania":
+		body = _obsidian(kind,_rng.randf())
 	if kind==Map.CORE:
 		body = Color("642c24") if _ochre else Color("111329")
 	elif kind==Map.COMPACT:
@@ -781,6 +809,14 @@ func _block(pos: Vector2i, kind: int) -> void:
 		_tri(a,b,center,body*.36)
 		if a != pts[i*2]:
 			_tri(pts[i*2],a,center,body*.38)
+	if not wall and _planet=="Vulcania":
+		# Use the split junctions from this exact mesh. Even indices are the
+		# short diagonal joins, odd indices the four shared rock edges.
+		var outline := PackedVector3Array()
+		for index in 8:
+			var opening := face[index]-rim[index]
+			outline.append(Vector3(pts[index].x,pts[index].y,Vector2(opening.x,opening.y).length()))
+		thermal_seams[pos] = outline
 	var special := kind in [Map.BRECCIA,Map.COMPACT,Map.CORE,Map.ROOTS,Map.SPORES]
 	var first_face := _vertices.size()
 	var peak := center + Vector3(_rng.randf_range(-.18,.18),_rng.randf_range(-.14,.14),length+.08)
@@ -789,10 +825,12 @@ func _block(pos: Vector2i, kind: int) -> void:
 		var tint := body
 		if i == 4 and top and not special:
 			tint = Color("ffbf54") if _ochre else Color("eb853f").lerp(Color("8481df"),depth)
-			if _planet not in ["Ocra","Ferrum","Duna"]:
+			if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 				tint = Color("f79aff" if _planet=="Nox" else ("8062c7" if _planet=="Abisso" else "339dbe"))
 			if _planet=="Duna":
 				tint = Color("ffd173") if pos.y==-1 else body.lightened(.14)
+			if _planet=="Vulcania":
+				tint = Color("807b7b")
 			if _ferrum:
 				tint = Color("ffaf61")
 			if _training:
@@ -815,7 +853,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
 	if _training:
 		highlight = Slabs.ASH_RIM
-	if _planet not in ["Ocra","Ferrum","Duna"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		highlight = Color("bcacff" if _planet=="Abisso" else "92f4ff")
 	if _planet=="Nox":
 		highlight = Color("ffc5fb")
@@ -871,13 +909,13 @@ func _block(pos: Vector2i, kind: int) -> void:
 		if _garden(pos):
 			var base := Vector3(pos.x+.5,pos.y+.98,-2.36)
 			_mushrooms(base)
-	if kind==Map.STONE or _planet=="Duna":
+	if kind==Map.STONE or _planet in ["Duna","Vulcania"]:
 		_cell_tags.resize(_vertices.size())
 		if _planet=="Duna":
 			# Stationary backing visible through the gaps between moving faces.
 			for vertex in range(backing,first_face):
 				_cell_tags[vertex] = Vector2(pos)+Vector2(0,256)
-		for vertex in range(first_face,_vertices.size()):
+		for vertex in range(backing if _planet=="Vulcania" else first_face,_vertices.size()):
 			_cell_tags[vertex] = Vector2(pos)
 	for i in 4:
 		if not _cells.has(pos + EDGES[i]) and (i == 0 or pos.y < -1):
@@ -892,9 +930,11 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 	var color := Color("573053").lerp(Color("273362"),depth)
 	if _ferrum:
 		color = Color("542c23")
+	if _planet=="Vulcania":
+		color = Color("361b2c")
 	if _training:
 		color = Color("555d6c")
-	if _planet not in ["Ocra","Ferrum","Duna"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		color = Color("201747" if _planet=="Abisso" else "102148")
 	for j in 2:
 		var h := _rng.randf_range(.14,.55)
@@ -920,7 +960,7 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
-	if _planet not in ["Ocra","Ferrum","Duna"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
 		_glow_caps(base)
 		return
 	for j in 3:
@@ -1056,9 +1096,9 @@ func connect_ladders(ladders: Dictionary) -> void:
 	mat.shader = preload("res://arcade/rock/ladder_current.gdshader")
 	_current = g.finish(self,"Corrente scale",mat)
 
-func sync_storm(t: float) -> Vector3:
+func sync_storm(t: float, interval := preload("res://arcade/fulmen_storm.gd").PERIOD) -> Vector3:
 	const Storm = preload("res://arcade/fulmen_storm.gd")
-	var fronts := Storm.fronts(t)
+	var fronts := Storm.fronts(t,interval)
 	if _seams:
 		_seams.sync(t,fronts)
 	if is_instance_valid(_current):

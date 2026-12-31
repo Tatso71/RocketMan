@@ -256,9 +256,9 @@ func _weather(key: String, db: float) -> void:
 	voice.volume_db = db
 	voice.play()
 
-func sync_sandstorm(previous: float, now: float) -> void:
+func sync_sandstorm(previous: float, now: float, interval := preload("res://arcade/duna_storm.gd").PERIOD) -> void:
 	const Sand = preload("res://arcade/duna_storm.gd")
-	var phase := fposmod(now,Sand.PERIOD)
+	var phase := Sand.phase(now,interval)
 	var before := phase-(now-previous)
 	if before<Sand.WARNING and phase>=Sand.WARNING:
 		play("rumble_breath",.93,-13.)
@@ -266,7 +266,7 @@ func sync_sandstorm(previous: float, now: float) -> void:
 		play("rumble_burrow",.57,-15.)
 		play("rumble_breath",.64,-9.)
 
-func sync_storm(previous: float, now: float, previous_y: float, y: float) -> void:
+func sync_storm(previous: float, now: float, previous_y: float, y: float, interval := Storm.PERIOD) -> void:
 	if now<=previous or weather.is_empty():
 		return
 	# Distant storm cells have their own clock, independent of the local flashes.
@@ -276,7 +276,7 @@ func sync_storm(previous: float, now: float, previous_y: float, y: float) -> voi
 		var muffling := 17.*smoothstep(0.,18.,-y)
 		weather.thunder.pitch_scale = weather_rng.randf_range(.78,.93)
 		_weather("thunder",weather_rng.randf_range(-10.,-7.)-muffling*.65)
-	if y<0. and Storm.crosses(now,now-previous,previous_y,y):
+	if y<0. and Storm.crosses(now,now-previous,previous_y,y,interval):
 		_weather("current",-1.)
 
 func pause_music(value: bool) -> void:

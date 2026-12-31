@@ -143,7 +143,7 @@ func release(direction: Vector2, all_seeds := false) -> void:
 		airborne.append(seed)
 
 func _wind(s, p: Vector2, extent: float) -> Vector2:
-	var strength := Storm.force(s.time)
+	var strength := Storm.force(s.time,s.world.event_interval)
 	if strength<=0. or not s.sandstorm:
 		return Vector2.ZERO
 	if p.y>=0.:
@@ -153,7 +153,7 @@ func _wind(s, p: Vector2, extent: float) -> Vector2:
 		if not jet.area.intersects(crown):
 			continue
 		for i in ceili(jet.width+jet.offset):
-			var strip: Rect2 = jet.strip(i,Storm.front(s.time))
+			var strip: Rect2 = jet.strip(i,Storm.front(s.time,s.world.event_interval))
 			if strip.has_area() and strip.intersects(crown):
 				return Vector2(jet.axis)*strength
 	return Vector2.ZERO
@@ -203,7 +203,7 @@ func step(s, dt: float) -> void:
 	if dead and rooted and not s.world.solid(base-Vector2(0,.05)):
 		rooted = false
 		contacts.clear()
-	var gust := Storm.force(s.time)>0. and s.sandstorm!=null
+	var gust := Storm.force(s.time,s.world.event_interval)>0. and s.sandstorm!=null
 	if rooted and not dead:
 		shake = maxf(0.,shake-dt)
 		for i in count:

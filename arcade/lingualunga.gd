@@ -118,13 +118,13 @@ func retract() -> void:
 	enter(State.REEL)
 
 func _gust(s, x: float) -> bool:
-	if not s.sandstorm or Storm.force(s.time)<.06:
+	if not s.sandstorm or Storm.force(s.time,s.world.event_interval)<.06:
 		return false
 	var body := Rect2(Vector2(x,s.pos.y)-s.HALF,s.HALF*2.)
 	for jet in s.sandstorm.jets:
 		if jet.area.intersects(body):
 			for i in ceili(jet.width+jet.offset):
-				if jet.strip(i,Storm.front(s.time)).intersects(body):
+				if jet.strip(i,Storm.front(s.time,s.world.event_interval)).intersects(body):
 					return true
 	return false
 
