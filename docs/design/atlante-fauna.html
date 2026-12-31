@@ -239,7 +239,7 @@ const fulmenPhotos=[
  ['corazzap','Corazzap','Grotta di prova · Osserva il ripiano sulla destra.'],
  ['miopia','Miopia Blu','Grotta di prova · I fiori luminosi scatenano la nube.']
 ];
-const placement=title=>['Pulce degli alberghi','Lingualunga','Gemmivoro','Spora di morte','Corazzap','Miopia Blu','Rimbombo','Cirripede'].includes(title)?'Editor e prova':'In gioco';
+const placement=title=>['Corazzap','Miopia Blu','Rimbombo','Cirripede'].includes(title)?'Editor e prova':'In gioco';
 const dunaPhotos=[
  ['pulci','Pulce degli alberghi','Le macchie colorate indicano il diamante. Sul fondo si vede il dorso.'],
  ['lingualunga','Lingualunga','La gola ambrata si gonfia prima dello scatto. Le gocce dal soffitto segnalano un ambiente umido.'],
@@ -372,7 +372,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
- ${name==='Duna'?`<p>Il Verme abita la mappa breve. Per provare gli altri quattro incontri usa i pennelli di Pericoli autoctoni. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
+ ${name==='Duna'?`<p>Le cinque specie abitano le gallerie fino a 45 m di profondità. Puoi spostarle con i pennelli di Pericoli autoctoni. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
  ${dunaPhotos.map(([file,title,caption])=>`<a href="duna-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${title} · ${caption}</figcaption>`).join('')}`:''}
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
  ${name==='Fulmen'?`<p><a href="fulmen.md">Guida al bunker e ai pennelli ↗</a> · <a href="arcade.html#atlante">Mappa delle gallerie ↗</a></p>

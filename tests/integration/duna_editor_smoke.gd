@@ -18,6 +18,8 @@ func run() -> void:
 	editor.index = Design.WORLDS.find("Duna")
 	var temp := OS.get_environment("TMPDIR")
 	editor.draft_directory = (temp if not temp.is_empty() else "user://").path_join("test-duna-"+str(Time.get_ticks_usec()))
+	# Exercise the brush against the base terrain, independently of published placements.
+	editor.published_directory = editor.draft_directory.path_join("empty")
 	root.add_child(editor)
 	editor._select_section(4)
 	var anchor := Vector2i(12,-8)

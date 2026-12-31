@@ -2,7 +2,20 @@
 
 [Guida di design](README.md) · [Mondi e creature](atlante-fauna.html#Duna) · [Catalogo del pianeta](planets.md#duna) · [Fulmen](fulmen.md)
 
-**Mappa breve giocabile** — Duna è nel launcher, nell’editor e nella campagna. Si raggiunge da Fulmen con 5 tacche. La [scena di prova](../../arcade/duna_sandbox.tscn) usa la stessa mappa. Avvio diretto con `sh tools/godot.sh arcade/duna_sandbox.tscn`.
+**Mappa grande giocabile, prima stesura** — Duna è nel launcher, nell’editor e nella campagna. Si raggiunge da Fulmen con 5 tacche. La [scena di prova](../../arcade/duna_sandbox.tscn) usa la stessa mappa. Avvio diretto con `sh tools/godot.sh arcade/duna_sandbox.tscn`.
+
+### Orientarsi nella prima stesura
+
+La [geometria](../../arcade/duna_mine.gd) e i [piazzamenti ufficiali](../../arcade/maps/duna.json) si modificano insieme dall’editor. Le coordinate X crescono verso destra. La profondità è espressa in metri sotto la superficie.
+
+| Profondità | Percorso |
+| --- | --- |
+| 0–13 m | Scendere a destra della nave a X −2 oppure dall’ingresso orientale a X 33. A ovest le scale nell’arenaria portano alle Pulci. A est si incontrano il Gemmivoro e una colonna di sabbia. |
+| 20–26 m | Il fiume secco alterna passaggi esposti e nicchie. L’erba e le gocce segnalano le tane di Lingualunga. |
+| 32–39 m | Attraversare i corridoi di monolite tra i getti. Il cuore è all’estremità est a 32 m. |
+| 45 m | Le scale a X −16 e X 15 collegano i due lati della cava. Il pacchetto da quattro è nascosto sotto il margine ovest. |
+
+Prima distribuzione da equilibrare in editor. Ci sono 4 Vermi, 4 Gemmivori, 5 Lingualunga, 8 Spore nelle tre taglie, 40 Pulci, 8 Blob, 10 getti e 141 diamanti liberi. Le zone umide hanno 45 piante, 56 ciuffi e 12 punti di gocciolamento. Il [test della mappa](../../tests/integration/duna_map_smoke.gd) controlla i collegamenti a piedi e su scala, i getti e i piazzamenti dopo il salvataggio.
 
 ### Piazzare una fessura
 
@@ -11,7 +24,7 @@ In **Pericoli autoctoni → Fessura di sabbia → Crea** scegli il verso, la lar
 Il contorno indica la portata massima, il riempimento mostra la parte raggiunta dalla sabbia. Le rocce bloccano solo la porzione che intercettano. Lo scavo riapre il passaggio. Per ripararsi sulla scala bisogna portare il casco sotto il getto. I granelli anticipano il verso durante la calma. Tutte le fessure seguono la stessa tempesta.
 
 - [x] Dune ferme, parallasse delle piante decorative, crosta ocra e rame, sottosuolo prugna. La luce entra dalle aperture in superficie.
-- [x] Camere a 4, 8 e 13 m e sei scale percorribili senza jetpack. A ovest della prima scala, la galleria di prova mostra il monolite sfaccettato in forme diverse, tra cui una colonna, un arco e una cornice cava. Il corridoio di 10 m ha pareti di arenaria levigata indistruttibile e una scala di fuga a metà.
+- [x] Due accessi dalla superficie e 30 scale fino a 45 m di profondità. A ovest della prima scala, la galleria di prova mostra il monolite sfaccettato in forme diverse, tra cui una colonna, un arco e una cornice cava. Il corridoio di 10 m ha pareti di arenaria levigata indistruttibile e una scala di fuga a metà.
 - [x] Parallasse della camera su dune lontane, dune dorate e vegetazione. Il cielo resta fisso. La sabbia si anima separatamente.
 - [x] [Tempesta di prova](../../arcade/duna_storm.gd) con 9 s di calma, 2 s di preavviso e 3 s di raffica. In superficie è visiva. A 8 m il getto da destra respinge verso l’ingresso. La scala di mezzo protegge quando il casco scende sotto il pavimento. A 13 m si alza una colonna rettangolare larga 2 m, quanto è alto il getto orizzontale. Il danno complessivo provvisorio è di mezzo cuore per ciclo. Audio di prova ricavato dagli effetti di Rimbombo.
 - [x] [Lastroni continui](../technical/duna-lastroni.md) di arenaria con estremità erose anche ai lati della scala. Sabbia color miele e granelli in caduta distinguono le fessure attive tra le lastre del fondale. Getti dai giunti più larghi con fronte di sabbia che determina l’impatto. Elio fa da uno a tre capitomboli e disperde una sola volta per raffica da 1 a 3 blu recuperabili, entro la quantità trasportata e non spesa. Restano al sicuro i depositi e gli altri colori.
@@ -29,7 +42,7 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [ ] **Prima grotta.** Provare il letto del fiume secco sotto la crosta di sabbia. Verificare che il cambio fra superficie e sottosuolo resti naturale anche scavando un’apertura larga.
 - [ ] **Materiali.** Distinguere roccia tenera, dura, breccia e acciaio. Provare fratture, vene, detriti, rocce con fenditura e contenuti nascosti. Verificare il parallasse in movimento e lasciare libera la fascia in cui cammina Elio.
 
-## 2 · Una spedizione breve, giocabile e modificabile
+## 2 · Una spedizione estesa, giocabile e modificabile
 
 - [x] **Accesso.** Tracciato in [Sites](../../arcade/sites.gd), [destinazione giocabile](../../arcade/editor/map_design.gd), launcher, editor, orbita e atterraggio.
 - [ ] **Batteria.** Verificare in partita che prima della partenza da Fulmen si possa ottenere il livello III, pari a 5 tacche. Provare anche il rifiuto con 4. Controllare che menu nave e carta indichino la stessa carica.
@@ -43,7 +56,7 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [ ] **Compagno.** Confrontare [catalogo](creatures.md) e atlante. Sabbuffo, Dorimio e Fosfolino sono candidati di Duna. Argillotto compare nell’atlante di Duna ma il catalogo lo assegna a Ferrum. Risolvere la discrepanza prima del piazzamento. Il designer propone di provare prima Sabbuffo, che anticipa le tempeste.
 - [ ] **Recupero.** Verificare trasporto in bolla, deposito in nave, disponibilità in squadra e persistenza fra pianeti senza duplicati.
 - [x] **Flora paludosa.** Cinque piante innocue in primo piano. Avvicinati a ciascuna per scoprirla nell’album.
-- [x] **[Cinque pericoli autoctoni](atlante-fauna.html#Duna-pericoli).** Il Verme antipatico si incontra nella mappa breve. Il Gemmivoro, la Spora di morte, Lingualunga e la Pulce degli alberghi si possono piazzare dall’editor.
+- [x] **[Cinque pericoli autoctoni](atlante-fauna.html#Duna-pericoli).** Tutte e cinque le specie sono presenti nel livello e modificabili con i pennelli di Duna.
 - [x] **Blob manuali.** In Pericoli generici puoi collocare tutte e sette le specie, anche con peso zero. Restano senza fenditura e senza rigenerazione. Vale per tutte le mappe tranne Cenere. Il Ladro resta unico.
 - [ ] **Blob dalle fenditure.** Definire [famiglie, pause e divisioni](../../arcade/blobs.gd). Provare le fenditure senza sovrapporre il primo incontro alla prima tempesta.
 
@@ -69,7 +82,7 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [x] **Fuga.** Fugge al termine della serie. Se viene abbattuto in volo, cade sul dorso e agita freneticamente le zampe. Resta vulnerabile per 1,05 s, inclusi gli ultimi 0,2 s in cui si ribalta prima di decollare. Si allontana di 3–4 m se ha spazio. Appena atterra prepara un contrattacco se vede Elio a portata, altrimenti cerca diamanti sul piano raggiunto. Il ronzio segue l’apertura delle ali e la distanza da Elio.
 - [x] **Gemma madre.** Alla morte il carapace si rompe e sprigiona acido per 2,45 s. Entro 1,65 m infligge un cuore al contatto e uno ogni secondo, fino a tre cuori, senza spinta. La roccia ripara Elio. Rimane una Gemma madre bianca a forma di corona di cristalli, un ingrediente flottante da portare alla nave in bolla.
 - [x] **Editor.** In Pericoli autoctoni scegli Gemmivoro e clicca la cella libera sopra un pavimento. Lascia spazio per la carica. I diamanti sullo stesso piano sono facoltativi. [Prova di raccolta, combattimento ed editor](../../tests/integration/duna_gemmivoro_smoke.gd).
-- [ ] **Distribuzione.** Decidere dove piazzarlo nella mappa definitiva.
+- [ ] **Distribuzione.** Rivedere i quattro incontri a 6, 26, 39 e 45 m dopo il playtest.
 
 ### Spora di morte
 
@@ -113,7 +126,7 @@ Ogni pulce ricorda il punto di posa. Entro 6 m si muove liberamente, tra 6 e 10 
 - [x] [Tema originale di Duna](../../arcade/music/duna.wav) approvato e integrato nella sandbox. Loop di 60 secondi a 112 BPM sul canale musica.
 
 - [ ] **Geografia.** Valutare cresta di sabbia, arco dorato, letto di argilla e cava di fosfati dell’atlante. Distribuire scale, diamanti, deviazioni e ripari. Decidere se la riserva idrica è giocabile. In quel caso provare l’uscita dall’acqua costruendo una scala.
-- [ ] **Figurine.** Il [piano dell’album](album-figurine.md) propone il box B14 da quattro carte (P10, M11, A03, S02) dietro due pozzi sfalsati nella galleria inferiore. Verificare radar, roccia senza segni, trasporto e apertura in nave.
+- [ ] **Figurine.** La roccia a (−24, −46) contiene un pacchetto da quattro. Il [piano dell’album](album-figurine.md) propone il box B14 da quattro carte (P10, M11, A03, S02) dietro due pozzi sfalsati nella galleria inferiore. Verificare radar, roccia senza segni, trasporto e apertura in nave.
 - [ ] **Audio.** Preparare vento, raffiche e suoni degli incontri. Verificare i volumi rispetto ai segnali di pericolo e il passaggio alla musica della nave.
 - [ ] **Editor.** Controllare pennelli per pianeta d’origine, anteprima, vincoli di posa, annulla, ripristina, salvataggio, riapertura e prova della bozza.
 - [ ] **Ultima passata grafica.** A mappa definitiva aggiungere dettagli ai bordi e negli spazi vuoti. Ricontrollare la leggibilità dei percorsi e delle minacce.

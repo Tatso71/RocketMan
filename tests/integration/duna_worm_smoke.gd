@@ -347,6 +347,8 @@ func run() -> void:
 	var editor = load("res://arcade/editor/map_editor.tscn").instantiate()
 	editor.index = Design.WORLDS.find("Duna")
 	editor.draft_directory = "user://worm-test-"+str(Time.get_ticks_usec())
+	# Exercise the brush against the base terrain, independently of published placements.
+	editor.published_directory = editor.draft_directory.path_join("empty")
 	root.add_child(editor)
 	editor._select_section(4)
 	editor.palette.get_child(3).pressed.emit()

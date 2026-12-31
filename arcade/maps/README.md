@@ -1,6 +1,6 @@
 # Mappe arcade personalizzate
 
-Questa directory contiene le mappe ufficiali pubblicate dall’editor dei livelli di Cenere, Ocra, Ferrum, Viridia e Nox. Il JSON contiene le modifiche alla mappa deterministica, comprese scale, diamanti, nemici, fenditure, pericoli e cuore. Le nuove spedizioni applicano i dati prima di creare geometria e oggetti di gioco.
+Questa directory contiene le mappe ufficiali pubblicate dall’editor dei livelli di Cenere, Ocra, Ferrum, Viridia, Nox, Fulmen e Duna. Il JSON contiene le modifiche alla mappa deterministica, comprese scale, diamanti, nemici, fenditure, pericoli e cuore. Le nuove spedizioni applicano i dati prima di creare geometria e oggetti di gioco.
 
 - **Salva** conserva la bozza in `user://map-drafts` anche dopo il riavvio.
 - **Prova** avvia le modifiche correnti in una spedizione temporanea.

@@ -16,6 +16,9 @@ func advance(s: Rush, frames: int, move := Vector2.ZERO) -> void:
 
 func _initialize() -> void:
 	var s := Rush.new("Duna")
+	# Isolate traversal from damage and forced movement over the full circuit.
+	s.hazards.clear()
+	s.enemies.clear()
 	for shaft in Mine.SHAFTS:
 		s.time = 0.
 		s.pos = Vector2(shaft.position.x+.5,shaft.end.y+Rush.HALF.y)

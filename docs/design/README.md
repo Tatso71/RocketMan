@@ -21,7 +21,7 @@
 | [Viridia](viridia-proposta.md) | Echofin, Liana affamata, Saltabaccello e Soffialia | Il Bocciolo pendulo è flora innocua. Cerca la goccia per distinguere la Liana. |
 | [Ferrum](ferrum.md) | Mossback e Cristallo baionetta | Rimbombo e Cirripede sono disponibili nelle prove e nell’editor. |
 | [Fulmen](fulmen.md) | 9 Saldatori, 2 colonie e 4 reti di funghi elettrici | Jetpack permanente nel bunker. Corazzap e Miopia Blu sono disponibili nelle prove e nell’editor. |
-| [Duna](duna.md) | Mappa breve con due getti e un Verme antipatico | Da Fulmen servono 5 tacche. In Pericoli autoctoni puoi modificare i getti e piazzare il Verme, il Gemmivoro, la Spora di morte, Lingualunga e la Pulce degli alberghi. |
+| [Duna](duna.md) | Gallerie fino a 45 m, due accessi dalla superficie e cinque pericoli autoctoni | Da Fulmen servono 5 tacche. In Pericoli autoctoni puoi modificare i getti e piazzare il Verme, il Gemmivoro, la Spora di morte, Lingualunga e la Pulce degli alberghi. |
 
 Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Consulta i costi](ocra-volo.md#carta-stellare-e-batteria-galattica) · [Esplora le gallerie](arcade.html#atlante) · [Apri le immagini di Fulmen](atlante-fauna.html#Fulmen)
 
@@ -36,6 +36,8 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
 ## TODO · Mappa stellare e storia
+
+- [ ] **Blackout nella stazione orbitante.** Far mancare la luce a intervalli durante l’esplorazione della base abbandonata.
 
 - [ ] **Collegare la base orbitante abbandonata alla storia.** L’anello spezzato è già visibile sulla carta stellare tra Viridia e Vulcania. Definire come Elio potrà raggiungerlo a metà gioco e quali indizi sulla storia troverà a bordo. La base sarà esplorabile come un pianeta, con muri indistruttibili e scale.
 
@@ -66,6 +68,10 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 - [ ] **Duna · [Spora di morte](duna.md#spora-di-morte)** — Dissolvere le spore volanti raggiunte dalla nube e annerire il fiore, convertendo le spore attaccate in diamanti (50% blu, 25% rossi, 25% viola).
 
 ## TODO · Creature generiche
+
+- [ ] **Ragnatela trappola.** Elio resta intrappolato nella ragnatela. Per liberarlo, il giocatore preme alternativamente destra e sinistra.
+
+- [ ] **Insetti mangiascale.** Creare insetti che si nutrono delle scale.
 
 - [ ] **Insetti volanti attirati da una pozione.** Elio può usare una pozione per attirare gli insetti e farsi seguire dove vuole.
 
