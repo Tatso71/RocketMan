@@ -234,6 +234,14 @@ func _worm_dust(at: Vector2, normal: Vector2, burst: int) -> void:
 
 func effect(e: Dictionary) -> void:
 	match e.kind:
+		"flea_dust":
+			_worm_dust(e.p,e.value,3)
+		"flea_break":
+			var first := specks.size()
+			spray(e.p,7,Color("f33925"),2.7,2.4,true)
+			if e.value>0.:
+				for i in range(first,specks.size()):
+					specks[i].approach = e.value
 		"frog_soil":
 			_worm_dust(e.p,e.value,2)
 		"frog_break":
@@ -1284,6 +1292,17 @@ func _draw() -> void:
 					if not b.dead:
 						_bat_effects(b)
 			continue
+		if h.flea:
+			var flea := h.flea
+			if flea.gas_age<flea.GAS_TIME:
+				var t := flea.gas_age
+				var fade := 1.-smoothstep(.85,flea.GAS_TIME,t)
+				var r := flea.gas_radius()
+				for i in 26:
+					var pt := flea.cloud+Vector2.from_angle(i*2.4+t*.38)*r*sqrt(i/26.)
+					if s.world.clear_path(flea.cloud,pt):
+						halo(screen(pt),r*(26.+8.*sin(t*3.+i)),Color(.63,1.,.04,.52*fade))
+			continue
 		if h.beetle:
 			if h.gone:
 				_beetle_acid(h.beetle)
@@ -1469,6 +1488,10 @@ func _draw() -> void:
 			fill_shape([p-edge,p+axis,ridge],Color("ffad59"))
 			fill_shape([ridge,p+axis,p+edge],a.c)
 		elif a.shard:
+			if a.has("approach"):
+				# Screen-space fragments swell as they leave the rear wall.
+				var travel := smoothstep(0.,.56,1.-a.life/a.total)
+				r *= lerpf(1.,lerpf(.7,2.15,travel),a.approach)
 			var v := Vector2.from_angle(a.life*12)*r
 			var w := v.orthogonal()*.73
 			fill_shape([p-v,p+w,p+v,p-w],a.c)

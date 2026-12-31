@@ -21,7 +21,7 @@
 | [Viridia](viridia-proposta.md) | Echofin, Liana affamata, Saltabaccello e Soffialia | Il Bocciolo pendulo è flora innocua. Cerca la goccia per distinguere la Liana. |
 | [Ferrum](ferrum.md) | Mossback e Cristallo baionetta | Rimbombo e Cirripede sono disponibili nelle prove e nell’editor. |
 | [Fulmen](fulmen.md) | 9 Saldatori, 2 colonie e 4 reti di funghi elettrici | Jetpack permanente nel bunker. Corazzap e Miopia Blu sono disponibili nelle prove e nell’editor. |
-| [Duna](duna.md) | Mappa breve con due getti e un Verme antipatico | Da Fulmen servono 5 tacche. In Pericoli autoctoni puoi modificare i getti e piazzare il Verme, il Gemmivoro, la Spora di morte e Lingualunga. |
+| [Duna](duna.md) | Mappa breve con due getti e un Verme antipatico | Da Fulmen servono 5 tacche. In Pericoli autoctoni puoi modificare i getti e piazzare il Verme, il Gemmivoro, la Spora di morte, Lingualunga e la Pulce degli alberghi. |
 
 Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Consulta i costi](ocra-volo.md#carta-stellare-e-batteria-galattica) · [Esplora le gallerie](arcade.html#atlante) · [Apri le immagini di Fulmen](atlante-fauna.html#Fulmen)
 
@@ -31,7 +31,7 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
-[Duna · Stato e lista di lavoro](duna.md) · [Quattro pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
+[Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
@@ -66,6 +66,8 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 - [ ] **Duna · [Spora di morte](duna.md#spora-di-morte)** — Dissolvere le spore volanti raggiunte dalla nube e annerire il fiore, convertendo le spore attaccate in diamanti (50% blu, 25% rossi, 25% viola).
 
 ## TODO · Creature generiche
+
+- [ ] **Insetti volanti attirati da una pozione.** Elio può usare una pozione per attirare gli insetti e farsi seguire dove vuole.
 
 - [ ] **Mostro disarmante.** Creare una creatura che ruba il fucile a Elio e lo lancia via.
 

@@ -62,6 +62,8 @@ static func texture(id: String) -> Texture2D:
 		if not _textures.has(id):
 			_textures[id] = Wetland.icon(type)
 		return _textures[id]
+	if type==Hazard.Flea.NAME:
+		return preload("res://arcade/editor/hotel_flea.svg")
 	if type==Hazard.Frog.NAME:
 		return preload("res://arcade/cast/lingualunga_icon.png")
 	if type==Hazard.Beetle.NAME:

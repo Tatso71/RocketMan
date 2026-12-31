@@ -72,6 +72,8 @@ var sand_direction := OptionButton.new()
 var sand_width := SpinBox.new()
 var sand_reach := SpinBox.new()
 const Wetland = Design.Wetland
+const FLEA := 66
+var flea_color := OptionButton.new()
 const FROG := 97
 const DRIP := 98
 const NO_DRIP := 99
@@ -86,7 +88,7 @@ const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -294,6 +296,10 @@ func _build_ui() -> void:
 		canvas.plant_factor = value*.01
 		canvas.queue_redraw())
 	side.add_child(plant_size)
+	side.add_child(flea_color)
+	for i in Hazard.Flea.LABELS.size():
+		flea_color.add_item("Macchie · "+Hazard.Flea.LABELS[i])
+	flea_color.tooltip_text = "Nere senza premio. Ogni altro colore garantisce un diamante corrispondente."
 	side.add_child(hearing)
 	hearing.min_value = 1
 	hearing.max_value = Hazard.Worm.MAX_HEARING
@@ -563,7 +569,7 @@ func _section_entries() -> Array:
 		return SECTIONS[0]+STEEL_TOOLS
 	if section==4 and world!=null and world.planet=="Duna":
 		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],
-			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[NO_HAZARD,"Togli pericolo"]]
+			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[FLEA,Hazard.Flea.NAME],[NO_HAZARD,"Togli pericolo"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen"]):
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
@@ -683,6 +689,8 @@ func _rebuild_palette() -> void:
 			b.tooltip_text = "Trascina sopra il pavimento. L’erba cresce davanti alle piante e a Lingualunga."
 		if id==NO_GRASS:
 			b.tooltip_text = "Rimuove solo l’erba. Per le piante usa Togli pianta."
+		if id==FLEA:
+			b.tooltip_text = "Clicca una cella libera accanto alla roccia o al centro della grotta per la parete di fondo. Ripassa per cambiare colore."
 		if id==FROG:
 			b.tooltip_text = "Clicca sopra il pavimento. Puoi coprirla con Piante ed Erba."
 		if id==MIOPIA:
@@ -1305,6 +1313,12 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 			return
 		if hearing.value!=Hazard.Worm.HEARING:
 			world.worm_hearing[at] = int(hearing.value)
+	elif kind==Hazard.Flea.NAME:
+		at = Vector2(cell)+Vector2(.5,.5)
+		world.flea_colors[at] = flea_color.selected
+		if world.hazard_positions.get(kind,[]).has(at):
+			status.text = "Macchie aggiornate."
+			return
 	elif kind==Hazard.Spore.NAME:
 		at = Vector2(cell)+Vector2(.5,.5)
 	elif kind==Hazard.BAT:
@@ -1403,6 +1417,8 @@ func _erase_hazard(point: Vector2, lava_only: bool) -> void:
 	if found_kind==Visuals.ELECTRIC_FUNGUS:
 		world.electric_caps.remove_at(found)
 	else:
+		if found_kind==Hazard.Flea.NAME:
+			world.flea_colors.erase(world.hazard_positions[found_kind][found])
 		if found_kind==Hazard.Worm.NAME:
 			world.worm_hearing.erase(world.hazard_positions[found_kind][found])
 		if found_kind==Hazard.BAT:
@@ -1621,6 +1637,7 @@ func _refresh() -> void:
 	canvas.sand_preview = _sand_settings()
 	vent_panel.visible=tool in range(VENT,VENT+3)
 	canvas.bat_count = BAT_COUNTS.get(tool,Hazard.Colony.COUNT)
+	flea_color.visible = tool==FLEA
 	hearing.visible = tool==WORM
 	if tool!=WORM or not world.hazard_positions.get(Hazard.Worm.NAME,[]).has(canvas.worm_selected):
 		canvas.worm_selected = Vector2.INF

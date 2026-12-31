@@ -79,5 +79,28 @@ func _initialize() -> void:
 		for frame in 90:
 			ladder._follow_buddy(1./60.)
 		check(absf(ladder.buddy.y-ladder.pos.y+1.18*direction)<.01,"Spacing returns when the ladder clears")
+	var landing := Rush.new("Duna",1,2)
+	landing.world.cells.clear()
+	for x in range(10,18):
+		landing.world.cells[Vector2i(x,-13)] = landing.world.CORE
+	for y in range(-12,-7):
+		landing.world.cells[Vector2i(15,y)] = landing.world.CORE
+	landing.pos = Vector2(15.-Rush.HALF.x,-12.+Rush.HALF.y)
+	landing.buddy = Vector2(14.5,landing.pos.y)
+	landing.buddy_side = -1.
+	for frame in 90:
+		landing._follow_buddy(1./60.)
+	check(landing.buddy.x<landing.pos.x-1.4,"Robbie clears Elio beside a landing wall")
+	landing.climbing = true
+	landing.buddy_ladder_direction = 1.
+	for frame in 90:
+		landing._follow_buddy(1./60.)
+	check(landing.buddy.distance_to(landing.pos)>1.1,"Floor cannot pin Robbie under Elio")
+	for y in range(-12,-7):
+		landing.world.cells[Vector2i(13,y)] = landing.world.CORE
+	landing.buddy = Vector2(14.5,landing.pos.y)
+	for frame in 90:
+		landing._follow_buddy(1./60.)
+	check(landing.buddy.y>landing.pos.y+1.15,"Robbie waits above Elio in a narrow shaft")
 	print("OCRA PILOT: ",failures," failures")
 	quit(1 if failures else 0)

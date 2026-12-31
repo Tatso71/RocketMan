@@ -140,6 +140,9 @@ var fuel := 1.0
 var jet_restarting := false
 var squash := 0.0
 var invulnerable := 0.0
+var next_flea_attack := 0.
+var flea_crowds := {}
+var next_crowd_check := 0.
 var bite_wait := 0.0 # Colony bites must not confer immunity to live ladders.
 var sandstorm: Sandstorm
 var time := 0.0
@@ -349,6 +352,9 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	for kind in encounters:
 		for origin in encounters[kind]:
 			var hazard := Hazard.new(kind,origin,world.roost(origin))
+			if hazard.flea:
+				hazard.flea.color = world.flea_colors.get(origin,0)
+				hazard.flea.settle(world)
 			if hazard.bloom:
 				hazard.bloom.rng.seed = spawn_seed ^ hash(origin)
 				if not world.plant_roots.has(hazard.support):
@@ -829,7 +835,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.frog or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.flea or h.frog or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -899,7 +905,19 @@ func miopia_strength() -> float:
 		amount += smoothstep(0.,.24,Hazard.Spore.FOG-left)*smoothstep(0.,1.,left)
 	return amount
 
+func _flea_noise(at: Vector2, radius: float) -> void:
+	for h in hazards:
+		if h.flea and not h.gone:
+			h.flea.hear(at,radius)
+
 func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
+	if kind=="land" or kind=="dash":
+		_flea_noise(p,4.)
+	elif kind=="zap":
+		_flea_noise(pos,7.)
+		_flea_noise(p,5.)
+	elif kind in ["gas_release","overload"]:
+		_flea_noise(p,9.)
 	events.append({"kind":kind,"p":p,"value":value})
 
 func pulled_by_frog() -> bool:
@@ -1068,6 +1086,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_suit(dt)
 	for hazard in hazards:
 		hazard.step(self,dt)
+	if world.planet=="Duna" and time>=next_crowd_check:
+		next_crowd_check = time+.2
+		Hazard.Flea.disperse(self,flea_crowds)
 	if fungi:
 		fungi.step(self,dt)
 		album.obstacles(self)
@@ -1160,9 +1181,6 @@ func _buddy_clear(start: Vector2, target: Vector2) -> bool:
 	return true
 
 func _buddy_waypoint(trail: Vector2, dt: float) -> Vector2:
-	# A free spot across a thin wall can be on the wrong side of Elio.
-	if not _buddy_clear(pos,trail):
-		trail = pos
 	if _buddy_clear(buddy,trail):
 		buddy_route.clear()
 		buddy_replan = 0.
@@ -1209,26 +1227,41 @@ func _follow_buddy(dt: float) -> void:
 		buddy_turn_candidate = 0.
 		buddy_turn_time = 0.
 	var offset := Vector2(0.,.46+.16*sin(time*4.))+sway*1.5
+	# Elio can stand closer to a wall than Robbie's half-width allows.
+	var anchor := pos
+	if world.blocked(anchor,BUDDY_HALF):
+		anchor.x = floorf(pos.x)+.5
 	var trail := pos+Vector2(buddy_side*1.65,0)+offset
-	var side_blocked := world.blocked(trail,BUDDY_HALF)
+	var side_blocked := world.blocked(trail,BUDDY_HALF) or not _buddy_clear(anchor,trail)
 	buddy_blocked_time = buddy_blocked_time+dt if side_blocked else 0.
 	if side_blocked and not climbing:
 		var other := pos+Vector2(-buddy_side*1.65,0)+offset
-		if buddy_blocked_time>=.35 and not world.blocked(other,BUDDY_HALF):
+		if buddy_blocked_time>=.35 and not world.blocked(other,BUDDY_HALF) and _buddy_clear(anchor,other):
 			buddy_side *= -1.
 			buddy_blocked_time = 0.
 			trail = other
 			side_blocked = false
 	buddy_single_file = climbing or (side_blocked and has_ladder())
 	if buddy_single_file:
-		# Keep the last actual climbing direction when the player pauses or
-		# hits the floor. Clamp the offset instead of jumping to the other side.
+		# Keep the last climbing direction when the player pauses.
 		if climbing and absf(vel.y)>.35:
 			buddy_ladder_direction = signf(vel.y)
 		var column := world.slide(pos,Vector2(floorf(pos.x)+.5-pos.x,0),BUDDY_HALF)
 		trail = world.slide(column,Vector2(0.,-1.18*buddy_ladder_direction),BUDDY_HALF)
+		if absf(trail.y-pos.y)<.9 or not _buddy_clear(anchor,trail):
+			for side in [buddy_side,-buddy_side]:
+				var landing := anchor+Vector2(side*1.65,.18)
+				if not world.blocked(landing,BUDDY_HALF) and _buddy_clear(anchor,landing):
+					trail = landing
+					break
+			if absf(trail.x-pos.x)<1.:
+				var opposite := world.slide(column,Vector2(0.,1.18*buddy_ladder_direction),BUDDY_HALF)
+				if opposite.distance_to(pos)>trail.distance_to(pos) and _buddy_clear(anchor,opposite):
+					trail = opposite
 	elif side_blocked:
-		trail = world.slide(pos,Vector2(0.,.86),BUDDY_HALF)
+		trail = world.slide(anchor,Vector2(0.,1.18),BUDDY_HALF)
+	if not _buddy_clear(anchor,trail):
+		trail = anchor
 	trail = _buddy_waypoint(trail,dt)
 	buddy_velocity = _flight_velocity(trail-buddy,buddy_velocity,dt)
 	var step := (buddy_velocity*dt).limit_length(trail.distance_to(buddy))
@@ -1599,6 +1632,15 @@ func lightning() -> void:
 					flower = h
 					dist = along
 			continue
+		if h.flea:
+			if not h.gone and not world.solid(h.flea.center):
+				var to_flea: Vector2 = h.flea.center-pos
+				var projection := to_flea.dot(aim)
+				var tolerance := .51 if h.flea.state==Hazard.Flea.State.WALK and h.flea.normal==Vector2.DOWN else .23*h.flea.plane_scale()
+				if projection>=0. and projection<dist and absf(to_flea.cross(aim))<=tolerance and world.clear_path(pos,h.flea.center):
+					flower = h
+					dist = projection
+			continue
 		if h.hidden or h.gone or (not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
@@ -1626,6 +1668,8 @@ func lightning() -> void:
 		emit("zap",endpoint)
 		if flower.bloom:
 			flower.bloom.release(aim)
+		elif flower.flea:
+			flower.flea.kill(flower,self)
 		elif flower.frog:
 			flower.frog.hit(flower,self)
 		elif flower.beetle:
@@ -1693,7 +1737,19 @@ func lightning() -> void:
 
 func shatter(p: Vector2, radius: float, dir := Vector2.ZERO, tool := Burrow.Tool.BOMB) -> void:
 	var blocks := world.carve(p,radius,dir,tool,levels.ray,pos)
+	var disturbed := {}
+	var stagger := 0.
 	for h in hazards:
+		if h.flea and not h.gone and h.flea.state==Hazard.Flea.State.WALK and h.flea.depth==0.:
+			var cell := Vector2i(h.flea.center.floor())
+			if blocks.has(cell):
+				h.hidden = false
+				# Roll once per broken block, even when several fleas share it.
+				var first := not disturbed.has(cell)
+				disturbed[cell] = true
+				if h.flea.uncover(self,first,stagger):
+					stagger += Hazard.Flea.STAGGER
+					next_flea_attack = maxf(next_flea_attack,time+stagger+Hazard.Flea.SHIFT+Hazard.Flea.WARNING)
 		if h.worm and tool==Burrow.Tool.BOMB:
 			h.worm.uncover(h,world,blocks)
 		if h.swarm and not h.gone and tool==Burrow.Tool.RAY:
@@ -1818,7 +1874,10 @@ func _hit_seed(h: Hazard) -> void:
 		shell.pickup_delay = .45
 
 func smash(p: Vector2, radius: float, bomb := false) -> void:
+	_flea_noise(p,10. if bomb else 4.)
 	for h in hazards:
+		if h.flea and not h.gone and (bomb or h.flea.depth>=.98) and not world.solid(h.flea.center) and p.distance_to(h.flea.center)<radius and world.clear_path(p,h.flea.center):
+			h.flea.kill(h,self)
 		if h.swarm and not h.gone:
 			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):

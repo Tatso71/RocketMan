@@ -43,7 +43,7 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [ ] **Compagno.** Confrontare [catalogo](creatures.md) e atlante. Sabbuffo, Dorimio e Fosfolino sono candidati di Duna. Argillotto compare nell’atlante di Duna ma il catalogo lo assegna a Ferrum. Risolvere la discrepanza prima del piazzamento. Il designer propone di provare prima Sabbuffo, che anticipa le tempeste.
 - [ ] **Recupero.** Verificare trasporto in bolla, deposito in nave, disponibilità in squadra e persistenza fra pianeti senza duplicati.
 - [x] **Flora paludosa.** Cinque piante innocue in primo piano. Avvicinati a ciascuna per scoprirla nell’album.
-- [x] **[Quattro pericoli autoctoni](atlante-fauna.html#Duna-pericoli).** Il Verme antipatico si incontra nella mappa breve. Il Gemmivoro, la Spora di morte e Lingualunga si possono piazzare dall’editor.
+- [x] **[Cinque pericoli autoctoni](atlante-fauna.html#Duna-pericoli).** Il Verme antipatico si incontra nella mappa breve. Il Gemmivoro, la Spora di morte, Lingualunga e la Pulce degli alberghi si possono piazzare dall’editor.
 - [x] **Blob manuali.** In Pericoli generici puoi collocare tutte e sette le specie, anche con peso zero. Restano senza fenditura e senza rigenerazione. Vale per tutte le mappe tranne Cenere. Il Ladro resta unico.
 - [ ] **Blob dalle fenditure.** Definire [famiglie, pause e divisioni](../../arcade/blobs.gd). Provare le fenditure senza sovrapporre il primo incontro alla prima tempesta.
 
@@ -78,6 +78,18 @@ Il contorno indica la portata massima, il riempimento mostra la parte raggiunta 
 - [x] **Ricrescita.** Ogni spora ha un timer di 20 secondi dal distacco. I germogli si aprono con un piccolo scatto in ordine casuale, sfalsati di 45–65 ms. Quelle già in volo continuano a fluttuare senza gravità fino al contatto con Elio o con il gas X. Ciascuna si consuma al contatto e costa ⅛ di cuore se Elio è vulnerabile. [Prova di gioco ed editor](../../tests/integration/duna_spore_smoke.gd).
 - [x] **Radici e bombe.** Le radici proteggono il blocco sotto il fiore vivo e avvolgono solo le rocce scavabili. Una bomba non idonea scuote la pianta, che oscilla sulla base ed espelle tutte le spore mature in un solo colpo. Ricrescono dopo 20 secondi.
 - [x] **Bomba al gas X.** La nube dura 4 secondi e dissolve le spore in volo che raggiunge. Se raggiunge il centro del fiore, la pianta si contorce e sfuma al nero senza espellere altre spore. Ogni spora ancora attaccata diventa un diamante. La ripartizione è 50% blu, 25% rossi e 25% viola, arrotondata alle proporzioni più vicine con sorteggio in caso di parità. La ricrescita si ferma e il blocco torna alla sua resistenza naturale. Le rocce schermano il gas. Il gas definitivo resta da scegliere. Il verde è provvisorio nelle prove dell’editor.
+
+### Pulce degli alberghi
+
+Ogni pulce ricorda il punto di posa. Entro 6 m si muove liberamente, tra 6 e 10 m preferisce progressivamente il rientro e oltre 10 m cerca di tornare. Gli attacchi possono portarla fuori zona. Se almeno tre pulci tranquille condividono una cella per 2 s, una sola prova a volare verso una cella libera o cambia direzione. Il gruppo può disperdersi ancora dopo altri 2 s.
+
+![Pulci sulla roccia e sulla parete di fondo](duna-pulci.png)
+
+- In **Pericoli autoctoni → Pulce degli alberghi**, scegli *Macchie* e clicca una cella vuota. Ripassa sulla stessa cella per cambiare colore. Vicino a un blocco la pulce si aggrappa alla superficie. Più lontano cammina sulla parete di fondo, vista di dorso al 70% della scala.
+- Corsa, atterraggi pesanti, scatti, spari ed esplosioni accendono le macchie. Solo una pulce alla volta può reagire attaccando entro 4,2 m. Dopo 3 secondi di silenzio le macchie si spengono. Le pulci volano anche spontaneamente tra le superfici. Durante questi voli non mordono e non rilasciano gas.
+- Il morso in salto toglie ¼ di cuore. In volo la pulce può rilasciare una nube verde che toglie ⅛ di cuore una sola volta. Schiva il salto e allontanati dalla nube.
+- Sul fondo le pulci possono passare dietro le rocce. Se rompi un blocco che ne nasconde una o più, escono in uno sbuffo di polvere. Ogni blocco ha il 75% di probabilità di provocare un contrattacco. Una sola pulce per blocco lampeggia per 0,4 s prima di attaccare, le altre fuggono. Se una bomba ne scopre diverse, gli attacchi partono a 0,65 s di distanza.
+- Il raggio colpisce anche le pulci visibili sul fondo, con un bersaglio ridotto al 70% come il modello. La roccia le protegge. Basta un colpo. La bomba può raggiungerla anche sul fondo se è allo scoperto. Le macchie nere non danno premi. Quelle blu, verdi, rosse, viola o gialle garantiscono un diamante del rispettivo colore.
 
 ### Lingualunga e le grotte umide
 

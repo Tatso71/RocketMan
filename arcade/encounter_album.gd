@@ -8,6 +8,7 @@ const REACH := .10
 const PETS := {"sporello":"Sporello","luccivola":"Luccivola","mossback":"Mossback","echofin":"Echofin"}
 const HAZARDS := {
 	Hazard.Bloom.SMALL:"death_spore",Hazard.Bloom.MEDIUM:"death_spore",Hazard.Bloom.LARGE:"death_spore",
+	Hazard.Flea.NAME:"hotel_flea",
 	Hazard.Frog.NAME:"lingualunga",
 	Hazard.Beetle.NAME:"gemmivoro",
 	Hazard.Worm.NAME:"verme",
@@ -29,6 +30,7 @@ const NATIVE_FLORA := {CRYSTAL:"Cristallo timido",BUD:"Bocciolo pendulo",
 	"duna_carice":Wetland.PLANTS[3],"duna_soldinella":Wetland.PLANTS[4]}
 const NATIVE_HAZARDS := {
 	"death_spore":Hazard.Bloom.NAME,
+	"hotel_flea":Hazard.Flea.NAME,
 	"lingualunga":Hazard.Frog.NAME,
 	"gemmivoro":Hazard.Beetle.NAME,
 	"verme":Hazard.Worm.NAME,
@@ -98,6 +100,9 @@ func obstacles(s) -> void:
 		if h.bloom:
 			if h.bloom.rooted:
 				observe(s,id,h.bloom.center,Vector2.ONE*h.bloom.radius)
+			continue
+		if h.flea:
+			observe(s,id,h.flea.center,Hazard.Flea.HALF)
 			continue
 		if h.frog:
 			observe(s,id,h.frog.center,Hazard.Frog.HALF)

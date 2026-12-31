@@ -376,6 +376,14 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Hazard.Flea.NAME:
+				var diameter := maxf(12.,scale_px*.72)
+				var ink := Color(Hazard.Flea.COLORS[world.flea_colors.get(p,0)])
+				_icon(p,"hazard:"+kind,diameter)
+				for x in [-.18,.18]:
+					for y in [-.08,.20]:
+						draw_circle(to_screen(p)+Vector2(x,y)*diameter,diameter*.085,ink)
+				continue
 			if kind==Hazard.Spore.NAME:
 				continue
 			if kind in Hazard.Welder.TYPES:

@@ -50,7 +50,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME] or kind in Hazard.Bloom.SIZES
+		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME,Hazard.Flea.NAME] or kind in Hazard.Bloom.SIZES
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
 		"Viridia": return kind in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH]
@@ -253,6 +253,7 @@ static func apply(world, patch: Dictionary) -> void:
 	if patch.has("hazards") and not world.practice_world:
 		world.hazard_positions.clear()
 		world.roosts.clear()
+		world.flea_colors.clear()
 		world.worm_hearing.clear()
 		for row in patch.hazards:
 			if row is Array and row.size()>=3 and row[0] is String and native_allowed(world,row[0]):
@@ -267,6 +268,10 @@ static func apply(world, patch: Dictionary) -> void:
 					if wings!=row[4] or wings<0 or wings>Hazard.Colony.wing_limit(count):
 						continue
 					world.set_roost(p,count,wings)
+				elif row[0]==Hazard.Flea.NAME:
+					if row.size()!=4 or row[3] not in Hazard.Flea.GEMS or world.blocked(p,Hazard.Flea.HALF):
+						continue
+					world.flea_colors[p] = Hazard.Flea.GEMS.find(row[3])
 				elif row[0]==Hazard.Worm.NAME and row.size()==4:
 					if typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT] or row[3]<1 or row[3]>Hazard.Worm.MAX_HEARING or int(row[3])!=row[3]:
 						continue
@@ -410,7 +415,7 @@ static func build_patch(base, edited) -> Dictionary:
 		patch["cirripedi"]=[]
 		for cell: Vector2i in edited.vents:
 			patch.cirripedi.append([cell.x,cell.y]+edited.vents[cell])
-	if edited.hazard_positions!=base.hazard_positions or edited.roosts!=base.roosts or edited.worm_hearing!=base.worm_hearing:
+	if edited.hazard_positions!=base.hazard_positions or edited.roosts!=base.roosts or edited.worm_hearing!=base.worm_hearing or edited.flea_colors!=base.flea_colors:
 		var hazards: Array = []
 		for kind in edited.hazard_positions:
 			for p: Vector2 in edited.hazard_positions[kind]:
@@ -418,6 +423,8 @@ static func build_patch(base, edited) -> Dictionary:
 				if kind==Hazard.BAT:
 					var roost: Dictionary = edited.roost(p)
 					row.append_array([roost.count,roost.wings])
+				if kind==Hazard.Flea.NAME:
+					row.append(Hazard.Flea.GEMS[edited.flea_colors.get(p,0)])
 				if kind==Hazard.Worm.NAME and edited.worm_hearing.has(p):
 					row.append(edited.worm_hearing[p])
 				hazards.append(row)

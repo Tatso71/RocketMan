@@ -1,4 +1,5 @@
 extends Node3D
+const ROOTS = preload("res://arcade/cast/plant_roots.gdshader")
 const SHEET = preload("res://arcade/cast/duna_wetland.png")
 const Wetland = preload("res://arcade/duna_wetland.gd")
 const PLANTS = Wetland.PLANTS
@@ -83,6 +84,8 @@ func setup(world) -> void:
 	water = ImageTexture.create_from_image(image)
 	# Stable depth order, independent of camera motion and insertion order.
 	# Reuse slots only beyond the reach of two fully bent fronds.
+	var leaves := ShaderMaterial.new()
+	leaves.shader = ROOTS
 	var roots: Array = world.wetland.keys()
 	roots.sort()
 	var first := 0
@@ -103,6 +106,9 @@ func setup(world) -> void:
 		# between an opaque prepass and transparency as the texture moves.
 		if not drip:
 			plant.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+			if not leaves.get_shader_parameter("foliage"):
+				leaves.set_shader_parameter("foliage",plant.texture.atlas)
+			plant.material_override = leaves
 		plant.offset.y = plant.texture.get_height()*(-.39 if drip else (.44 if kind in PLANTS else .40))
 		plant.position.x = c.x
 		plant.position.y = c.y+1. if drip else c.y

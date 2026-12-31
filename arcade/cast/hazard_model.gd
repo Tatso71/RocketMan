@@ -1,4 +1,6 @@
 extends Node3D
+const FleaModel = preload("res://arcade/cast/hotel_flea.gd")
+var flea: FleaModel
 const FrogModel = preload("res://arcade/cast/lingualunga.gd")
 var frog: FrogModel
 const BloomModel = preload("res://arcade/cast/death_spore.gd")
@@ -49,6 +51,11 @@ var embers: Array[Node3D] = []
 
 func setup(h: Hazard, art: Sculpt) -> void:
 	hazard = h
+	if h.flea:
+		flea = FleaModel.new()
+		add_child(flea)
+		flea.setup(art,h.flea)
+		return
 	if h.frog:
 		frog = FrogModel.new()
 		add_child(frog)
@@ -247,6 +254,11 @@ func _spike(a: Sculpt) -> void:
 
 func sync(t: float) -> void:
 	var h := hazard
+	if flea:
+		visible = not h.gone
+		if visible:
+			flea.sync(h.flea,t)
+		return
 	if frog:
 		frog.sync(h.frog,t)
 		return
