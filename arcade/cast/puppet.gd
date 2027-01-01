@@ -303,6 +303,20 @@ func _explore(t: float, velocity: Vector2, side: float, grounded: bool,
 		_aim(t,Vector2(aim.x*side,aim.y),charge)
 
 # Called after pose, so the usual rig restores all joints next frame.
+func geode_tuck(amount: float) -> void:
+	# Stow the rifle before the helmet disappears between the jaws.
+	var fold := smoothstep(0.,.64,amount)
+	var pivot := arm.transform*shoulder.position
+	arm.rotation.z = lerpf(arm.rotation.z,-.36,fold)
+	arm.rotation.y = fold*PI*.5
+	arm.position = pivot-arm.basis*shoulder.position
+	arm.visible = arm.visible and fold<.99
+	head.rotation.z -= .26*amount
+	pack.rotation.y = -1.26*amount
+	pack.position.x *= cos(pack.rotation.y)
+	pack.position.z += .36*sin(pack.rotation.y)
+	_tuck_legs(amount)
+
 func sand_roll(progress: float, turns: int) -> void:
 	var tuck := smoothstep(0.,.14,progress)*(1.-smoothstep(.76,1.,progress))
 	var spin := turns*smoothstep(0.,.97,progress)
@@ -311,6 +325,9 @@ func sand_roll(progress: float, turns: int) -> void:
 	position.y += (.12+.19*arc)*tuck
 	head.rotation.z += .27*tuck
 	arm.rotation.y = 1.36*tuck
+	_tuck_legs(tuck)
+
+func _tuck_legs(tuck: float) -> void:
 	for i in 2:
 		legs[i].rotation.z = lerpf(legs[i].rotation.z,1.34+.23*i,tuck)
 		knees[i].rotation.z = lerpf(knees[i].rotation.z,-1.98,tuck)

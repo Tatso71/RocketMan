@@ -2,8 +2,12 @@ extends Node3D
 const Geode = preload("res://arcade/falso_geode.gd")
 const Flora = preload("res://arcade/cast/duna_wetland.gd")
 const JAWS = preload("res://arcade/cast/geode_jaws.png")
+const SHELL_Z := Flora.Wetland.BOULDER_Z+.27
+const WIND_Z := 3.18
 var swallow := 0.
-var draft: Array[Sprite3D] = []
+var gravel := preload("res://arcade/cast/geode_gravel.gd").new()
+var wind := MeshInstance3D.new()
+var draft := ShaderMaterial.new()
 var shell: Sprite3D
 var lid: Sprite3D
 var basin: Sprite3D
@@ -23,73 +27,81 @@ func _jaw(rect: Rect2,width: float,z: float) -> Sprite3D:
 	return _piece(tex,width,z)
 
 func _init() -> void:
-	# Only the moving jaws pass in front of Elio.
-	shell = _piece(Flora.icon(Flora.Wetland.GEODES[0]),1.38,Flora.Wetland.BOULDER_Z+.27)
+	# All parts of the shell stay behind the suit, even as the trap closes.
+	shell = _piece(Flora.icon(Flora.Wetland.GEODES[0]),1.38,SHELL_Z)
 	shell.position.y = .46
-	basin = _jaw(Rect2(130,720,990,510),1.38,3.21)
+	basin = _jaw(Rect2(130,720,990,510),1.38,SHELL_Z+.01)
 	basin.position.y = .31
-	lid = _jaw(Rect2(240,0,782,540),1.24,3.22)
+	lid = _jaw(Rect2(240,0,782,540),1.24,SHELL_Z+.02)
 
-	var gradient := GradientTexture2D.new()
-	gradient.width = 64
-	gradient.height = 12
-	gradient.fill = GradientTexture2D.FILL_RADIAL
-	gradient.fill_from = Vector2(.5,.5)
-	gradient.fill_to = Vector2(1.,.5)
-	gradient.gradient = Gradient.new()
-	gradient.gradient.colors = PackedColorArray([Color(1.,.87,.63),Color(1.,.78,.5,0.)])
-	for i in 16:
-		var wisp := _piece(gradient,.46,3.18)
-		wisp.visible = false
-		draft.append(wisp)
+	gravel.position.z = WIND_Z-.18
+	add_child(gravel)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(5.2,2.8)
+	wind.mesh = quad
+	wind.position = Vector3(0.,1.06,WIND_Z)
+	wind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	draft.shader = preload("res://arcade/cast/geode_wind.gdshader")
+	wind.material_override = draft
+	wind.visible = false
+	add_child(wind)
 
-func _air(elapsed: float) -> void:
-	for i in draft.size():
-		var wisp := draft[i]
-		var u := (elapsed-.024*(i%8)-.014*floorf(i/8.))/.27
-		wisp.visible = u>0. and u<1.
-		if not wisp.visible:
-			continue
-		var side := -1. if i<8 else 1.
-		var radius := 1.65+.32*sin(i*7.7)
-		var dy := .63*sin(i*4.2)
-		var r := 1.-u*u
-		wisp.position.x = side*(.12+radius*r)
-		wisp.position.y = .68+dy*r*r
-		wisp.rotation.z = atan2(2.*side*dy*r,radius)
-		wisp.scale = Vector3(.3+u,.36,1.)
-		wisp.modulate.a = .78*sin(PI*u)
+func _air(gust: float,travel := 0.,curl := 0.,launch_side := 0.) -> void:
+	wind.visible = gust>0.
+	if not wind.visible:
+		return
+	draft.set_shader_parameter("gust",gust)
+	draft.set_shader_parameter("travel",travel)
+	draft.set_shader_parameter("curl",curl)
+	draft.set_shader_parameter("launch_side",launch_side)
 
 func sync(g: Geode,t: float) -> void:
-	_air(g.age if g.state==Geode.State.WARN else (Geode.WARNING+g.age if g.state==Geode.State.SNAP_SHUT else -1.))
+	wind.visible = false
 	swallow = 0.
 	var lift := 0.
 	var shake := 0.
 	var heat := 0.
+	var reveal := 0.
+	var pull := -1.
 	match g.state:
-		Geode.State.WARN:
+		Geode.State.PULL:
+			var inhale := g.age/Geode.PULL_TIME
+			pull = inhale
+			_air(.75*smoothstep(0.,.32,inhale),2.*inhale*inhale)
 			heat = smoothstep(0.,.26,g.age)
 			shake = .025*heat
-			lift = smoothstep(.16,Geode.WARNING,g.age)
+			lift = smoothstep(.05,.29,g.age)
+			reveal = smoothstep(0.,.32,lift)
 		Geode.State.SNAP_SHUT:
-			swallow = smoothstep(0.,Geode.SNAP*.81,g.age)
-			lift = 1.-smoothstep(.40,1.,g.age/Geode.SNAP)
+			var snap := g.age/Geode.SNAP
+			var curl := smoothstep(0.,.37,snap)
+			pull = 1.+snap
+			_air((.75+.25*curl)*(1.-smoothstep(.67,.96,snap)),2.+4.*snap,curl)
+			swallow = smoothstep(0.,.78,snap)
+			lift = 1.-smoothstep(.35,.94,snap)
+			reveal = 1.-smoothstep(.87,1.,snap)
 		Geode.State.HOLD:
 			swallow = 1.
 			shake = .013+.052*(1.-smoothstep(.02,.16,g.idle))
 			heat = .25+.16*sin(g.age*11.)
-		Geode.State.SPIT:
-			swallow = 1.-smoothstep(.015,Geode.SPIT*.48,g.age)
-			lift = smoothstep(0.,.07,g.age)*(1.-smoothstep(.12,Geode.SPIT,g.age))
-		Geode.State.REST:
-			lift = (1.-smoothstep(0.,.18,g.age)) if g.missed else 0.
+		Geode.State.REOPEN, Geode.State.SPIT:
+			# Launch from the centre of the gust as the shell springs open.
+			var launch := g.age
+			if g.state==Geode.State.REOPEN:
+				launch -= Geode.REOPEN
+			var puff := smoothstep(-.08,0.,launch)*(1.-smoothstep(.065,.25,launch))
+			_air(puff,3.8*(1.-pow(1.-clampf((launch+.05)/.30,0.,1.),2.)),.75,g.side)
+			var covered := -.72*Geode.REOPEN
+			reveal = smoothstep(-Geode.REOPEN,covered,launch)*(1.-smoothstep(.26,Geode.SPIT,launch))
+			swallow = 1.-smoothstep(-.05,.16,launch)
+			lift = smoothstep(covered,0.,launch)*(1.-smoothstep(.12,Geode.SPIT,launch))
+	if pull>=0.:
+		gravel.draw_in(g.gravel_reach,pull)
+	else:
+		gravel.visible = false
 	position = Vector3(g.origin.x+shake*sin(t*92.),g.origin.y+shake*.45*absf(sin(t*73.)),0.)
-	# Keep the jaws opaque until the suit is inside, then return to the background shell.
-	var reveal := smoothstep(.0,.32,lift)
-	if g.state==Geode.State.SNAP_SHUT:
-		reveal = 1.-smoothstep(.82,1.,g.age/Geode.SNAP)
 	shell.modulate = Color(1.,1.-heat*.32,1.-heat*.65,1.-reveal)
 	lid.modulate.a = reveal
 	basin.modulate.a = reveal
-	lid.position.y = .67+.83*lift
+	lid.position.y = .67+1.06*lift
 	lid.rotation.z = -.16*g.side*lift

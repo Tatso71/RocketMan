@@ -4,6 +4,10 @@
 
 **Direzione scelta** · **2 · Fornace di ossidiana**. Lava, calore e fuoco. Per il contorno solo cristalli e rocce, in superficie e nelle grotte. Nessuna pianta o erba. La prima zona prevista dal catalogo è la Caldera tiepida. Avvio della prima prova con `sh tools/godot.sh arcade/vulcania_sandbox.tscn`. Le gallerie si trovano a 5 e 10 m.
 
+[Calore e scale](atlante-fauna.html#Vulcania-calore) · [Le quattro fasi del Falso Geode](atlante-fauna.html#Vulcania-pericoli)
+
+La prova non contiene ancora amici da recuperare. Il progetto degli habitat prevede Sulfina allo sfiato sulfureo, Carbonello nello strato di carbone, Lavillo nella caldera e Titanello sulla terrazza di titanio.
+
 ## Già disponibile
 
 - [x] Pianeta sulla [carta stellare](../../arcade/story/chart.gd), immagine orbitale e icona.
@@ -31,8 +35,9 @@
 
 - [ ] Aggiungere pennelli per lastre termiche, colate e sfiati. Verificare modifica, cancellazione, salvataggio, riapertura e prova.
 - [x] In Piante si trovano nove massi con cristalli d’ambra e tredici formazioni di cristalli decorativi, scalabili dal 25% al 100%. La gomma rimuove la formazione più vicina al cursore. Il bagliore segue la scala dei cristalli. Erba sparge pietrisco e schegge di cristallo in primo piano. I massi e il guscio chiuso del Falso Geode stanno dietro Elio. Il pietrisco resta davanti ai suoi stivali. Le decorazioni hanno ascissa libera e appoggio sul terreno.
-- [x] Il Falso Geode 03 si piazza tra i pericoli autoctoni. Un indicatore lo distingue dai massi solo nell’editor. È indistruttibile e protegge il blocco di appoggio. Aprendo il guscio risucchia Elio verso la bocca. Si evita saltando o arretrando prima della presa. Alternare rapidamente sinistra e destra riempie l’anello, che arretra quando il ritmo cala. Allo scadere dei 2 s lo sputo costa un cuore. Se l’anello si completa prima, Elio esce illeso. L’album registra la creatura quando si rivela.
-- [ ] Rivedere il risucchio e l’animazione del Falso Geode dopo la prova in gioco. Verificare la presa camminando da entrambi i lati, la schivata e la scala di Elio durante ingoio e sputo.
+- [x] Il Falso Geode 03 si piazza tra i pericoli autoctoni. Un indicatore lo distingue dai massi solo nell’editor. È indistruttibile e protegge il blocco di appoggio. L’album registra la creatura quando si rivela. Per evitarla Elio può saltare o decollare prima di entrare nel raggio di presa a terra. Alla rinascita il Geode è già riarmato. I 2 s di protezione della nave evitano i danni ma consentono la presa. Dopo lo sputo Elio è protetto da una nuova presa per 1,8 s. Il Geode verifica che ci sia spazio per tutta la tuta lungo il percorso fino alla bocca.
+- [x] Dal primo istante del risucchio il Geode controlla il movimento di Elio. In 0,43 s due correnti di polvere trascinano Elio e il pietrisco vicino verso la bocca. I frammenti sono scenografici. Elio resta davanti a entrambe le mandibole e dietro al vento e ai sassolini. Raccoglie gambe e fucile al centro del vortice mentre il guscio si chiude in 0,36 s.
+- [x] A guscio chiuso il vento si ferma. Elio ha 2 s per riempire l’anello con almeno 14 pressioni alternate di sinistra e destra. Dopo 0,16 s senza alternare la barra comincia ad arretrare. Se completa l’anello esce illeso e resta protetto senza lampeggiare di rosso. Altrimenti perde un cuore e lampeggia. Il guscio si riapre in 0,10 s e allo sputo tornano subito i comandi. La pausa congela la sequenza. Una presa interrotta libera Elio senza danno. Se la sequenza si inceppa, il blocco scade dopo 3,14 s di simulazione dall’inizio del risucchio.
 - [ ] Bombardino 01 scelto per la prossima prova.
 - [ ] Valutare Lavillo come guida al calore.
 - [ ] Preparare tema musicale e suoni distinti per preavviso, ebollizione e fiammata.

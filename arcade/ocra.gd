@@ -388,7 +388,7 @@ func pause_run(value: bool) -> void:
 	hud.queue_redraw()
 
 func board() -> void:
-	if not hud.in_transit and not hud.paused and not s.ended and s.at_ship():
+	if not hud.in_transit and not hud.paused and not s.ended and not s.captor and s.at_ship():
 		_start_passage(true)
 
 func _start_passage(inward: bool) -> void:
@@ -1057,7 +1057,7 @@ func controls() -> void:
 	# A release can be consumed by another window. Only the click itself
 	# keeps a snapshot of the modifier until the next simulation tick.
 	var was_building := hud.building
-	hud.building = (Input.is_key_pressed(KEY_SHIFT) or trigger) and s.builder_available
+	hud.building = not s.captor and (Input.is_key_pressed(KEY_SHIFT) or trigger) and s.builder_available
 	if was_building and not hud.building and not hud.pointing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cube := Vector2.INF
@@ -1383,13 +1383,17 @@ func render_run(dt: float, fraction := 1.) -> void:
 				model.visible = false
 				continue
 		model.sync(s.time,s.world.event_interval)
-		if model.geode:
-			swallow = maxf(swallow,model.geode.swallow)
+		if model.geode and model.geode.swallow>0.:
+			var spitting := model.hazard.geode.state==Rush.Hazard.Geode.State.SPIT
+			if s.captor==model.hazard.geode or (spitting and not s.ended and s.pos.distance_to(model.hazard.origin)<2.):
+				swallow = model.geode.swallow
 	var struggle := s.gripping_agave.struggle() if s.gripping_agave else Vector2.ZERO
 	if destination=="Vulcania" and not aboard and landing_left<=0.:
 		hero.visible = swallow<1.
-		hero.scale = Vector3.ONE*Rush.HERO_SCALE*lerpf(1.,.90,swallow)
-		struggle.y += .085*sin(PI*swallow)-.31*swallow
+		# Fold at full size, then recede into the dust above the floor.
+		var depth := smoothstep(.47,1.,swallow)
+		hero.scale = Vector3.ONE*Rush.HERO_SCALE*lerpf(1.-.18*swallow,.01,depth)
+		struggle.y += .12*sin(PI*swallow)+.04*swallow
 	set_position_xy(hero,pos+struggle)
 	hero.rotation.z = -1.65*struggle.x
 	hero.pack.visible = s.jetpack_available
@@ -1407,8 +1411,10 @@ func render_run(dt: float, fraction := 1.) -> void:
 	var tool: int = Rush.RAY if hud.building or s.charge>0. else s.mode
 	hero.funnel.visible = tool==Rush.SUCTION
 	var roll := s.sandstorm.roll_progress(pose_time) if s.sandstorm else 1.
-	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if not s.gripping_agave and swallow==0. and s.invulnerable>0 and sin(31*s.time)>0 else 0.0)
-	if roll<1.:
+	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if swallow==0. and s.damage_blink() else 0.0)
+	if swallow>0.:
+		hero.geode_tuck(swallow)
+	elif roll<1.:
 		hero.sand_roll(roll,s.sandstorm.turns)
 	for ring in hero.rings:
 		ring.visible = tool==Rush.RAY

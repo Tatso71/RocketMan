@@ -227,7 +227,8 @@ func step(s, dt: float) -> void:
 		hidden = flea.depth==0. and s.world.solid(flea.center)
 		return
 	if geode:
-		geode.step(s,dt)
+		if not gone:
+			geode.step(s,dt)
 		return
 	if frog:
 		frog.step(self,s,dt)

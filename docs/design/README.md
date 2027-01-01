@@ -32,7 +32,7 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
 [Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
-[Vulcania · Stato e lista di lavoro](vulcania.md)
+[Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 

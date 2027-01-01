@@ -143,6 +143,8 @@ var fuel := 1.0
 var jet_restarting := false
 var squash := 0.0
 var invulnerable := 0.0
+var respawn_shield_until := 0.
+var geode_escape_until := 0.
 var next_flea_attack := 0.
 var flea_crowds := {}
 var next_crowd_check := 0.
@@ -657,6 +659,8 @@ func _service_suit() -> void:
 func respawn() -> void:
 	if not ended or won:
 		return
+	if captor:
+		captor.release(self)
 	pos = START
 	vine_kick_left = 0.
 	vel = Vector2.ZERO
@@ -676,6 +680,12 @@ func respawn() -> void:
 	death_cause = ""
 	last_hearts = 0.
 	invulnerable = 2.
+	respawn_shield_until = time+invulnerable
+	geode_escape_until = 0.
+	# A lethal spit freezes the trap before it can rearm outside the player's reach.
+	for h in hazards:
+		if h.geode and not h.gone:
+			h.geode.enter(Hazard.Geode.State.CLOSED)
 	fuel = 1.
 	jet_restarting = false
 	oxygen = 1.
@@ -931,6 +941,8 @@ func pulled_by_frog() -> bool:
 	return false
 
 func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool, fire: bool, cycle: bool, dash: bool, pop := false, build := false, cube_target := Vector2.INF) -> void:
+	if captor and not captor.valid_grip(self):
+		captor.release(self)
 	if ended or belt.arriving:
 		return
 	time += dt
@@ -949,6 +961,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		if captor.state==Hazard.Geode.State.HOLD:
 			captor.struggle(move.x,dt)
 		move = Vector2.ZERO
+		target = aim
+		jump = false
 		cube_target = Vector2.INF
 	if gripping_agave or captor:
 		fire = false
@@ -1107,6 +1121,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_enemies(dt)
 	if hearts <= 0 or (not practice_enabled and not expedition_enabled and not completed and local_deliveries() == world.creature_positions.size() and banked_progress() >= GOAL):
 		ended = true
+		if captor:
+			captor.release(self)
 		won = hearts > 0
 		if won:
 			completed = true
@@ -1915,6 +1931,8 @@ static func is_gas_bomb(kind: int) -> bool:
 	return kind==GAS or kind==GAS+1
 
 func select_mode(next: int) -> void:
+	if captor:
+		return
 	if (practice_enabled or expedition_enabled) and next not in [RAY,NORMAL]:
 		return
 	intake.stop()
@@ -2607,7 +2625,11 @@ func apply_knockback(kick: Vector2) -> void:
 	vel = kick
 
 # Continuous hazards share the damage feedback without applying a knockback.
+func damage_blink() -> bool:
+	return invulnerable>0. and time>=geode_escape_until and not gripping_agave and not captor and sin(31*time)>0.
+
 func lose_hearts(damage: float, cause: String, sound := "hurt") -> void:
+	geode_escape_until = 0.
 	belt.cancel_recall(self)
 	var previous := hearts
 	hearts = maxf(0.,hearts-damage)
