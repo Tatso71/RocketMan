@@ -74,6 +74,11 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 - [ ] **Fulmen · Corazzap** — Eliminare il Corazzap e recuperare la Scaglia dura elettrica. Il verde è attivo nella prova dedicata.
 - [ ] **Duna · [Spora di morte](duna.md#spora-di-morte)** — Dissolvere le spore volanti raggiunte dalla nube e annerire il fiore, convertendo le spore attaccate in diamanti (50% blu, 25% rossi, 25% viola).
 
+## TODO · Creature e fluidi
+
+- [ ] **Cosa succede agli animali quando entrano in un fluido?** Definire per ogni specie le reazioni ad acqua, acidi e lava, distinguendo immersione e contatto con una colata. Verificare anche la sorte dei premi. Primo caso giocabile su Vulcania, il Bombardino esplode a contatto con la lava e lascia un Uovo di lava galleggiante.
+- [ ] **Deflussi di tutti i liquidi.** Rivedere insieme simulazione, resa visiva e collisioni durante lo svuotamento di cavità, in particolare con aperture laterali, salti di quota e più uscite.
+
 ## TODO · Creature generiche
 
 - [ ] **Ragnatela trappola.** Elio resta intrappolato nella ragnatela. Per liberarlo, il giocatore preme alternativamente destra e sinistra.

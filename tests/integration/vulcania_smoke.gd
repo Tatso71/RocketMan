@@ -3,6 +3,7 @@ const Rush = preload("res://arcade/rush.gd")
 const Mine = preload("res://arcade/vulcania_mine.gd")
 
 func _initialize() -> void:
+	_test_lava_pool()
 	_test_paths()
 	_test_wave()
 	_test_local_flame()
@@ -168,3 +169,53 @@ func _test_local_flame() -> void:
 			Mine.contact(s)
 			var dangerous: bool = (cell==early)==(phase<Mine.END)
 			assert(s.hearts==hp-(.5 if dangerous else 0.))
+
+func _test_lava_pool() -> void:
+	const Design = preload("res://arcade/editor/map_design.gd")
+	const Catalog = Rush.Burrow.Liquid.Catalog
+	var s := Rush.new("Vulcania",1,2,false,false,false,{})
+	var w := s.world
+	var liquid := w.liquid
+	var top := Vector2i(-16,-4)
+	assert(liquid.kinds[top]==Catalog.LAVA)
+	var edited := Rush.Burrow.new(8209,"Vulcania")
+	edited.liquid.set_cell(top,Catalog.LAVA,.5)
+	var base := Rush.Burrow.new(8209,"Vulcania")
+	var patch := Design.build_patch(base,edited)
+	Design.apply(base,patch)
+	assert(base.liquid.kinds[top]==Catalog.LAVA and base.liquid.water[top]==.5)
+	liquid.step(1./60.)
+	assert(not liquid.active())
+	var wall := Vector2i(-14,-5)
+	assert(w.carve(Vector2(wall)+Vector2(.5,.5),.1).has(wall))
+	liquid.step(1./60.)
+	assert(liquid.water[wall]>0. and liquid.water[wall]<liquid.SPILL_RATE/60.)
+	for i in 300:
+		liquid.step(1./60.)
+		if i<100:
+			assert(absf(liquid.water[Vector2i(-18,-4)]-liquid.water[Vector2i(-15,-4)])<.05)
+		if i>15:
+			assert(liquid.water.get(Vector2i(-13,-5),0.)>=liquid.LAVA_MIN)
+		if i==60:
+			assert(liquid.touches_lava(Vector2(-12.9,-5.45),Vector2(.025,.025)))
+			assert(not liquid.touches_lava(Vector2(-12.08,-5.45),Vector2(.025,.025)))
+	assert(liquid.kinds[Vector2i(-11,-7)]==Catalog.LAVA)
+	var volume := 0.
+	for amount: float in liquid.water.values():
+		volume += amount
+	assert(is_equal_approx(volume,7.2))
+	for i in 900:
+		liquid.step(1./60.)
+	assert(not liquid.active())
+	assert(not liquid.touches_lava(Vector2(-15.5,-4.5),Vector2(.25,.5)))
+	assert(not liquid.water.has(Vector2i(-5,-5)))
+	assert(not liquid.water.has(Vector2i(-8,-10)))
+	var surface := -7.
+	for y in range(-7,-4):
+		surface += liquid.water.get(Vector2i(-11,y),0.)
+	s.pos = Vector2(-10.5,surface+s.HALF.y+.1)
+	s.update_immersion()
+	assert(s.hearts==s.MAX_HEARTS)
+	s.pos.y -= .2
+	s.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
+	assert(s.ended and s.hearts==0. and not s.swimming and s.death_cause=="Hai toccato la lava")

@@ -39,6 +39,7 @@ func setup(water: Dictionary, kinds: Dictionary, rock: Dictionary) -> void:
 			palette.append(Vector4(rgb.x,rgb.y,rgb.z,float(kind.contact>0)))
 	palette.resize(48)
 	_material.set_shader_parameter("palette",palette)
+	_material.set_shader_parameter("lava_index",Burrow.Liquid.Catalog.LAVA)
 	for z in [-1.32,1.15]:
 		var layer := MultiMeshInstance3D.new()
 		layer.position.z = z
@@ -72,14 +73,18 @@ func _rebuild() -> void:
 	# Group by rock floor, including gaps between drops in the same drain.
 	# A solid ledge is the only thing that starts a separate column.
 	_tops.clear()
+	var count := 0
 	for top: Vector2i in _water:
+		if _kinds[top]==Burrow.Liquid.Catalog.LAVA:
+			if not _water.has(top+BELOW):
+				count = _lava_strips(top,count)
+			continue
 		if _water.has(top+ABOVE):
 			continue
 		var floor_cell := top
 		while floor_cell.y>Burrow.BOTTOM+1 and not _rock.has(floor_cell+BELOW):
 			floor_cell += BELOW
 		_tops[floor_cell] = maxi(top.y,_tops.get(floor_cell,top.y))
-	var count := 0
 	for bottom: Vector2i in _tops:
 		var mouth := Vector2i(bottom.x,_tops[bottom])
 		var cell := bottom
@@ -132,6 +137,39 @@ func _rebuild() -> void:
 	_columns.buffer = _data
 	_columns.visible_instance_count = count
 
+
+func _lava_strips(bottom: Vector2i, count: int) -> int:
+	var profile := Burrow.Liquid.lava_profile(bottom,_water,_rock)
+	var pool := profile[0]
+	var stream := profile[1]
+	var flags := Burrow.Liquid.Catalog.LAVA<<7
+	if pool.has_area():
+		var covered := _rock.has(Vector2i(bottom.x,floori(pool.end.y+.001)))
+		var params := Vector4(flags|COVERED if covered else flags,pool.end.y,0.,0.)
+		if not covered:
+			# Meet the adjacent surface at the same height on both sides of a seam.
+			for i in 2:
+				var peer := Vector2i(bottom.x+2*i-1,ceili(pool.end.y)-1)
+				if not _water.has(peer):
+					peer += BELOW
+				if not _water.has(peer):
+					continue
+				while _water.has(peer+BELOW):
+					peer += BELOW
+				var adjacent := Burrow.Liquid.lava_profile(peer,_water,_rock)[0]
+				if adjacent.has_area() and adjacent.end.y>pool.position.y and pool.end.y>adjacent.position.y and absf(adjacent.end.y-pool.end.y)<1.:
+					var seam := (adjacent.end.y+pool.end.y)*.5
+					if _rock.has(Vector2i(peer.x,floori(seam))) or _rock.has(Vector2i(bottom.x,floori(seam))):
+						seam = floorf(seam)
+					params[2+i] = seam-pool.end.y
+		var margin := .13+maxf(0.,maxf(params.z,params.w))
+		_strip(count,bottom.x,pool.position.y,pool.end.y+(.0 if covered else margin),params)
+		count += 1
+	if stream.has_area():
+		_strip(count,bottom.x,stream.position.y-.025,stream.end.y,Vector4(
+			flags|STREAM,stream.end.y,stream.get_center().x-bottom.x,stream.size.x*.5))
+		count += 1
+	return count
 
 func _strip(index: int, x: int, bottom: float, top: float, params: Vector4) -> void:
 	var i := index*STRIDE

@@ -158,7 +158,9 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	site = Site.new(planet)
 	if planet=="Vulcania":
 		preload("res://arcade/vulcania_mine.gd").build(self,seed_value)
-		liquid = Liquid.new(cells,[],[])
+		pools = site.pools
+		pool_kinds = site.pool_kinds
+		liquid = Liquid.new(cells,pools,pool_kinds)
 		return
 	if planet=="Duna":
 		preload("res://arcade/duna_mine.gd").build(self,seed_value)

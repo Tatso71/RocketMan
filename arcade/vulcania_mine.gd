@@ -8,6 +8,9 @@ const COOL := 6.75
 
 static func layout(site) -> void:
 	site.room(-6,5,25,4)
+	site.room(-13,7,4,5)
+	site.room(-9,5,3,3)
+	site.basin(-18,5,4,preload("res://arcade/liquid_catalog.gd").LAVA,1.8,"")
 	site.room(-8,10,27,3)
 	site.heart = Vector2(-6.5,-9.2)
 	for x in [-4,0,2,5,7,10,14,17]:
@@ -35,6 +38,9 @@ static func build(world, seed_value: int) -> void:
 		for x in range(room.position.x,room.end.x):
 			for y in range(room.position.y,room.end.y):
 				cells.erase(Vector2i(x,y))
+	# One drillable wall separates the pocket from the western gallery.
+	for y in [-5,-4]:
+		cells[Vector2i(-14,y)] = world.DIRT
 	for plate: Vector4 in PLATES:
 		for x in range(int(plate.x),int(plate.x+plate.z)):
 			world.thermal_plates[Vector2i(x,int(plate.y))] = int(plate.w)

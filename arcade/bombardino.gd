@@ -114,6 +114,10 @@ func hit(h,s,bomb := false,origin := Vector2.INF) -> void:
 	if hp>0:
 		s.emit("carapace",center,0,"bombardino_hit")
 		return
+	_die(h,s)
+
+func _die(h,s) -> void:
+	hp = 0
 	h.gone = true
 	s.album.record("bombardino",s.world.planet)
 	s.drop(center,1,ITEM)
@@ -283,6 +287,14 @@ func step(h,s,dt: float) -> void:
 	burst_age += dt
 	if h.gone:
 		return
+	if s.world.liquid.touches_lava(center,HALF):
+		_die(h,s)
+		return
+	_move_and_attack(h,s,dt)
+	if not h.gone and s.world.liquid.touches_lava(center,HALF):
+		_die(h,s)
+
+func _move_and_attack(h,s,dt: float) -> void:
 	bar_left = maxf(0.,bar_left-dt)
 	flash = maxf(0.,flash-dt)
 	recoil = maxf(0.,recoil-dt)

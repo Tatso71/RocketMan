@@ -72,7 +72,33 @@ func _test_salvo():
 		audio.bombardino(key,3.,1)
 	audio.queue_free()
 
+func _test_lava():
+	var s := Rush.new("Vulcania",1,2,false,false,false,{})
+	var h = s.hazards.filter(func(a): return a.bomber!=null)[0]
+	var b:B = h.bomber
+	b.center = Vector2(-16.5,-2.5)
+	b.remaining = 2
+	s.events.clear()
+	advance(s,h,1)
+	assert(not h.gone)
+	advance(s,h,30)
+	assert(h.gone and b.hp==0 and b.remaining==0 and b.shots.is_empty())
+	assert(s.events.filter(func(e): return e.get("sound")=="bombardino_break").size()==1)
+	var eggs = s.loot.filter(func(piece): return piece.kind==B.ITEM)
+	assert(eggs.size()==1)
+	for i in 150:
+		s.time += DT
+		s.update_loot(DT)
+	assert(absf(eggs[0].p.y+2.7)<.06)
+	s.world.carve(Vector2(-13.5,-4.5),.1)
+	for i in 600:
+		s.time += DT
+		s.world.liquid.step(DT)
+		s.update_loot(DT)
+	assert(absf(eggs[0].p.y+4.5)<.06)
+
 func run():
+	_test_lava()
 	_test_salvo()
 	_test_idle()
 	for scenario in ["recover","full","interrupt","protected","flight","buried_bomb","blast_recovery","impact","dodge","rock","quake","bomb","gun","dig"]:

@@ -1306,6 +1306,10 @@ func _follow_buddy(dt: float) -> void:
 		buddy = world.slide(buddy,Vector2(0.,step.y),BUDDY_HALF)
 
 func update_immersion() -> void:
+	if world.liquid.touches_lava(pos,HALF-Vector2(.025,.01)):
+		swimming = false
+		_hurt(hearts,Vector2.ZERO,"Hai toccato la lava",true)
+		return
 	var immersed := world.wet(pos)
 	if immersed!=swimming:
 		winding = 0.
@@ -2251,6 +2255,16 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 	var ingredient := INGREDIENTS.has(kind) and kind!=FUNGUS_PIECE
 	var direct := ingredient or piece.has("monster_gem")
 	var altitude := .5 if ingredient else half.y+height
+	if kind==Hazard.Bomber.ITEM and v.y<=0.:
+		var surface := world.liquid.lava_surface_below(p,altitude+.32)
+		if is_finite(surface):
+			var target := surface+altitude+BOB*sin(time*3.7+piece.phase)
+			var next := Vector2(p.x,lerpf(p.y,target,1.-exp(-18.*dt)))
+			if not world.blocked(next,half):
+				piece.erase("floor_y")
+				piece.p = next
+				piece.v = Vector2.ZERO
+				return
 	if piece.has("floor_y"):
 		var floor_y: float = piece.floor_y
 		if _supported(p.x,floor_y,half.x):
