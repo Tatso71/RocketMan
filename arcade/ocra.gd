@@ -1194,7 +1194,10 @@ func consume() -> void:
 		hud.effect(e)
 		if e.kind=="weld_debris":
 			continue
-		if e.kind in ["welder_charge","welder_fire"]:
+		var cue_name: String = e.get("sound",e.kind)
+		if cue_name.begins_with("bombardino_") or e.kind=="basalt_soil":
+			audio.bombardino("bombardino_soil" if e.kind=="basalt_soil" else cue_name,s.pos.distance_to(e.p),e.value)
+		elif e.kind in ["welder_charge","welder_fire"]:
 			audio.welder(e.kind,e.value,s.pos.distance_to(e.p))
 		elif e.kind.begins_with("miopia_"):
 			audio.miopia(e.kind,s.pos.distance_to(e.p))

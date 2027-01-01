@@ -27,6 +27,10 @@ func _initialize() -> void:
 		Mine.contact(s)
 		assert(s.hearts==hp-.5)
 	s = Rush.new("Vulcania",1,2)
+	# Isolate lava contact from the gallery Bombardino, in range of the safe ledge.
+	for h in s.hazards:
+		if h.bomber:
+			h.gone = true
 	s.pos = Vector2(10.5,-5.+s.HALF.y+.01)
 	var flow := false
 	for i in 420:
@@ -45,13 +49,14 @@ func _initialize() -> void:
 func _test_wave() -> void:
 	var s := Rush.new("Vulcania",1,2)
 	var w = s.world
+	assert(Mine.tremor(4.2)==0. and Mine.tremor(20.2)==1. and Mine.tremor(50.2)==1.)
 	assert(not Mine.wave_floor(w,Vector2i(1,-5)))
 	assert(not Mine.wave_floor(w,Vector2i(-7,0)))
 	for cycle in 5:
 		assert(Mine.refuge(w,Vector2i(4,-5),cycle)!=Mine.refuge(w,Vector2i(5,-5),cycle))
 	# Upper floor, first wave. A refuge becomes hot on the next pass.
 	s.pos = Vector2(.5,s.HALF.y)
-	s.time = Mine.IGNITION+.1
+	s.time = Mine.warmup(s.world.event_interval)+Mine.IGNITION+.1
 	Mine.contact(s)
 	assert(s.hearts==s.MAX_HEARTS)
 	s.time += Mine.WAVE_PERIOD
@@ -67,7 +72,7 @@ func _test_wave() -> void:
 		if Mine.refuge(s.world,top,0):
 			continue
 		s.pos = Vector2(x+.5,-10.+s.HALF.y)
-		s.time = Mine.IGNITION-.1
+		s.time = Mine.warmup(s.world.event_interval)+Mine.IGNITION-.1
 		Mine.contact(s)
 		assert(s.hearts==s.MAX_HEARTS)
 		s.time += .2
@@ -78,7 +83,7 @@ func _test_wave() -> void:
 	for attached in [true,false]:
 		s = Rush.new("Vulcania",1,2)
 		s.pos = Vector2(-1.5,-4.)
-		s.time = Mine.IGNITION+.1
+		s.time = Mine.warmup(s.world.event_interval)+Mine.IGNITION+.1
 		s.tick(1./60.,Vector2.ZERO,Vector2.RIGHT,false,false,false,false,false)
 		assert(s.hearts==s.MAX_HEARTS)
 		s.climbing = attached
@@ -135,7 +140,7 @@ func _test_paths() -> void:
 					assert(node.b+.7<Mine.IGNITION-Mine.WARNING)
 					assert(Mine.cooling_start(node.b)+Mine.COOLING<Mine.WAVE_PERIOD+2.)
 	assert(Mine.cooling_start(.2)<Mine.cooling_start(1.7))
-	assert(Mine.visual_phase(12.1)>Mine.visual_phase(11.9))
+	assert(Mine.visual_phase(12.1,12.)>Mine.visual_phase(11.9,12.))
 	var dug := Vector2i(4,-6)
 	assert(terrain.thermal_seams.has(dug))
 	s.world.cells.erase(dug)
@@ -157,7 +162,7 @@ func _test_local_flame() -> void:
 	for phase in [Mine.IGNITION+.3,Mine.END+.3]:
 		for cell in [early,late]:
 			s.pos = Vector2(cell.x+.5,s.HALF.y)
-			s.time = phase
+			s.time = Mine.warmup(s.world.event_interval)+phase
 			s.invulnerable = 0.
 			var hp := s.hearts
 			Mine.contact(s)

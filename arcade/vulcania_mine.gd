@@ -37,6 +37,7 @@ static func build(world, seed_value: int) -> void:
 				cells.erase(Vector2i(x,y))
 	for plate: Vector4 in PLATES:
 		for x in range(int(plate.x),int(plate.x+plate.z)):
+			world.thermal_plates[Vector2i(x,int(plate.y))] = int(plate.w)
 			cells[Vector2i(x,int(plate.y)-1)] = world.CORE
 	for x in range(11,14):
 		cells[Vector2i(x,-1)] = world.CORE
@@ -47,6 +48,7 @@ static func build(world, seed_value: int) -> void:
 			cells.erase(step)
 			world.ladders[step] = true
 	world.hazard_positions[world.Hazard.LAVA] = [Vector2(12.5,-1)]
+	world.hazard_positions[world.Hazard.Bomber.NAME] = [Vector2(-15.5,0),Vector2(4.5,-5)]
 	world.hazard_positions[world.Hazard.Geode.NAME] = [Vector2(2.5,0)]
 	const Flora = preload("res://arcade/duna_wetland.gd")
 	for i in Flora.GEODES.size():
@@ -66,7 +68,7 @@ static func build(world, seed_value: int) -> void:
 
 
 # Heights refer to the walking surface, one metre above the rock origin.
-const WAVE_PERIOD := 12.
+const WAVE_PERIOD := 30.
 const QUAKE := 4.
 const STEAM := 4.65
 const WARNING := 5.55
@@ -75,15 +77,22 @@ const END := 9.95
 const COOLING := 2.
 const STAGGER := .78
 
+# Leave a quiet approach, even when the editor changes the interval.
+static func warmup(period: float) -> float:
+	return clampf(period-12.,0.,16.)
+
+static func wave_time(t: float, period: float) -> float:
+	return maxf(0.,t-warmup(period))
+
 # Let the last embers cross the end of the gameplay clock.
 static func visual_phase(t: float, period := WAVE_PERIOD) -> float:
-	return fposmod(t-2.,period)+2.
+	return fposmod(wave_time(t,period)-2.,period)+2.
 
 static func cooling_start(arrival: float) -> float:
 	return END+STAGGER*arrival
 
 static func tremor(t: float, period := WAVE_PERIOD) -> float:
-	var a := fposmod(t,period)-QUAKE
+	var a := fposmod(wave_time(t,period),period)-QUAKE
 	return smoothstep(0.,.16,a)*(1.-smoothstep(.26,.9,a))
 
 static func burning(phase: float,arrival := 0.) -> bool:
@@ -94,10 +103,21 @@ static func wave_floor(world,top: Vector2i) -> bool:
 	var rock := top-Vector2i(0,1)
 	if world.cells.has(top) or not world.cells.has(rock) or world.cells[rock]==world.LANDING_PAD:
 		return false
-	for plate: Vector4 in PLATES:
-		if top.y==plate.y and top.x>=plate.x and top.x<plate.x+plate.z:
-			return false
-	return true
+	return not world.thermal_plates.has(top)
+
+# Render adjacent cells in phase as a single seamless surface.
+static func spans(world) -> Array[Vector4]:
+	var result: Array[Vector4] = []
+	var cells: Dictionary = world.thermal_plates
+	for top: Vector2i in cells:
+		var offset: int = cells[top]
+		if cells.get(top+Vector2i.LEFT)==offset:
+			continue
+		var width := 1
+		while cells.get(top+Vector2i.RIGHT*width)==offset:
+			width += 1
+		result.append(Vector4(top.x,top.y,width,offset))
+	return result
 
 static func refuge(world,top: Vector2i,cycle: int) -> bool:
 	# Two cool metres out of five. Keep at least one refuge on short ledges
@@ -120,7 +140,7 @@ static func _launch(s,rung: Vector2i) -> void:
 			continue
 		kick = side*8.5
 		var landing := Vector2i(rung.x+side,roundi(s.pos.y-s.HALF.y))
-		if wave_floor(s.world,landing) and refuge(s.world,landing,floori(s.time/s.world.event_interval)):
+		if wave_floor(s.world,landing) and refuge(s.world,landing,floori(wave_time(s.time,s.world.event_interval)/s.world.event_interval)):
 			break
 	s.grip_lock = .48
 	s.coyote = 0.
@@ -136,21 +156,19 @@ static func contact(s) -> void:
 		var rung := Vector2i(s.pos.floor())
 		if not s.world.rung(rung):
 			rung.y = floori(feet-.04)
-		if s.world.rung(rung) and burning(fposmod(s.time,s.world.event_interval)):
+		if s.world.rung(rung) and burning(fposmod(wave_time(s.time,s.world.event_interval),s.world.event_interval)):
 			_launch(s,rung)
 			return
 	var top := Vector2i(floori(s.pos.x),roundi(feet))
 	if absf(feet-top.y)>.045:
 		return
 	if wave_floor(s.world,top):
-		var cycle := floori(s.time/s.world.event_interval)
+		var cycle := floori(wave_time(s.time,s.world.event_interval)/s.world.event_interval)
 		var arrival: float = s.heat_arrivals.get(top,0.) if cycle==s.heat_cycle else 0.
-		if burning(fposmod(s.time,s.world.event_interval),arrival) and not refuge(s.world,top,cycle):
+		if burning(fposmod(wave_time(s.time,s.world.event_interval),s.world.event_interval),arrival) and not refuge(s.world,top,cycle):
 			s._hurt(.5,Vector2.ZERO,"Pressione vulcanica")
 		return
-	for plate: Vector4 in PLATES:
-		if top.y==plate.y and top.x>=plate.x and top.x<plate.x+plate.z:
-			var phase := fposmod(s.time+plate.w,PERIOD)
-			if phase>=HOT and phase<COOL:
-				s._hurt(.5,Vector2.ZERO,"Il basalto era rovente")
-			return
+	if s.world.thermal_plates.has(top):
+		var phase := fposmod(s.time+s.world.thermal_plates[top],PERIOD)
+		if phase>=HOT and phase<COOL:
+			s._hurt(.5,Vector2.ZERO,"Il basalto era rovente")

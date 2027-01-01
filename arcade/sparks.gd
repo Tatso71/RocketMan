@@ -2,7 +2,9 @@ extends Node2D
 # World-space billboard layer. Drawn with the same orthographic projection
 # as the actor rig so the small effects stay sharp at any window size.
 const Rush = preload("res://arcade/rush.gd")
+const Regen = preload("res://arcade/regeneration.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
+const BomberArt = preload("res://arcade/cast/bombardino.gd")
 const NormalBomb = preload("res://assets/ui/items/arcade_bomb.svg")
 const HeartBonus = preload("res://assets/ui/items/arcade_heart.svg")
 const SCALE := 720.0/12.6
@@ -242,6 +244,16 @@ func effect(e: Dictionary) -> void:
 			if e.value>0.:
 				for i in range(first,specks.size()):
 					specks[i].approach = e.value
+		"basalt_soil":
+			var first := specks.size()
+			_worm_dust(e.p,e.value,4)
+			for i in range(first,specks.size()):
+				var piece: Dictionary = specks[i]
+				if piece.has("dust"):
+					piece.c = Color("b0a09b")
+				else:
+					piece.c = Color("383039")
+					piece.top = Color("988a86")
 		"frog_soil":
 			_worm_dust(e.p,e.value,2)
 		"frog_break":
@@ -687,33 +699,49 @@ func _acid_bead(p: Vector2, velocity: Vector2, alpha: float) -> void:
 	_bead(p-tail*1.8,5.,c)
 	_bead(p,9.,c)
 
+func _bomber_health_bar(b: Rush.Hazard.Bomber) -> void:
+	if b.hp<=0 or b.bar_left<=0.:
+		return
+	var at := screen(b.center+Vector2(0.,.84-.5*b.depth())).round()
+	_health_ticks(at,b.MAX_HP,b.hp+b.heal/b.HEAL_TIME,smoothstep(0.,.24,b.bar_left),b.hp)
+
 func _frog_health_bar(f: Rush.Hazard.Frog) -> void:
 	if f.bar_left<=0. or f.cover>=1.:
 		return
 	var alpha := smoothstep(0.,.24,f.bar_left)*(1.-smoothstep(.72,1.,f.buried()))
 	var at := screen(f.center+Vector2(0,.84-.28*f.buried())).round()
-	var left := at-Vector2(29,0)
-	segment(left-Vector2(2,0),left+Vector2(60,0),Color(Color("180d24"),alpha),10.)
-	for i in int(f.MAX_HEALTH):
+	_health_ticks(at,int(f.MAX_HEALTH),f.health,alpha)
+
+const HEALTH_PINK := Color("ff519e")
+const HEALTH_GREEN := Color("42ef81")
+
+func _tick_fill(start: Vector2,end: Vector2,tint: Color) -> void:
+	segment(start,end,tint,6.)
+	segment(start-Vector2(0,2),end-Vector2(0,2),tint.lightened(.45),1.)
+
+# Only the growing part of the current point pulses. A fractional point
+# retained after an interrupted heal stays pink when healing resumes.
+func _health_ticks(at: Vector2,capacity: int,health: float,alpha:=1.,before_heal:=INF) -> void:
+	if health<=0. or alpha<=0.:
+		return
+	var left := at.round()-Vector2(6*capacity-1,0)
+	segment(left-Vector2(2,0),left+Vector2(12*capacity,0),Color(Color("180d24"),alpha),10.)
+	var solid := minf(health,maxf(floorf(health),before_heal))
+	for i in capacity:
 		var start := left+Vector2(12*i,0)
 		segment(start,start+Vector2(10,0),Color(Color("54324a"),alpha),6.)
-		var fill := clampf(f.health-i,0.,1.)
-		if fill>0.:
-			var end := start+Vector2(10.*fill,0)
-			var tint := Color(Color("ff519e"),alpha)
-			segment(start,end,tint,6.)
-			segment(start-Vector2(0,2),end-Vector2(0,2),tint.lightened(.45),1.)
+		var filled := clampf(health-i,0.,1.)
+		var pink := clampf(solid-i,0.,1.)
+		var split := start+Vector2(10.*pink,0.)
+		if pink>0.:
+			_tick_fill(start,split,Color(HEALTH_PINK,alpha))
+		if filled>pink:
+			var pulse := .24+.24*sin(s.time*TAU*2.)
+			_tick_fill(split,start+Vector2(10.*filled,0.),Color(HEALTH_GREEN.lerp(Color.WHITE,pulse),alpha))
 
 func _enemy_health_bar(at: Vector2,stats: Dictionary,capacity: int) -> void:
-	if stats.wounds<=0.:
-		return
-	var left := at-Vector2(22,0)
-	var ratio := 1.-Rush.Blobs.Thief.Regen.remaining_damage(stats)/capacity
-	segment(left-Vector2(2,0),left+Vector2(46,0),Color("120c25"),9.)
-	segment(left,left+Vector2(44.*ratio,0),MINT if stats.heal>Rush.Blobs.Thief.HEAL_DELAY else Color("ff519e"),5.)
-	for i in range(1,capacity):
-		var split := left+Vector2(i*44./capacity,0)
-		segment(split-Vector2(0,3),split+Vector2(0,3),Color("120c25"),1.5)
+	if stats.wounds>0.:
+		_health_ticks(at,capacity,capacity-Regen.remaining_damage(stats),1.,capacity-stats.wounds)
 
 # Shell, mandibles, cut wing membranes and legs fly off on separate arcs.
 const BEETLE_PARTS := [
@@ -1317,20 +1345,15 @@ func _draw() -> void:
 					if b.state==b.State.COLLECT and i==b.cargo.size()-1:
 						sparkle(at,12.*sin(PI*b.age/b.MOUNT),Color.WHITE)
 			continue
+		if h.bomber:
+			_bomber_health_bar(h.bomber)
+			continue
 		if h.frog:
 			_frog_health_bar(h.frog)
 			continue
 		if h.worm:
 			if not h.gone and h.worm.bar_left>0.:
-				var at := screen(h.worm.bar_position())
-				var alpha := smoothstep(0.,.32,h.worm.bar_left)
-				segment(at-Vector2(29,0),at+Vector2(29,0),Color(Color("180d24"),alpha),10.)
-				for i in Rush.Hazard.Worm.HP:
-					var left := at+Vector2(i*11-26,0)
-					var tint := Color("ffb442") if i<h.worm.health else Color("533044")
-					tint.a = alpha
-					segment(left,left+Vector2(9,0),tint,6.)
-					segment(left-Vector2(0,2),left+Vector2(9,-2),tint.lightened(.38),1.)
+				_health_ticks(screen(h.worm.bar_position()),Rush.Hazard.Worm.HP,h.worm.health,smoothstep(0.,.24,h.worm.bar_left))
 			continue
 		if h.armadillo and not h.gone:
 			_corazzap_wake(h.armadillo)
@@ -1366,6 +1389,8 @@ func _draw() -> void:
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
 		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
+		if kind==Rush.Hazard.Bomber.ITEM:
+			tint = Color("ffa322")
 		if kind==Rush.Hazard.Frog.ITEM:
 			tint = Color("ff329b")
 		if kind==Rush.Hazard.Beetle.MOTHER:
@@ -1389,12 +1414,15 @@ func _draw() -> void:
 		elif not g.has("launch") and not g.has("pull"):
 			p = _static_gem_position(p,a)
 		if ingredient:
-			var r := (19. if kind=="pod_shell" else 15.)+launch*4.
+			var r := (19. if kind in ["pod_shell",Rush.Hazard.Bomber.ITEM] else 15.)+launch*4.
 			if kind==Rush.Hazard.Beetle.MOTHER:
 				continue
 			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))
 			draw_set_transform(p,launch*TAU+.14*sin(a+g.phase))
-			draw_texture_rect(Icons.texture(kind),Rect2(-r,-r,r*2,r*2),false)
+			if kind==Rush.Hazard.Bomber.ITEM:
+				draw_texture_rect_region(BomberArt.SHEET,Rect2(-r,-r*.85,r*2.,r*1.7),BomberArt.SAC)
+			else:
+				draw_texture_rect(Icons.texture(kind),Rect2(-r,-r,r*2,r*2),false)
 			draw_set_transform(Vector2.ZERO)
 		else:
 			jewel(p,(10 if kind=="blue" else 12)+launch*4,a+launch*8,kind)

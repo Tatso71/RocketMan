@@ -85,6 +85,11 @@ const GRASS_SECTION := 11
 var plant_size := SpinBox.new()
 const REEDS := 100
 const GEODE := 124 # 100–123 reserved for local decorations.
+const BOMBER := 127
+const PLATE_A := 128
+const PLATE_B := 129
+const ERASE_PLATE := 130
+const PLATE_TOOLS := [PLATE_A,PLATE_B,ERASE_PLATE]
 const GRASS := GEODE+1
 const NO_GRASS := GRASS+1
 const BLOOM_SMALL := 67
@@ -92,7 +97,7 @@ const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,BOMBER:Hazard.Bomber.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -562,7 +567,7 @@ func _tool_icon(id: int) -> String:
 		return ""
 	if id>=REEDS and id<REEDS+Wetland.species(world).size():
 		return Wetland.species(world)[id-REEDS]
-	if id in SAND_TOOLS:
+	if id in SAND_TOOLS or id in PLATE_TOOLS:
 		return ""
 	if id>=Fluids.ERASE:
 		return ""
@@ -654,6 +659,8 @@ func _section_entries() -> Array:
 			return [[BUD,"Bocciolo pendulo"]]+FLORA_TOOLS
 		return FLORA_TOOLS
 	if section==7:
+		if world!=null and world.planet=="Vulcania":
+			return [[PLATE_A,"Lastra A"],[PLATE_B,"Lastra B · +4 s"],[ERASE_PLATE,"Togli lastra"]]+ENVIRONMENT_TOOLS+Fluids.entries()
 		if world!=null and world.planet=="Duna":
 			return [[DRIP,Wetland.DRIP],[NO_DRIP,"Togli gocce"]]+ENVIRONMENT_TOOLS+Fluids.entries()
 		return ENVIRONMENT_TOOLS if world!=null and world.practice_world else ENVIRONMENT_TOOLS+Fluids.entries()
@@ -744,6 +751,14 @@ func _rebuild_palette() -> void:
 				b.tooltip_text = "Cristalli decorativi con bagliore. Posizione orizzontale libera."
 			elif id==GEODE:
 				b.tooltip_text = "Trappola indistruttibile. Lascia spazio per saltare."
+		if id in PLATE_TOOLS:
+			b.tooltip_text = "Trascina sulla roccia o nello spazio sopra. Ripassa con A o B per cambiare fase. Il ciclo dura 8 s."
+			if id==ERASE_PLATE:
+				b.tooltip_text = "Rimuovi solo il calore delle celle selezionate."
+			else:
+				b.add_theme_color_override("font_color",Canvas.PLATE_COLORS[0 if id==PLATE_A else 4])
+		if id==BOMBER:
+			b.tooltip_text = "Piazza sul pavimento. Lascia spazio per la parabola del lapillo."
 		if id==FLEA:
 			b.tooltip_text = "Clicca una cella libera accanto alla roccia o al centro della grotta per la parete di fondo. Ripassa per cambiare colore."
 		if id==FROG:
@@ -814,7 +829,7 @@ func _load_planet(next: int) -> void:
 	_protect()
 	canvas.world = world
 	canvas.protected = protected
-	if section in [4,5,8,PLANTS_SECTION,GRASS_SECTION]:
+	if section in [4,5,7,8,PLANTS_SECTION,GRASS_SECTION]:
 		tool = _section_entries()[0][0]
 	_rebuild_palette()
 	canvas.fit.call_deferred()
@@ -853,8 +868,25 @@ func _protect() -> void:
 		for p in [Map.PRACTICE_BLOB,Map.PRACTICE_BLUE,base.site.heart]:
 			protected[Vector2i(p.floor())] = true
 
+func _plate_top(cell: Vector2i) -> Vector2i:
+	return cell+Vector2i.DOWN if world.cells.has(cell) else cell
+
 func _cursor(cell: Vector2i) -> void:
 	if world==null:
+		return
+	if tool in PLATE_TOOLS:
+		var top := _plate_top(cell)
+		if world.thermal_plates.has(top):
+			var phase: int = world.thermal_plates[top]
+			var width := 1
+			for dir in [Vector2i.LEFT,Vector2i.RIGHT]:
+				var p: Vector2i = top+dir
+				while world.thermal_plates.get(p)==phase:
+					width += 1
+					p += dir
+			coordinates.text = "Lastra %s · %d m"%["A" if phase==0 else "B",width]
+		else:
+			coordinates.text = "Trascina sul pavimento"
 		return
 	if tool in SAND_TOOLS and world.sand_jets.has(cell):
 		var data: Vector3i = world.sand_jets[cell]
@@ -884,6 +916,21 @@ func _cursor(cell: Vector2i) -> void:
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
+	if tool in PLATE_TOOLS:
+		if world.planet!="Vulcania":
+			return
+		var top := _plate_top(cell)
+		if tool==ERASE_PLATE:
+			if world.thermal_plates.erase(top):
+				status.text = "Lastra rimossa. Il terreno è invariato."
+		elif protected.has(top) or protected.has(top+Vector2i.UP) or not Design.plate_fits(world,top):
+			status.text = "Scegli terra, roccia o lastrone con spazio libero sopra, senza scale o pericoli."
+		else:
+			world.thermal_plates[top] = 0 if tool==PLATE_A else 4
+			status.text = "Lastra termica · trascina per estenderla o ripassa per cambiare fase."
+		_refresh()
+		_cursor(cell)
+		return
 	if tool in SAND_TOOLS:
 		if not first or world.planet!="Duna":
 			return
@@ -1024,6 +1071,9 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 	if not Design.within(world,cell) or (protected.has(cell) and not (steel and _refinishable(cell))):
 		if steel:
 			status.text = "Il blocco supera la mappa o copre una cella protetta."
+		return
+	if (tool<=LADDER or ENCOUNTER_TOOLS.has(tool)) and world.thermal_plates.has(_plate_top(cell)):
+		status.text = "Usa prima Togli lastra in Elementi ambientali."
 		return
 	if steel and world.rung(cell):
 		status.text = "Rimuovi prima la scala."
@@ -1355,7 +1405,7 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.Geode.NAME:
+	if kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME]:
 		at = Vector2(cell.x+.5,cell.y)
 		if not Hazard.Geode.fits(world,at):
 			status.text = "Serve un pavimento con due celle libere sopra, senza scale."
@@ -1685,7 +1735,7 @@ func _refresh() -> void:
 		return
 	_show_darkness()
 	_show_weather()
-	volume_row.visible=section==7 and not world.practice_world
+	volume_row.visible=section==7 and not world.practice_world and tool not in PLATE_TOOLS
 	if tool!=EDIT_SAND:
 		canvas.sand_selected = Canvas.NO_SELECTION
 	sand_label.visible = tool in SAND_TOOLS
@@ -1712,7 +1762,7 @@ func _refresh() -> void:
 	canvas.brush_icon = _tool_icon(tool) if tool>=LADDER else ""
 	canvas.steel_brush = tool if Map.STEEL_WIDTH.has(tool) else 0
 	var rail := canvas.brush_icon.trim_prefix("hazard:") in Hazard.Welder.TYPES
-	radius_row.visible = section not in [PLANTS_SECTION,GRASS_SECTION] and tool!=WORM and tool not in SAND_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
+	radius_row.visible = section not in [PLANTS_SECTION,GRASS_SECTION] and tool!=WORM and tool not in SAND_TOOLS and tool not in PLATE_TOOLS and not rail and Map.STEEL_WIDTH.get(tool,1)==1
 	if rail and canvas.hover.x!=-999:
 		_cursor(canvas.hover)
 	canvas.gem_brush = GEM_KINDS.has(tool)

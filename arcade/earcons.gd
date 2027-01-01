@@ -58,6 +58,9 @@ func _ready() -> void:
 	chart_music.volume_db = CHART_DB
 	chart_music.bus = &"Music"
 	add_child(chart_music)
+	if planet=="Vulcania":
+		for cue_name in BOMBER_DB:
+			bank[cue_name] = load("res://arcade/sfx/bombardino/"+cue_name.trim_prefix("bombardino_")+".wav")
 	if planet=="Duna":
 		worm_slide = AudioStreamPlayer.new()
 		worm_slide.stream = preload("res://arcade/sfx/worm_slide.wav")
@@ -224,6 +227,17 @@ func sync_beetles(hazards: Array, listener: Vector2, enabled: bool, dt: float) -
 		beetle_buzz.stop()
 	elif not beetle_buzz.playing:
 		beetle_buzz.play()
+
+const BOMBER_DB := {"bombardino_charge":-4., "bombardino_launch":-10., "bombardino_wings":-13.,
+	"bombardino_hit":-8., "bombardino_break":-4., "bombardino_impact":-9., "bombardino_soil":-6.}
+
+func bombardino(kind: String,distance: float,index: Variant) -> void:
+	if distance>12. or paused or ambient_active:
+		return
+	var pitch := 1.
+	if kind=="bombardino_launch":
+		pitch = .94+.06*(int(index)-1)
+	play(kind,pitch,BOMBER_DB[kind]-24.*smoothstep(2.,12.,distance))
 
 func beetle(kind: String, distance: float) -> void:
 	if distance>11. or paused or ambient_active:

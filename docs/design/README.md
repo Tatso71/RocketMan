@@ -32,7 +32,7 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
 [Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
-[Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli)
+[Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli) · [Bombardino](atlante-fauna.html#Vulcania-bombardino) · [Lastre A e B](atlante-fauna.html#Vulcania-lastre)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
@@ -208,3 +208,11 @@ Il validatore controlla che pianeti, ricerche, risorse, stazioni e rilievi siano
 La verifica di raggiungibilità è qualitativa: non simula una partita, il tempo di scavo, i consumi di ossigeno o la resa numerica di ogni giacimento. Questi aspetti hanno obiettivi espliciti nei cataloghi e richiedono prove del gioco. L’anteprima GUI non è una scena Godot e non modifica salvataggi.
 
 Il bilancio dei materiali espande le ricette per una costruzione di ciascun modulo, gli habitat necessari a ospitare tutte le specie, tre culle e tutti gli upgrade acquistati una volta. Le scorte garantite coprono questa base con una riserva; carburante, cibo, medicine ripetute e costruzioni aggiuntive richiedono raccolta o coltivazione ulteriore. I materiali comuni ricorrono anche sui pianeti successivi per ridurre i viaggi obbligati verso l’inizio.
+
+## Animazione delle creature che si interrano
+
+Per le prossime creature usare come riferimenti Lingualunga su Duna e il [Bombardino su Vulcania](vulcania.md). La creatura cerca appoggio, alterna le spinte delle zampe e sposta il peso avanti e indietro. A ogni spinta affonda un po’ di più e solleva polvere e pietrisco dal lato che ha scavato. Lasciare un breve assestamento fra le spinte e far coprire il corpo dal terreno. A riposo il movimento si ferma. Alla riemersione la creatura si dà una spinta e scuote via il terriccio. Verificare alla scala di gioco che siano leggibili il gesto, il contatto col terreno e il momento in cui entra in protezione.
+
+## Energia delle creature
+
+Su tutti i pianeti le barre delle creature usano una tacca rosa per punto vita, anche quando il danno lascia mezza tacca. Il verde pulsante indica la sola parte in recupero. Al completamento del punto la tacca torna rosa. Il Blob Ladro e Soffialia mantengono in rosa anche le frazioni già recuperate se la cura si interrompe. Il Bombardino mostra la cura sottoterra. Lingualunga nasconde la barra quando si mimetizza e il Verme antipatico quando rientra nella roccia.

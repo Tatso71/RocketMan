@@ -34,7 +34,7 @@ func run() -> void:
 			assert(Sand.warning(21.5,s.sandstorm.period)>0.)
 		elif planet=="Vulcania":
 			assert(Mine.tremor(16.2,s.world.event_interval)==0.)
-			assert(Mine.tremor(29.7,s.world.event_interval)==1.)
+			assert(Mine.tremor(29.7+Mine.warmup(s.world.event_interval),s.world.event_interval)==1.)
 		else:
 			for hit in Storm.HITS:
 				var at := Storm.strike(hit.x,s.world.event_interval)+25.5

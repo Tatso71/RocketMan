@@ -10,6 +10,7 @@ const HAZARDS := {
 	Hazard.Bloom.SMALL:"death_spore",Hazard.Bloom.MEDIUM:"death_spore",Hazard.Bloom.LARGE:"death_spore",
 	Hazard.Flea.NAME:"hotel_flea",
 	Hazard.Frog.NAME:"lingualunga",
+	Hazard.Bomber.NAME:"bombardino",
 	Hazard.Geode.NAME:"falso_geode",
 	Hazard.Beetle.NAME:"gemmivoro",
 	Hazard.Worm.NAME:"verme",
@@ -33,6 +34,7 @@ const NATIVE_HAZARDS := {
 	"death_spore":Hazard.Bloom.NAME,
 	"hotel_flea":Hazard.Flea.NAME,
 	"lingualunga":Hazard.Frog.NAME,
+	"bombardino":Hazard.Bomber.NAME,
 	"falso_geode":Hazard.Geode.NAME,
 	"gemmivoro":Hazard.Beetle.NAME,
 	"verme":Hazard.Worm.NAME,
@@ -98,6 +100,9 @@ func obstacles(s) -> void:
 			continue
 		var id: String = HAZARDS[h.kind]
 		if found.has(id):
+			continue
+		if h.bomber:
+			observe(s,id,h.bomber.center,Hazard.Bomber.HALF)
 			continue
 		if h.geode:
 			if h.geode.state!=Hazard.Geode.State.CLOSED:

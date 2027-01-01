@@ -53,7 +53,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -344,6 +344,9 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		build_trial.call(world)
 	else:
 		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	# Harden only the playable copy. Erasing a plate in the editor preserves its substrate.
+	for top: Vector2i in world.thermal_plates:
+		world.cells[top+Vector2i.UP] = Burrow.CORE
 	if sandstorm:
 		sandstorm.configure(world)
 	if not build_trial.is_valid():
@@ -849,7 +852,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.flea or h.frog or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.flea or h.frog or h.bomber or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -924,7 +927,7 @@ func _flea_noise(at: Vector2, radius: float) -> void:
 		if h.flea and not h.gone:
 			h.flea.hear(at,radius)
 
-func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
+func emit(kind: String, p: Vector2, value: Variant = 0, sound := "") -> void:
 	if kind=="land" or kind=="dash":
 		_flea_noise(p,4.)
 	elif kind=="zap":
@@ -933,6 +936,8 @@ func emit(kind: String, p: Vector2, value: Variant = 0) -> void:
 	elif kind in ["gas_release","overload"]:
 		_flea_noise(p,9.)
 	events.append({"kind":kind,"p":p,"value":value})
+	if not sound.is_empty():
+		events.back().sound = sound
 
 func pulled_by_frog() -> bool:
 	for h in hazards:
@@ -1668,7 +1673,7 @@ func lightning() -> void:
 					flower = h
 					dist = projection
 			continue
-		if h.hidden or h.gone or (not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+		if h.hidden or h.gone or (not h.bomber and not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
 			for part: Vector2 in h.worm.exposed:
@@ -1697,6 +1702,8 @@ func lightning() -> void:
 			flower.bloom.release(aim)
 		elif flower.flea:
 			flower.flea.kill(flower,self)
+		elif flower.bomber:
+			flower.bomber.hit(flower,self)
 		elif flower.frog:
 			flower.frog.hit(flower,self)
 		elif flower.beetle:
@@ -1909,6 +1916,8 @@ func smash(p: Vector2, radius: float, bomb := false) -> void:
 			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
 			h.rumble.hit(h,self)
+		if bomb and h.bomber and not h.gone and p.distance_to(h.bomber.center)<radius and world.clear_path(p,h.bomber.center):
+			h.bomber.hit(h,self,true,p)
 		if bomb and h.bloom:
 			h.bloom.bomb(self,p,radius,0)
 		if bomb and h.frog and not h.gone and p.distance_to(h.frog.center)<radius and world.clear_path(p,h.frog.center):
@@ -2237,7 +2246,7 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in [Hazard.Frog.ITEM,Hazard.Beetle.MOTHER,Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
+			var lift := .5-half.y if piece.get("kind") in [Hazard.Bomber.ITEM,Hazard.Frog.ITEM,Hazard.Beetle.MOTHER,Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
 			var hover := lift+BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
 			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)

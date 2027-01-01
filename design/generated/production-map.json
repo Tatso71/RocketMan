@@ -161,7 +161,8 @@
 				"Fulmen": 1,
 				"Nox": 2,
 				"Ocra": 1,
-				"Viridia": 1
+				"Viridia": 1,
+				"Vulcania": 1
 			}
 		},
 		"blob_egg": {
@@ -264,6 +265,20 @@
 						"green": 10,
 						"red": 45,
 						"violet": 15
+					}
+				},
+				"Vulcania": {
+					"rest": [
+						12,
+						16
+					],
+					"weights": {
+						"coral": 0,
+						"egg": 0,
+						"electric": 0,
+						"green": 0,
+						"red": 0,
+						"violet": 0
 					}
 				}
 			},
@@ -513,11 +528,18 @@
 				"electric_scale": "Scaglia dura elettrica",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
+				"lava_egg": "Uovo di lava",
 				"mother_gem": "Gemma madre",
 				"pod_shell": "Gusci di baccello",
 				"scream_drop": "Goccia d’urlo",
 				"sticky_tongue": "Lingua appiccicosa fuxia",
 				"worm_tooth": "Dente di verme antipatico"
+			},
+			"lava_egg": {
+				"count": 1,
+				"output_icon": "assets/ui/items/lava_egg.svg",
+				"planet": "Vulcania",
+				"source": "bombardino"
 			},
 			"mother_gem": {
 				"count": 1,

@@ -48,6 +48,7 @@ static func biome(destination: String) -> String:
 var marsh_grass: Dictionary[Vector2,bool] = {}
 var plant_scales: Dictionary[Vector2,float] = {}
 var wetland: Dictionary[Vector2,String] = {}
+var thermal_plates: Dictionary[Vector2i,int] = {} # Walking cell → phase offset in seconds.
 var sand_jets: Dictionary[Vector2i,Vector3i] = {}
 var planet: String
 var practice_world := false

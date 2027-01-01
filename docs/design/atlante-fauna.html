@@ -144,7 +144,7 @@ const worlds = [
  ['Brina','a7ddfe','Proposta','Cerca le impronte sul ghiaccio. Le ali di Cobalina riflettono la luce delle fenditure.', '350,64 350,128 160,128 160,215 560,215 560,335 325,335',[[6,180,128,'Nevaio'],[7,445,215,'Fenditura di cobalto'],[8,365,335,'Grotta del disgelo']]],
  ['Fulmen','6edecb','Campo giocabile','Nella Valle schermata resta un campo abbandonato. La prima fila di acciaio si apre in un solo punto, alla scala a destra della nave. Dopo il primo lampo segui le indicazioni di Robbie. Il jetpack è a 47 m nel bunker.', '',[]],
  ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
- ['Vulcania','ff8261','Prova giocabile','Caldera tiepida · Dal portello corri a destra per incontrare il Falso Geode. La prima scala scende a 5 m. Le altre due, alle estremità della galleria, portano a 10 m.', '',[]],
+ ['Vulcania','ff8261','Prova giocabile','Caldera tiepida · A sinistra della nave trovi il Bombardino, a destra il Falso Geode. Un secondo Bombardino presidia la prima galleria. La prima scala scende a 5 m. Le altre due, alle estremità della galleria, portano a 10 m.', '',[]],
  ['Duna','edb677','Mappa grande giocabile','Da Fulmen servono 5 tacche. Due ingressi e 30 scale collegano la superficie alla cava, 45 m più in basso. Nelle gallerie trovi dieci getti di sabbia e cinque specie autoctone.', '',[]],
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
@@ -249,6 +249,12 @@ const dunaPhotos=[
  ['gemmivoro','Gemmivoro','Le ali d’ambra si aprono prima della carica.'],
  ['spore','Spora di morte','Da sinistra, le tre taglie da 10, 15 e 20 spore.']
 ];
+const bomberPhotos=[
+ ['raffica','Tre lapilli','La pancia pulsa prima del lancio. Ogni lapillo mira di nuovo a Elio e costa mezzo cuore. Cambia direzione tra un tiro e il successivo.'],
+ ['sbalzo','Lo scoppio','Una bomba toglie due delle sei tacche rosa. Il Bombardino vola in direzione opposta allo scoppio. Il raggio toglie una tacca.'],
+ ['cura','Sotto il basalto','A una tacca si interra. Durante la discesa è invulnerabile. Una volta coperto, il verde pulsante indica il recupero. Una bomba lo dissotterra e interrompe la cura.'],
+ ['uovo','Uovo di lava','Alla morte il guscio si frantuma. Aspira l’uovo galleggiante e riportalo alla nave in una bolla.']
+];
 const geodePhotos=[
  ['riposo','01 · Mimetismo','Il masso a destra di Elio è vivo. Salta o decolla prima di entrare nel raggio di presa a terra.'],
  ['risucchio','02 · Risucchio','Quando il pietrisco si solleva, la presa è già scattata. Il vento trascina Elio nella bocca in 0,43 s.'],
@@ -256,6 +262,7 @@ const geodePhotos=[
  ['uscita','04 · Sputo','Anello pieno? Esci illeso, senza lampeggiare. A tempo scaduto perdi un cuore. In entrambi i casi hai 1,8 s di protezione.']
 ];
 const dangers=[
+ ['Bombardino','Vulcania','Il coleottero lancia tre lapilli, prende il volo e si interra per curarsi. Lascia un Uovo di lava.'],
  ['Falso Geode','Vulcania','Tra i massi con cristalli d’ambra si nasconde una trappola indistruttibile. Se il vento ti cattura, alterna rapidamente sinistra e destra a guscio chiuso.'],
  ['Pulce degli alberghi','Duna','Il rumore accende le macchie. Se una pulce si nasconde dietro una roccia e la rompi, preparati al contrattacco. Evita il morso da ¼ di cuore e la nube da ⅛. Basta un colpo anche sul fondo, dove il bersaglio è più piccolo. Le rocce la proteggono. Le macchie nere non danno premi, le altre garantiscono un diamante dello stesso colore.'],
  ['Lingualunga','Duna','Tra le cinque piante paludose cerca una gola ambrata. Dopo il balzo si gonfia per 0,24 secondi. Salta prima che la lingua ti afferri. Durante il traino non puoi sparare. Alla bocca perdi mezzo cuore e la lingua ti scaglia via con uno schiocco. Ha 5 punti energia. Le cinque tacche mostrano anche i mezzi punti per 5 secondi dopo ogni colpo e spariscono quando si interra. Allo scoperto il raggio toglie 1 punto e una bomba ne toglie 3. Recupera 1 punto appena finisce di interrarsi e poi 1 ogni 5 secondi di sonno, fino a 5. Mezza interrata subisce metà danno e salta fuori se colpita. Se vede Elio contrattacca anche sotto tiro. Se lo perde di vista, cerca riparo tra le piante e si interra. Lascia una Lingua appiccicosa fuxia da riportare in bolla alla nave.'],
@@ -288,6 +295,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <h3>Già in Godot · Mappe e prove dedicate</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,placement(title)==='In gioco'?where:where+' · Editor e prova')).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Vulcania-bombardino">Vulcania · Il Bombardino e l’Uovo di lava ↗</a></h3>
 <h3><a href="#Vulcania-pericoli">Vulcania · Come liberarsi dal Falso Geode ↗</a></h3>
 <h3><a href="#Duna-pericoli">Duna · Quattro animali e un fiore pericoloso ↗</a></h3>
 <h3><a href="#Ferrum-pericoli">Ferrum · Tre pericoli autoctoni ↗</a></h3>
@@ -356,10 +364,18 @@ for(const [name,color,status,description,path,animals] of worlds){
  ${name==='Viridia'?shot('viridia-set.png','Tavola botanica','art'):''}
  ${name==='Vulcania'?`<figure data-label="Calore e scale" id="Vulcania-calore">
  <h3>Dove mettere i piedi</h3>
- <p>Al tremore seguono gli sbuffi di vapore. Guarda le ramificazioni gialle tra i blocchi e cerca una roccia rimasta scura. I ripari cambiano ogni 12 s.</p>
+ <p>Al tremore seguono gli sbuffi di vapore. Guarda le ramificazioni gialle tra i blocchi e cerca una roccia rimasta scura. Con i tempi predefiniti la terra trema dopo 20 s e poi ogni 30 s. I ripari cambiano a ogni tremore.</p>
  <a href="vulcania-calore.png"><img src="vulcania-calore.png" alt="Elio a destra della scala incandescente tra due zone di basalto in fiamme"></a>
  <figcaption>Quando i pioli diventano gialli al centro, lascia la scala. Restare agganciati costa mezzo cuore e sbalza via Elio.</figcaption>
  <p>Il pavimento rovente trema per 1,7 s e toglie mezzo cuore. Appena smette di tremare puoi tornare sulla roccia ancora rossa. Le quattro lastre seguono un ciclo separato di 8 s. Le crepe si illuminano 1,6 s prima delle fiamme.</p>
+ <h3 id="Vulcania-lastre">Disegnare le lastre termiche</h3>
+ <p>In <strong>Elementi ambientali</strong> scegli <strong>Lastra A</strong> o <strong>Lastra B</strong>. Clicca sulla roccia o nello spazio appena sopra. Trascina per allungare la lastra. Ripassa con l’altra fase per dividerla o con <strong>Togli lastra</strong> per lasciare il terreno originale.</p>
+ <a href="vulcania-lastre.png"><img loading="lazy" src="vulcania-lastre.png" alt="Editor di Vulcania con una cella A e due celle B nella prima galleria"></a>
+ <figcaption>Esempio di modifica. A sinistra una lastra A larga 1 m, a destra una B da 2 m. Le lettere compaiono solo nell’editor. Il ciclo dura 8 s e le due fasi sono sfasate di 4 s.</figcaption>
+ <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">
+ <a href="vulcania-fase-b.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-fase-b.png" alt="Fiamme su due celle a destra"><strong>Fase B · 2 m</strong><span>La coppia a destra si accende come una lastra unica.</span></a>
+ <a href="vulcania-fase-a.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-fase-a.png" alt="Fiamme su una cella a sinistra"><strong>Fase A · 1 m</strong><span>Quattro secondi dopo, il pericolo passa alla cella singola.</span></a>
+ </div>
  <p><a href="vulcania.md">Tempi e impostazioni dell’editor ↗</a></p>
  </figure>`:name==='Duna'?`<figure data-label="Tempesta" id="Duna-tempesta">
  <h3>9 s di calma · 2 s di preavviso · 3 s di raffica</h3>
@@ -408,9 +424,13 @@ for(const [name,color,status,description,path,animals] of worlds){
  ${name==='Vulcania'?`<h3>Falso Geode · La fuga</h3>
  <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${geodePhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Falso Geode · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>
  <p>La presa funziona anche appena usciti dalla nave dopo una morte. L’album registra il Geode quando si rivela.</p>
- <h3>Come nasconderlo nell’editor</h3>
+ <h3>Nascondere il Geode nell’editor</h3>
  <p>Scegli <strong>Pericoli autoctoni → Falso Geode</strong> e lascia libere due celle in verticale sopra la roccia. La trappola protegge il blocco di appoggio. Solo l’editor la contrassegna.</p>
- <p>In <strong>Piante</strong> trovi nove massi e tredici formazioni di cristalli decorativi. Riducili fino al 25% e disponili dietro Elio. In <strong>Erba</strong> trovi il pietrisco con schegge di cristallo che passa davanti agli stivali.</p>`:''}
+ <p>In <strong>Piante</strong> trovi nove massi e tredici formazioni di cristalli decorativi. Riducili fino al 25% e disponili dietro Elio. In <strong>Erba</strong> trovi il pietrisco con schegge di cristallo che passa davanti agli stivali.</p>
+ <h3 id="Vulcania-bombardino">Bombardino · Dalla raffica alla cura</h3>
+ <p>Lo trovi a sinistra della nave e nella galleria a 5 m di profondità. In <strong>Pericoli autoctoni → Bombardino</strong> clicca nello spazio sopra il pavimento. Lascia due celle libere in altezza e spazio per i voli laterali. Usa <strong>Togli pericolo</strong> per rimuoverlo.</p>
+ <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${bomberPhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Bombardino · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>
+ <p>La cura è disponibile una volta sola. Se Elio è entro 4 m quando il guscio scompare, il Bombardino recupera una tacca in 2 s. Se Elio è più lontano, ne recupera cinque in 10 s. Scavare il sostegno interrompe la cura.</p>`:''}
  ${name==='Duna'?`<p>40 Pulci degli alberghi, 5 Lingualunga, 4 Vermi antipatici, 4 Gemmivori e 8 Spore di morte. Nell’editor li trovi in <strong>Pericoli autoctoni</strong>. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
  ${dunaPhotos.map(([file,title,caption])=>`<h3>${title}</h3><a href="duna-${file}.png"><img loading="lazy" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${caption}</figcaption><p>${dangers.find(([t,w])=>t===title&&w==='Duna')[2]}</p>`).join('')}`:''}
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
@@ -505,6 +525,9 @@ overview.insertAdjacentHTML('beforeend','<h3>Ferrum · Pericoli autoctoni</h3>')
 for(const [file,title] of ferrumPhotos){
  overview.insertAdjacentHTML('beforeend',`<a href="#Ferrum-pericoli"><img src="ferrum-${file}.png" alt="${title}">Ferrum<span>${title}</span></a>`);
 }
+overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Il Bombardino</h3>');
+for(const [file,title] of bomberPhotos)
+ overview.insertAdjacentHTML('beforeend',`<a href="#Vulcania-bombardino"><img loading="lazy" src="vulcania-${file}.png" alt="">Bombardino<span>${title}</span></a>`);
 overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Il Falso Geode</h3>');
 for(const [file,title] of geodePhotos)
  overview.insertAdjacentHTML('beforeend',`<a href="#Vulcania-pericoli"><img loading="lazy" src="vulcania-${file}.png" alt="">Falso Geode<span>${title}</span></a>`);

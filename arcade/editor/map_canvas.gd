@@ -484,6 +484,8 @@ func _sand_path(anchor: Vector2i, settings: Vector3i, preview: bool) -> void:
 	draw_arc(at,r,0.,TAU,24,tint,1.5,true)
 	draw_colored_polygon(PackedVector2Array([at+.75*r*forward,at-r*.5*forward+r*.58*side,at-r*.5*forward-r*.58*side]),tint)
 
+const PLATE_COLORS := {0:Color("ffad54"),4:Color("ff7198")}
+
 func _draw() -> void:
 	backdrop.queue_redraw()
 	if world==null:
@@ -542,6 +544,17 @@ func _draw() -> void:
 			_draw_ladder(Vector2i(Map.SIDE_LADDER_X,y))
 	for c: Vector2i in world.ladders:
 		_draw_ladder(c)
+	for top: Vector2i in world.thermal_plates:
+		var rect := cell_rect(top+Vector2i.UP)
+		if not visible.intersects(rect):
+			continue
+		var phase: int = world.thermal_plates[top]
+		var color: Color = PLATE_COLORS[phase]
+		draw_rect(Rect2(rect.position,Vector2(scale_px,scale_px*.18)),color)
+		if scale_px>=14.:
+			var font_size := clampi(int(scale_px*.5),9,15)
+			draw_rect(rect.grow(-scale_px*.18),Color("200e19db"))
+			draw_string(ThemeDB.fallback_font,rect.position+Vector2(0,scale_px*.5+font_size*.36),"A" if phase==0 else "B",HORIZONTAL_ALIGNMENT_CENTER,scale_px,font_size,color)
 	if show_objects:
 		for p: Vector2 in world.site.diamonds:
 			_gem(p,"blue")

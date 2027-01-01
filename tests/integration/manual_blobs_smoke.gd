@@ -48,7 +48,7 @@ func run() -> void:
 		var s := Rush.new(name,1,2,false,false,world.expedition_world,JSON.parse_string(JSON.stringify(patch)))
 		for kind in editor.BLOB_KINDS.values():
 			check(s.enemies.any(func(e): return e.kind==kind and e.fissure==null),name+" standalone "+kind)
-		if name in ["Duna","Fulmen"]:
+		if name in ["Duna","Fulmen","Vulcania"]:
 			check(s.blobs.roll_kind(name)=="",name+" automatic spawn off")
 			check(s.blobs.fissures.is_empty(),name+" no new fissures")
 	editor.free()

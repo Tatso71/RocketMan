@@ -4,6 +4,8 @@ const Flea = preload("res://arcade/hotel_flea.gd")
 var flea: Flea
 const Geode = preload("res://arcade/falso_geode.gd")
 var geode: Geode
+const Bomber = preload("res://arcade/bombardino.gd")
+var bomber: Bomber
 const Frog = preload("res://arcade/lingualunga.gd")
 var frog: Frog
 const Bloom = preload("res://arcade/death_spore.gd")
@@ -152,6 +154,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
 	if type==Flea.NAME:
 		flea = Flea.new(p)
+	if type==Bomber.NAME:
+		bomber = Bomber.new(p)
 	if type==Geode.NAME:
 		geode = Geode.new(p)
 	if type==Frog.NAME:
@@ -181,6 +185,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if bomber:
+		return bomber.center
 	if flea:
 		return flea.center
 	if frog:
@@ -222,6 +228,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if bomber:
+		bomber.step(self,s,dt)
+		return
 	if flea:
 		flea.step(self,s,dt)
 		hidden = flea.depth==0. and s.world.solid(flea.center)
@@ -371,7 +380,8 @@ func _lava(s) -> void:
 	if hidden or not nearby:
 		_enter(Phase.IDLE)
 		return
-	if phase==Phase.IDLE or (reopened and phase!=Phase.REST) or (phase==Phase.REST and age>=COOL):
+	var pause := 7.8 if s.world.planet=="Vulcania" else COOL
+	if phase==Phase.IDLE or (reopened and phase!=Phase.REST) or (phase==Phase.REST and age>=pause):
 		_enter(Phase.WARNING)
 		s.emit("lava_warn",origin)
 	if warning() and age>=DELAY[LAVA]:

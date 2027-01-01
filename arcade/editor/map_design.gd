@@ -50,7 +50,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Vulcania": return kind==Hazard.Geode.NAME
+		"Vulcania": return kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME]
 		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME,Hazard.Flea.NAME] or kind in Hazard.Bloom.SIZES
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
@@ -110,6 +110,18 @@ static func rumble_site(world, cell: Vector2i) -> bool:
 		if not vent.is_empty() and Hazard.Vent.NORMALS[vent[0]]==n:
 			return false
 	return not world.vents.has(cell) and not world.blocked(Vector2(cell)+Vector2(.5,1.98),Hazard.Rumble.HALF)
+
+static func plate_fits(world,top: Vector2i) -> bool:
+	var rock := top+Vector2i.UP
+	if world.planet!="Vulcania" or not within(world,top) or rock.y<=world.BOTTOM:
+		return false
+	if world.cells.get(rock) not in [world.DIRT,world.STONE,world.CORE] or world.occupied(top) or world.rung(top):
+		return false
+	for kind in world.hazard_positions:
+		for p: Vector2 in world.hazard_positions[kind]:
+			if Vector2i(p.floor())==top:
+				return false
+	return true
 
 static func apply(world, patch: Dictionary) -> void:
 	if patch.is_empty():
@@ -280,7 +292,7 @@ static func apply(world, patch: Dictionary) -> void:
 						continue
 				elif row.size()!=3:
 					continue
-				if row[0]==Hazard.Geode.NAME and not Hazard.Geode.fits(world,p):
+				if row[0] in [Hazard.Geode.NAME,Hazard.Bomber.NAME] and not Hazard.Geode.fits(world,p):
 					continue
 				if row[0] in Hazard.Welder.TYPES and not rail_errors(world,p).is_empty():
 					continue
@@ -311,6 +323,14 @@ static func apply(world, patch: Dictionary) -> void:
 				continue
 			if Jet.new(anchor,settings).valid(world):
 				world.sand_jets[anchor] = settings
+	if world.planet=="Vulcania" and patch.get("thermal_plates") is Array:
+		world.thermal_plates.clear()
+		for row in patch.thermal_plates:
+			if not row is Array or row.size()!=3 or not row.all(func(n): return typeof(n) in [TYPE_INT,TYPE_FLOAT] and n==int(n)):
+				continue
+			var top := cell_at(row)
+			if int(row[2]) in [0,4] and plate_fits(world,top):
+				world.thermal_plates[top] = int(row[2])
 	# Editing explicit cells may alter waterfall lengths.
 	world._update_falls()
 
@@ -436,6 +456,12 @@ static func build_patch(base, edited) -> Dictionary:
 					row.append(edited.worm_hearing[p])
 				hazards.append(row)
 		patch["hazards"] = hazards
+	if edited.thermal_plates!=base.thermal_plates:
+		var tops: Array = edited.thermal_plates.keys()
+		tops.sort()
+		patch["thermal_plates"] = []
+		for top: Vector2i in tops:
+			patch.thermal_plates.append([top.x,top.y,edited.thermal_plates[top]])
 	return patch
 
 static func has_changes(patch: Dictionary) -> bool:

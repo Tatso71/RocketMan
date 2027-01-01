@@ -2,7 +2,7 @@ extends RefCounted
 
 const Liquid = preload("res://arcade/liquid.gd")
 const Catalog = Liquid.Catalog
-const FIRST := 130
+const FIRST := 150
 const ERASE := FIRST - 3
 const FILL := FIRST - 2
 const DRAIN := FIRST - 1

@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "lava_egg": {
+      "name": "Uovo di lava",
+      "path": "assets/ui/items/lava_egg.svg"
+    },
     "sticky_tongue": {
       "name": "Lingua appiccicosa fuxia",
       "path": "assets/ui/items/sticky_tongue.svg"

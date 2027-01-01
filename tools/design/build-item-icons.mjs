@@ -133,6 +133,11 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('lava_egg', 'Uovo di lava',
+  '<defs><radialGradient id="magma" cx=".59" cy=".35" r=".69"><stop stop-color="#fff393"/><stop offset=".46" stop-color="#ffb414"/><stop offset=".82" stop-color="#ee7206"/><stop offset="1" stop-color="#a33809"/></radialGradient></defs>' +
+  p('M6 38C8 21 29 5 45 7C61 9 63 29 52 44C44 56 24 61 12 53Q4 47 6 38Z','url(#magma)','stroke="#ffd864" stroke-width="1.7"') +
+  p('M7 36L16 34 21 24 18 18M21 24L32 23 38 14 35 8M32 23L37 32 30 42 21 42 16 34M37 32L49 30 53 20 46 14 38 14M49 30L55 38M30 42L35 51 46 50M21 42L16 51 20 56M35 51L32 56','none','stroke="#fff6a6" stroke-width="1.3" opacity=".85"') +
+  p('M23 18Q34 7 47 10Q35 11 23 18Z','#fffbd4','stroke="none"'));
 add('sticky_tongue', 'Lingua appiccicosa fuxia',
   p('M5 10Q19 11 22 31C24 51 49 49 48 32C47 21 32 21 33 31Q34 36 39 33Q43 28 46 34C43 44 24 43 23 30C21 9 53 5 59 26C67 54 28 68 13 48Q7 39 9 27Q10 19 5 10Z','#cc1265','stroke="#ffd1ef" stroke-width="2.6"') +
   p('M8 13Q18 19 18 32C19 55 54 53 53 31Q53 18 39 16Q57 15 58 33C59 54 26 65 14 43Q11 38 12 27Z','#ff419b') +

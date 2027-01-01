@@ -1,6 +1,8 @@
 extends Node3D
 const Mine = preload("res://arcade/vulcania_mine.gd")
 var plates: Array[ShaderMaterial] = []
+var spans: Array[Vector4] = []
+var faces_root := Node3D.new()
 var ridge := Sprite3D.new()
 
 func _ready() -> void:
@@ -9,7 +11,14 @@ func _ready() -> void:
 	ridge.scale.y = .39
 	ridge.position = Vector3(0,1.45,-8)
 	add_child(ridge)
-	for plate: Vector4 in Mine.PLATES:
+	add_child(faces_root)
+
+func _build_plates(world) -> void:
+	for child in faces_root.get_children():
+		child.free()
+	plates.clear()
+	spans = Mine.spans(world)
+	for plate: Vector4 in spans:
 		var face := MeshInstance3D.new()
 		var quad := QuadMesh.new()
 		quad.size = Vector2(plate.z,2.4)
@@ -21,7 +30,7 @@ func _ready() -> void:
 		mat.set_shader_parameter("width",plate.z)
 		mat.set_shader_parameter("seed_offset",plate.x*.31)
 		face.material_override = mat
-		add_child(face)
+		faces_root.add_child(face)
 		plates.append(mat)
 
 var floors := {}
@@ -73,6 +82,8 @@ func bind_rock(mat: ShaderMaterial,state,junctions: Dictionary,outlines: Diction
 	mat.set_shader_parameter("wave_timing",Vector4(run.world.event_interval,Mine.END,Mine.WARNING,Mine.IGNITION))
 
 func refresh(world) -> void:
+	if world!=mine:
+		_build_plates(world)
 	mine = world
 	window = Rect2i()
 
@@ -219,7 +230,7 @@ func sync(center: Vector2,t: float) -> void:
 		return
 	_focus(center)
 	var phase := Mine.visual_phase(t,run.world.event_interval)
-	var cycle := floori((t-2.)/run.world.event_interval)
+	var cycle := floori((Mine.wave_time(t,run.world.event_interval)-2.)/run.world.event_interval)
 	_sync_vents(phase)
 	molten.set_shader_parameter("phase",phase)
 	rock_material.set_shader_parameter("heat_phase",phase)
@@ -255,7 +266,7 @@ func sync(center: Vector2,t: float) -> void:
 	_heat_floors(t,phase)
 	_heat_ladders(phase)
 	for i in plates.size():
-		var plate: Vector4 = Mine.PLATES[i]
+		var plate: Vector4 = spans[i]
 		if not window.intersects(Rect2i(int(plate.x),int(plate.y),int(plate.z),1)):
 			continue
 		var plate_phase := fposmod(t+plate.w,Mine.PERIOD)
