@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Left edge, floor Y, width in metres, phase offset.
+const LAPILLI := "Lapilli disgustosi"
 const PLATES := [Vector4(1,-5,3,0),Vector4(6,-5,3,4),Vector4(8,-10,4,0),Vector4(0,-10,4,4)]
 const PERIOD := 8.
 const HOT := 5.
@@ -13,7 +14,7 @@ static func layout(site) -> void:
 	site.basin(-18,5,4,preload("res://arcade/liquid_catalog.gd").LAVA,1.8,"")
 	site.room(-8,10,27,3)
 	site.heart = Vector2(-6.5,-9.2)
-	for x in [-4,0,2,5,7,10,14,17]:
+	for x in [-4,0,2,3,7,10,14,17]:
 		site.diamonds.append(Vector2(x+.5,-4.2))
 	for x in [-5,-3,1,3,6,9,11,14,17]:
 		site.diamonds.append(Vector2(x+.5,-9.2))
@@ -45,6 +46,9 @@ static func build(world, seed_value: int) -> void:
 		for x in range(int(plate.x),int(plate.x+plate.z)):
 			world.thermal_plates[Vector2i(x,int(plate.y))] = int(plate.w)
 			cells[Vector2i(x,int(plate.y)-1)] = world.CORE
+	# Floating basalt divides the flight path while keeping the floor clear.
+	for x in [4,5]:
+		cells[Vector2i(x,-3)] = world.STONE
 	for x in range(11,14):
 		cells[Vector2i(x,-1)] = world.CORE
 		cells[Vector2i(x,-6)] = world.CORE
@@ -53,6 +57,7 @@ static func build(world, seed_value: int) -> void:
 			var step := Vector2i(shaft.x,y)
 			cells.erase(step)
 			world.ladders[step] = true
+	world.hazard_positions[LAPILLI] = [Vector2(5.,-4.4)]
 	world.hazard_positions[world.Hazard.LAVA] = [Vector2(12.5,-1)]
 	world.hazard_positions[world.Hazard.Jelly.NAME] = [Vector2(-5.5,-3.5)]
 	world.hazard_positions[world.Hazard.Bomber.NAME] = [Vector2(-15.5,0),Vector2(9.5,-5)]

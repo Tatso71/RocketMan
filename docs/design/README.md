@@ -32,7 +32,7 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
 [Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
-[Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli) · [Bombardino](atlante-fauna.html#Vulcania-bombardino) · [Lastre A e B](atlante-fauna.html#Vulcania-lastre)
+[Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli) · [Bombardino](atlante-fauna.html#Vulcania-bombardino) · [Scaldino](atlante-fauna.html#Vulcania-scaldino) · [Lapilli disgustosi](atlante-fauna.html#Vulcania-lapilli) · [Due nidi, una bolla](atlante-fauna.html#Vulcania-due-nidi) · [Sacca di lava](atlante-fauna.html#Vulcania-lava) · [Lastre A e B](atlante-fauna.html#Vulcania-lastre)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 

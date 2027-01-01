@@ -1,6 +1,7 @@
 extends RefCounted
 ## Local progress across Arcade expeditions. Simulations stay in memory unless
 ## the game scene explicitly attaches a profile.
+const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const FILE := "user://arcade-encounters.cfg"
@@ -36,6 +37,7 @@ const NATIVE_HAZARDS := {
 	"hotel_flea":Hazard.Flea.NAME,
 	"lingualunga":Hazard.Frog.NAME,
 	"scaldino":Hazard.Jelly.NAME,
+	"lapilli":Lapilli.NAME,
 	"bombardino":Hazard.Bomber.NAME,
 	"falso_geode":Hazard.Geode.NAME,
 	"gemmivoro":Hazard.Beetle.NAME,
@@ -85,6 +87,10 @@ func record(id: String, planet: String) -> void:
 	dirty = true
 
 func obstacles(s) -> void:
+	if not found.has("lapilli"):
+		for nest in s.lapilli:
+			for p in s.lapilli[nest].positions:
+				observe(s,"lapilli",p,Lapilli.HALF)
 	for c: Vector2 in s.world.wetland:
 		if s.world.wetland[c] in Wetland.PLANTS and Wetland.supported(s.world,Vector2i(c.floor()),s.world.wetland[c]):
 			var factor: float = s.world.plant_scales.get(c,1.)

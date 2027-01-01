@@ -489,7 +489,7 @@
 		},
 		"icon": "assets/ui/items/blue_diamond.svg",
 		"ingredients": {
-			"action_only": true,
+			"action_only": false,
 			"bank_at_hatch": true,
 			"bat_wing": {
 				"action": "bomb",
@@ -502,6 +502,14 @@
 				"per_kill": 1,
 				"planet": "Fulmen",
 				"source": "pippilettrico"
+			},
+			"earth_shard": {
+				"action": "guarded_pickup",
+				"count": 1,
+				"output_icon": "assets/ui/items/earth_shard.svg",
+				"per_nest": 1,
+				"planet": "Vulcania",
+				"source": "lapilli_disgustosi"
 			},
 			"electric_scale": {
 				"count": 1,
@@ -531,6 +539,7 @@
 			"items": {
 				"bat_wing": "Ali di pipistrello",
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
+				"earth_shard": "Scheggia di madre terra",
 				"electric_scale": "Scaglia dura elettrica",
 				"ember_core": "Nucleo ardente",
 				"fairy_wing_piece": "Pezzo d’ala fatato",

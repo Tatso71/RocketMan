@@ -122,7 +122,7 @@ section>.godot{font-size:16px;margin-bottom:12px}
 <p>Possono comparire su qualsiasi pianeta. Ogni livello decide quali ospitare e in quale quantità. Su Ocra, per esempio, trovi acqua e nessun gas nella prima spedizione.</p>
 <div class="grid">
 <article class="danger"><strong>Bolle di gas</strong><p>Osserva il colore. Con l’aspiratore puoi raccogliere il gas e portarlo alla nave per le bombe.</p></article>
-<article class="danger"><strong>Sacche di liquidi</strong><p>Prima di scavare sotto una sacca d’acqua o di acido, guarda dove finirà il liquido. La riserva è limitata.</p></article>
+<article class="danger"><strong>Sacche di liquidi</strong><p>Prima di scavare sotto una sacca d’acqua, acido o <a href="#Vulcania-lava">lava</a>, guarda dove finirà il liquido. La riserva è limitata.</p></article>
 <article class="danger"><strong>Cascate pulisci-tuta</strong><p>Passa sotto il getto per lavare la tuta. La cascata reagisce allo scavo. Controlla il percorso dell’acqua prima di cambiare il terreno.</p></article>
 <article class="danger"><strong>Cascate di lava</strong><p>Su Ferrum la fenditura pulsa prima della colata. Aspetta la pausa oppure costruisci una copertura. Il contatto è letale anche durante lo scatto.</p></article>
 </div>
@@ -144,7 +144,7 @@ const worlds = [
  ['Brina','a7ddfe','Proposta','Cerca le impronte sul ghiaccio. Le ali di Cobalina riflettono la luce delle fenditure.', '350,64 350,128 160,128 160,215 560,215 560,335 325,335',[[6,180,128,'Nevaio'],[7,445,215,'Fenditura di cobalto'],[8,365,335,'Grotta del disgelo']]],
  ['Fulmen','6edecb','Campo giocabile','Nella Valle schermata resta un campo abbandonato. La prima fila di acciaio si apre in un solo punto, alla scala a destra della nave. Dopo il primo lampo segui le indicazioni di Robbie. Il jetpack è a 47 m nel bunker.', '',[]],
  ['Pelagia','edc77a','Proposta','Esplora le sacche d’acqua trattenute dai gusci di calcite fra i vortici del gigante gassoso.', '350,66 350,150 137,150 137,256 350,256 350,350 589,350 M350,150 595,150',[[9,153,150,'Sacca delle alghe'],[10,180,256,'Banco di calcite'],[11,545,350,'Sacca salina'],[28,581,150,'Vortice di elio']]],
- ['Vulcania','ff8261','Prova giocabile','Caldera tiepida · A sinistra della nave trovi il Bombardino, a destra il Falso Geode. Un secondo Bombardino presidia la prima galleria. La prima scala scende a 5 m. Le altre due, alle estremità della galleria, portano a 10 m.', '',[]],
+ ['Vulcania','ff8261','Prova giocabile','Caldera tiepida · Quattro specie autoctone. A sinistra della nave trovi Bombardino, a destra il Falso Geode. Scendi a 5 m e gira a sinistra per incontrare Scaldino. A destra trovi i Lapilli disgustosi e un secondo Bombardino.', '',[]],
  ['Duna','edb677','Mappa grande giocabile','Da Fulmen servono 5 tacche. Due ingressi e 30 scale collegano la superficie alla cava, 45 m più in basso. Nelle gallerie trovi dieci getti di sabbia e cinque specie autoctone.', '',[]],
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
@@ -155,7 +155,7 @@ const worlds = [
 const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Prismara','Brina','Ombra']);
 const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen','Duna','Vulcania'];
 const caves={
- Vulcania:['A 5 m aspetta che la colata si ritiri prima di passare. Il contatto con la lava è letale.','A 10 m trovi un cuore a ovest e un diamante viola a est. Le quattro lastre delle due gallerie si accendono a coppie alterne, indipendentemente dai tremori.'],
+ Vulcania:['A 5 m trovi una sacca di lava a ovest e una cascata intermittente a est. Aspetta che la cascata si ritiri. Il contatto con la lava è letale.','A 10 m trovi un cuore a ovest e un diamante viola a est. Le quattro lastre delle due gallerie si accendono a coppie alterne, indipendentemente dai tremori.'],
  Duna:['A 20 m, le gocce e i ciuffi d’erba segnalano le tane di Lingualunga nel fiume secco.','A 45 m, due scale collegano la cava alle gallerie superiori. Cerca il pacchetto da quattro figurine sotto il margine ovest.'],
  Fulmen:['A 4 m di profondità trovi un diamante viola accanto all’esploratore disteso con una mano sulla scala. Le gallerie asciutte sono collegate da 28 scale.', 'A 20 m a ovest, 28 m a est, 36 e 46 m a ovest trovi i funghi elettrici. Conta tre pulsazioni e attendi che gli archi si spengano.', 'A 47 m una sola scala entra nel bunker di acciaio. Il jetpack fluttua dietro la schiena del secondo esploratore seduto. Avvicinati per installarlo.'],
  Nox:['A 16 metri, la cascata incontra il pavimento della grotta. I filamenti azzurri sulla parete sono micelio e restano fermi.'],
@@ -262,6 +262,7 @@ const geodePhotos=[
  ['uscita','04 · Sputo','Anello pieno? Esci illeso, senza lampeggiare. A tempo scaduto perdi un cuore. In entrambi i casi hai 1,8 s di protezione.']
 ];
 const dangers=[
+ ['Lapilli disgustosi','Vulcania','Il nugolo si apre per attaccare. Ruba la Scheggia di madre terra e proteggi la bolla fino alla nave.'],
  ['Scaldino','Vulcania','Medusa di fuoco. Quando la campana si allarga, arretra e spara. Le rocce schermano il calore. Lascia un Nucleo ardente.'],
  ['Bombardino','Vulcania','Il coleottero lancia tre lapilli, prende il volo e si interra per curarsi. Lascia un Uovo di lava.'],
  ['Falso Geode','Vulcania','Tra i massi con cristalli d’ambra si nasconde una trappola indistruttibile. Se il vento ti cattura, alterna rapidamente sinistra e destra a guscio chiuso.'],
@@ -296,6 +297,7 @@ register.innerHTML=`<h2>Pericoli autoctoni</h2>
 <h3>Già in Godot · Mappe e prove dedicate</h3>
 <div class="grid">${dangers.map(([title,where,description])=>dangerCard(title,description,placement(title)==='In gioco'?where:where+' · Editor e prova')).join('')}</div>
 <p class="pending">Abisso è una mappa dell’editor. La spedizione della storia su Ocra usa un livello diverso dalle vecchie Terrazze di ambra, oggi su Ferrum.</p>
+<h3><a href="#Vulcania-scaldino">Vulcania · Scaldino e il Nucleo ardente ↗</a></h3>
 <h3><a href="#Vulcania-bombardino">Vulcania · Il Bombardino e l’Uovo di lava ↗</a></h3>
 <h3><a href="#Vulcania-pericoli">Vulcania · Come liberarsi dal Falso Geode ↗</a></h3>
 <h3><a href="#Duna-pericoli">Duna · Quattro animali e un fiore pericoloso ↗</a></h3>
@@ -369,6 +371,16 @@ for(const [name,color,status,description,path,animals] of worlds){
  <a href="vulcania-calore.png"><img src="vulcania-calore.png" alt="Elio a destra della scala incandescente tra due zone di basalto in fiamme"></a>
  <figcaption>Quando i pioli diventano gialli al centro, lascia la scala. Restare agganciati costa mezzo cuore e sbalza via Elio.</figcaption>
  <p>Il pavimento rovente trema per 1,7 s e toglie mezzo cuore. Appena smette di tremare puoi tornare sulla roccia ancora rossa. Le quattro lastre seguono un ciclo separato di 8 s. Le crepe si illuminano 1,6 s prima delle fiamme.</p>
+ </figure>
+ <figure data-label="Sacca di lava" id="Vulcania-lava">
+ <h3>Aprire la sacca da lontano</h3>
+ <p>Scendi a 5 m, supera <a href="#Vulcania-scaldino">Scaldino</a> a sinistra e fermati sul bordo destro della vasca. Spara alla base della parete di fronte. La lava scende fino a esaurire la riserva. Anche un breve contatto uccide Elio.</p>
+ <a href="vulcania-deflusso.png"><img src="vulcania-deflusso.png" loading="lazy" alt="La sacca a sinistra si svuota attraverso il varco scavato e riempie la vasca sotto Elio"></a>
+ <figcaption>La sacca contiene una quantità finita di lava. La cascata a est della scala si riattiva a intervalli.</figcaption>
+ <h3>Preparare la cavità nell’editor</h3>
+ <p>In <strong>Elementi ambientali</strong> scegli <strong>Lava</strong>, imposta il livello al 25%, 50%, 75% o 100% e usa <strong>Riempi cavità</strong>. La percentuale si applica alla fila superiore. Apri un varco nella bozza e premi <strong>Simula liquidi</strong> per osservare il percorso.</p>
+ </figure>
+ <figure data-label="Lastre termiche">
  <h3 id="Vulcania-lastre">Disegnare le lastre termiche</h3>
  <p>In <strong>Elementi ambientali</strong> scegli <strong>Lastra A</strong> o <strong>Lastra B</strong>. Clicca sulla roccia o nello spazio appena sopra. Trascina per allungare la lastra. Ripassa con l’altra fase per dividerla o con <strong>Togli lastra</strong> per lasciare il terreno originale.</p>
  <a href="vulcania-lastre.png"><img loading="lazy" src="vulcania-lastre.png" alt="Editor di Vulcania con una cella A e due celle B nella prima galleria"></a>
@@ -424,17 +436,38 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
  ${name==='Vulcania'?`<h3>Falso Geode · La fuga</h3>
  <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${geodePhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Falso Geode · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>
- <p>La presa funziona anche appena usciti dalla nave dopo una morte. L’album registra il Geode quando si rivela.</p>
+ <p>Quando il guscio si chiude, Robbie dice «Usa i tasti dx e sx per liberarti!». Riempi l’anello in 2 secondi. Appena Elio torna libero puoi sparare di nuovo. L’album registra il Geode quando si rivela.</p>
  <h3>Nascondere il Geode nell’editor</h3>
  <p>Scegli <strong>Pericoli autoctoni → Falso Geode</strong> e lascia libere due celle in verticale sopra la roccia. La trappola protegge il blocco di appoggio. Solo l’editor la contrassegna.</p>
  <p>In <strong>Piante</strong> trovi nove massi e tredici formazioni di cristalli decorativi. Riducili fino al 25% e disponili dietro Elio. In <strong>Erba</strong> trovi il pietrisco con schegge di cristallo che passa davanti agli stivali.</p>
+ <h3 id="Vulcania-lapilli">Lapilli disgustosi · La Scheggia di madre terra</h3>
+ <p>Scendi a 5 m e vai a destra. Quando sei entro 5 m, sei Lapilli si illuminano. Schiva la sortita e tocca la Scheggia nel varco. Il contatto con lo stormo in difesa costa ¼ di cuore.</p>
+ <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))">
+ <a href="vulcania-lapilli.png"><img loading="lazy" src="vulcania-lapilli.png" alt="La sortita lascia scoperta la Scheggia sotto lo sperone"></a>
+ <a href="vulcania-furto.jpg"><img loading="lazy" src="vulcania-furto.jpg" alt="I Lapilli rossi accerchiano la bolla di Robbie"></a></div>
+ <p>Quando diventano rossi puntano alla bolla. Il raggio disperde fino a quattro inseguitori per 1,6 s, la bomba tutto il gruppo per 3 s. Se recuperano il tesoro, puoi riprenderlo lungo il tragitto. Sulle scale ti seguono ma aspettano che ti sganci per tentare la presa.</p>
+ <h3 id="Vulcania-nidi">Piazzare i nidi nell’editor</h3>
+ <p>Scegli <strong>Pericoli autoctoni → Lapilli disgustosi</strong>. Clicca al centro della fila inferiore di 3 × 2 celle libere. Ogni simbolo riunisce una Scheggia e 16 guardiani. Per rimuoverli usa <strong>Togli pericolo</strong> sul simbolo.</p>
+ <a href="vulcania-nidi.png"><img loading="lazy" src="vulcania-nidi.png" alt="Bozza di Vulcania con un nido in ciascuna delle due gallerie"></a>
+ <h3 id="Vulcania-due-nidi">Due nidi, una bolla</h3>
+ <p><strong>Due Schegge occupano un solo posto.</strong> Con tre posti disponibili ne restano due liberi. Il numero sulla bolla indica quante Schegge viaggiano con Robbie.</p>
+ <p>Per questa sequenza in Godot abbiamo messo due nidi nella stessa galleria. La mappa iniziale ne contiene uno.</p>
+ <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))">
+ <a href="vulcania-bolla-doppia.png"><img loading="lazy" src="vulcania-bolla-doppia.png" alt="Due stormi rossi convergono sulla bolla con il numero 2"><strong>01 · Due Schegge</strong><span>Entrambi gli stormi inseguono la bolla. In tutto sono 32 Lapilli.</span></a>
+ <a href="vulcania-bolla-recupero.png"><img loading="lazy" src="vulcania-bolla-recupero.png" alt="La bolla indica 1 e una Scheggia torna verso destra"><strong>02 · Una Scheggia recuperata</strong><span>Ogni gruppo può riprendersi solo il proprio tesoro. Il contatore scende a 1 e l’altro stormo continua a inseguirti.</span></a>
+ <a href="vulcania-bolla-consegna.png"><img loading="lazy" src="vulcania-bolla-consegna.png" alt="Dopo il deposito resta un solo gruppo arancione sotto lo sperone"><strong>03 · Dopo la consegna</strong><span>Resta il gruppo che ha recuperato la sua Scheggia. Se le porti entrambe alla nave, spariscono tutti e due.</span></a>
+ </div>
  <h3 id="Vulcania-scaldino">Scaldino · La medusa di fuoco</h3>
  <p>Scendi la prima scala e guarda a sinistra. Quando la campana si apre, allontanati di almeno 2 m o riparati dietro la roccia. Il calore costa mezzo cuore al secondo. Spara mentre arretri e approfitta della pausa di raffreddamento. Il raggio toglie una delle cinque tacche, la bomba due.</p>
+ <a href="vulcania-scaldino.png"><img loading="lazy" src="vulcania-scaldino.png" alt="Scaldino apre la campana incandescente mentre Elio arretra verso la scala"></a>
  <p>Porta il Nucleo ardente alla nave in bolla. Per piazzare la medusa scegli <strong>Pericoli autoctoni → Scaldino</strong> e clicca in aria.</p>
  <h3 id="Vulcania-bombardino">Bombardino · Dalla raffica alla cura</h3>
  <p>Lo trovi a sinistra della nave e nella galleria a 5 m di profondità. In <strong>Pericoli autoctoni → Bombardino</strong> clicca nello spazio sopra il pavimento. Lascia due celle libere in altezza e spazio per i voli laterali. Usa <strong>Togli pericolo</strong> per rimuoverlo.</p>
  <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${bomberPhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Bombardino · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>
- <p>La cura è disponibile una volta sola. Se Elio è entro 4 m quando il guscio scompare, il Bombardino recupera una tacca in 2 s. Se Elio è più lontano, ne recupera cinque in 10 s. Scavare il sostegno interrompe la cura.</p>`:''}
+ <p>La cura è disponibile una volta sola. Se Elio è entro 4 m quando il guscio scompare, il Bombardino recupera una tacca in 2 s. Se Elio è più lontano, ne recupera cinque in 10 s. Scavare il sostegno interrompe la cura.</p>
+ <h3 id="Vulcania-uovo">L’uovo resta a galla</h3>
+ <p>Se Bombardino cade nella <a href="#Vulcania-lava">sacca</a> o tocca la lava che ne esce, esplode come al colpo mortale. Lascia un solo Uovo di lava, che segue il livello della pozza. Recuperalo dalla riva e portalo alla nave in bolla.</p>
+ <a href="vulcania-uovo-lava.png"><img loading="lazy" src="vulcania-uovo-lava.png" alt="L’Uovo di lava galleggia sopra la vasca dopo l’esplosione del Bombardino"></a>`:''}
  ${name==='Duna'?`<p>40 Pulci degli alberghi, 5 Lingualunga, 4 Vermi antipatici, 4 Gemmivori e 8 Spore di morte. Nell’editor li trovi in <strong>Pericoli autoctoni</strong>. <a href="duna.md">Guida ai pennelli e alle ricompense ↗</a></p>
  ${dunaPhotos.map(([file,title,caption])=>`<h3>${title}</h3><a href="duna-${file}.png"><img loading="lazy" src="duna-${file}.png" alt="${title} su Duna"></a><figcaption>${caption}</figcaption><p>${dangers.find(([t,w])=>t===title&&w==='Duna')[2]}</p>`).join('')}`:''}
  ${name==='Ferrum'?`${ferrumGallery}<p>Le tre forme del Cirripede contano come una specie. Le radici proteggono la roccia finché il raggio non sgretola il guscio morto. Robbie trasporta una bolla per tipo di ingrediente.</p><p><a href="ferrum.md">Guida alle prove e ai pennelli di Ferrum ↗</a></p>`:''}
@@ -483,7 +516,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  </figure>
  </div>
  ${playable?'':'<p class="pending">Livello in progetto</p>'}
- <div class="inventory">${name==='Vulcania'?'Prova giocabile · 2 gallerie, 4 lastre termiche e 1 colata intermittente.':name==='Duna'?'Ritrovamenti · 141 diamanti liberi, un cuore e un pacchetto da quattro figurine.':name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
+ <div class="inventory">${name==='Vulcania'?'4 specie autoctone · 2 gallerie · 4 lastre termiche · 1 cascata intermittente · 1 sacca di lava.':name==='Duna'?'Ritrovamenti · 141 diamanti liberi, un cuore e un pacchetto da quattro figurine.':name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
  const views=section.querySelector('.views');
  const figures=section.querySelectorAll('.gallery > figure');
  for(const figure of figures){
@@ -529,6 +562,10 @@ overview.insertAdjacentHTML('beforeend','<h3>Ferrum · Pericoli autoctoni</h3>')
 for(const [file,title] of ferrumPhotos){
  overview.insertAdjacentHTML('beforeend',`<a href="#Ferrum-pericoli"><img src="ferrum-${file}.png" alt="${title}">Ferrum<span>${title}</span></a>`);
 }
+overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Lapilli disgustosi</h3><a href="#Vulcania-lapilli"><img loading="lazy" src="vulcania-lapilli.png" alt="">La Scheggia</a><a href="#Vulcania-lapilli"><img loading="lazy" src="vulcania-furto.jpg" alt="">Inseguimento</a><a href="#Vulcania-nidi"><img loading="lazy" src="vulcania-nidi.png" alt="">Nidi in editor</a><a href="#Vulcania-due-nidi"><img loading="lazy" src="vulcania-bolla-doppia.png" alt="">Due nidi, una bolla</a>');
+overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Scaldino e la sacca di lava</h3>');
+for(const [id,file,title] of [['scaldino','scaldino','Scaldino'],['lava','deflusso','La breccia'],['uovo','uovo-lava','L’Uovo di lava']])
+ overview.insertAdjacentHTML('beforeend',`<a href="#Vulcania-${id}"><img loading="lazy" src="vulcania-${file}.png" alt="">Vulcania<span>${title}</span></a>`);
 overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Il Bombardino</h3>');
 for(const [file,title] of bomberPhotos)
  overview.insertAdjacentHTML('beforeend',`<a href="#Vulcania-bombardino"><img loading="lazy" src="vulcania-${file}.png" alt="">Bombardino<span>${title}</span></a>`);

@@ -63,6 +63,9 @@ func _take(s, e: Dictionary) -> void:
 		cargo = s.gas_cargo.pop_at(index)
 	elif item.has("ingredient"):
 		cargo = item
+		if item.ingredient==s.Lapilli.ITEM:
+			cargo.nests = s.carried_shards.duplicate()
+			s.carried_shards.clear()
 		s.pending_ingredients.erase(item.ingredient)
 		s.ingredient_flights.erase(item.ingredient)
 	elif item.has("cards"):
@@ -101,6 +104,9 @@ func recover(s) -> void:
 		cargo.erase("stolen")
 		s.joined[cargo.kind] = s.joined.size()
 	elif cargo.has("ingredient"):
+		for nest in cargo.get("nests",[]):
+			s.carried_shards.append(nest)
+			s.lapilli[nest].release()
 		s.pending_ingredients[cargo.ingredient] = s.pending_ingredients.get(cargo.ingredient,0)+cargo.amount
 	elif cargo.has("cards"):
 		cargo.p = at

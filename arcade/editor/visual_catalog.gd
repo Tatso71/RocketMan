@@ -5,6 +5,7 @@ const GRASS = Flora.GRASS
 const Album = preload("res://arcade/encounter_album.gd")
 const Icons = preload("res://scripts/data/item_icon_catalog.gd")
 const Blobs = preload("res://arcade/blobs.gd")
+const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const BUD := "flora:bud"
 const TILE := 192
@@ -68,6 +69,8 @@ static func texture(id: String) -> Texture2D:
 		return _textures[id]
 	if type==Hazard.Flea.NAME:
 		return preload("res://arcade/editor/hotel_flea.svg")
+	if type==Lapilli.NAME:
+		return Icons.texture(Lapilli.ITEM)
 	if type==Hazard.Jelly.NAME:
 		return preload("res://arcade/editor/scaldino.png")
 	if type==Hazard.Bomber.NAME:

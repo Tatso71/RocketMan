@@ -133,6 +133,13 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('earth_shard', 'Scheggia di madre terra',
+  p('M5 43L17 23 48 3 57 17 51 42 27 61 10 55Z','#243443','stroke="#fff2b5" stroke-width="2.3"') +
+  p('M10 43L20 25 48 5 41 22 23 46Z','#87efc9','stroke="none"') +
+  p('M23 46L41 22 48 5 54 18 42 37 25 56Z','#259c96','stroke="none"') +
+  p('M10 43L23 46 25 56 13 52ZM42 37L54 18 49 40 27 57Z','#526076','stroke="none"') +
+  p('M13 51L25 39 21 29 29 35 45 12 35 32 47 29 31 39Z','#fffcd0','stroke="none"') +
+  p('M32 20L34 30 43 33 34 35 31 45 29 35 20 33 29 31Z','#ffffff','stroke="none"'));
 add('ember_core', 'Nucleo ardente',
   p('M31 3Q36 18 47 25L50 15C69 49 45 61 32 61C14 61 4 47 10 29L15 34Q18 19 31 3Z','#ea5616','stroke="#ffac46" stroke-width="2"') +
   p('M32 17C35 29 46 32 45 43Q43 56 31 57Q13 51 21 35L24 40Z','#ffba29','stroke="none"') +

@@ -10,6 +10,7 @@ const Belt = preload("res://arcade/belt.gd")
 const Gems = preload("res://arcade/gem_economy.gd")
 const Liquids = preload("res://arcade/liquid_catalog.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
+const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Jet = preload("res://arcade/sand_jet.gd")
@@ -50,7 +51,7 @@ static func native_allowed(world, kind: String) -> bool:
 	if kind in Hazard.OCRA:
 		return world.expedition_world
 	match world.planet:
-		"Vulcania": return kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME,Hazard.Jelly.NAME]
+		"Vulcania": return kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME,Hazard.Jelly.NAME,Lapilli.NAME]
 		"Duna": return kind in [Hazard.Worm.NAME,Hazard.Beetle.NAME,Hazard.Frog.NAME,Hazard.Flea.NAME] or kind in Hazard.Bloom.SIZES
 		"Fulmen": return kind in [Hazard.BAT,Hazard.Armadillo.NAME,Hazard.Spore.NAME] or kind in Hazard.Welder.TYPES
 		"Ferrum": return kind in [Hazard.RUMBLE,Hazard.QUARTZ]
@@ -291,6 +292,8 @@ static func apply(world, patch: Dictionary) -> void:
 					if typeof(row[3]) not in [TYPE_INT,TYPE_FLOAT] or row[3]<1 or row[3]>Hazard.Worm.MAX_HEARING or int(row[3])!=row[3]:
 						continue
 				elif row.size()!=3:
+					continue
+				if row[0]==Lapilli.NAME and (not Lapilli.fits(world,p) or world.hazard_positions.get(Lapilli.NAME,[]).has(p)):
 					continue
 				if row[0]==Hazard.Jelly.NAME and world.blocked(p,Hazard.Jelly.HALF):
 					continue

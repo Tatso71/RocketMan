@@ -44,6 +44,7 @@ const NO_CREATURE := 59
 const CREATURE_BASE := 60
 const NO_GADGET := 49
 const GADGET_BASE := 50
+const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Fungi = preload("res://arcade/electric_fungi.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
@@ -86,6 +87,7 @@ var plant_size := SpinBox.new()
 const REEDS := 100
 const GEODE := 124 # 100–123 reserved for local decorations.
 const JELLY := 131
+const LAPILLI := 132
 const BOMBER := 127
 const PLATE_A := 128
 const PLATE_B := 129
@@ -98,7 +100,7 @@ const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,BOMBER:Hazard.Bomber.NAME,JELLY:Hazard.Jelly.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,BOMBER:Hazard.Bomber.NAME,JELLY:Hazard.Jelly.NAME,LAPILLI:Lapilli.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -758,6 +760,8 @@ func _rebuild_palette() -> void:
 				b.tooltip_text = "Rimuovi solo il calore delle celle selezionate."
 			else:
 				b.add_theme_color_override("font_color",Canvas.PLATE_COLORS[0 if id==PLATE_A else 4])
+		if id==LAPILLI:
+			b.tooltip_text = "Clicca al centro della fila inferiore di 3 × 2 celle libere. Ogni stormo custodisce una Scheggia."
 		if id==JELLY:
 			b.tooltip_text = "Clicca in aria. Il calore raggiunge Elio entro 2 m se non ci sono rocce in mezzo."
 		if id==BOMBER:
@@ -1078,6 +1082,11 @@ func _apply_brush(cell: Vector2i, point: Vector2, snap: bool, tiles: Array[Vecto
 	if (tool<=LADDER or ENCOUNTER_TOOLS.has(tool)) and world.thermal_plates.has(_plate_top(cell)):
 		status.text = "Usa prima Togli lastra in Elementi ambientali."
 		return
+	if steel or (tool>0 and tool<LADDER):
+		for nest: Vector2 in world.hazard_positions.get(Lapilli.NAME,[]):
+			if Rect2(nest-Vector2(1.48,.55),Vector2(2.96,1.8)).intersects(Rect2(Vector2(cell),Vector2.ONE)):
+				status.text = "Usa prima Togli pericolo sul nido dei Lapilli."
+				return
 	if steel and world.rung(cell):
 		status.text = "Rimuovi prima la scala."
 		return
@@ -1408,7 +1417,16 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind==Hazard.Jelly.NAME:
+	if kind==Lapilli.NAME:
+		at = Vector2(cell)+Vector2(.5,.6)
+		if not Lapilli.fits(world,at):
+			status.text = "Servono 3 × 2 celle libere. Clicca al centro della fila inferiore."
+			return
+		for other: Vector2 in world.hazard_positions.get(kind,[]):
+			if other.distance_to(at)<1.5:
+				status.text = "Troppo vicino a un altro nido."
+				return
+	elif kind==Hazard.Jelly.NAME:
 		at = Vector2(cell)+Vector2(.5,.5)
 		if world.blocked(at,Hazard.Jelly.HALF):
 			status.text = "Scegli una cella libera per Scaldino."
@@ -1481,6 +1499,8 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		world.hazard_positions[kind] = []
 	world.hazard_positions[kind].append(at)
 	status.text = "Cascata di lava posizionata." if kind==Hazard.LAVA else "Pericolo posizionato."
+	if kind==Lapilli.NAME:
+		status.text = "Nido posizionato · 16 Lapilli e una Scheggia di madre terra."
 	if kind==Hazard.SPIKE and not world.wet(at+Vector2(0,.1)):
 		status.text = "Spuntone posizionato · si attiva solamente quando è sommerso."
 

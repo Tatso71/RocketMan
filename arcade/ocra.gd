@@ -42,6 +42,8 @@ var terrain := Terrain.new()
 var grass := Grass.new()
 var vista := Vista.new()
 var cast := Cast.new()
+const LapilliModel = preload("res://arcade/cast/lapilli.gd")
+var lapilli_models: Dictionary[Vector2,LapilliModel] = {}
 var fungi: FungiModel
 const WetlandModel = preload("res://arcade/cast/duna_wetland.gd")
 var wetland: WetlandModel
@@ -178,6 +180,9 @@ func _ready() -> void:
 	if map_preview and destination=="Ferrum" and s.hazards.any(func(h): return h.vent!=null):
 		s.cirripede_gas=1
 		s.gas_ammo[1]=maxi(s.gas_ammo[1],12)
+	for nest in s.lapilli:
+		lapilli_models[nest] = LapilliModel.new(s.lapilli[nest])
+		add_child(lapilli_models[nest])
 	for h in s.hazards:
 		var model := HazardModel.new()
 		add_child(model)
@@ -1389,6 +1394,12 @@ func render_run(dt: float, fraction := 1.) -> void:
 		terrain.sync_lightning(s.fungi)
 	terrain.sync_cracks(s.world.wear)
 	terrain.sync_tremors(s.hazards)
+	for nest in lapilli_models.keys():
+		if not s.lapilli.has(nest):
+			lapilli_models[nest].queue_free()
+			lapilli_models.erase(nest)
+		else:
+			lapilli_models[nest].sync(s.lapilli[nest],s.time)
 	if wetland:
 		wetland.sync(s,dt)
 	for cell: Vector2i in buds:

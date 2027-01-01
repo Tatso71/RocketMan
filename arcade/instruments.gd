@@ -416,7 +416,7 @@ func _draw() -> void:
 			hint("LB    Fai esplodere le bombe" if pad else "Q  /  Invio    Fai esplodere le bombe",YELLOW)
 		elif tutorial and (not started or hint_time<5):
 			hint("X  Usa     B  Cambia     A  Salta" if pad else "Clic  Usa     B  Cambia     Spazio  Salta")
-		elif s.has_ladder() and not s.ladder_lesson_active() and screen(s.pos).y<600.:
+		elif s.practice_enabled and s.has_ladder() and screen(s.pos).y<600.:
 			hint("Sali o scendi dalla scala con ↑ e ↓")
 		title("MENU" if pad else "ESC   Pausa",Vector2(1201,679),16,CREAM,4,false)
 	else:

@@ -11,6 +11,7 @@ var slabs := Node2D.new()
 var _slab_finish := ""
 const Map = preload("res://arcade/burrow.gd")
 const VentArt = preload("res://arcade/cast/cirripede.gd")
+const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Visuals = preload("res://arcade/editor/visual_catalog.gd")
 const Rocks = preload("res://assets/terrain/rock-atlas-v1.png")
@@ -383,6 +384,15 @@ func _hazards() -> void:
 		draw_set_transform(Vector2.ZERO)
 	for kind in world.hazard_positions:
 		for p: Vector2 in world.hazard_positions[kind]:
+			if kind==Lapilli.NAME:
+				var radius := maxf(6.,scale_px*.63)
+				for j in 9:
+					var v := Vector2.from_angle(j*TAU/9.)
+					var dot := to_screen(p)+v*radius
+					draw_line(dot-v.orthogonal()*radius*.4,dot,Color("d85426"),maxf(1.,radius*.11),true)
+					draw_circle(dot,radius*.14,Color("ffb43d"),true,-1.,true)
+				_icon(p,"hazard:"+kind,radius*1.35)
+				continue
 			if kind==Hazard.Geode.NAME:
 				_flora(p,Wetland.GEODES[0])
 				_marker(p+Vector2(0,.6),Color("ff5935"),"diamond")

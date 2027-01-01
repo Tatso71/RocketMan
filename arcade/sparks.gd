@@ -1419,6 +1419,12 @@ func _draw() -> void:
 			p = _static_gem_position(p,a)
 		if ingredient:
 			var r := (19. if kind in ["pod_shell",Rush.Hazard.Bomber.ITEM] else 15.)+launch*4.
+			if kind==Rush.Lapilli.ITEM:
+				var reveal: float = s.lapilli[g.nest].reveal()
+				sparkle(p+Vector2(12,-14)*reveal,4.+2.*sin(a*2.)+2.*reveal,Color.WHITE)
+				if reveal<=0.:
+					continue
+				r = 23.*reveal
 			if kind==Rush.Hazard.Beetle.MOTHER:
 				continue
 			halo(p,r*1.9,Color(tint,.32+.1*sin(a*2.)))

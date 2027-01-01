@@ -51,9 +51,9 @@ const NORMAL := 1
 const SUCTION := 2
 const GAS := 3
 const OVERLOAD := 5
-# Ingredients only drop as a result of a player action. Never seed them with map loot.
+const Lapilli = preload("res://arcade/lapilli.gd")
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Lapilli.ITEM:"Scheggia di madre terra",Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -92,6 +92,9 @@ var fog_layers: Array[float] = []
 var fungi: ElectricFungi
 var captor: Hazard.Geode
 var gripping_agave: Hazard
+# Per expedition, each nest is the persistent identity of exactly one shard.
+var lapilli: Dictionary[Vector2,Lapilli] = {}
+var carried_shards: Array[Vector2] = []
 var hazards: Array[Hazard] = []
 var album := Album.new()
 var sonar_target := ANIMALS
@@ -359,6 +362,12 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 	var encounters: Dictionary = world.hazard_positions
 	for kind in encounters:
 		for origin in encounters[kind]:
+			if kind==Lapilli.NAME:
+				if planet=="Vulcania" and not lapilli.has(origin) and Lapilli.fits(world,origin):
+					var swarm := Lapilli.new(origin,spawn_seed)
+					lapilli[origin] = swarm
+					loot.append(swarm.shard_at(origin))
+				continue
 			var hazard := Hazard.new(kind,origin,world.roost(origin))
 			if hazard.flea:
 				hazard.flea.color = world.flea_colors.get(origin,0)
@@ -502,6 +511,9 @@ func dock() -> bool:
 	gas_cargo.clear()
 	for kind in pending_ingredients:
 		stored_ingredients[kind] = stored_ingredients.get(kind,0)+pending_ingredients[kind]
+	for nest in carried_shards:
+		lapilli.erase(nest)
+	carried_shards.clear()
 	pending_ingredients.clear()
 	ingredient_flights.clear()
 	pending_gems.clear()
@@ -561,6 +573,7 @@ func _lose_cargo() -> void:
 		collected_packs.erase(box.cell)
 	pack_bubbles.clear()
 	lost_crystals = risk_count()
+	carried_shards.clear()
 	lost_ingredients = ingredient_count(pending_ingredients)+stolen_count
 	pending_ingredients.clear()
 	ingredient_flights.clear()
@@ -1116,6 +1129,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		hazard.step(self,dt)
 	if world.planet=="Vulcania":
 		preload("res://arcade/vulcania_mine.gd").contact(self)
+		for nest in lapilli:
+			lapilli[nest].step(self,dt)
 	if world.planet=="Duna" and time>=next_crowd_check:
 		next_crowd_check = time+.2
 		Hazard.Flea.disperse(self,flea_crowds)
@@ -1698,6 +1713,19 @@ func lightning() -> void:
 		if along>=0. and along<dist and absf(offset.cross(aim))<.46 and world.clear_path(pos,center):
 			flower = h
 			dist = along
+	var struck: Lapilli
+	for nest in lapilli:
+		var swarm := lapilli[nest]
+		var hit := swarm.ray(self,dist)
+		if hit>=0:
+			struck = swarm
+			endpoint = swarm.positions[hit]
+			dist = (endpoint-pos).dot(aim)
+	if struck:
+		pulse_wait = PULSE
+		emit("zap",endpoint)
+		struck.scatter(self,endpoint,1.15,false)
+		return
 	if flower:
 		endpoint = bat.p if flower.swarm else flower.target_center()
 		pulse_wait = PULSE
@@ -1916,6 +1944,9 @@ func _hit_seed(h: Hazard) -> void:
 		shell.pickup_delay = .45
 
 func smash(p: Vector2, radius: float, bomb := false) -> void:
+	if bomb:
+		for nest in lapilli:
+			lapilli[nest].scatter(self,p,radius,true)
 	_flea_noise(p,10. if bomb else 4.)
 	for h in hazards:
 		if h.flea and not h.gone and (bomb or h.flea.depth>=.98) and not world.solid(h.flea.center) and p.distance_to(h.flea.center)<radius and world.clear_path(p,h.flea.center):
@@ -2046,7 +2077,8 @@ func _pressure(p: Vector2, radius: float, force: float) -> void:
 		for pocket in world.pockets:
 			pocket.stir(wave.impulse(pocket.area.get_center()))
 	for g in loot:
-		wave.scatter(g)
+		if g.kind!=Lapilli.ITEM:
+			wave.scatter(g)
 	if not heart_bonus.is_empty():
 		wave.scatter(heart_bonus)
 	for e in enemies:
@@ -2188,7 +2220,7 @@ func update_loot(dt: float) -> void:
 			if pos.distance_to(piece.p)<1. and world.clear_path(pos,piece.p):
 				_full_hint()
 			continue
-		var pulled := _pull_gem(piece,dt,radius,upgrades)
+		var pulled: bool = piece.kind!=Lapilli.ITEM and _pull_gem(piece,dt,radius,upgrades)
 		if not pulled and levels.robbie>1 and not practice_enabled and not launched and time>=robbie_pickup_at \
 				and Gems.TIERS.has(piece.kind) and buddy.distance_squared_to(piece.p)<=1.0 \
 				and world.clear_path(buddy,piece.p) and world.clear_path(buddy,pos):
@@ -2202,6 +2234,9 @@ func update_loot(dt: float) -> void:
 			continue
 		var kind: String = piece.kind
 		if INGREDIENTS.has(kind):
+			if kind==Lapilli.ITEM:
+				carried_shards.append(piece.nest)
+				lapilli[piece.nest].release()
 			pending_ingredients[kind] = pending_ingredients.get(kind,0)+1
 			emit("ingredient",piece.p,kind)
 			loot.remove_at(i)
