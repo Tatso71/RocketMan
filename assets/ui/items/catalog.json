@@ -118,6 +118,10 @@
       "name": "Cenere di ferro",
       "path": "assets/ui/items/iron_ash.svg"
     },
+    "ember_core": {
+      "name": "Nucleo ardente",
+      "path": "assets/ui/items/ember_core.svg"
+    },
     "lava_egg": {
       "name": "Uovo di lava",
       "path": "assets/ui/items/lava_egg.svg"

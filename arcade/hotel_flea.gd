@@ -97,7 +97,7 @@ func kill(h,s) -> void:
 	s.album.record("hotel_flea",s.world.planet)
 	s.emit("flea_break",center,1.-depth)
 	if color>0:
-		s.drop(center,1,GEMS[color])
+		s.drop(center,1,GEMS[color],true)
 
 # Pick a destination independently of Elio. Aim into open space and curve
 # gently towards another surface, or drift back to the rear wall.

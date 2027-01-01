@@ -30,13 +30,21 @@ func _initialize() -> void:
 	check(wing.kind=="fairy_wing_piece","Pezzo d’ala fatato recuperabile")
 	s.drop(wing.p,1,"blue")
 	var gem: Dictionary = s.loot.back()
+	s.drop(wing.p,1,"blue",true)
+	var prize: Dictionary = s.loot.back()
+	var low_wing := INF
+	var low_prize := INF
 	for frame in 240:
 		s.time += 1./60.
 		s.update_loot(1./60.)
+		low_wing = minf(low_wing,wing.p.y)
+		low_prize = minf(low_prize,prize.p.y)
 		if frame>=180:
 			var bob := Rush.BOB*sin(s.time*3.7+wing.phase)
 			check(wing.has("floor_y") and is_equal_approx(wing.p.y,wing.floor_y+.5+bob),"Ala sospesa a mezza cella")
 			check(gem.has("floor_y") and is_equal_approx(gem.p.y,gem.floor_y+.28+bob),"Quota del diamante blu invariata")
+	check(low_wing>=wing.floor_y+.5-Rush.BOB-.001,"Ala frenata prima del terreno")
+	check(low_prize>=prize.floor_y+.28-Rush.BOB-.001,"Diamante del mostro frenato prima del terreno")
 	s.pos = wing.p
 	s.update_loot(.01)
 	check(s.pending_ingredients.get("fairy_wing_piece")==1,"Frammento nella bolla")

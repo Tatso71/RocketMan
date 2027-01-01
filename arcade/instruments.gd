@@ -284,7 +284,7 @@ func _boarding_heal() -> void:
 
 func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 	super.update_frame(dt,camera,allow_acid_drops)
-	speech.follow(advice.topic,screen(s.buddy+Vector2(0,.54)),dt)
+	speech.follow("geode" if _geode_hold() else advice.topic,screen(s.buddy+Vector2(0,.54)),dt)
 
 func _draw() -> void:
 	_panels.begin_draw()
@@ -337,11 +337,11 @@ func _draw() -> void:
 			var top := task_top()
 			planet_tasks.draw(self,_planet_task_list(),s.time,top,comms)
 		var message := robbie_message()
-		if message.is_empty() or s.captor:
+		if message.is_empty():
 			comms.dismiss()
 		elif robbie_speaking():
 			comms.dismiss()
-			speech.draw(self,s,message)
+			speech.draw(self,s,message,Rect2(_geode_center()-Vector2(82,44),Vector2(164,88)) if _geode_hold() else Rect2())
 		elif tutorial:
 			var completion := celebration_progress() if showing_task_completion() else -1.
 			var entrance := task_entrance() if (tutorial or s.expedition_enabled) and advice.topic.is_empty() else -1.
@@ -351,7 +351,7 @@ func _draw() -> void:
 			draw_bubbles()
 			_belt_bar()
 			_team_bar()
-		if s.captor and s.captor.state==Rush.Hazard.Geode.State.HOLD:
+		if _geode_hold():
 			_geode_escape()
 		elif s.belt.recall>0.:
 			hint("Teletrasporto   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
@@ -422,9 +422,15 @@ func _draw() -> void:
 	else:
 		menu()
 
+func _geode_hold() -> bool:
+	return s != null and s.captor != null and s.captor.state==Rush.Hazard.Geode.State.HOLD
+
+func _geode_center() -> Vector2:
+	return screen(s.captor.origin+Vector2(0,2.1)).clamp(Vector2(100,190),Vector2(1180,590))
+
 func _geode_escape() -> void:
 	var g := s.captor
-	var p := screen(g.origin+Vector2(0,2.1)).clamp(Vector2(100,190),Vector2(1180,590))
+	var p := _geode_center()
 	var left := maxf(0.,g.LIMIT-g.age)
 	draw_circle(p,42.,Color(INK,.94))
 	draw_arc(p,35.,0.,TAU,80,Color("415476"),7.,true)
@@ -436,7 +442,6 @@ func _geode_escape() -> void:
 		var active: bool = g.last!=side
 		draw_circle(at,17.,INK)
 		title("←" if side<0 else "→",at,23,MINT if active else Color("8291a7"))
-	hint("Alterna rapidamente  ←  e  →  per liberarti",MINT)
 
 func _air_meter() -> void:
 	var y := _tool_top()+84.
@@ -523,11 +528,13 @@ func showing_task_completion() -> bool:
 	return celebration_progress()>=0. and not completed_task.is_empty() and advice.topic.is_empty()
 
 func robbie_speaking() -> bool:
-	return not advice.topic.is_empty() and not robbie_message().is_empty()
+	return (_geode_hold() or not advice.topic.is_empty()) and not robbie_message().is_empty()
 
 func robbie_message() -> Array:
 	if not s or in_transit or paused or s.ended:
 		return []
+	if s.captor:
+		return ["Usa i tasti dx e sx", "per liberarti!"] if _geode_hold() else []
 	if not advice.topic.is_empty():
 		return advice.lines(s,pad)
 	if showing_task_completion():

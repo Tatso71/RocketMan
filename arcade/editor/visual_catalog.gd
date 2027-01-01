@@ -68,6 +68,8 @@ static func texture(id: String) -> Texture2D:
 		return _textures[id]
 	if type==Hazard.Flea.NAME:
 		return preload("res://arcade/editor/hotel_flea.svg")
+	if type==Hazard.Jelly.NAME:
+		return preload("res://arcade/editor/scaldino.png")
 	if type==Hazard.Bomber.NAME:
 		return preload("res://arcade/editor/bombardino.png")
 	if type==Hazard.Geode.NAME:

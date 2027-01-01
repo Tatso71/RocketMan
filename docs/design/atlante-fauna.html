@@ -262,6 +262,7 @@ const geodePhotos=[
  ['uscita','04 · Sputo','Anello pieno? Esci illeso, senza lampeggiare. A tempo scaduto perdi un cuore. In entrambi i casi hai 1,8 s di protezione.']
 ];
 const dangers=[
+ ['Scaldino','Vulcania','Medusa di fuoco. Quando la campana si allarga, arretra e spara. Le rocce schermano il calore. Lascia un Nucleo ardente.'],
  ['Bombardino','Vulcania','Il coleottero lancia tre lapilli, prende il volo e si interra per curarsi. Lascia un Uovo di lava.'],
  ['Falso Geode','Vulcania','Tra i massi con cristalli d’ambra si nasconde una trappola indistruttibile. Se il vento ti cattura, alterna rapidamente sinistra e destra a guscio chiuso.'],
  ['Pulce degli alberghi','Duna','Il rumore accende le macchie. Se una pulce si nasconde dietro una roccia e la rompi, preparati al contrattacco. Evita il morso da ¼ di cuore e la nube da ⅛. Basta un colpo anche sul fondo, dove il bersaglio è più piccolo. Le rocce la proteggono. Le macchie nere non danno premi, le altre garantiscono un diamante dello stesso colore.'],
@@ -427,6 +428,9 @@ for(const [name,color,status,description,path,animals] of worlds){
  <h3>Nascondere il Geode nell’editor</h3>
  <p>Scegli <strong>Pericoli autoctoni → Falso Geode</strong> e lascia libere due celle in verticale sopra la roccia. La trappola protegge il blocco di appoggio. Solo l’editor la contrassegna.</p>
  <p>In <strong>Piante</strong> trovi nove massi e tredici formazioni di cristalli decorativi. Riducili fino al 25% e disponili dietro Elio. In <strong>Erba</strong> trovi il pietrisco con schegge di cristallo che passa davanti agli stivali.</p>
+ <h3 id="Vulcania-scaldino">Scaldino · La medusa di fuoco</h3>
+ <p>Scendi la prima scala e guarda a sinistra. Quando la campana si apre, allontanati di almeno 2 m o riparati dietro la roccia. Il calore costa mezzo cuore al secondo. Spara mentre arretri e approfitta della pausa di raffreddamento. Il raggio toglie una delle cinque tacche, la bomba due.</p>
+ <p>Porta il Nucleo ardente alla nave in bolla. Per piazzare la medusa scegli <strong>Pericoli autoctoni → Scaldino</strong> e clicca in aria.</p>
  <h3 id="Vulcania-bombardino">Bombardino · Dalla raffica alla cura</h3>
  <p>Lo trovi a sinistra della nave e nella galleria a 5 m di profondità. In <strong>Pericoli autoctoni → Bombardino</strong> clicca nello spazio sopra il pavimento. Lascia due celle libere in altezza e spazio per i voli laterali. Usa <strong>Togli pericolo</strong> per rimuoverlo.</p>
  <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${bomberPhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Bombardino · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>

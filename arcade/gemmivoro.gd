@@ -197,7 +197,7 @@ func hit(h,s) -> void:
 		return
 	var count := cargo.size() if flying else 1
 	for i in count:
-		s.drop(center,1,cargo.pop_back())
+		s.drop(center,1,cargo.pop_back(),true)
 		# Spread across a bounded fan even with a full load.
 		var spread := 0. if count==1 else 2.*i/(count-1.)-1.
 		s.loot[-1].v = Vector2(3.8*spread-facing*1.1,5.6+(i%3)*.55)

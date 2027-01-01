@@ -35,9 +35,13 @@ func _size(lines: Array) -> Vector2:
 	return Vector2(maxf(156.*SCALE,widest+(78. if classic else 42.)*SCALE),
 		maxf(66.*SCALE,lines.size()*LINE_HEIGHT+(34. if classic else 24.)*SCALE))
 
-func draw(h, s, lines: Array) -> void:
+func draw(h, s, lines: Array, avoid := Rect2()) -> void:
 	var classic := style==Style.CLASSIC
 	var bounds := _bounds(h.screen(s.pos),_size(lines),h.planet_tasks.hits.values() if not h.tutorial else [])
+	if avoid.has_area() and bounds.intersects(avoid.grow(6.)):
+		bounds.position.y = avoid.position.y-8.-bounds.size.y
+		if bounds.position.y<SAFE.position.y:
+			bounds.position.y = avoid.end.y+8.
 	var contour := _oval(bounds) if classic else _rounded(bounds,9.*SCALE)
 	var target := _anchor.clamp(Vector2(12,104),Vector2(1268,632))
 	if bounds.grow(275.*SCALE).has_point(target):

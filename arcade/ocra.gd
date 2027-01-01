@@ -1048,6 +1048,22 @@ func controls() -> void:
 		float(down(KEY_W,KEY_UP,JOY_BUTTON_DPAD_UP))-float(down(KEY_S,KEY_DOWN,JOY_BUTTON_DPAD_DOWN)))
 	if movement==Vector2.ZERO:
 		movement = stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
+	if s.captor:
+		# Only struggle input reaches the simulation during a swallow. Keep a
+		# fresh rifle click through the 100 ms opening, never a charged throw.
+		var geode := s.captor
+		var retry := geode.state==Rush.Hazard.Geode.State.REOPEN and s.mode==Rush.RAY \
+			and queued.has("fire") and not queued.has("cube") and not queued.has("select") \
+			and not queued.has("belt") and not queued.has("cycle")
+		queued.clear()
+		hud.building = false
+		s.tick(STEP,movement,s.aim,false,false,false,false,false)
+		if not s.ended and not s.belt.arriving:
+			if not s.captor and s.mode==Rush.RAY:
+				wait_fire_release = false
+			if retry and geode.state in [Rush.Hazard.Geode.State.REOPEN,Rush.Hazard.Geode.State.SPIT]:
+				queued.fire = true
+		return
 	var click := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var fire := queued.has("fire") or click or (pad_id>=0 and Input.is_joy_button_pressed(pad_id,JOY_BUTTON_X))
 	var dash := queued.has("dash")
@@ -1057,7 +1073,7 @@ func controls() -> void:
 	# A release can be consumed by another window. Only the click itself
 	# keeps a snapshot of the modifier until the next simulation tick.
 	var was_building := hud.building
-	hud.building = not s.captor and (Input.is_key_pressed(KEY_SHIFT) or trigger) and s.builder_available
+	hud.building = (Input.is_key_pressed(KEY_SHIFT) or trigger) and s.builder_available
 	if was_building and not hud.building and not hud.pointing:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cube := Vector2.INF

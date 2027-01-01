@@ -85,6 +85,7 @@ const GRASS_SECTION := 11
 var plant_size := SpinBox.new()
 const REEDS := 100
 const GEODE := 124 # 100–123 reserved for local decorations.
+const JELLY := 131
 const BOMBER := 127
 const PLATE_A := 128
 const PLATE_B := 129
@@ -97,7 +98,7 @@ const BLOOM_MEDIUM := 68
 const BLOOM_LARGE := 69
 const BEETLE := 96
 const WORM := 95
-const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,BOMBER:Hazard.Bomber.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
+const ENCOUNTER_TOOLS := {GEODE:Hazard.Geode.NAME,BOMBER:Hazard.Bomber.NAME,JELLY:Hazard.Jelly.NAME,FLEA:Hazard.Flea.NAME,FROG:Hazard.Frog.NAME,BLOOM_SMALL:Hazard.Bloom.SMALL,BLOOM_MEDIUM:Hazard.Bloom.MEDIUM,BLOOM_LARGE:Hazard.Bloom.LARGE,BEETLE:Hazard.Beetle.NAME,WORM:Hazard.Worm.NAME,MIOPIA:Hazard.Spore.NAME,90:Hazard.Armadillo.NAME,87:Hazard.Welder.STRAIGHT,88:Hazard.Welder.DOUBLE,89:Hazard.Welder.HEAVY,
 	BAT_SMALL:Hazard.BAT,BAT:Hazard.BAT,RUMBLE:Hazard.RUMBLE,MOTH:Hazard.MOTH,SEEDLING:Hazard.SEED,LIANA:Hazard.LIANA,AGAVE:Hazard.AGAVE,SCORPION:Hazard.SCORPION,CACTUS:Hazard.CACTUS,
 	LAVA:Hazard.LAVA,QUARTZ:Hazard.QUARTZ,SPIKE:Hazard.SPIKE,SPORE_FUNGUS:Hazard.FUNGUS}
 const Rush = preload("res://arcade/rush.gd")
@@ -757,6 +758,8 @@ func _rebuild_palette() -> void:
 				b.tooltip_text = "Rimuovi solo il calore delle celle selezionate."
 			else:
 				b.add_theme_color_override("font_color",Canvas.PLATE_COLORS[0 if id==PLATE_A else 4])
+		if id==JELLY:
+			b.tooltip_text = "Clicca in aria. Il calore raggiunge Elio entro 2 m se non ci sono rocce in mezzo."
 		if id==BOMBER:
 			b.tooltip_text = "Piazza sul pavimento. Lascia spazio per la parabola del lapillo."
 		if id==FLEA:
@@ -1405,7 +1408,12 @@ func _place_hazard(cell: Vector2i, point: Vector2) -> void:
 		return
 	var kind: String = ENCOUNTER_TOOLS[tool]
 	var at := point
-	if kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME]:
+	if kind==Hazard.Jelly.NAME:
+		at = Vector2(cell)+Vector2(.5,.5)
+		if world.blocked(at,Hazard.Jelly.HALF):
+			status.text = "Scegli una cella libera per Scaldino."
+			return
+	elif kind in [Hazard.Geode.NAME,Hazard.Bomber.NAME]:
 		at = Vector2(cell.x+.5,cell.y)
 		if not Hazard.Geode.fits(world,at):
 			status.text = "Serve un pavimento con due celle libere sopra, senza scale."

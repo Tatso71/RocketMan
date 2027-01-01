@@ -133,6 +133,10 @@ add('iron_ash', 'Cenere di ferro',
   p('M4 48L19 32 25 29 32 18 42 32 51 35 61 48 45 55 18 54Z','#504453','stroke="#eeae79" stroke-width="2"') +
   p('M9 46 32 18 26 39 40 33 30 47Z','#afa5a4') +
   circle(17,21,3,'#ff9345') + circle(43,13,4,'#ffd678') + circle(43,43,3,'#ff873c'));
+add('ember_core', 'Nucleo ardente',
+  p('M31 3Q36 18 47 25L50 15C69 49 45 61 32 61C14 61 4 47 10 29L15 34Q18 19 31 3Z','#ea5616','stroke="#ffac46" stroke-width="2"') +
+  p('M32 17C35 29 46 32 45 43Q43 56 31 57Q13 51 21 35L24 40Z','#ffba29','stroke="none"') +
+  p('M33 30Q46 48 32 54Q19 50 33 30Z','#fff7a4','stroke="none"'));
 add('lava_egg', 'Uovo di lava',
   '<defs><radialGradient id="magma" cx=".59" cy=".35" r=".69"><stop stop-color="#fff393"/><stop offset=".46" stop-color="#ffb414"/><stop offset=".82" stop-color="#ee7206"/><stop offset="1" stop-color="#a33809"/></radialGradient></defs>' +
   p('M6 38C8 21 29 5 45 7C61 9 63 29 52 44C44 56 24 61 12 53Q4 47 6 38Z','url(#magma)','stroke="#ffd864" stroke-width="1.7"') +

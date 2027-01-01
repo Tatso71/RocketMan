@@ -53,7 +53,7 @@ const GAS := 3
 const OVERLOAD := 5
 # Ingredients only drop as a result of a player action. Never seed them with map loot.
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -852,7 +852,7 @@ func _object_signals() -> Array[Dictionary]:
 						if not b.dead:
 							found.append({"p":b.p})
 					continue
-				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.flea or h.frog or h.bomber or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
+				found.append({"p":h.target_center() if h.kind==Hazard.LIANA or h.moth or h.bloom or h.flea or h.frog or h.jelly or h.bomber or h.beetle or h.worm or h.welder or h.armadillo else h.origin})
 	else:
 		for e in enemies:
 			if Album.enemy_id(e)==sonar_target:
@@ -1673,7 +1673,7 @@ func lightning() -> void:
 					flower = h
 					dist = projection
 			continue
-		if h.hidden or h.gone or (not h.bomber and not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
+		if h.hidden or h.gone or (not h.jelly and not h.bomber and not h.frog and not h.beetle and not h.worm and not h.armadillo and not h.welder and h.kind not in [Hazard.LIANA,Hazard.SEED,Hazard.MOTH,Hazard.RUMBLE,Hazard.Vent.NAME]):
 			continue
 		if h.worm and h.worm.phase==Hazard.Worm.Phase.EXPOSED:
 			for part: Vector2 in h.worm.exposed:
@@ -1702,6 +1702,8 @@ func lightning() -> void:
 			flower.bloom.release(aim)
 		elif flower.flea:
 			flower.flea.kill(flower,self)
+		elif flower.jelly:
+			flower.jelly.hit(flower,self)
 		elif flower.bomber:
 			flower.bomber.hit(flower,self)
 		elif flower.frog:
@@ -1858,13 +1860,15 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 			rock_hint = "Pietra   ·   Usa il raggio"
 	rock_hint_time = 0. if rock_hint.is_empty() else .8
 
-func drop(p: Vector2, amount: int, kind := "blue") -> void:
+func drop(p: Vector2, amount: int, kind := "blue", monster_gem := false) -> void:
 	# Scatter from the break, independently of the hero's position.
 	for i in amount:
 		var spread := lerpf(-1.,1.,(i+.5)/amount)
 		var v := Vector2(spread*3.9,rng.randf_range(5.1,7.7)-absf(spread))
 		loot.append({"p":p,"v":v,"age":0.0,"kind":kind,"launch":.38+.035*i,
 			"phase":p.x*1.37+3.*p.y+i*1.82})
+		if monster_gem:
+			loot[-1].monster_gem = true
 
 func destroy(e: Dictionary) -> void:
 	if e.grace>0. or not enemies.has(e):
@@ -1888,7 +1892,7 @@ func destroy(e: Dictionary) -> void:
 			blobs.rest(e.fissure,world)
 		score += Blobs.POINTS
 	if not e.gem.is_empty():
-		drop(e.p,1,e.gem)
+		drop(e.p,1,e.gem,true)
 	emit("pop",e.p,e)
 
 func _hit_seed(h: Hazard) -> void:
@@ -1916,6 +1920,8 @@ func smash(p: Vector2, radius: float, bomb := false) -> void:
 			h.swarm.blast(h,self,p,radius,true,bomb)
 		if h.rumble and not h.gone and p.distance_to(h.rumble.center)<radius and world.clear_path(p,h.rumble.center,Vector2i(h.rumble.center.floor())):
 			h.rumble.hit(h,self)
+		if bomb and h.jelly and not h.gone and p.distance_to(h.jelly.center)<radius and world.clear_path(p,h.jelly.center):
+			h.jelly.hit(h,self,2)
 		if bomb and h.bomber and not h.gone and p.distance_to(h.bomber.center)<radius and world.clear_path(p,h.bomber.center):
 			h.bomber.hit(h,self,true,p)
 		if bomb and h.bloom:
@@ -2241,15 +2247,21 @@ func _gem_half(piece: Dictionary) -> Vector2:
 func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER) -> void:
 	var p: Vector2 = piece.p
 	var v: Vector2 = piece.v
+	var kind: String = piece.get("kind","")
+	var ingredient := INGREDIENTS.has(kind) and kind!=FUNGUS_PIECE
+	var direct := ingredient or piece.has("monster_gem")
+	var altitude := .5 if ingredient else half.y+height
 	if piece.has("floor_y"):
 		var floor_y: float = piece.floor_y
 		if _supported(p.x,floor_y,half.x):
 			var progress := minf(1.,(time-piece.landed_at)/piece.settle_time)
 			var drift := smoothstep(0.,1.,progress)
-			var lift := .5-half.y if piece.get("kind") in [Hazard.Bomber.ITEM,Hazard.Frog.ITEM,Hazard.Beetle.MOTHER,Hazard.Worm.TOOTH,Hazard.Armadillo.SCALE_ITEM,Hazard.Colony.WING_ITEM,"pod_shell","fairy_wing_piece","scream_drop","iron_ash"] else height
-			var hover := lift+BOB*sin(time*3.7+piece.phase)
+			var bob := BOB*sin(time*3.7+piece.phase)
 			piece.p.x = lerpf(piece.landing_x,piece.rest_x,drift)
-			piece.p.y = floor_y+half.y+hover*drift+.085*sin(PI*progress)
+			if direct:
+				piece.p.y = lerpf(piece.landing_y,floor_y+altitude,progress*(2.-progress))+bob*drift
+			else:
+				piece.p.y = floor_y+half.y+(height+bob)*drift+.085*sin(PI*progress)
 			return
 		piece.erase("floor_y")
 	v.y = maxf(-17.,v.y-dt*18.)
@@ -2257,6 +2269,20 @@ func _fall_or_hover(piece: Dictionary, dt: float, half: Vector2, height := HOVER
 		v.x *= -.56
 	else:
 		p.x += v.x*dt
+	# Brake above the support instead of landing first and lifting back up.
+	if direct and v.y<=0.:
+		var floor_y := floorf(p.y)
+		var gap := p.y-floor_y-altitude
+		if gap<=maxf(.34,-v.y*dt) and _supported(p.x,floor_y,half.x):
+			piece.p = p
+			piece.v = Vector2.ZERO
+			piece.landed_at = time
+			piece.landing_x = p.x
+			piece.landing_y = p.y
+			piece.rest_x = _open_spot(p,half,floor_y)
+			piece.floor_y = floor_y
+			piece.settle_time = clampf(2.*absf(gap)/maxf(1.,-v.y),.08,.24)+absf(piece.rest_x-p.x)*.18
+			return
 	if not world.blocked(p+Vector2(0,v.y*dt),half):
 		p.y += v.y*dt
 	elif v.y>0.:

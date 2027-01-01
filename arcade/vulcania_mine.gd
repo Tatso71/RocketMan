@@ -48,7 +48,8 @@ static func build(world, seed_value: int) -> void:
 			cells.erase(step)
 			world.ladders[step] = true
 	world.hazard_positions[world.Hazard.LAVA] = [Vector2(12.5,-1)]
-	world.hazard_positions[world.Hazard.Bomber.NAME] = [Vector2(-15.5,0),Vector2(4.5,-5)]
+	world.hazard_positions[world.Hazard.Jelly.NAME] = [Vector2(-5.5,-3.5)]
+	world.hazard_positions[world.Hazard.Bomber.NAME] = [Vector2(-15.5,0),Vector2(9.5,-5)]
 	world.hazard_positions[world.Hazard.Geode.NAME] = [Vector2(2.5,0)]
 	const Flora = preload("res://arcade/duna_wetland.gd")
 	for i in Flora.GEODES.size():

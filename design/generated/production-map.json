@@ -509,6 +509,12 @@
 				"planet": "Fulmen",
 				"source": "corazzap"
 			},
+			"ember_core": {
+				"count": 1,
+				"output_icon": "assets/ui/items/ember_core.svg",
+				"planet": "Vulcania",
+				"source": "scaldino"
+			},
 			"fairy_wing_piece": {
 				"count": 1,
 				"output_icon": "assets/ui/items/fairy_wing_piece.svg",
@@ -526,6 +532,7 @@
 				"bat_wing": "Ali di pipistrello",
 				"cursed_fungus": "Pezzetti di funghi elettrici maledetti",
 				"electric_scale": "Scaglia dura elettrica",
+				"ember_core": "Nucleo ardente",
 				"fairy_wing_piece": "Pezzo d’ala fatato",
 				"iron_ash": "Cenere di ferro",
 				"lava_egg": "Uovo di lava",

@@ -4,6 +4,8 @@ const Flea = preload("res://arcade/hotel_flea.gd")
 var flea: Flea
 const Geode = preload("res://arcade/falso_geode.gd")
 var geode: Geode
+const Jelly = preload("res://arcade/scaldino.gd")
+var jelly: Jelly
 const Bomber = preload("res://arcade/bombardino.gd")
 var bomber: Bomber
 const Frog = preload("res://arcade/lingualunga.gd")
@@ -154,6 +156,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	kind = type
 	if type==Flea.NAME:
 		flea = Flea.new(p)
+	if type==Jelly.NAME:
+		jelly = Jelly.new(p)
 	if type==Bomber.NAME:
 		bomber = Bomber.new(p)
 	if type==Geode.NAME:
@@ -185,6 +189,8 @@ func _init(type: String, p: Vector2, roost := Colony.DEFAULT_ROOST) -> void:
 	support = Vector2i(p.floor()) if type in [LIANA,RUMBLE] else Vector2i(p.floor())+Vector2i.UP
 
 func target_center() -> Vector2:
+	if jelly:
+		return jelly.center
 	if bomber:
 		return bomber.center
 	if flea:
@@ -228,6 +234,9 @@ func _enter(next: Phase) -> void:
 	age = 0.
 
 func step(s, dt: float) -> void:
+	if jelly:
+		jelly.step(self,s,dt)
+		return
 	if bomber:
 		bomber.step(self,s,dt)
 		return

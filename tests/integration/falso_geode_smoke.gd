@@ -252,6 +252,73 @@ func _test_controls():
 	game.audio.stop_all()
 	game.free()
 
+func _mouse(pressed: bool):
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = Vector2(940,320)
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _test_mouse_after_spit():
+	for scenario in ["retry","escape","held_pause","reopen"]:
+		var game := preload("res://arcade/vulcania_sandbox.tscn").instantiate()
+		game.map_preview = true
+		game.map_patch = {}
+		root.add_child(game)
+		game.set_process(false)
+		game.audio.muted = true
+		game._finish_passage()
+		game.pause_run(false)
+		game.hud.started = true
+		var s: Rush = game.s
+		var g: Geode = s.hazards.filter(func(a): return a.geode!=null)[0].geode
+		s.pos = g.origin+Vector2(-1.,s.HALF.y)
+		s.vel = Vector2.ZERO
+		s.invulnerable = 0.
+		game.controls()
+		assert(s.captor==g)
+		_mouse(true)
+		if scenario=="held_pause":
+			game.pause_run(true)
+			game.pause_run(false)
+		else:
+			_mouse(false)
+		for frame in 190:
+			if g.state==Geode.State.HOLD:
+				assert(game.hud.robbie_speaking())
+				assert(" ".join(game.hud.robbie_message())=="Usa i tasti dx e sx per liberarti!")
+			elif s.captor:
+				assert(game.hud.robbie_message().is_empty())
+			if scenario=="escape" and g.state==Geode.State.HOLD:
+				g.struggle(1. if frame%2 else -1.,DT)
+			if scenario=="reopen" and g.state==Geode.State.REOPEN and g.age==0.:
+				_mouse(true)
+				_mouse(false)
+			game.controls()
+			assert(s.charge==0. and s.pulse_wait==0.)
+			if not s.captor:
+				break
+		assert(g.state==Geode.State.SPIT)
+		assert(s.hearts==s.MAX_HEARTS-(0 if scenario=="escape" else 1))
+		for shot in 3:
+			s.events.clear()
+			if shot>0 or scenario in ["retry","escape"]:
+				_mouse(true)
+				_mouse(false)
+			game.controls()
+			if scenario=="held_pause" and shot==0:
+				_mouse(false)
+			assert(s.events.any(func(e): return e.kind=="zap") and s.pulse_wait>0.,scenario)
+			assert(s.endpoint.distance_to(s.pos)>.5)
+			game.render_run(DT)
+			if shot>0:
+				assert(game.hero.visible and game.hero.arm.visible and game.arc_light.visible)
+			for frame in 14:
+				game.controls()
+		game.audio.stop_all()
+		game.free()
+
 func _test_struggle():
 	for amplitude in [1.,.7]:
 		var g := Geode.new(Vector2.ZERO)
@@ -272,6 +339,7 @@ func run():
 	_test_interruptions()
 	_test_ship_exit()
 	_test_controls()
+	_test_mouse_after_spit()
 	for escape in [false,true]:
 		var s := Rush.new("Vulcania",1,2,false,false,false,{})
 		var h = s.hazards.filter(func(a): return a.geode!=null)[0]

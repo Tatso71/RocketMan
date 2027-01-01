@@ -1345,6 +1345,10 @@ func _draw() -> void:
 					if b.state==b.State.COLLECT and i==b.cargo.size()-1:
 						sparkle(at,12.*sin(PI*b.age/b.MOUNT),Color.WHITE)
 			continue
+		if h.jelly:
+			if not h.gone and h.jelly.bar_left>0.:
+				_health_ticks(screen(h.jelly.center+Vector2(0.,.77)),h.jelly.MAX_HP,h.jelly.hp,smoothstep(0.,.24,h.jelly.bar_left))
+			continue
 		if h.bomber:
 			_bomber_health_bar(h.bomber)
 			continue
@@ -1389,7 +1393,7 @@ func _draw() -> void:
 		var kind: String = g.kind
 		var ingredient := Rush.INGREDIENTS.has(kind)
 		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
-		if kind==Rush.Hazard.Bomber.ITEM:
+		if kind in [Rush.Hazard.Jelly.ITEM,Rush.Hazard.Bomber.ITEM]:
 			tint = Color("ffa322")
 		if kind==Rush.Hazard.Frog.ITEM:
 			tint = Color("ff329b")

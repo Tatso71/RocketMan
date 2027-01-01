@@ -106,7 +106,7 @@ func bomb(s, origin: Vector2, reach: float, chemical: int) -> void:
 		for i in count:
 			if timers[i]<=0.:
 				var p := tip_position(i)
-				s.drop(p,1,colors.pop_at(rng.randi_range(0,colors.size()-1)))
+				s.drop(p,1,colors.pop_at(rng.randi_range(0,colors.size()-1)),true)
 				s.loot[-1].v.x = (p.x-center.x)*3.2+rng.randf_range(-.7,.7)
 		dead = true
 		shake = 0.

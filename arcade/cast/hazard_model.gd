@@ -3,6 +3,8 @@ const FleaModel = preload("res://arcade/cast/hotel_flea.gd")
 var flea: FleaModel
 const GeodeModel = preload("res://arcade/cast/falso_geode.gd")
 var geode: GeodeModel
+const JellyModel = preload("res://arcade/cast/scaldino.gd")
+var jelly: JellyModel
 const BomberModel = preload("res://arcade/cast/bombardino.gd")
 var bomber: BomberModel
 const FrogModel = preload("res://arcade/cast/lingualunga.gd")
@@ -59,6 +61,11 @@ func setup(h: Hazard, art: Sculpt) -> void:
 		flea = FleaModel.new()
 		add_child(flea)
 		flea.setup(art,h.flea)
+		return
+	if h.jelly:
+		jelly = JellyModel.new()
+		add_child(jelly)
+		jelly.sync(h.jelly,0.)
 		return
 	if h.bomber:
 		bomber = BomberModel.new()
@@ -272,6 +279,11 @@ func sync(t: float, interval := preload("res://arcade/fulmen_storm.gd").PERIOD) 
 		visible = not h.gone
 		if visible:
 			flea.sync(h.flea,t)
+		return
+	if jelly:
+		visible = not h.gone or h.jelly.age<.63
+		if visible:
+			jelly.sync(h.jelly,t)
 		return
 	if bomber:
 		visible = not h.gone or h.bomber.burst_age<.6
