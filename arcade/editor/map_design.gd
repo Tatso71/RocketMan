@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local authored changes to the deterministic arcade terrain.
+const Egg = preload("res://arcade/concordia/egg.gd")
 const Trap = preload("res://arcade/concordia/trap.gd")
 const Wetland = preload("res://arcade/duna_wetland.gd")
 const DIRECTORY := "res://arcade/maps"
@@ -338,6 +339,16 @@ static func apply(world, patch: Dictionary) -> void:
 			if int(row[2]) in [0,4] and plate_fits(world,top):
 				world.thermal_plates[top] = int(row[2])
 	if world.planet=="Concordia":
+		var eggs: Array = world.silk_eggs.keys()
+		if patch.get("silk_eggs") is Array:
+			eggs.clear()
+			for row in patch.silk_eggs:
+				if row is Array and row.size()==2 and row.all(func(n): return typeof(n) in [TYPE_INT,TYPE_FLOAT] and n==int(n)):
+					eggs.append(cell_at(row))
+		world.silk_eggs.clear()
+		for c: Vector2i in eggs:
+			if Egg.valid(world,c):
+				world.silk_eggs[c] = true
 		var sites: Array = world.webs.keys()
 		if patch.get("webs") is Array:
 			sites.clear()
@@ -472,6 +483,10 @@ static func build_patch(base, edited) -> Dictionary:
 					row.append(edited.worm_hearing[p])
 				hazards.append(row)
 		patch["hazards"] = hazards
+	if edited.silk_eggs!=base.silk_eggs:
+		var eggs: Array = edited.silk_eggs.keys()
+		eggs.sort()
+		patch["silk_eggs"] = eggs.map(func(c): return [c.x,c.y])
 	if edited.webs!=base.webs:
 		patch["webs"] = []
 		var sites: Array = edited.webs.keys()

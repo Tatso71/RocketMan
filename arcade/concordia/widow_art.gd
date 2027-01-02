@@ -109,7 +109,7 @@ static func legs(c,m,p: Vector2,near: bool,tint: Color,pose: Transform2D) -> voi
 			bone(c,n,joints[n],joints[n+1],[.158,.157,.126,.118][n]*width,tint,side,pose)
 	c.draw_set_transform(Vector2.ZERO)
 
-static func draw(c,net) -> void:
+static func draw(c,net,remains := false) -> void:
 	if not body:
 		body = ivory(preload("res://arcade/concordia/amber.png"),true)
 		coal = charcoal(body.diffuse_texture)
@@ -119,7 +119,7 @@ static func draw(c,net) -> void:
 	var t: float = c.s.time
 	var sign_x := -1. if m.facing<0. else 1.
 	var p: Vector2 = c.screen(m.pos+m.body_offset(t))
-	if m.hp>0 or m.phase==m.Phase.DEAD:
+	if m.hp>0 or remains:
 		k *= m.SIZE
 		if m.on_route or (m.phase==m.Phase.LEAP and absf(m.launch_angle)>.01):
 			for i in 2:
@@ -158,6 +158,8 @@ static func draw(c,net) -> void:
 		if m.hp>0 and t-m.hit_time<5.:
 			var below: bool = m.roof-m.pos.y<1.1
 			c._health_ticks(p+Vector2(0,k*(1.12 if below else -1.03)),m.HP,m.hp,smoothstep(0.,.25,5.-t+m.hit_time))
+	if remains:
+		return
 	k = c.SCALE
 	if net.held and m.wrap>.01:
 		var turn: float = net.bundle_rotation()

@@ -14,7 +14,15 @@ func run() -> void:
 	var s := Rush.new("Concordia",1,2,false,false,false,{})
 	var w := s.world
 	assert(s.at_ship() and s.dock())
-	assert(s.loot.size()==30)
+	var rock: Vector2i = w.cells.find_key(Rush.Burrow.CORE)
+	w.resisted[rock] = Rush.Burrow.CORE
+	s._rock_feedback(Vector2(rock),Rush.Burrow.Tool.RAY)
+	assert(s.rock_hint.is_empty() and s.rock_hint_time==0.)
+	w.resisted.clear()
+	assert(s.loot.size()==29)
+	assert(not s.loot.any(func(g): return g.p.is_equal_approx(Vector2(13.5,-4.2))))
+	check_egg()
+	check_spider_lips()
 	assert(s.webs.size()==1)
 	var net := s.webs[0]
 	for height in range(2,6):
@@ -303,7 +311,17 @@ func run() -> void:
 	editor.published_directory = editor.draft_directory.path_join("empty")
 	root.add_child(editor)
 	editor._select_section(4)
-	assert(editor.palette.get_child_count()==2)
+	assert(editor.palette.get_child_count()==4)
+	editor.tool = editor.NO_SILK_EGG
+	editor._paint(Vector2i(14,-4),true)
+	editor._finish_stroke()
+	assert(editor.world.silk_eggs.is_empty())
+	editor.tool = editor.SILK_EGG
+	editor._paint(Vector2i(11,-2),true)
+	editor._finish_stroke()
+	assert(editor.world.silk_eggs.is_empty())
+	editor._paint(Vector2i(13,-3),true)
+	editor._finish_stroke()
 	var site := Vector2i(2,-4)
 	editor.tool = editor.NO_WEB
 	editor._paint(site,true)
@@ -311,6 +329,7 @@ func run() -> void:
 	editor._save()
 	editor._load_planet(editor.index)
 	assert(editor.world.webs.is_empty())
+	assert(editor.world.silk_eggs.keys()==[Vector2i(13,-3)])
 	editor.tool = editor.WEB
 	editor._paint(site,true)
 	editor._finish_stroke()
@@ -348,3 +367,55 @@ func run() -> void:
 	game.free()
 	print("Concordia OK")
 	quit()
+
+func check_egg() -> void:
+	var s := Rush.new("Concordia",1,2,false,false,false,{})
+	var egg := s.silk_eggs[0]
+	assert(s.world.rooted(Vector2i(14,-2)))
+	s.pos = Vector2(12.,-4.34)
+	for i in 3:
+		s.aim = s.pos.direction_to(egg.pos)
+		s.pulse_wait = 0.
+		s.lightning()
+		assert(s.endpoint.is_equal_approx(egg.pos))
+		assert(egg.hp==2-i)
+		if i<2:
+			var start := egg.pos
+			for j in 18:
+				egg.step(s,1./60.)
+			assert(egg.pos.distance_to(start)>.05 and egg.spiders.is_empty())
+	assert(not s.world.rooted(Vector2i(14,-2)))
+	assert(egg.spiders.size()==20 and s.loot.back().kind=="spider_slime")
+	s.pos = egg.pos
+	var life := s.hearts
+	for i in 27:
+		s.time += 1./60.
+		egg.step(s,1./60.)
+	assert(s.hearts==life-1. and egg.gas_hit)
+	assert(egg.spiders.any(func(b): return not b.jumping))
+	for i in 60:
+		s.time += 1./60.
+		egg.step(s,1./60.)
+	s.spider_safe = 0.
+	life = s.hearts
+	for bug in egg.spiders:
+		bug.center = s.pos
+	egg.step(s,.001)
+	assert(s.hearts==life-.125)
+	s.smash(s.pos,1.,true)
+	assert(egg.spiders.all(func(b): return b.dead))
+
+func check_spider_lips() -> void:
+	var s := Rush.new("Concordia",1,2,false,false,false,{})
+	s.pos = Vector2(11.5,-4.35)
+	for x in [11.08,11.93]:
+		var bug := Rush.SilkEgg.Spider.new(Vector2(x,.6),0)
+		bug.velocity = Vector2(0,-1)
+		for j in 30:
+			bug.move(s,1./60.)
+			assert(not s.world.blocked(bug.center,bug.HALF))
+		assert(bug.center.y < -1.)
+	var egg := s.silk_eggs[0]
+	s.pos = Vector2(14.5,-4.34)
+	s.tick(1./60.,Vector2.ZERO,s.pos.direction_to(egg.pos),false,false,true,false,false)
+	assert(egg.hp==2 and s.charge>0. and s.endpoint.distance_to(egg.pos)<.02)

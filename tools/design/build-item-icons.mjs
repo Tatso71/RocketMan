@@ -149,6 +149,13 @@ add('lava_egg', 'Uovo di lava',
   p('M6 38C8 21 29 5 45 7C61 9 63 29 52 44C44 56 24 61 12 53Q4 47 6 38Z','url(#magma)','stroke="#ffd864" stroke-width="1.7"') +
   p('M7 36L16 34 21 24 18 18M21 24L32 23 38 14 35 8M32 23L37 32 30 42 21 42 16 34M37 32L49 30 53 20 46 14 38 14M49 30L55 38M30 42L35 51 46 50M21 42L16 51 20 56M35 51L32 56','none','stroke="#fff6a6" stroke-width="1.3" opacity=".85"') +
   p('M23 18Q34 7 47 10Q35 11 23 18Z','#fffbd4','stroke="none"'));
+add('spider_slime', 'Bava di ragno',
+  '<defs><radialGradient id="silk" cx=".35" cy=".36" r=".67"><stop stop-color="#ffaccd"/><stop offset=".48" stop-color="#ff3595"/><stop offset=".83" stop-color="#ca136e"/><stop offset="1" stop-color="#73115a"/></radialGradient></defs>' +
+  p('M38 3C34 19 54 23 54 39C54 61 24 68 13 50C2 30 28 24 38 3Z','url(#silk)','stroke="#ffe8ec" stroke-width="3"') +
+  p('M15 44Q31 59 50 33Q39 55 21 51Z','#ff98c8','stroke="none"') +
+  p('M9 35C0 52 62 35 54 23','none','stroke="#fff6df" stroke-width="2.8"') +
+  p('M19 35Q20 28 30 23Q24 38 19 35Z','#fff','stroke="none"') +
+  circle(14,18,4,'#ff84be') + circle(52,12,3,'#ffd9ee'));
 add('spider_heart', 'Cuore di mamma ragno',
   p('M25 21 13 10 5 21M20 28 8 25 3 35M20 36 8 40 7 50M39 21 51 10 59 21M44 28 56 25 61 35M44 36 56 40 57 50','none','stroke="#ffd476" stroke-width="4"') +
   p('M32 57C22 49 9 38 11 24Q15 6 32 19Q49 6 53 24C55 38 42 49 32 57Z','#821634','stroke="#fff1bc" stroke-width="3"') +

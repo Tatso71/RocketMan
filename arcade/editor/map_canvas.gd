@@ -560,6 +560,10 @@ func _draw() -> void:
 			_draw_ladder(Vector2i(Map.SIDE_LADDER_X,y))
 	for c: Vector2i in world.ladders:
 		_draw_ladder(c)
+	for c: Vector2i in world.silk_eggs:
+		var egg := preload("res://arcade/concordia/egg.gd").new(c)
+		draw_line(to_screen(egg.anchor),to_screen(egg.pos),Color("deceaf"),maxf(1.,scale_px*.03),true)
+		preload("res://arcade/concordia/egg_art.gd").shell(self,egg,to_screen(egg.pos),scale_px)
 	for area: Rect2i in world.webs.values():
 		var net := preload("res://arcade/concordia/trap.gd").new(area)
 		net.draw(self,to_screen(net.hub),scale_px,0.)

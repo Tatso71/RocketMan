@@ -192,9 +192,13 @@ func _walk(world,dt: float) -> void:
 	if depth==0.:
 		_rear_walk(world,next)
 		return
-	if not world.solid(center-normal*.18):
+	if not crawl_surface(world,next):
 		enter(State.RETURN)
-		return
+
+# Shared by the hotel flea and the jumping spiders. False means the support vanished.
+func crawl_surface(world,next: Vector2) -> bool:
+	if not world.solid(center-normal*.18):
+		return false
 	if world.blocked(next,HALF):
 		# Inside corner: change the supporting face.
 		var old := normal
@@ -213,6 +217,7 @@ func _walk(world,dt: float) -> void:
 			heading *= -1.
 	else:
 		center = next
+	return true
 
 # Only the rear wall continues behind the playable terrain. Keep a way back
 # to the cave even when the rock extends all the way to the map boundary.

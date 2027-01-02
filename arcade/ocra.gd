@@ -866,7 +866,7 @@ func _queue_fire(modifier: bool) -> void:
 			queued.erase("fire")
 			wait_fire_release = true
 			hud.toast = "Monta Crea blocchi sulla cintura"
-			hud.toast_time = 1.5
+			hud.toast_time = 1.5 if s.shows_help() else 0.
 			return
 		queued.cube = hud.world_pointer()
 
@@ -1220,6 +1220,7 @@ func consume() -> void:
 			grass.refresh(s.world)
 		springs.update_terrain(s.world)
 		s.changed.clear()
+	var help_enabled := s.shows_help()
 	for e in s.events:
 		if hero and (e.kind not in ["spine_burst","burrow_break","rattle_loud"] or s.pos.distance_to(e.p)<4.5):
 			hero.react(e.kind,s.time)
@@ -1246,12 +1247,16 @@ func consume() -> void:
 		match e.kind:
 			"theft","freed","recovered":
 				hud.toast = {"theft":"Bolla rubata! Colpisci il Ladro tre volte di fila","freed":"Bolla libera! Avvicinati per riprenderla","recovered":"Bolla recuperata"}[e.kind]
+				if not help_enabled:
+					hud.toast = {"theft":"Bolla rubata!","freed":"Bolla libera!","recovered":"Bolla recuperata"}[e.kind]
 				hud.toast_time = 2.
 			"mode":
 				if e.value!=Rush.GAS+hud.advice.prepared-1:
 					hud.advice.prepared = 0
 				hud.toast = Rush.MODES[e.value]
-				if e.value==Rush.SUCTION:
+				if not help_enabled:
+					hud.toast = ""
+				elif e.value==Rush.SUCTION:
 					hud.toast += "   ·   Tieni premuto %s e segui la nube"%("X" if hud.pad else "il clic sinistro")
 				elif e.value==Rush.NORMAL:
 					hud.toast += "   ·   %s per farla esplodere"%("LB" if hud.pad else "Q")
@@ -1265,6 +1270,8 @@ func consume() -> void:
 				hud.toast_time = 1.65
 			"sample":
 				hud.toast = "Gas %s   ·   Bolla piena!   ·   Portala alla nave"%("verde" if e.value==1 else "viola")
+				if not help_enabled:
+					hud.toast = "Bolla piena!"
 				hud.toast_time = 2.4
 			"full":
 				hud.advice.blocked()
@@ -1275,16 +1282,18 @@ func consume() -> void:
 					hud.toast_time = 3.
 			"gas_release","no_ammo":
 				hud.toast = {"no_ammo":"Bombe a gas esaurite   ·   Creale a bordo","gas_release":"Nube temporanea   ·   Non si può aspirare"}[e.kind]
+				if not help_enabled:
+					hud.toast = "Bombe a gas esaurite" if e.kind=="no_ammo" else "Nube temporanea"
 				hud.toast_time = 2.
 			"pack_found":
 				audio.play("upgrade")
 				hud.advice.pack_found()
 			"permanent_found":
 				audio.play("upgrade")
-				hud.toast = Rush.Belt.pickup_name(e.value)+" installato · "+Rush.Belt.RECIPES[e.value].effect
+				hud.toast = Rush.Belt.pickup_name(e.value)+" installato"+(" · "+Rush.Belt.RECIPES[e.value].effect if help_enabled else "")
 				hud.toast_time = 4.
 			"gadget_found":
-				hud.toast = "%s in bolla! Portalo alla nave."%Rush.Belt.pickup_name(e.value)
+				hud.toast = Rush.Belt.pickup_name(e.value)+" in bolla!"+(" Portalo alla nave." if help_enabled else "")
 				hud.toast_time = 3.5
 			"ladder_drop":
 				hud.toast = "Sto calando la scala…"
@@ -1292,7 +1301,9 @@ func consume() -> void:
 			"ladder":
 				if e.value>0:
 					draw_ladders()
-					hud.toast = "Scala +%d   ·   %s per allungarla   ·   ↑ ↓"%[e.value,"Y" if hud.pad else "L"]
+					hud.toast = "Scala +%d"%e.value
+					if help_enabled:
+						hud.toast += "   ·   %s per allungarla   ·   ↑ ↓"%("Y" if hud.pad else "L")
 				else:
 					hud.toast = "Scala completa" if s.has_ladder() else "Serve spazio libero"
 				hud.toast_time = 1.65
@@ -1306,17 +1317,17 @@ func consume() -> void:
 				hud.belt_message = e.value
 				hud.belt_until = s.time+1.8
 			"friend":
-				hud.toast = "%s è in bolla. Scopri la sua abilità a bordo" % Rush.NAMES[e.value]
+				hud.toast = Rush.NAMES[e.value]+" è in bolla."+(" Scopri la sua abilità a bordo" if help_enabled else "")
 				hud.toast_time = 3.2
 			"chase":
-				hud.toast = "Sta scappando! Segui la scia luminosa"
+				hud.toast = "Sta scappando!"+(" Segui la scia luminosa" if help_enabled else "")
 				hud.toast_time = 1.8
 			"unseal":
 				hud.toast = "Le spore si diradano!" if e.value==Map.SPORES else "Le radici si aprono alla luce!"
 				hud.toast_time = 2.
 			"empty":
 				hud.toast = "Bombe in ricarica"
-				if s.placed.size() == Rush.MAGAZINE:
+				if help_enabled and s.placed.size() == Rush.MAGAZINE:
 					hud.toast = "Premi LB per farle esplodere" if hud.pad else "Premi Q per farle esplodere"
 				hud.toast_time = 1.0
 			"shock":

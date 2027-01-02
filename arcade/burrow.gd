@@ -48,6 +48,8 @@ static func biome(destination: String) -> String:
 var marsh_grass: Dictionary[Vector2,bool] = {}
 var plant_scales: Dictionary[Vector2,float] = {}
 var wetland: Dictionary[Vector2,String] = {}
+var silk_supports: Dictionary[Vector2i,bool] = {}
+var silk_eggs: Dictionary[Vector2i,bool] = {}
 var webs: Dictionary[Vector2i,Rect2i] = {}
 var thermal_plates: Dictionary[Vector2i,int] = {} # Walking cell → phase offset in seconds.
 var sand_jets: Dictionary[Vector2i,Vector3i] = {}
@@ -606,6 +608,8 @@ func clear_path(a: Vector2, b: Vector2, target: Variant = null) -> bool:
 	return reach(a,a.direction_to(b),distance,target)>=distance
 
 func rooted(cell: Vector2i) -> bool:
+	if silk_supports.has(cell):
+		return true
 	for owner in plant_roots.get(cell,[]):
 		if not owner.gone:
 			return true

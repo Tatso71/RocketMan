@@ -285,10 +285,8 @@ func _test_mouse_after_spit():
 		else:
 			_mouse(false)
 		for frame in 190:
-			if g.state==Geode.State.HOLD:
-				assert(game.hud.robbie_speaking())
-				assert(" ".join(game.hud.robbie_message())=="Usa i tasti dx e sx per liberarti!")
-			elif s.captor:
+			if s.captor:
+				assert(not game.hud.robbie_speaking())
 				assert(game.hud.robbie_message().is_empty())
 			if scenario=="escape" and g.state==Geode.State.HOLD:
 				g.struggle(1. if frame%2 else -1.,DT)

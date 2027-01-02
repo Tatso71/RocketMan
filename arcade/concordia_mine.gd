@@ -15,7 +15,7 @@ static func layout(site) -> void:
 	site.room(-10,15,29,3)
 	site.room(-1,15,12,4)
 	site.heart = Vector2(-16.5,-9.2)
-	for row in [[-5,-14,-9,-8,-7,4,5,7,8,9,13],[-10,-10,-5,0,1,2,7,9,13,14,18],[-15,-6,-5,-4,1,6,7,8,12,14]]:
+	for row in [[-5,-14,-9,-8,-7,4,5,7,8,9],[-10,-10,-5,0,1,2,7,9,13,14,18],[-15,-6,-5,-4,1,6,7,8,12,14]]:
 		for x in row.slice(1):
 			site.diamonds.append(Vector2(x+.5,row[0]+.8))
 	site.colored_diamonds.append({"kind":"violet","p":Vector2(17.5,-14.2)})
@@ -50,6 +50,7 @@ static func build(world, seed_value: int) -> void:
 			cells.erase(step)
 			world.ladders[step] = true
 	preload("res://arcade/concordia/trap.gd").place(world,Vector2i(2,-4))
+	world.silk_eggs[Vector2i(14,-3)] = true
 	const Flora = preload("res://arcade/concordia/botany.gd")
 	for i in range(-28,28):
 		if i not in [-2,11] and absi(i-floori(world.SHAFT))>world.PAD_BLOCKS_PER_SIDE and rng.randf()<.71:

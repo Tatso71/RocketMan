@@ -1282,6 +1282,8 @@ func _draw() -> void:
 	for web in s.webs:
 		if web.held or web_view.has_point(screen(web.mother.pos)) or web_view.has_point(screen(web.hub)):
 			preload("res://arcade/concordia/widow_art.gd").draw(self,web)
+	for egg in s.silk_eggs:
+		preload("res://arcade/concordia/egg_art.gd").draw(self,egg,web_view)
 	_capsules()
 	for cell: Vector2i in s.world.wear:
 		if s.world.cells.get(cell)==Rush.Burrow.STONE:
@@ -1399,7 +1401,7 @@ func _draw() -> void:
 		var tint := Color("ffb32b") if kind in [Rush.Hazard.Worm.TOOTH,"pod_shell","scream_drop"] else (MINT if ingredient else gem_tint(kind))
 		if kind in [Rush.Hazard.Jelly.ITEM,Rush.Hazard.Bomber.ITEM]:
 			tint = Color("ffa322")
-		if kind==Rush.Hazard.Frog.ITEM:
+		if kind in [Rush.Hazard.Frog.ITEM,Rush.SilkEgg.ITEM]:
 			tint = Color("ff329b")
 		if kind==Rush.Hazard.Beetle.MOTHER:
 			tint = Color("ecefff")
@@ -1422,7 +1424,7 @@ func _draw() -> void:
 		elif not g.has("launch") and not g.has("pull"):
 			p = _static_gem_position(p,a)
 		if ingredient:
-			var r := (19. if kind in ["pod_shell",Rush.Hazard.Bomber.ITEM] else 15.)+launch*4.
+			var r := (19. if kind in ["pod_shell",Rush.Hazard.Bomber.ITEM,Rush.SilkEgg.ITEM] else 15.)+launch*4.
 			if kind==Rush.Web.Widow.HEART:
 				r = 7.
 			if kind==Rush.Lapilli.ITEM:

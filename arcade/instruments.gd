@@ -284,7 +284,7 @@ func _boarding_heal() -> void:
 
 func update_frame(dt: float, camera: Vector2, allow_acid_drops := true) -> void:
 	super.update_frame(dt,camera,allow_acid_drops)
-	speech.follow("geode" if _geode_hold() else advice.topic,screen(s.buddy+Vector2(0,.54)),dt)
+	speech.follow(advice.topic,screen(s.buddy+Vector2(0,.54)),dt)
 
 func _draw() -> void:
 	_panels.begin_draw()
@@ -341,7 +341,7 @@ func _draw() -> void:
 			comms.dismiss()
 		elif robbie_speaking():
 			comms.dismiss()
-			speech.draw(self,s,message,Rect2(_geode_center()-Vector2(82,44),Vector2(164,88)) if _geode_hold() else Rect2())
+			speech.draw(self,s,message)
 		elif tutorial:
 			var completion := celebration_progress() if showing_task_completion() else -1.
 			var entrance := task_entrance() if (tutorial or s.expedition_enabled) and advice.topic.is_empty() else -1.
@@ -358,6 +358,17 @@ func _draw() -> void:
 			at.x += 202. if at.x<970. else -202.
 			at = at.clamp(Vector2(100,190),Vector2(1180,640))
 			_escape_meter(at,s.snare.effort,s.snare.last,"%d%%"%roundi(100.*s.snare.effort),MINT)
+		elif not s.shows_help():
+			if s.belt.recall>0.:
+				hint("Teletrasporto   ·   %.1f s"%s.belt.recall,MINT)
+			elif s.time<belt_until:
+				hint(belt_message,YELLOW)
+			elif s.intake.held and s.intake.collecting:
+				hint("Bolla al %d%%"%s.intake.fill,MINT)
+			elif toast_time>0.:
+				hint(toast,YELLOW)
+			elif s.acid>0:
+				hint("Acido!",Rush.GAS_TINT[s.acid])
 		elif s.belt.recall>0.:
 			hint("Teletrasporto   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
 		elif s.time<belt_until:
@@ -398,8 +409,6 @@ func _draw() -> void:
 			hint("Tieni premuto %s e rilascia   ·   Nube all’atterraggio"%("X" if pad else "il clic sinistro"),Rush.GAS_TINT[s.mode-Rush.GAS+1].lightened(.45))
 		elif s.near_gate>=0:
 			hint(s.gate_hint(),YELLOW)
-		elif s.at_ship() and s.world.planet=="Fulmen" and not s.jetpack_available:
-			hint("View  Laboratorio" if pad else "E  Laboratorio",YELLOW)
 		elif s.at_ship() and not started:
 			hint("Scava ai lati della nave     ·     View  Laboratorio" if pad else "Scava ai lati della nave     ·     E  Laboratorio",YELLOW)
 		elif s.at_ship():
@@ -536,15 +545,13 @@ func showing_task_completion() -> bool:
 	return celebration_progress()>=0. and not completed_task.is_empty() and advice.topic.is_empty()
 
 func robbie_speaking() -> bool:
-	return (_geode_hold() or not advice.topic.is_empty()) and not robbie_message().is_empty()
+	return not advice.topic.is_empty() and not robbie_message().is_empty()
 
 func robbie_message() -> Array:
-	if not s or in_transit or paused or s.ended:
+	if not s or in_transit or paused or s.ended or s.captor:
 		return []
-	if s.captor:
-		return ["Usa i tasti dx e sx", "per liberarti!"] if _geode_hold() else []
 	if not advice.topic.is_empty():
-		return advice.lines(s,pad)
+		return advice.lines(s,pad) if s.shows_help() else []
 	if showing_task_completion():
 		return completed_task
 	if not tutorial:

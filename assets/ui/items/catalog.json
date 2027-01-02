@@ -130,6 +130,10 @@
       "name": "Uovo di lava",
       "path": "assets/ui/items/lava_egg.svg"
     },
+    "spider_slime": {
+      "name": "Bava di ragno",
+      "path": "assets/ui/items/spider_slime.svg"
+    },
     "spider_heart": {
       "name": "Cuore di mamma ragno",
       "path": "assets/ui/items/spider_heart.svg"

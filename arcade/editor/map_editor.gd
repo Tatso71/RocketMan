@@ -86,6 +86,8 @@ const GRASS_SECTION := 11
 var plant_size := SpinBox.new()
 const REEDS := 100
 const GEODE := 124 # 100–123 reserved for local decorations.
+const SILK_EGG := 135
+const NO_SILK_EGG := 136
 const WEB := 133
 const NO_WEB := 134
 const JELLY := 131
@@ -572,7 +574,7 @@ func _tool_icon(id: int) -> String:
 		return ""
 	if id>=REEDS and id<REEDS+Wetland.species(world).size():
 		return Wetland.species(world)[id-REEDS]
-	if id in [WEB,NO_WEB] or id in SAND_TOOLS or id in PLATE_TOOLS:
+	if id in [WEB,NO_WEB,SILK_EGG,NO_SILK_EGG] or id in SAND_TOOLS or id in PLATE_TOOLS:
 		return ""
 	if id>=Fluids.ERASE:
 		return ""
@@ -618,7 +620,7 @@ func _section_entries() -> Array:
 			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[FLEA,Hazard.Flea.NAME],[NO_HAZARD,"Togli pericolo"]]
 	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen","Vulcania","Concordia"]):
 		if world.planet=="Concordia":
-			return [[WEB,"Tela trappola"],[NO_WEB,"Togli tela"]]
+			return [[WEB,"Tela trappola"],[NO_WEB,"Togli tela"],[SILK_EGG,"Bozzolo bianco"],[NO_SILK_EGG,"Togli bozzolo"]]
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
 			var kind: String=ENCOUNTER_TOOLS[id]
@@ -768,6 +770,8 @@ func _rebuild_palette() -> void:
 				b.tooltip_text = "Rimuovi solo il calore delle celle selezionate."
 			else:
 				b.add_theme_color_override("font_color",Canvas.PLATE_COLORS[0 if id==PLATE_A else 4])
+		if id==SILK_EGG:
+			b.tooltip_text = "Clicca sotto il soffitto. Lascia due celle libere in verticale per il bozzolo."
 		if id==WEB:
 			b.tooltip_text = "Clicca nel vuoto tra pavimento e soffitto. Servono 3 colonne libere, alte da 2 a 5 celle."
 		if id==LAPILLI:
@@ -938,6 +942,18 @@ func _cursor(cell: Vector2i) -> void:
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
+	if tool in [SILK_EGG,NO_SILK_EGG]:
+		if not first or world.planet!="Concordia":
+			return
+		if tool==NO_SILK_EGG:
+			world.silk_eggs.erase(cell if world.silk_eggs.has(cell) else cell+Vector2i.DOWN)
+		elif Design.Egg.valid(world,cell):
+			world.silk_eggs[cell] = true
+			status.text = "Bozzolo ancorato. Contiene 20 ragnetti bianchi."
+		else:
+			status.text = "Clicca appena sotto il soffitto, con due celle libere senza scale."
+		_refresh()
+		return
 	if tool in [WEB,NO_WEB]:
 		if not first or world.planet!="Concordia":
 			return
@@ -1758,6 +1774,9 @@ func _remove_gems(c: Vector2i) -> void:
 			world.site.colored_diamonds.remove_at(i)
 
 func _finish_stroke() -> void:
+	for c: Vector2i in world.silk_eggs.keys():
+		if not Design.Egg.valid(world,c):
+			world.silk_eggs.erase(c)
 	for site: Vector2i in world.webs.keys():
 		if Design.Trap.fit(world,site)!=world.webs[site]:
 			world.webs.erase(site)

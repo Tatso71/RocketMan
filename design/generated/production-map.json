@@ -564,6 +564,7 @@
 				"pod_shell": "Gusci di baccello",
 				"scream_drop": "Goccia d’urlo",
 				"spider_heart": "Cuore di mamma ragno",
+				"spider_slime": "Bava di ragno",
 				"sticky_tongue": "Lingua appiccicosa fuxia",
 				"worm_tooth": "Dente di verme antipatico"
 			},
@@ -607,6 +608,13 @@
 				"per_kill": 1,
 				"planet": "Concordia",
 				"source": "mammafilo"
+			},
+			"spider_slime": {
+				"action": "shoot_three_times",
+				"output_icon": "assets/ui/items/spider_slime.svg",
+				"per_nest": 1,
+				"planet": "Concordia",
+				"source": "silk_egg"
 			},
 			"sticky_tongue": {
 				"count": 1,

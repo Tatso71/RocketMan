@@ -91,7 +91,7 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 
 ## TODO · Concordia
 
-- [ ] [Ragnetti bianchi multipli](concordia.md#decisioni-aperte)
+- [x] [Ragnetti bianchi multipli](concordia.md#ragnetti-bianchi-multipli)
 
 ## TODO · Creature generiche
 

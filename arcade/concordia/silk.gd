@@ -28,7 +28,7 @@ func setup(world) -> void:
 
 func refresh(world) -> void:
 	for cell in _threads:
-		_threads[cell].visible = world.cells.has(cell) and not world.cells.has(cell+Vector2i.UP)
+		_threads[cell].visible = not world.silk_eggs.has(cell+Vector2i.UP) and world.cells.has(cell) and not world.cells.has(cell+Vector2i.UP)
 
 func _texture(svg: String) -> Texture2D:
 	var img := Image.new()
@@ -70,8 +70,77 @@ func _woven_web() -> Texture2D:
 
 # Render the fine strands behind the 3D pilot. Cache the static nest at rest.
 var nests := {}
+var remains := {}
+
+# Keep dead mothers in front of their webs but behind the actual terrain mesh.
+# Only the body goes into this viewport. The feeding brood stays in the playfield.
+class Carcass extends Node2D:
+	const SCALE := 112.
+	const SIZE := 448
+	var s
+	var net
+	var glow := GradientTexture2D.new()
+
+	func _ready() -> void:
+		glow.fill = GradientTexture2D.FILL_RADIAL
+		glow.fill_from = Vector2(.5,.5)
+		glow.fill_to = Vector2(1.,.5)
+		glow.gradient = Gradient.new()
+		glow.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,.22),Color.TRANSPARENT])
+
+	func screen(point: Vector2) -> Vector2:
+		return Vector2.ONE*(SIZE*.5)+(point-net.mother.pos)*Vector2(SCALE,-SCALE)
+
+	func halo(point: Vector2,radius: float,tint: Color) -> void:
+		draw_texture_rect(glow,Rect2(point-Vector2.ONE*radius,Vector2.ONE*radius*2.),false,tint)
+
+	func _draw() -> void:
+		preload("res://arcade/concordia/widow_art.gd").draw(self,net,true)
+
+func sync_remains(s,web) -> void:
+	if not remains.has(web):
+		var viewport := SubViewport.new()
+		viewport.disable_3d = true
+		viewport.transparent_bg = true
+		viewport.size = Vector2i.ONE*Carcass.SIZE
+		add_child(viewport)
+		var painter := Carcass.new()
+		painter.s = s
+		painter.net = web
+		viewport.add_child(painter)
+		var card := Sprite3D.new()
+		card.texture = viewport.get_texture()
+		card.pixel_size = 1./Carcass.SCALE
+		add_child(card)
+		remains[web] = [card,viewport,painter]
+	var nodes: Array = remains[web]
+	var m = web.mother
+	nodes[0].position = Vector3(m.pos.x,m.pos.y,-.85)
+	if not m.feast_done or nodes[1].render_target_update_mode==SubViewport.UPDATE_WHEN_VISIBLE:
+		nodes[1].render_target_update_mode = SubViewport.UPDATE_ONCE
+		nodes[2].queue_redraw()
+
+
+var egg_threads := {}
+
+# Anchor the upper end inside the ceiling. The terrain masks the attachment
+# along its actual mesh, including uneven edges and overhangs.
+func bind_egg_threads(s) -> void:
+	if s.silk_eggs.is_empty():
+		return
+	var silk := _texture('<svg width="64" height="320" xmlns="http://www.w3.org/2000/svg"><path d="M32 0V286" stroke="#deceaf" stroke-width="5"/><path d="M32 40Q30 201 9 289M32 40Q34 201 55 289" fill="none" stroke="#ad9e83" stroke-width="3"/>')
+	for egg in s.silk_eggs:
+		var thread := Sprite3D.new()
+		thread.texture = silk
+		thread.pixel_size = 1./256.
+		thread.offset.y = -120.
+		thread.position = Vector3(egg.anchor.x,egg.anchor.y,-1.45)
+		add_child(thread)
+		egg_threads[egg] = thread
+
 
 func bind_nests(s) -> void:
+	bind_egg_threads(s)
 	for web in s.webs:
 		var viewport := SubViewport.new()
 		viewport.disable_3d = true
@@ -93,13 +162,23 @@ func bind_nests(s) -> void:
 		nests[web] = [card,viewport,painter,false]
 
 func sync_nests(s) -> void:
+	for egg in egg_threads:
+		var thread: Sprite3D = egg_threads[egg]
+		thread.visible = egg.hp>0
+		thread.rotation.z = egg.angle
 	for web in nests.keys():
 		var nodes: Array = nests[web]
+		if remains.has(web) and (not s.webs.has(web) or web.mother.hp>0):
+			remains[web][0].queue_free()
+			remains[web][1].queue_free()
+			remains.erase(web)
 		if not s.webs.has(web):
 			nodes[0].queue_free()
 			nodes[1].queue_free()
 			nests.erase(web)
 			continue
+		if web.mother.hp==0:
+			sync_remains(s,web)
 		nodes[0].modulate = web.silk_color()
 		if web.held or nodes[3]:
 			nodes[3] = web.held

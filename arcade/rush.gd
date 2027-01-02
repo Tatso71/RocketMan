@@ -53,7 +53,10 @@ const GAS := 3
 const OVERLOAD := 5
 const Lapilli = preload("res://arcade/lapilli.gd")
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Web.Widow.HEART:"Cuore di mamma ragno",Lapilli.ITEM:"Scheggia di madre terra",Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const SilkEgg = preload("res://arcade/concordia/egg.gd")
+var silk_eggs: Array[SilkEgg] = []
+var spider_safe := 0.
+const INGREDIENTS := {SilkEgg.ITEM:"Bava di ragno",Web.Widow.HEART:"Cuore di mamma ragno",Lapilli.ITEM:"Scheggia di madre terra",Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -300,6 +303,9 @@ func carrying_gadget(kind: String) -> bool:
 func gadget_visible(kind: String) -> bool:
 	return not belt.found.has(kind) and not carrying_gadget(kind)
 
+func shows_help() -> bool:
+	return world.planet in ["Cenere","Ocra"]
+
 func ladder_lesson_active() -> bool:
 	return world.planet=="Fulmen" and not fulmen_descended and time>=Storm.HITS[0].x+Storm.FLASH_END
 
@@ -351,6 +357,9 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		build_trial.call(world)
 	else:
 		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	for c: Vector2i in world.silk_eggs:
+		silk_eggs.append(SilkEgg.new(c))
+		world.silk_supports[c+Vector2i.DOWN] = true
 	for area: Rect2i in world.webs.values():
 		webs.append(Web.new(area))
 	# Harden only the playable copy. Erasing a plate in the editor preserves its substrate.
@@ -988,6 +997,8 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		fire = false
 		# Cancel the throw before a forced trigger release can launch it.
 		winding = 0.
+	for egg in silk_eggs:
+		egg.step(self,dt)
 	if not webs.is_empty():
 		_web_step(dt,move.x)
 	if snare:
@@ -1750,6 +1761,34 @@ func lightning() -> void:
 			cut = web
 			endpoint = point
 			dist = pos.distance_to(point)
+	var egg_hit: SilkEgg
+	var spider_hit: SilkEgg.Spider
+	for egg in silk_eggs:
+		if egg.hp>0:
+			var offset := egg.pos-pos
+			var d := offset.dot(aim)
+			if d>=0. and d<dist and absf(offset.cross(aim))<.4 and world.clear_path(pos,egg.pos):
+				egg_hit = egg
+				spider_hit = null
+				dist = d
+		for bug in egg.spiders:
+			if bug.dead:
+				continue
+			var offset := bug.center-pos
+			var d := offset.dot(aim)
+			var reach := .54 if is_zero_approx(aim.y) and not bug.jumping and bug.normal==SilkEgg.UP else .21
+			if d>=0. and d<dist and absf(offset.cross(aim))<reach and world.clear_path(pos,bug.center):
+				spider_hit = bug
+				dist = d
+	if spider_hit or egg_hit:
+		if spider_hit:
+			spider_hit.dead = true
+		else:
+			egg_hit.hit(self,aim)
+		pulse_wait = PULSE
+		endpoint = pos+aim*dist
+		emit("zap",endpoint)
+		return
 	if cut:
 		if cut.hit_index>=2:
 			cut.mother.kill_child(self,cut.hit_index-2)
@@ -1927,6 +1966,9 @@ func _rock_feedback(p: Vector2, tool: Burrow.Tool) -> void:
 			rock_hint = "Roccia compatta   ·   Raggio LV 2"
 		else:
 			rock_hint = "Pietra   ·   Usa il raggio"
+	# Keep gate discovery above active even when the popup is disabled.
+	if not shows_help():
+		rock_hint = ""
 	rock_hint_time = 0. if rock_hint.is_empty() else .8
 
 func drop(p: Vector2, amount: int, kind := "blue", monster_gem := false) -> void:
@@ -1982,6 +2024,10 @@ func _hit_seed(h: Hazard) -> void:
 
 func smash(p: Vector2, radius: float, bomb := false) -> void:
 	if bomb:
+		for egg in silk_eggs:
+			for bug in egg.spiders:
+				if not bug.dead and bug.center.distance_to(p)<=radius and world.clear_path(p,bug.center):
+					bug.dead = true
 		for web in webs:
 			for j in web.mother.brood.size():
 				if web.mother.brood[j].distance_to(p)<=radius:

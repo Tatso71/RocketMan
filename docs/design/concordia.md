@@ -52,6 +52,16 @@ I ragnetti misurano 26 px in larghezza. Il cuore flottante misura 14 px e torna 
 
 ![La tela dopo venti secondi e la carcassa sul pavimento](concordia-resti.png)
 
+## Ragnetti bianchi multipli
+
+Scendi dalla seconda scala a destra della nave e guarda a destra nella prima galleria. Nel bozzolo bianco si intravedono i piccoli che spingono contro la seta. I bozzoli immobili sul fondale sono decorativi.
+
+I primi due spari fanno oscillare il bozzolo. Il terzo libera una **Bava di ragno** da portare in bolla alla nave e rende scavabile il blocco di sostegno. La nube urticante dura 2,2 secondi e può togliere un cuore una sola volta.
+
+I venti ragnetti corrono anche sulle pareti e sul soffitto. Saltano verso Elio a tempi diversi. Ogni morso toglie ⅛ di cuore, con 0,7 secondi di protezione condivisa. Un colpo elimina un ragnetto. Una bomba può colpirne diversi.
+
+Nell’editor scegli **Pericoli autoctoni → Bozzolo bianco** e clicca nella prima cella sotto il soffitto. Servono due celle libere in verticale, senza scale. **Togli bozzolo** funziona su entrambe.
+
 ## Flora decorativa
 
 [Tavola dei pennelli](concordia-flora.png) · [Giardino in Godot](concordia-giardino.png)
@@ -95,5 +105,3 @@ La storia è in sospeso. La stazione, il disco e la risonanza sono ipotesi e non
 La campagna prevede Prismara → Concordia → Prismara. La carta attuale non ha una tratta diretta. Lasciare le rotte invariate nella prima prova e verificare il viaggio di ritorno prima di collegare la missione.
 
 Il [catalogo](creatures.md) propone Accordino, Reticolino e Astralume. Casa cita Metro, Tacca e Corista. Chiarire se siano gruppi distinti prima di creare carte o asset. Anche Reticolo concorde, santuario e ricompense del catalogo sono proposte di design.
-
-- [ ] **Ragnetti bianchi multipli** · Idea da sviluppare separatamente dai cinque piccoli di Mammafilo.
