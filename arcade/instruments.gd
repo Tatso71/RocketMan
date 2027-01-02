@@ -353,6 +353,11 @@ func _draw() -> void:
 			_team_bar()
 		if _geode_hold():
 			_geode_escape()
+		elif s.snare:
+			var at := screen(s.pos)
+			at.x += 202. if at.x<970. else -202.
+			at = at.clamp(Vector2(100,190),Vector2(1180,640))
+			_escape_meter(at,s.snare.effort,s.snare.last,"%d%%"%roundi(100.*s.snare.effort),MINT)
 		elif s.belt.recall>0.:
 			hint("Teletrasporto   ·   Resta fermo   ·   %.1f s"%s.belt.recall,MINT)
 		elif s.time<belt_until:
@@ -432,14 +437,17 @@ func _geode_escape() -> void:
 	var g := s.captor
 	var p := _geode_center()
 	var left := maxf(0.,g.LIMIT-g.age)
+	_escape_meter(p,g.effort,g.last,"%.1f"%(ceilf(left*10.)*.1),YELLOW if left>.7 else Color("ff775d"))
+
+func _escape_meter(p: Vector2,effort: float,last: int,label: String,tint: Color) -> void:
 	draw_circle(p,42.,Color(INK,.94))
 	draw_arc(p,35.,0.,TAU,80,Color("415476"),7.,true)
-	if g.effort>0.:
-		draw_arc(p,35.,-PI*.5,TAU*g.effort-PI*.5,80,MINT,7.,true)
-	title("%.1f"%(ceilf(left*10.)*.1),p,23,YELLOW if left>.7 else Color("ff775d"))
+	if effort>0.:
+		draw_arc(p,35.,-PI*.5,TAU*effort-PI*.5,80,MINT,7.,true)
+	title(label,p,21,tint)
 	for side in [-1,1]:
 		var at := p+Vector2(side*62.,0.)
-		var active: bool = g.last!=side
+		var active: bool = last!=side
 		draw_circle(at,17.,INK)
 		title("←" if side<0 else "→",at,23,MINT if active else Color("8291a7"))
 

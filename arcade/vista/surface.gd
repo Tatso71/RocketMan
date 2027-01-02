@@ -8,6 +8,7 @@ const CANYON := preload("res://arcade/vista/canyon.gdshader")
 const DunaWind = preload("res://arcade/vista/duna_wind.gd")
 const Caldera = preload("res://arcade/vista/caldera.gd")
 var _caldera: Caldera
+var _basin: Node3D
 var _wind: DunaWind
 var _fulmen_ridge: MeshInstance3D
 var _sky := MeshInstance3D.new()
@@ -45,7 +46,11 @@ func setup(planet := "Ocra",training := false) -> void:
 	var window := QuadMesh.new()
 	window.size = Vector2(36,16)
 	_atmosphere.shader = SKY
-	if planet=="Vulcania":
+	if planet=="Concordia":
+		_sky.hide()
+		_basin = preload("res://arcade/concordia/backdrop.gd").new()
+		add_child(_basin)
+	elif planet=="Vulcania":
 		window.size = Vector2(31.,11.6)
 		_atmosphere.shader = preload("res://arcade/vista/vulcania.gdshader")
 		_atmosphere.set_shader_parameter("panorama",preload("res://arcade/vista/vulcania.png"))
@@ -98,7 +103,7 @@ func setup(planet := "Ocra",training := false) -> void:
 			plant.pixel_size = width*3./plant.texture.get_width()
 			plant.position = Vector3(index*3.4+_rng.randf_range(-.65,.65),width*.30,-3.6)
 			bank.add_child(plant)
-	elif planet not in ["Fulmen","Vulcania"]:
+	elif planet not in ["Fulmen","Vulcania","Concordia"]:
 		_canyon()
 	_soil_edge()
 	cabin.build(self,true)
@@ -108,6 +113,10 @@ func setup(planet := "Ocra",training := false) -> void:
 func follow(camera_center: Vector2, t: float, interval := preload("res://arcade/fulmen_storm.gd").PERIOD) -> void:
 	var x := camera_center.x
 	_sky.position = Vector3(x*0.945,7.99,-34)
+	if _basin:
+		_basin.sync(camera_center,t)
+		cabin.animate(t)
+		return
 	if _caldera:
 		_sky.position = Vector3(x*.95,3.57,-34.)
 		_atmosphere.set_shader_parameter("clock",t)
@@ -250,6 +259,7 @@ func _outcrop(g: Facets,p: Vector3,r: float,h: float) -> void:
 
 func _soil_edge() -> void:
 	var palette: Array = {
+		"Concordia":["092f2e","365e44","a7c74d"],
 		"Vulcania":["1d101f","502331","b65437"],
 		"Duna":["281b18","9f4b24","ffbd56"],
 		"Viridia":["18251c","604226","496925"],

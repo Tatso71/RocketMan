@@ -5,6 +5,7 @@ const Map = preload("res://arcade/burrow.gd")
 const Rush = preload("res://arcade/rush.gd")
 const ABOVE := Vector2i(0,1)
 const PALETTES := {
+	"Concordia":[Color("294b2a"),Color("83a73e"),Color("e2ec88")],
 	"Cenere":[Color("413f44"),Color("82847b"),Color("cbc7ac")],
 	"Duna":[Color("53402b"),Color("89933b"),Color("d4d479")],
 	"Fulmen":[Color("19294c"),Color("29769f"),Color("62ebff")],
@@ -36,13 +37,14 @@ func setup(s: Rush) -> void:
 			nests[h.support] = true
 	var rng := RandomNumberGenerator.new()
 	# Keep both rows of blades in front of foliage and of the complete hero rig.
-	for c: Vector2 in world.marsh_grass:
-		rng.seed = hash(c)
-		var width := 1.14 if rng.randf()<.5 else -1.14
-		var basis := Basis.from_scale(Vector3(width,rng.randf_range(.85,1.12),.085))
-		_painted[c] = Transform3D(basis,Vector3(c.x,c.y-.045,Flora.GRASS_Z))
+	if world.planet!="Concordia":
+		for c: Vector2 in world.marsh_grass:
+			rng.seed = hash(c)
+			var width := 1.14 if rng.randf()<.5 else -1.14
+			var basis := Basis.from_scale(Vector3(width,rng.randf_range(.85,1.12),.085))
+			_painted[c] = Transform3D(basis,Vector3(c.x,c.y-.045,Flora.GRASS_Z))
 	for cell: Vector2i in world.cells:
-		if world.planet in ["Duna","Fulmen"] or world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
+		if world.planet in ["Duna","Fulmen","Concordia"] or world.practice_world or not _supports_patch(world,cell) or world.cells.has(cell+ABOVE):
 			continue
 		rng.seed = hash(Vector3i(cell.x,cell.y,Map.SEEDS[world.planet]))
 		var density := .45 if cell.y==-1 else .19

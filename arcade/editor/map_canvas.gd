@@ -231,9 +231,10 @@ func _icon(p: Vector2, id: String, diameter: float, tint := Color.WHITE) -> void
 func _flora(at: Vector2, kind: String, tint := Color.WHITE, factor := 1.) -> void:
 	var size := Vector2(1.,.35)
 	var tex := sprite(kind)
-	if kind==Visuals.GRASS and world.planet=="Vulcania":
-		tex = Flora.gravel(at)
-		size.y = tex.get_height()/float(tex.get_width())
+	if kind==Visuals.GRASS and world.planet in ["Vulcania","Concordia"]:
+		tex = Flora.gravel(at) if world.planet=="Vulcania" else Flora.Concordia.crop(Flora.Concordia.GRASS)
+		size.x = Flora.Concordia.TUFT_WIDTH if world.planet=="Concordia" else 1.
+		size.y = size.x*tex.get_height()/float(tex.get_width())
 	if kind in Wetland.CRYSTALS:
 		size = Vector2.ONE*2.4*factor
 		draw_texture_rect(tex,Rect2(to_screen(at+Vector2(-1.2,1.92)*factor),size*scale_px),false,tint)
@@ -241,7 +242,7 @@ func _flora(at: Vector2, kind: String, tint := Color.WHITE, factor := 1.) -> voi
 	if kind!=Visuals.GRASS:
 		size.x = Flora.width_for(kind)*factor
 		size.y = size.x*tex.get_height()/tex.get_width()*Flora.height_factor(kind)
-	var anchor := .94 if kind==Visuals.GRASS or kind in Flora.PLANTS else .90
+	var anchor := .94 if kind==Visuals.GRASS or kind in Flora.PLANTS or kind in Flora.Concordia.SPECIES else .90
 	var rect := Rect2(to_screen(at-Vector2(.5*size.x,-anchor*size.y)),size*scale_px)
 	if kind!=Visuals.GRASS and hash(at)%2==0:
 		rect.size.x *= -1.
@@ -258,6 +259,8 @@ func _gem(p: Vector2, kind: String) -> void:
 func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 	var ash: bool = world.practice_world and material in [Map.DIRT,Map.STONE]
 	var base: Color = COLORS.get(material,Color.WHITE)
+	if world.planet=="Concordia" and material in [Map.STONE,Map.DIRT]:
+		base = Color("29544b" if material==Map.STONE else "739984")
 	if ash:
 		base = Slabs.ASH_HARD if material==Map.STONE else Slabs.ASH_SOFT
 	draw_rect(rect,base)
@@ -280,7 +283,10 @@ func _rock(rect: Rect2, cell: Vector2i, material: int) -> void:
 	var tile_size := Vector2(Rocks.get_size())/4.
 	var source := Rect2(Vector2(variant,row)*tile_size+Vector2.ONE*3.,tile_size-Vector2.ONE*6.)
 	var tint := Color(1.,1.,1.,alpha)
-	if ash:
+	if world.planet=="Concordia" and material in [Map.STONE,Map.DIRT]:
+		source.position.y = tile_size.y+3.
+		tint = Color(base.r*1.65,base.g*1.65,base.b*1.65,alpha)
+	elif ash:
 		tint = Color(base.r*1.52,base.g*1.52,base.b*1.52,alpha)
 	elif material==Map.CORE:
 		tint = Color(.72,.79,1.,alpha)
@@ -554,6 +560,9 @@ func _draw() -> void:
 			_draw_ladder(Vector2i(Map.SIDE_LADDER_X,y))
 	for c: Vector2i in world.ladders:
 		_draw_ladder(c)
+	for area: Rect2i in world.webs.values():
+		var net := preload("res://arcade/concordia/trap.gd").new(area)
+		net.draw(self,to_screen(net.hub),scale_px,0.)
 	for top: Vector2i in world.thermal_plates:
 		var rect := cell_rect(top+Vector2i.UP)
 		if not visible.intersects(rect):

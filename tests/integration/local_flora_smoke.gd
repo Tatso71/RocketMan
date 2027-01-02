@@ -75,8 +75,8 @@ func run() -> void:
 				check(sprite.position.z>Flora.PLANT_Z and sprite.position.z<Flora.GRASS_Z-.09,name+" foreground depth")
 			check(not depths.has(sprite.position.z),name+" separate overlapping foliage")
 			depths.append(sprite.position.z)
-		if name=="Vulcania":
-			check(plants.rubble.has(at) and plants.rubble[at].position.z>Flora.PLANT_Z,"Gravel in front")
+		if name in ["Vulcania","Concordia"]:
+			check(plants.rubble.has(at) and plants.rubble[at].position.z>Flora.PLANT_Z,name+" ground sprites in front")
 			plants.free()
 			continue
 		plants.free()

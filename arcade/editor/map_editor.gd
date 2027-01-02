@@ -86,6 +86,8 @@ const GRASS_SECTION := 11
 var plant_size := SpinBox.new()
 const REEDS := 100
 const GEODE := 124 # 100–123 reserved for local decorations.
+const WEB := 133
+const NO_WEB := 134
 const JELLY := 131
 const LAPILLI := 132
 const BOMBER := 127
@@ -570,7 +572,7 @@ func _tool_icon(id: int) -> String:
 		return ""
 	if id>=REEDS and id<REEDS+Wetland.species(world).size():
 		return Wetland.species(world)[id-REEDS]
-	if id in SAND_TOOLS or id in PLATE_TOOLS:
+	if id in [WEB,NO_WEB] or id in SAND_TOOLS or id in PLATE_TOOLS:
 		return ""
 	if id>=Fluids.ERASE:
 		return ""
@@ -614,7 +616,9 @@ func _section_entries() -> Array:
 	if section==4 and world!=null and world.planet=="Duna":
 		return [[SAND,"Crea"],[EDIT_SAND,"Modifica"],[NO_SAND,"Cancella"],[WORM,Hazard.Worm.NAME],[BEETLE,Hazard.Beetle.NAME],
 			[BLOOM_SMALL,Hazard.Bloom.SMALL],[BLOOM_MEDIUM,Hazard.Bloom.MEDIUM],[BLOOM_LARGE,Hazard.Bloom.LARGE],[FROG,Hazard.Frog.NAME],[FLEA,Hazard.Flea.NAME],[NO_HAZARD,"Togli pericolo"]]
-	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen","Vulcania"]):
+	if section==4 and world!=null and (world.expedition_world or world.planet in ["Ferrum","Viridia","Fulmen","Vulcania","Concordia"]):
+		if world.planet=="Concordia":
+			return [[WEB,"Tela trappola"],[NO_WEB,"Togli tela"]]
 		var rows: Array=[]
 		for id in ENCOUNTER_TOOLS:
 			var kind: String=ENCOUNTER_TOOLS[id]
@@ -649,6 +653,8 @@ func _section_entries() -> Array:
 	if section==GRASS_SECTION:
 		if world!=null and world.planet=="Vulcania":
 			return [[GRASS,"Pietrisco e schegge"],[NO_GRASS,"Togli pietrisco"]]
+		if world.planet=="Concordia":
+			return [[GRASS,"Erba di seta"],[NO_GRASS,"Togli erba"]]
 		return [[GRASS,Wetland.GRASS if world.planet=="Duna" else "Erba locale"],[NO_GRASS,"Togli erba"]]
 	if section==PLANTS_SECTION:
 		var plants := []
@@ -739,6 +745,8 @@ func _rebuild_palette() -> void:
 			b.tooltip_text = "Clicca sopra il terreno. Posizione orizzontale libera, anche più piante per blocco."
 		if id==GRASS:
 			b.tooltip_text = "Trascina sopra il pavimento. L’erba cresce davanti alle piante e a Lingualunga."
+		if id==GRASS and world.planet=="Concordia":
+			b.tooltip_text = "Trascina per disporre i ciuffi davanti alle piante. La base segue il terreno."
 		if id==NO_GRASS:
 			b.tooltip_text = "Rimuove solo l’erba. Per le piante usa Togli pianta."
 		if world!=null and world.planet=="Vulcania":
@@ -760,6 +768,8 @@ func _rebuild_palette() -> void:
 				b.tooltip_text = "Rimuovi solo il calore delle celle selezionate."
 			else:
 				b.add_theme_color_override("font_color",Canvas.PLATE_COLORS[0 if id==PLATE_A else 4])
+		if id==WEB:
+			b.tooltip_text = "Clicca nel vuoto tra pavimento e soffitto. Servono 3 colonne libere, alte da 2 a 5 celle."
 		if id==LAPILLI:
 			b.tooltip_text = "Clicca al centro della fila inferiore di 3 × 2 celle libere. Ogni stormo custodisce una Scheggia."
 		if id==JELLY:
@@ -783,7 +793,12 @@ func _rebuild_palette() -> void:
 			b.tooltip_text = "Pericolo esclusivo di " + Fungi.HOME
 		var icon_key := _tool_icon(id)
 		if not icon_key.is_empty():
-			b.icon = Canvas.Flora.gravel(Vector2.ZERO) if id==GRASS and world.planet=="Vulcania" else Canvas.sprite(icon_key)
+			if id==GRASS and world.planet=="Concordia":
+				b.icon = Canvas.Flora.Concordia.crop(Canvas.Flora.Concordia.GRASS)
+			elif id==GRASS and world.planet=="Vulcania":
+				b.icon = Canvas.Flora.gravel(Vector2.ZERO)
+			else:
+				b.icon = Canvas.sprite(icon_key)
 			b.add_theme_constant_override("icon_max_width",21)
 		if GEM_KINDS.has(id):
 			var tier: Dictionary = Map.Gems.TIERS[GEM_KINDS[id]]
@@ -923,6 +938,21 @@ func _cursor(cell: Vector2i) -> void:
 func _paint(cell: Vector2i, first: bool, point := Vector2.INF, snap := false) -> void:
 	if first:
 		stroke_before = Design.build_patch(base,world)
+	if tool in [WEB,NO_WEB]:
+		if not first or world.planet!="Concordia":
+			return
+		if tool==NO_WEB:
+			for site: Vector2i in world.webs.keys():
+				if world.webs[site].has_point(cell):
+					world.webs.erase(site)
+					status.text = "Tela rimossa."
+					break
+		elif Design.Trap.place(world,cell):
+			status.text = "Tela ancorata."
+		else:
+			status.text = "Servono tre colonne libere di uguale altezza (2–5 celle), senza scale o altre tele."
+		_refresh()
+		return
 	if tool in PLATE_TOOLS:
 		if world.planet!="Vulcania":
 			return
@@ -1728,6 +1758,9 @@ func _remove_gems(c: Vector2i) -> void:
 			world.site.colored_diamonds.remove_at(i)
 
 func _finish_stroke() -> void:
+	for site: Vector2i in world.webs.keys():
+		if Design.Trap.fit(world,site)!=world.webs[site]:
+			world.webs.erase(site)
 	if not stroke_before.is_empty() and stroke_before!=Design.build_patch(base,world):
 		if tool>=Fluids.ERASE:
 			_check_habitat()

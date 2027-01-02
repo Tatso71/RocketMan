@@ -53,7 +53,7 @@ const GAS := 3
 const OVERLOAD := 5
 const Lapilli = preload("res://arcade/lapilli.gd")
 const FUNGUS_PIECE := "cursed_fungus"
-const INGREDIENTS := {Lapilli.ITEM:"Scheggia di madre terra",Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
+const INGREDIENTS := {Web.Widow.HEART:"Cuore di mamma ragno",Lapilli.ITEM:"Scheggia di madre terra",Hazard.Jelly.ITEM:"Nucleo ardente",Hazard.Bomber.ITEM:"Uovo di lava",Hazard.Frog.ITEM:"Lingua appiccicosa fuxia",Hazard.Beetle.MOTHER:"Gemma madre",Hazard.Worm.TOOTH:"Dente di verme antipatico",Hazard.Armadillo.SCALE_ITEM:"Scaglia dura elettrica",Hazard.Colony.WING_ITEM:"Ali di pipistrello","iron_ash":"Cenere di ferro","scream_drop":"Goccia d’urlo","fairy_wing_piece":"Pezzo d’ala fatato","pod_shell":"Gusci di baccello",FUNGUS_PIECE:"Pezzetti di funghi elettrici maledetti"}
 const TOOLS := {"sonar":"Radar","magnet":"Magnete","ray":"Raggio","filter":"Filtro tuta",
 	"workshop":"Officina nave","ladder":"Scala",
 	"bomb":"Bombe","vacuum":"Aspiratore","cargo":"Carico"}
@@ -90,6 +90,10 @@ var heat_arrivals: Dictionary[Vector2i,float] = {}
 var heat_cycle := -1
 var fog_layers: Array[float] = []
 var fungi: ElectricFungi
+const Web = preload("res://arcade/concordia/trap.gd")
+var webs: Array[Web] = []
+var snare: Web
+var web_grace := 0.
 var captor: Hazard.Geode
 var gripping_agave: Hazard
 # Per expedition, each nest is the persistent identity of exactly one shard.
@@ -347,6 +351,8 @@ func _init(planet := "Ocra", gem_seed := randi(), spawn_seed := randi(), trainin
 		build_trial.call(world)
 	else:
 		authored.apply(world,authored.read(world) if map_patch==null else map_patch)
+	for area: Rect2i in world.webs.values():
+		webs.append(Web.new(area))
 	# Harden only the playable copy. Erasing a plate in the editor preserves its substrate.
 	for top: Vector2i in world.thermal_plates:
 		world.cells[top+Vector2i.UP] = Burrow.CORE
@@ -677,6 +683,8 @@ func respawn() -> void:
 		return
 	if captor:
 		captor.release(self)
+	if snare:
+		snare.mother.free_player(self)
 	pos = START
 	vine_kick_left = 0.
 	vel = Vector2.ZERO
@@ -958,6 +966,11 @@ func pulled_by_frog() -> bool:
 			return true
 	return false
 
+func _web_step(dt: float,axis: float) -> void:
+	for web in webs:
+		if web.mother.hp==0 or snare==web or web.mother.pos.distance_squared_to(pos)<400.:
+			web.mother.step(self,web,dt,axis)
+
 func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool, fire: bool, cycle: bool, dash: bool, pop := false, build := false, cube_target := Vector2.INF) -> void:
 	if captor and not captor.valid_grip(self):
 		captor.release(self)
@@ -975,6 +988,12 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		fire = false
 		# Cancel the throw before a forced trigger release can launch it.
 		winding = 0.
+	if not webs.is_empty():
+		_web_step(dt,move.x)
+	if snare:
+		move = Vector2.ZERO
+		jump = false
+		cube_target = Vector2.INF
 	if captor:
 		if captor.state==Hazard.Geode.State.HOLD:
 			captor.struggle(move.x,dt)
@@ -982,7 +1001,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 		target = aim
 		jump = false
 		cube_target = Vector2.INF
-	if gripping_agave or captor:
+	if gripping_agave or captor or snare:
 		fire = false
 		dash = false
 		build = false
@@ -1050,7 +1069,7 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 			lightning()
 	if pop and chain_wait<0 and (not placed.is_empty() or flights.any(func(b): return b.mode==NORMAL)):
 		chain_wait = 0
-	if gripping_agave or captor:
+	if gripping_agave or captor or snare:
 		vel = Vector2.ZERO
 		thrust = false
 	elif boost > 0:
@@ -1141,6 +1160,9 @@ func tick(dt: float, move: Vector2, target: Vector2, jump: bool, hold_jump: bool
 	update_enemies(dt)
 	if hearts <= 0 or (not practice_enabled and not expedition_enabled and not completed and local_deliveries() == world.creature_positions.size() and banked_progress() >= GOAL):
 		ended = true
+		if snare:
+			snare.held = false
+			snare.mother.free_player(self)
 		if captor:
 			captor.release(self)
 		won = hearts > 0
@@ -1616,7 +1638,7 @@ func build_cube(cell: Vector2i) -> bool:
 # Only axis-aligned excavation needs the two extra clearance probes.
 # On a slight downward aim the lower probe would hit the floor at our feet.
 func lightning() -> void:
-	if captor or pulse_wait>0 or pulled_by_frog():
+	if snare or captor or pulse_wait>0 or pulled_by_frog():
 		return
 	pulse_aim = aim
 	var dist := world.reach(pos,aim,ARC_RANGE)
@@ -1721,6 +1743,21 @@ func lightning() -> void:
 			struck = swarm
 			endpoint = swarm.positions[hit]
 			dist = (endpoint-pos).dot(aim)
+	var cut: Web
+	for web in webs:
+		var point := web.ray_hit(pos,pos+aim*dist,time)
+		if point.is_finite():
+			cut = web
+			endpoint = point
+			dist = pos.distance_to(point)
+	if cut:
+		if cut.hit_index>=2:
+			cut.mother.kill_child(self,cut.hit_index-2)
+		else:
+			cut.mother.hurt(self,1,aim)
+		pulse_wait = PULSE
+		emit("zap",endpoint)
+		return
 	if struck:
 		pulse_wait = PULSE
 		emit("zap",endpoint)
@@ -1944,6 +1981,13 @@ func _hit_seed(h: Hazard) -> void:
 		shell.pickup_delay = .45
 
 func smash(p: Vector2, radius: float, bomb := false) -> void:
+	if bomb:
+		for web in webs:
+			for j in web.mother.brood.size():
+				if web.mother.brood[j].distance_to(p)<=radius:
+					web.mother.kill_child(self,j)
+			if web.mother.pos.distance_to(p)<=radius:
+				web.mother.hurt(self,web.mother.HP,p.direction_to(web.mother.pos))
 	if bomb:
 		for nest in lapilli:
 			lapilli[nest].scatter(self,p,radius,true)

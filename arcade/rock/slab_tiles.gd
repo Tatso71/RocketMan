@@ -8,6 +8,12 @@ const ASH_RIM := Color("afb9c2")
 
 # Linear shader colours, independent of the planet's cave backdrop.
 const FINISHES := {
+	"Concordia": {
+		"slab_dark": Vector3(.065,.24,.21),
+		"slab_light": Vector3(.47,.68,.52),
+		"slab_mineral": Vector3(.48,.92,.72),
+		"slab_lip": Vector3(.79,.96,.58),
+	},
 	"Cenere": {
 		"slab_dark": Vector3(.085,.108,.152),
 		"slab_light": Vector3(.365,.443,.532),

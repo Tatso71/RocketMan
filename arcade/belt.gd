@@ -177,7 +177,7 @@ func _can_recall(s) -> bool:
 		and not s.world.wet(s.pos-Vector2(0,s.HALF.y-.035)) and s.vel.length_squared()<.01
 
 func use(s, slot: int) -> void:
-	if s.ended or s.captor or arriving or slot<0 or slot>=SIZE:
+	if s.ended or s.captor or s.snare or arriving or slot<0 or slot>=SIZE:
 		return
 	if not unlocked[slot]:
 		s.emit("belt",s.pos,"Slot bloccato · Sbloccalo a bordo")

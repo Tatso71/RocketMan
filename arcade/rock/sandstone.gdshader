@@ -5,6 +5,7 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 // shadows on the cave wall, even when the sun is behind the ceiling.
 uniform sampler2D deposits : filter_linear, repeat_disable;
 uniform bool illustrated_wall;
+uniform bool concordia;
 uniform vec3 wall_tint = vec3(1.0);
 uniform float wall_contrast = 0.0;
 uniform bool ochre;
@@ -367,10 +368,20 @@ void fragment() {
 				vec2 st = origin / vec2(21.,-10.5) + vec2(.43,.11);
 				st += vec2(.049*sin(.56*p.y + .15*p.x),.065*sin(.46*p.x + .21*p.y));
 				st = 1. - abs(mod(st,2.) - 1.);
+				if (concordia) {
+					// One continuous limestone wall, also visible through mined floors.
+					vec2 strata = vec2(p.x,-p.y) / 15. + vec2(.43,.11);
+					strata += .042 * sin(p.yx * .52 + p.xy * .18);
+					st = 1. - abs(mod(strata,2.) - 1.);
+				}
 				vec3 backdrop = texture(wall_art,st).rgb;
 				float shade = 1. - .48*roof - .32*floor_ao - .23*wall;
 				ALBEDO *= .24;
 				color = color*.19 + (OUTPUT_IS_SRGB ? backdrop : pow(backdrop,vec3(.4545))) * max(.12,shade) * .63;
+				if (concordia) {
+					vec3 limestone = OUTPUT_IS_SRGB ? backdrop : pow(backdrop,vec3(.4545));
+					color = limestone * vec3(.64,.62,.72) * max(.35,shade) + halo*.18;
+				}
 				if (duna) {
 					float sediment = dot(color,vec3(.32,.54,.14));
 					color = vec3(.068,.012,.058)+sediment*vec3(1.34,.51,.58);
@@ -411,6 +422,7 @@ void fragment() {
 				tint = nox ? vec3(.48,.36,.91) : vec3(.12,.67,1.);
 				color += texture(deposits,uv+vec2(0.,.17)*step_uv).a*tint*.16;
 			}
+			if (concordia) { tint = vec3(.70,1.,.58); }
 			if (training) { tint = vec3(.83,.88,.95)*.32; }
 			color += tint * glow * max(color.r,color.b)*0.68;
 			color += tint * max(0.,dust+grit-1.6)*.52;

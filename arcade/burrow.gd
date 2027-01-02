@@ -39,15 +39,16 @@ const PRACTICE_BLOB := Vector2(1.95,-3.47)
 const PRACTICE_BRECCIA := Vector2(3.5,-3.45)
 const PRACTICE_BLUE := Vector2(4.65,-3.55)
 const PAD_BLOCKS_PER_SIDE := 3
-const SITES := {"Vulcania":"Caldera tiepida","Duna":"Mare di dune","Fulmen":"Valle schermata","Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
+const SITES := {"Concordia":"Bacino concorde","Vulcania":"Caldera tiepida","Duna":"Mare di dune","Fulmen":"Valle schermata","Viridia":"Foresta delle radici","Ocra":"Gallerie di Ocra","Ferrum":"Terrazze di ambra","Nox":"Foresta di micelio","Abisso":"Abissi d’ombra"}
 const FREE_SITES := ["Ferrum","Nox","Viridia"]
-const SEEDS := {"Vulcania":8209,"Duna":7121,"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
+const SEEDS := {"Concordia":8807,"Vulcania":8209,"Duna":7121,"Fulmen":6419,"Viridia":3467,"Ocra":71,"Ferrum":71,"Nox":1531,"Abisso":4803}
 
 static func biome(destination: String) -> String:
 	return "Ocra" if destination=="Ferrum" else destination
 var marsh_grass: Dictionary[Vector2,bool] = {}
 var plant_scales: Dictionary[Vector2,float] = {}
 var wetland: Dictionary[Vector2,String] = {}
+var webs: Dictionary[Vector2i,Rect2i] = {}
 var thermal_plates: Dictionary[Vector2i,int] = {} # Walking cell → phase offset in seconds.
 var sand_jets: Dictionary[Vector2i,Vector3i] = {}
 var planet: String
@@ -156,6 +157,10 @@ func _init(seed_value := 71, destination := "Ocra", training := false, expeditio
 	if planet=="Viridia":
 		buds[Vector2i(-17,-2)] = true
 	site = Site.new(planet)
+	if planet=="Concordia":
+		preload("res://arcade/concordia_mine.gd").build(self,seed_value)
+		liquid = Liquid.new(cells,[],[])
+		return
 	if planet=="Vulcania":
 		preload("res://arcade/vulcania_mine.gd").build(self,seed_value)
 		pools = site.pools

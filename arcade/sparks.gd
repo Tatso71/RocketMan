@@ -1278,6 +1278,10 @@ func _draw_pack(cell: Vector2i) -> void:
 func _draw() -> void:
 	if not s:
 		return
+	var web_view := Rect2(-170,-280,1620,1280)
+	for web in s.webs:
+		if web.held or web_view.has_point(screen(web.mother.pos)) or web_view.has_point(screen(web.hub)):
+			preload("res://arcade/concordia/widow_art.gd").draw(self,web)
 	_capsules()
 	for cell: Vector2i in s.world.wear:
 		if s.world.cells.get(cell)==Rush.Burrow.STONE:
@@ -1419,6 +1423,8 @@ func _draw() -> void:
 			p = _static_gem_position(p,a)
 		if ingredient:
 			var r := (19. if kind in ["pod_shell",Rush.Hazard.Bomber.ITEM] else 15.)+launch*4.
+			if kind==Rush.Web.Widow.HEART:
+				r = 7.
 			if kind==Rush.Lapilli.ITEM:
 				var reveal: float = s.lapilli[g.nest].reveal()
 				sparkle(p+Vector2(12,-14)*reveal,4.+2.*sin(a*2.)+2.*reveal,Color.WHITE)

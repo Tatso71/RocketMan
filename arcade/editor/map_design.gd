@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local authored changes to the deterministic arcade terrain.
+const Trap = preload("res://arcade/concordia/trap.gd")
 const Wetland = preload("res://arcade/duna_wetland.gd")
 const DIRECTORY := "res://arcade/maps"
 const DRAFT_DIRECTORY := "user://map-drafts"
@@ -14,7 +15,7 @@ const Lapilli = preload("res://arcade/lapilli.gd")
 const Hazard = preload("res://arcade/hazard.gd")
 const Blobs = preload("res://arcade/blobs.gd")
 const Jet = preload("res://arcade/sand_jet.gd")
-const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen","Duna","Vulcania"]
+const PLAYABLE := ["Cenere","Ocra","Ferrum","Nox","Viridia","Fulmen","Duna","Vulcania","Concordia"]
 # Abisso is the archived underwater layout, available only for editor trials.
 static var WORLDS := PLAYABLE + ["Abisso"]
 
@@ -336,6 +337,16 @@ static func apply(world, patch: Dictionary) -> void:
 			var top := cell_at(row)
 			if int(row[2]) in [0,4] and plate_fits(world,top):
 				world.thermal_plates[top] = int(row[2])
+	if world.planet=="Concordia":
+		var sites: Array = world.webs.keys()
+		if patch.get("webs") is Array:
+			sites.clear()
+			for row in patch.webs:
+				if row is Array and row.size()==2 and row.all(func(n): return typeof(n) in [TYPE_INT,TYPE_FLOAT] and n==int(n)):
+					sites.append(cell_at(row))
+		world.webs.clear()
+		for c: Vector2i in sites:
+			Trap.place(world,c)
 	# Editing explicit cells may alter waterfall lengths.
 	world._update_falls()
 
@@ -461,6 +472,12 @@ static func build_patch(base, edited) -> Dictionary:
 					row.append(edited.worm_hearing[p])
 				hazards.append(row)
 		patch["hazards"] = hazards
+	if edited.webs!=base.webs:
+		patch["webs"] = []
+		var sites: Array = edited.webs.keys()
+		sites.sort()
+		for c: Vector2i in sites:
+			patch.webs.append([c.x,c.y])
 	if edited.thermal_plates!=base.thermal_plates:
 		var tops: Array = edited.thermal_plates.keys()
 		tops.sort()

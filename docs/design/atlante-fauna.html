@@ -148,13 +148,14 @@ const worlds = [
  ['Duna','edb677','Mappa grande giocabile','Da Fulmen servono 5 tacche. Due ingressi e 30 scale collegano la superficie alla cava, 45 m più in basso. Nelle gallerie trovi dieci getti di sabbia e cinque specie autoctone.', '',[]],
  ['Prismara','d3a6ff','Proposta','Segui la luce che cambia al tuo passaggio. I geodi laterali ospitano le specie più elusive.', '350,63 350,145 124,145 124,245 350,245 350,145 610,145 610,245 350,245 350,346 170,346',[[24,156,145,'Cristallo ovest'],[7,581,145,'Cristallo est'],[25,134,245,'Strati di borati'],[26,579,245,'Geode cavo'],[30,214,346,'Sala iridescente']]],
  ['Nimbo','92c5ec','Proposta','Passa da una corrente alla successiva. Le isole basse offrono riparo quando il vento cambia verso.', '350,62 350,123 573,123 573,223 366,223 366,333 127,333 M350,123 119,123 119,230',[[27,559,123,'Banco di nubi'],[28,136,123,'Bolla di elio'],[29,119,221,'Nido di xeno'],[17,462,223,'Corrente calda'],[0,211,333,'Arco di rugiada']]],
- ['Concordia','abdfbd','Proposta','Attraversa i due anelli e ritrova il punto in cui i richiami delle creature si sovrappongono.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
+ ['Concordia','abdfbd','Sandbox','Scendi la prima scala a destra della nave e prosegui verso destra per trovare il nido. Gli habitat delle creature amiche sono ancora in progettazione.', '350,62 350,126 119,126 119,244 350,244 350,126 613,126 613,244 350,244 350,344 500,344',[[33,146,126,'Arco dei richiami'],[34,578,126,'Trama est'],[35,350,244,'Centro degli anelli'],[13,156,244,'Bosco di resina'],[32,586,244,'Anfratto di quarzo'],[29,467,344,'Nido basso']]],
  ['Ombra','ac95dd','Proposta','Appena lasci la nave, il buio inghiotte il sentiero. Punta la torcia del fucile ai tuoi piedi. Oltre il primo cristallo, qualcosa si muove sulla volta.', '350,62 350,122 99,122 99,230 590,230 590,122 350,122 M240,230 240,345 602,345 M488,230 488,345',[[0,125,122,'Volta di cristallo'],[14,572,122,'Nicchia di micelio'],[31,123,230,'Tana in ombra'],[30,561,230,'Cristallo solitario'],[32,258,345,'Perla di memoria'],[35,566,345,'Fondo stellato']]]
 ];
 
 const concepts=new Set(['Ocra','Viridia','Ferrum','Nox','Prismara','Brina','Ombra']);
-const surfaces=['Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen','Duna','Vulcania'];
+const surfaces=['Concordia','Ocra','Viridia','Cenere','Ferrum','Nox','Fulmen','Duna','Vulcania'];
 const caves={
+ Concordia:['Due circuiti sotterranei collegati da cinque scale.'],
  Vulcania:['A 5 m trovi una sacca di lava a ovest e una cascata intermittente a est. Aspetta che la cascata si ritiri. Il contatto con la lava è letale.','A 10 m trovi un cuore a ovest e un diamante viola a est. Le quattro lastre delle due gallerie si accendono a coppie alterne, indipendentemente dai tremori.'],
  Duna:['A 20 m, le gocce e i ciuffi d’erba segnalano le tane di Lingualunga nel fiume secco.','A 45 m, due scale collegano la cava alle gallerie superiori. Cerca il pacchetto da quattro figurine sotto il margine ovest.'],
  Fulmen:['A 4 m di profondità trovi un diamante viola accanto all’esploratore disteso con una mano sulla scala. Le gallerie asciutte sono collegate da 28 scale.', 'A 20 m a ovest, 28 m a est, 36 e 46 m a ovest trovi i funghi elettrici. Conta tre pulsazioni e attendi che gli archi si spengano.', 'A 47 m una sola scala entra nel bunker di acciaio. Il jetpack fluttua dietro la schiena del secondo esploratore seduto. Avvicinati per installarlo.'],
@@ -165,6 +166,7 @@ const caves={
  Viridia:['A 19 metri, le felci si piegano al passaggio di Elio. La cascata reagisce allo scavo.','A 40 metri, segui il bordo della roccia verde. Le radici dorate corrono sulla parete di fondo.']
 };
 function pictures(name){
+ if(name==='Concordia') return [['concordia-superficie.png','Le guglie di seta'],['concordia-gallerie.png',caves[name][0]],['concordia-giardino.png','Erba di seta e flora decorativa']];
  if(name==='Ombra') return [
   ['ombra-concept.png','Superficie · La luce calda del fucile segue la mira. Ogni cristallo viola illumina solo il ripiano su cui cresce.'],
   ['ombra-sottosuolo.png','Sottosuolo · Prima di saltare, illumina la sponda opposta. Poi alza lo sguardo.']
@@ -261,7 +263,15 @@ const geodePhotos=[
  ['presa','03 · Due secondi','Alterna ← e → almeno 14 volte. Dopo 0,16 s senza cambiare direzione la barra comincia a scendere.'],
  ['uscita','04 · Sputo','Anello pieno? Esci illeso, senza lampeggiare. A tempo scaduto perdi un cuore. In entrambi i casi hai 1,8 s di protezione.']
 ];
+const concordiaPhotos=[
+ ['tela','L’agguato','La tela si attraversa liberamente. Mammafilo salta fino a 8 m e può rincorrerti dopo l’atterraggio.'],
+ ['trasporto','La presa','Alterna ← e → già durante il trasporto. Servono dieci pressioni. Dopo 0,45 s di pausa perdi terreno.'],
+ ['bozzolo','Il bozzolo','I cinque piccoli si avvicinano. Il primo morso costa un quarto di cuore dopo 1,5 s. Gli altri seguono ogni 0,7 s.'],
+ ['cuore','Il pasto','Quattro colpi o una bomba uccidono la madre. Ogni piccolo eliminato durante il pasto lascia un Cuore di mamma ragno da portare alla nave in bolla.'],
+ ['resti','Il nido vuoto','La carcassa si abbassa durante il pasto e resta sul posto. In 20 s la tela perde metà della luminosità e della saturazione.']
+];
 const dangers=[
+ ['Mammafilo','Concordia','La Vedova d’ambra si muove su pavimenti, pareti e soffitti. Se ti cattura, alterna destra e sinistra per liberarti.'],
  ['Lapilli disgustosi','Vulcania','Il nugolo si apre per attaccare. Ruba la Scheggia di madre terra e proteggi la bolla fino alla nave.'],
  ['Scaldino','Vulcania','Medusa di fuoco. Quando la campana si allarga, arretra e spara. Le rocce schermano il calore. Lascia un Nucleo ardente.'],
  ['Bombardino','Vulcania','Il coleottero lancia tre lapilli, prende il volo e si interra per curarsi. Lascia un Uovo di lava.'],
@@ -352,7 +362,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  section.innerHTML=`<h2>${name}</h2>${badge(name,true)}<p>${description}</p>
  <div class="views" role="group" aria-label="Viste di ${name}"></div>
  <div class="gallery">
- ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="${name==='Vulcania'?'Caldera tiepida':name==='Duna'?'Dalla nave alla cava':name==='Fulmen'?'Campo abbandonato':'Grafica progettata'}">
+ ${(surfaces.includes(name)||concepts.has(name))?`<figure class="concept" data-label="${name==='Concordia'?'Le guglie di seta':name==='Vulcania'?'Caldera tiepida':name==='Duna'?'Dalla nave alla cava':name==='Fulmen'?'Campo abbandonato':'Grafica progettata'}">
  ${name==='Duna'?pictures(name).map(([file,label],i)=>`<h3>${['0–13 m · I due ingressi','20–26 m · Il fiume secco','32–45 m · Le gallerie del vento e la cava'][i]}</h3>
  <p>${['Scendi a destra della nave (X −2) oppure dal pozzo orientale (X 33). A 4 m osserva le rocce che si sollevano. A ovest trovi le Pulci, a est il Gemmivoro e una colonna di sabbia.','Tra una nicchia e l’altra, cerca le macchie fucsia della rana. Quando la gola si gonfia, salta per evitare la lingua.','A 32 m trovi un cuore all’estremità est. Attraversa i corridoi di arenaria indistruttibile tra due raffiche e raggiungi le scale a X −16 e X 15.'][i]}</p>
  <a href="${file}"><img src="${file}" alt="${label}"></a><figcaption>${i===0?'La prima scala si apre subito oltre la piattaforma di atterraggio.':label}</figcaption>`).join(''):pictures(name).map(([file,label])=>`<a href="${file}"><img src="${file}" alt="${name} · ${label}"></a><figcaption>${label}</figcaption>`).join('')}
@@ -434,6 +444,9 @@ for(const [name,color,status,description,path,animals] of worlds){
  <p>Il bocciolo immobile resta chiuso quando gli passi sotto. È innocuo. Anche la Liana affamata resta ferma a riposo, ma gocciola e scopre i denti prima di mordere.</p>
  <p>Per scoprirlo nell’album, avvicina la tuta al fiore senza rocce in mezzo. Nell’editor scegli <strong>Flora autoctona → Bocciolo pendulo</strong>. Posalo subito sotto il soffitto, con tre celle libere affiancate.</p>
  <p><a href="viridia-proposta.md">Guida agli incontri e ai pennelli di Viridia ↗</a></p></div>` :name==='Ombra'?shadowPanel:`<div id="${name}-pericoli"><h3>Pericoli autoctoni di ${name}</h3>
+ ${name==='Concordia'?`<h3>Mammafilo · Vedova d’ambra</h3>
+ <p>La seta sul fondale resiste a spari, bombe e scavi. Nell’editor scegli <strong>Pericoli autoctoni → Tela trappola</strong>. <a href="concordia.md">Guida alla sandbox ↗</a></p>
+ <div class="vir-photos">${concordiaPhotos.map(([file,title,caption])=>`<a href="concordia-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="concordia-${file}.png" alt="${title}"><strong>${title}</strong><br>${caption}</a>`).join('')}</div>`:''}
  ${name==='Vulcania'?`<h3>Falso Geode · La fuga</h3>
  <div class="vir-photos" style="grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))">${geodePhotos.map(([file,title,caption])=>`<a href="vulcania-${file}.png"><img loading="lazy" style="width:100%;height:auto" src="vulcania-${file}.png" alt="Falso Geode · ${title}"><strong>${title}</strong><span>${caption}</span></a>`).join('')}</div>
  <p>Quando il guscio si chiude, Robbie dice «Usa i tasti dx e sx per liberarti!». Riempi l’anello in 2 secondi. Appena Elio torna libero puoi sparare di nuovo. L’album registra il Geode quando si rivela.</p>
@@ -516,7 +529,7 @@ for(const [name,color,status,description,path,animals] of worlds){
  </figure>
  </div>
  ${playable?'':'<p class="pending">Livello in progetto</p>'}
- <div class="inventory">${name==='Vulcania'?'4 specie autoctone · 2 gallerie · 4 lastre termiche · 1 cascata intermittente · 1 sacca di lava.':name==='Duna'?'Ritrovamenti · 141 diamanti liberi, un cuore e un pacchetto da quattro figurine.':name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
+ <div class="inventory">${name==='Concordia'?'Sandbox · 2 circuiti · 5 scale · Mammafilo e cinque piccoli per nido.':name==='Vulcania'?'4 specie autoctone · 2 gallerie · 4 lastre termiche · 1 cascata intermittente · 1 sacca di lava.':name==='Duna'?'Ritrovamenti · 141 diamanti liberi, un cuore e un pacchetto da quattro figurine.':name==='Fulmen'?'Jetpack · Permanente dalla raccolta, senza occupare bolle o slot della cintura.':'Gadget e ritrovamenti　·　Da definire'}</div>`;
  const views=section.querySelector('.views');
  const figures=section.querySelectorAll('.gallery > figure');
  for(const figure of figures){
@@ -562,6 +575,8 @@ overview.insertAdjacentHTML('beforeend','<h3>Ferrum · Pericoli autoctoni</h3>')
 for(const [file,title] of ferrumPhotos){
  overview.insertAdjacentHTML('beforeend',`<a href="#Ferrum-pericoli"><img src="ferrum-${file}.png" alt="${title}">Ferrum<span>${title}</span></a>`);
 }
+overview.insertAdjacentHTML('beforeend','<h3>Concordia · Mammafilo</h3>');
+for(const [file,title] of concordiaPhotos) overview.insertAdjacentHTML('beforeend',`<a href="#Concordia-pericoli"><img loading="lazy" src="concordia-${file}.png" alt="">${title}</a>`);
 overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Lapilli disgustosi</h3><a href="#Vulcania-lapilli"><img loading="lazy" src="vulcania-lapilli.png" alt="">La Scheggia</a><a href="#Vulcania-lapilli"><img loading="lazy" src="vulcania-furto.jpg" alt="">Inseguimento</a><a href="#Vulcania-nidi"><img loading="lazy" src="vulcania-nidi.png" alt="">Nidi in editor</a><a href="#Vulcania-due-nidi"><img loading="lazy" src="vulcania-bolla-doppia.png" alt="">Due nidi, una bolla</a>');
 overview.insertAdjacentHTML('beforeend','<h3>Vulcania · Scaldino e la sacca di lava</h3>');
 for(const [id,file,title] of [['scaldino','scaldino','Scaldino'],['lava','deflusso','La breccia'],['uovo','uovo-lava','L’Uovo di lava']])

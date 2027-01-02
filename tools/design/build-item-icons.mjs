@@ -149,6 +149,11 @@ add('lava_egg', 'Uovo di lava',
   p('M6 38C8 21 29 5 45 7C61 9 63 29 52 44C44 56 24 61 12 53Q4 47 6 38Z','url(#magma)','stroke="#ffd864" stroke-width="1.7"') +
   p('M7 36L16 34 21 24 18 18M21 24L32 23 38 14 35 8M32 23L37 32 30 42 21 42 16 34M37 32L49 30 53 20 46 14 38 14M49 30L55 38M30 42L35 51 46 50M21 42L16 51 20 56M35 51L32 56','none','stroke="#fff6a6" stroke-width="1.3" opacity=".85"') +
   p('M23 18Q34 7 47 10Q35 11 23 18Z','#fffbd4','stroke="none"'));
+add('spider_heart', 'Cuore di mamma ragno',
+  p('M25 21 13 10 5 21M20 28 8 25 3 35M20 36 8 40 7 50M39 21 51 10 59 21M44 28 56 25 61 35M44 36 56 40 57 50','none','stroke="#ffd476" stroke-width="4"') +
+  p('M32 57C22 49 9 38 11 24Q15 6 32 19Q49 6 53 24C55 38 42 49 32 57Z','#821634','stroke="#fff1bc" stroke-width="3"') +
+  p('M32 50 16 31 18 21 25 20 32 25 40 19 47 23 48 31Z','#f34837') +
+  p('M32 45 24 31 32 26 40 31Z','#ffba39') + circle(23,25,4,'#fff6db') + circle(42,24,2,'#fff'));
 add('sticky_tongue', 'Lingua appiccicosa fuxia',
   p('M5 10Q19 11 22 31C24 51 49 49 48 32C47 21 32 21 33 31Q34 36 39 33Q43 28 46 34C43 44 24 43 23 30C21 9 53 5 59 26C67 54 28 68 13 48Q7 39 9 27Q10 19 5 10Z','#cc1265','stroke="#ffd1ef" stroke-width="2.6"') +
   p('M8 13Q18 19 18 32C19 55 54 53 53 31Q53 18 39 16Q57 15 58 33C59 54 26 65 14 43Q11 38 12 27Z','#ff419b') +

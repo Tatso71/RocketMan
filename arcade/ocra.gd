@@ -40,6 +40,7 @@ var surface_mask := camera.cull_mask
 var center := Rush.START+Vector2(.65,1.10)
 var terrain := Terrain.new()
 var grass := Grass.new()
+var silk: Node3D
 var vista := Vista.new()
 var cast := Cast.new()
 const LapilliModel = preload("res://arcade/cast/lapilli.gd")
@@ -147,6 +148,11 @@ func _ready() -> void:
 	lamp.light_energy = 2.7
 	add_child(vista)
 	vista.setup(destination,training)
+	if destination=="Concordia":
+		silk = preload("res://arcade/concordia/silk.gd").new()
+		add_child(silk)
+		silk.setup(s.world)
+		silk.bind_nests(s)
 	if destination=="Vulcania":
 		vista._caldera.refresh(s.world)
 	add_child(mother_gems)
@@ -164,7 +170,7 @@ func _ready() -> void:
 		grass.setup(s)
 	add_child(springs)
 	springs.setup(s.world)
-	if not s.world.wetland.is_empty() or (destination=="Vulcania" and not s.world.marsh_grass.is_empty()):
+	if not s.world.wetland.is_empty() or (destination in ["Vulcania","Concordia"] and not s.world.marsh_grass.is_empty()):
 		wetland = WetlandModel.new()
 		add_child(wetland)
 		wetland.setup(s.world)
@@ -1053,6 +1059,11 @@ func controls() -> void:
 		float(down(KEY_W,KEY_UP,JOY_BUTTON_DPAD_UP))-float(down(KEY_S,KEY_DOWN,JOY_BUTTON_DPAD_DOWN)))
 	if movement==Vector2.ZERO:
 		movement = stick(JOY_AXIS_LEFT_X,JOY_AXIS_LEFT_Y)
+	if s.snare:
+		queued.clear()
+		hud.building = false
+		s.tick(STEP,movement,s.aim,false,false,false,false,false)
+		return
 	if s.captor:
 		# Only struggle input reaches the simulation during a swallow. Keep a
 		# fresh rifle click through the 100 ms opening, never a charged throw.
@@ -1193,6 +1204,8 @@ func consume() -> void:
 	terrain.check_roots(s.changed)
 	if not s.changed.is_empty():
 		terrain.refresh(s.changed)
+		if silk:
+			silk.refresh(s.world)
 		for model in encounters:
 			if model.flower:
 				for cell: Vector2i in s.changed:
@@ -1354,6 +1367,8 @@ func _sync_boxes(focus: Vector2) -> void:
 func render_run(dt: float, fraction := 1.) -> void:
 	if shock.visible:
 		shock.restore()
+	if silk:
+		silk.sync_nests(s)
 	consume()
 	_draw_ladder_drop()
 	var pos := s.pos
@@ -1424,8 +1439,10 @@ func render_run(dt: float, fraction := 1.) -> void:
 		var depth := smoothstep(.47,1.,swallow)
 		hero.scale = Vector3.ONE*Rush.HERO_SCALE*lerpf(1.-.18*swallow,.01,depth)
 		struggle.y += .12*sin(PI*swallow)+.04*swallow
+	if s.snare:
+		struggle += s.snare.bundle_offset()
 	set_position_xy(hero,pos+struggle)
-	hero.rotation.z = -1.65*struggle.x
+	hero.rotation.z = -s.snare.bundle_rotation() if s.snare else -1.65*struggle.x
 	hero.pack.visible = s.jetpack_available
 	hero.gun_light = hud.uses_torch() and hud.torch.lit
 	hero.climbing = s.climbing and not s.at_ladder_top()
@@ -1442,7 +1459,9 @@ func render_run(dt: float, fraction := 1.) -> void:
 	hero.funnel.visible = tool==Rush.SUCTION
 	var roll := s.sandstorm.roll_progress(pose_time) if s.sandstorm else 1.
 	hero.pose(pose_time,velocity,s.facing,s.grounded and roll>=1.,s.thrust,s.aim,s.charge,squash, 0.8 if swallow==0. and s.damage_blink() else 0.0)
-	if swallow>0.:
+	if s.snare:
+		hero.silk_struggle(s.snare.mother.wrap,s.snare.mother.age)
+	elif swallow>0.:
 		hero.geode_tuck(swallow)
 	elif roll<1.:
 		hero.sand_roll(roll,s.sandstorm.turns)

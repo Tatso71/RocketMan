@@ -31,12 +31,22 @@ Da Ocra scegli **Viridia o Ferrum**. Entrambe le rotte convergono su Fulmen. [Co
 
 [Mondi e creature · Viridia](atlante-fauna.html#Viridia) · [Tutta la grafica](atlante-fauna.html#overview) · [Pericoli autoctoni](atlante-fauna.html#pericoli)
 
+[Concordia · Guida alla sandbox](concordia.md) · [Mammafilo in immagini](atlante-fauna.html#Concordia-pericoli)
+
 [Duna · Stato e lista di lavoro](duna.md) · [Cinque pericoli di Duna in Godot](atlante-fauna.html#Duna-pericoli)
 [Vulcania · Stato e lista di lavoro](vulcania.md) · [Caldera tiepida](atlante-fauna.html#Vulcania) · [Calore e scale](atlante-fauna.html#Vulcania-calore) · [Falso Geode](atlante-fauna.html#Vulcania-pericoli) · [Bombardino](atlante-fauna.html#Vulcania-bombardino) · [Scaldino](atlante-fauna.html#Vulcania-scaldino) · [Lapilli disgustosi](atlante-fauna.html#Vulcania-lapilli) · [Due nidi, una bolla](atlante-fauna.html#Vulcania-due-nidi) · [Sacca di lava](atlante-fauna.html#Vulcania-lava) · [Lastre A e B](atlante-fauna.html#Vulcania-lastre)
 
 [Scorpiondino · Foto e guida al combattimento](atlante-fauna.html#Ocra-scorpione) · [Ocra · Diamanti e ritorni](ocra-gas-e-pericoli.md#tornare-su-ocra) · [Ricompense dei pericoli di Ocra](ocra-gas-e-pericoli.md#ricompense-di-ocra)
 
+## TODO · Astronave
+
+- [ ] **Elio 3D.** Ripartire dalla [tavola low poly](../../art/elio-concordia/concept-low-poly.png) con il volto originale e braccia separate per la mira. Confrontare silhouette, visibilità del volto e animazioni alla scala di gioco prima di decidere se sostituire il modello attuale.
+
+- [x] **Prototipo 3D della Sfera in Blender.** [Modello](../../art/sfera-concordia/sfera.blend) · [Studio di atterraggio](../../art/sfera-concordia/atterraggio.blend) · [Fotogrammi](../../art/sfera-concordia/sequenza.png). Il gioco usa ancora la nave precedente. Vedi il [riferimento di Concordia](sfera-riferimento-concordia.png) per la resa 3D della nave atterrata. Riprendere lo scafo sferico avorio con pannelli sottili, il grande oblò bombato verde acqua con riflessi e cornice dorata, i piedi arancioni snodati e l’antenna luminosa.
+
 ## TODO · Mappa stellare e storia
+
+- [ ] **Aurora, la figlia di Elio.** Creare il personaggio e la sua proiezione olografica. Animarla in corsa davanti a Robbie.
 
 - [ ] **Base orbitante abbandonata.** Qui il giocatore userà Robbie per la prima volta.
 
@@ -78,6 +88,10 @@ Definire il gas adatto a ciascun pericolo, sostituire il verde provvisorio nelle
 
 - [ ] **Cosa succede agli animali quando entrano in un fluido?** Definire per ogni specie le reazioni ad acqua, acidi e lava, distinguendo immersione e contatto con una colata. Verificare anche la sorte dei premi. Primo caso giocabile su Vulcania, il Bombardino esplode a contatto con la lava e lascia un Uovo di lava galleggiante.
 - [ ] **Deflussi di tutti i liquidi.** Rivedere insieme simulazione, resa visiva e collisioni durante lo svuotamento di cavità, in particolare con aperture laterali, salti di quota e più uscite.
+
+## TODO · Concordia
+
+- [ ] [Ragnetti bianchi multipli](concordia.md#decisioni-aperte)
 
 ## TODO · Creature generiche
 

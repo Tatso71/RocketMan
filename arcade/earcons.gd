@@ -457,7 +457,9 @@ func rumble(kind: String, value: int, distance: float) -> void:
 		"rumble_death": play(kind,1.,-7.-attenuation)
 
 func cue(kind: String, t: float) -> void:
-	if kind=="worm_warn":
+	if kind=="elio_yelp":
+		play("agave_draw",.82,-5.)
+	elif kind=="worm_warn":
 		play("rumble_burrow",1.14,-13.)
 	elif kind=="worm_rise":
 		play("rumble_leap",1.24,-12.)

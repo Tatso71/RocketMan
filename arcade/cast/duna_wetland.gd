@@ -3,6 +3,7 @@ const Crystals = preload("res://arcade/cast/vulcania_crystals.gd")
 const ROOTS = preload("res://arcade/cast/plant_roots.gdshader")
 const SHEET = preload("res://arcade/cast/duna_wetland.png")
 const Wetland = preload("res://arcade/duna_wetland.gd")
+const Concordia = preload("res://arcade/concordia/botany.gd")
 const PLANTS = Wetland.PLANTS
 const DRIP = Wetland.DRIP
 const RECTS := [Rect2(10,6,456,459),Rect2(486,164,525,294),Rect2(1032,29,493,422),
@@ -41,6 +42,8 @@ const SHEETS := {
 static var foliage := {}
 
 static func width_for(kind: String) -> float:
+	if kind in Concordia.SPECIES:
+		return Concordia.WIDTHS[Concordia.SPECIES.find(kind)]
 	if kind==DRIP:
 		return WIDTH[5]
 	return WIDTH[PLANTS.find(kind)] if kind in PLANTS else 1.38
@@ -50,6 +53,9 @@ static func width_for(kind: String) -> float:
 # distinguish it from the fronds. Keep the ceiling fixture on the original sheet.
 static func _foliage(planet: String) -> Texture2D:
 	if planet in foliage:
+		return foliage[planet]
+	if planet=="Concordia":
+		foliage[planet] = Concordia.atlas()
 		return foliage[planet]
 	if planet not in ["Duna","Ferrum"]:
 		return SHEETS[planet]
@@ -72,6 +78,8 @@ static func _foliage(planet: String) -> Texture2D:
 	return foliage[planet]
 
 static func icon(kind: String) -> AtlasTexture:
+	if kind in Concordia.SPECIES:
+		return Concordia.crop(Concordia.ART[Concordia.SPECIES.find(kind)])
 	var texture := AtlasTexture.new()
 	if kind==DRIP:
 		texture.atlas = SHEET
@@ -104,17 +112,17 @@ func setup(world) -> void:
 	water = ImageTexture.create_from_image(image)
 	# Stable depth order, independent of camera motion and insertion order.
 	# Reuse slots only beyond the reach of two fully bent fronds.
-	var leaves := ShaderMaterial.new()
-	leaves.shader = ROOTS
-	if world.planet=="Vulcania":
+	var materials := {}
+	if world.planet in ["Vulcania","Concordia"]:
+		var meadow: bool = world.planet=="Concordia"
 		var gravel_mat := ShaderMaterial.new()
 		gravel_mat.shader = ROOTS
-		gravel_mat.set_shader_parameter("foliage",GRAVEL)
+		gravel_mat.set_shader_parameter("foliage",Concordia.GRASS if meadow else GRAVEL)
 		var anchors: Array = world.marsh_grass.keys()
 		anchors.sort()
 		for j in anchors.size():
 			var at: Vector2 = anchors[j]
-			var gravel_sprite := _sprite(gravel(at),1.,Wetland.GRASS_Z+.08*j/anchors.size())
+			var gravel_sprite := _sprite(Concordia.crop(Concordia.GRASS) if meadow else gravel(at),Concordia.TUFT_WIDTH if meadow else 1.,Wetland.GRASS_Z+.08*j/anchors.size())
 			gravel_sprite.offset.y = gravel_sprite.texture.get_height()*.44
 			gravel_sprite.position.x = at.x
 			gravel_sprite.position.y = at.y
@@ -146,10 +154,14 @@ func setup(world) -> void:
 		# between an opaque prepass and transparency as the texture moves.
 		if not drip:
 			plant.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
-			if not leaves.get_shader_parameter("foliage"):
-				leaves.set_shader_parameter("foliage",plant.texture.atlas)
-			plant.material_override = leaves
-		plant.offset.y = plant.texture.get_height()*(-.39 if drip else (.44 if kind in PLANTS else .40))
+			var sheet: Texture2D = plant.texture.atlas
+			if not materials.has(sheet):
+				var leaves := ShaderMaterial.new()
+				leaves.shader = ROOTS
+				leaves.set_shader_parameter("foliage",sheet)
+				materials[sheet] = leaves
+			plant.material_override = materials[sheet]
+		plant.offset.y = plant.texture.get_height()*(-.39 if drip else (.44 if kind in PLANTS or kind in Concordia.SPECIES else .40))
 		plant.position.x = c.x
 		plant.position.y = c.y+1. if drip else c.y
 		plant.scale.y = height_factor(kind)

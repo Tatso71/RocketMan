@@ -92,7 +92,7 @@ func react(event: String, now: float) -> void:
 			return
 		"hurt":
 			next = Face.PAIN
-		"rattle_loud","burrow_break","agave_snap","spine_burst":
+		"elio_yelp","rattle_loud","burrow_break","agave_snap","spine_burst":
 			next = Face.SURPRISE
 			duration = .46
 		"collect","rare","friend","gadget_found","heal":
@@ -316,6 +316,28 @@ func geode_tuck(amount: float) -> void:
 	pack.position.x *= cos(pack.rotation.y)
 	pack.position.z += .36*sin(pack.rotation.y)
 	_tuck_legs(amount)
+
+func silk_struggle(wrap: float, age: float) -> void:
+	geode_tuck(wrap)
+	pack.hide()
+	if wrap >= .86:
+		hand.hide()
+		for leg in legs:
+			leg.hide()
+		return
+	var effort := smoothstep(0.,.047,age)*(1.-smoothstep(.48,.86,wrap))
+	var kick := TAU*(5.8*age+2.6*age*age)
+	head.rotation.z += effort*(.18+.16*sin(kick+.5))
+	# The rifle folds away as the near glove comes up.
+	free_hand.visible = wrap>.12
+	free_hand.position.z = .38
+	for i in 2:
+		var phase := kick+PI*i
+		legs[i].rotation.z += effort*(.38+.96*sin(phase))
+		knees[i].rotation.z -= effort*(.49+.54*sin(phase-.85))
+		var glove := hand if i==0 else free_hand
+		glove.rotation.z = effort*(1.12+.92*sin(phase+.98))
+		elbows[i].rotation.z = effort*(.68+.46*sin(phase+.21))
 
 func sand_roll(progress: float, turns: int) -> void:
 	var tuck := smoothstep(0.,.14,progress)*(1.-smoothstep(.76,1.,progress))

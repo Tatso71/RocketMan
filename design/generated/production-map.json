@@ -157,6 +157,7 @@
 			],
 			"split_depth": {
 				"Abisso": 2,
+				"Concordia": 1,
 				"Duna": 1,
 				"Fulmen": 1,
 				"Nox": 2,
@@ -195,6 +196,20 @@
 						"green": 20,
 						"red": 10,
 						"violet": 20
+					}
+				},
+				"Concordia": {
+					"rest": [
+						12,
+						16
+					],
+					"weights": {
+						"coral": 0,
+						"egg": 0,
+						"electric": 0,
+						"green": 0,
+						"red": 0,
+						"violet": 0
 					}
 				},
 				"Duna": {
@@ -548,6 +563,7 @@
 				"mother_gem": "Gemma madre",
 				"pod_shell": "Gusci di baccello",
 				"scream_drop": "Goccia d’urlo",
+				"spider_heart": "Cuore di mamma ragno",
 				"sticky_tongue": "Lingua appiccicosa fuxia",
 				"worm_tooth": "Dente di verme antipatico"
 			},
@@ -583,6 +599,14 @@
 				"output_icon": "assets/ui/items/scream_drop.svg",
 				"planet": "Ferrum",
 				"source": "rimbombo"
+			},
+			"spider_heart": {
+				"action": "kill_feeding_spiderling",
+				"max_per_nest": 5,
+				"output_icon": "assets/ui/items/spider_heart.svg",
+				"per_kill": 1,
+				"planet": "Concordia",
+				"source": "mammafilo"
 			},
 			"sticky_tongue": {
 				"count": 1,

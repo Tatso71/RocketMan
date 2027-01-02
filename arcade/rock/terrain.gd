@@ -169,7 +169,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		add_child(_seams)
 	_planet = planet
 	_training = training
-	if planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		_spores.shader = preload("res://arcade/rock/spores.gdshader")
 		_spores.set_shader_parameter("nox",planet=="Abisso")
 	_cells = cells
@@ -185,7 +185,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 	_continuous_core = Slabs.FINISHES.has(finish_id)
 	_material.set_shader_parameter("continuous_core",_continuous_core)
 	if _continuous_core:
-		_material.set_shader_parameter("slab_edge_light",finish_id in ["Ocra","Ferrum","Viridia","Fulmen","Nox"])
+		_material.set_shader_parameter("slab_edge_light",finish_id in ["Ocra","Ferrum","Viridia","Fulmen","Nox","Concordia"])
 		_regions = Slabs.regions(_cells,Map.CORE)
 		var finish: Dictionary = Slabs.FINISHES[finish_id]
 		for key in finish:
@@ -194,6 +194,9 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		_material.set_shader_parameter("duna",true)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/vista/duna_river.png"))
+	elif planet=="Concordia":
+		_material.set_shader_parameter("illustrated_wall",true)
+		_material.set_shader_parameter("wall_art",preload("res://arcade/concordia/hollow.png"))
 	elif planet=="Vulcania":
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/vulcania_wall.png"))
@@ -215,6 +218,7 @@ func setup(cells: Dictionary, planet := "Ocra",training := false, roots := {}, s
 		_material.set_shader_parameter("wall_contrast",.14)
 		_material.set_shader_parameter("illustrated_wall",true)
 		_material.set_shader_parameter("wall_art",preload("res://arcade/rock/viridia_roots.png"))
+	_material.set_shader_parameter("concordia",planet=="Concordia")
 	_material.set_shader_parameter("training",training)
 	_material.set_shader_parameter("night",planet in ["Nox","Abisso"])
 	_material.set_shader_parameter("nox",planet=="Abisso")
@@ -316,7 +320,7 @@ func _rebuild(origin: Vector2i) -> void:
 	if not _chunks.has(origin):
 		_chunks[origin] = _instance()
 	_chunks[origin].mesh = _bake()
-	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		# Glow belongs to its chunk so digging the floor removes it with the cap.
 		var chunk := _chunks[origin]
 		for old in chunk.get_children():
@@ -684,7 +688,16 @@ func _joint_tint(pos: Vector2i, kind: int) -> Color:
 		return Color("382c71") if kind==Map.STONE else _night_rock(rng.randf())
 	if _planet=="Vulcania":
 		return _obsidian(kind,rng.randf())
+	if _planet=="Concordia":
+		return _jade(kind,rng.randf())
 	return _duna_tint(pos,kind,rng.randf())
+
+func _jade(kind: int, tone: float) -> Color:
+	if kind==0:
+		return Color("092e2c").lerp(Color("184e41"),tone)
+	if kind==Map.STONE:
+		return Color("214942").lerp(Color("346458"),tone)
+	return Color("416955").lerp(Color("83a88a"),tone)
 
 func _obsidian(kind: int, tone: float) -> Color:
 	if kind==0:
@@ -710,7 +723,9 @@ func _joint_stone(center: Vector3, radius: float, tint: Color, rng: RandomNumber
 		var angle := rotation+TAU*(i+rng.randf_range(-.21,.21))/6.
 		points.append(center+Vector3(cos(angle),.87*sin(angle),0.)*radius*rng.randf_range(.8,1.15))
 	var highlight := Slabs.ASH_RIM if _training else Color("f4ac83")
-	if _planet=="Viridia":
+	if _planet=="Concordia":
+		highlight = Color("cde995")
+	elif _planet=="Viridia":
 		highlight = Color("78d7bc")
 	elif _planet=="Fulmen":
 		highlight = Color("97b5ef")
@@ -752,7 +767,7 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = body.lerp(Color("353167"), _rng.randf_range(0,0.52))
 	elif pos.y == -1:
 		body = body.lerp(Color("f36c30"),0.25)
-	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		var nox := _planet=="Abisso"
 		body = _night_rock(_rng.randf())
 		if wall:
@@ -769,6 +784,8 @@ func _block(pos: Vector2i, kind: int) -> void:
 		body = _duna_tint(pos,kind,_rng.randf())
 	if _planet=="Vulcania":
 		body = _obsidian(kind,_rng.randf())
+	if _planet=="Concordia":
+		body = _jade(kind,_rng.randf())
 	if kind==Map.CORE:
 		body = Color("642c24") if _ochre else Color("111329")
 	elif kind==Map.COMPACT:
@@ -825,12 +842,14 @@ func _block(pos: Vector2i, kind: int) -> void:
 		var tint := body
 		if i == 4 and top and not special:
 			tint = Color("ffbf54") if _ochre else Color("eb853f").lerp(Color("8481df"),depth)
-			if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+			if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 				tint = Color("f79aff" if _planet=="Nox" else ("8062c7" if _planet=="Abisso" else "339dbe"))
 			if _planet=="Duna":
 				tint = Color("ffd173") if pos.y==-1 else body.lightened(.14)
 			if _planet=="Vulcania":
 				tint = Color("807b7b")
+			if _planet=="Concordia":
+				tint = Color("a6c84c" if pos.y==-1 else "99c78a")
 			if _ferrum:
 				tint = Color("ffaf61")
 			if _training:
@@ -853,12 +872,14 @@ func _block(pos: Vector2i, kind: int) -> void:
 	var highlight := Color("ffc582").lerp(Color("bfb2ff"),depth)
 	if _training:
 		highlight = Slabs.ASH_RIM
-	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		highlight = Color("bcacff" if _planet=="Abisso" else "92f4ff")
 	if _planet=="Nox":
 		highlight = Color("ffc5fb")
 	if _ferrum:
 		highlight = Color("ffcc83")
+	if _planet=="Concordia":
+		highlight = Color("e6ffbd")
 	var lip := face[4].lerp(face[5],_rng.randf_range(.27,.94))
 	_tri(face[4],lip,lip.lerp(peak,.052)+Vector3.BACK*.004,highlight if top else body.lightened(.18))
 	var edge := _rng.randi_range(0,3)*2
@@ -932,9 +953,11 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 		color = Color("542c23")
 	if _planet=="Vulcania":
 		color = Color("361b2c")
+	if _planet=="Concordia":
+		color = Color("18372e")
 	if _training:
 		color = Color("555d6c")
-	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		color = Color("201747" if _planet=="Abisso" else "102148")
 	for j in 2:
 		var h := _rng.randf_range(.14,.55)
@@ -960,7 +983,7 @@ func _cave_lip(pos: Vector2i, edge: int, depth: float) -> void:
 
 
 func _mushrooms(base: Vector3) -> void:
-	if _planet not in ["Ocra","Ferrum","Duna","Vulcania"]:
+	if _planet not in ["Ocra","Ferrum","Duna","Vulcania","Concordia"]:
 		_glow_caps(base)
 		return
 	for j in 3:

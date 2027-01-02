@@ -130,6 +130,10 @@
       "name": "Uovo di lava",
       "path": "assets/ui/items/lava_egg.svg"
     },
+    "spider_heart": {
+      "name": "Cuore di mamma ragno",
+      "path": "assets/ui/items/spider_heart.svg"
+    },
     "sticky_tongue": {
       "name": "Lingua appiccicosa fuxia",
       "path": "assets/ui/items/sticky_tongue.svg"

@@ -9,6 +9,7 @@ const GEODES := ["Cupola","Cuneo","Gemelli","Lastra","Guglia","Spacco","Dorso","
 const CRYSTALS := ["Aghi","Lance","Drusa","Colonne","Ventaglio","Vette","Pettine","Corona",
 	"Lama","Guglie","Raggi","Organo","Doppio arco"]
 const LOCAL := {
+	"Concordia":preload("res://arcade/concordia/botany.gd").PLANTS,
 	"Vulcania":GEODES+CRYSTALS,
 	"Duna":PLANTS,
 	"Ocra":["Agave cremisi","Agave dorata","Agave arancio"],
